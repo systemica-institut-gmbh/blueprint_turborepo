@@ -1,0 +1,144 @@
+import { z } from "zod";
+
+const AuthenticationResponseSchema = z.object({
+  id: z.string(),
+  rawId: z.string(),
+  response: z.object({
+    clientDataJSON: z.string(),
+    authenticatorData: z.string(),
+    signature: z.string(),
+    userHandle: z.string().optional(),
+  }),
+  authenticatorAttachment: z.enum(["platform", "cross-platform"]).optional(),
+  clientExtensionResults: z
+    .object({
+      appid: z.boolean().optional(),
+      credProps: z
+        .object({
+          rk: z.boolean().optional(),
+          uv: z.boolean().optional(),
+        })
+        .optional(),
+      hmacCreateSecret: z.boolean().optional(),
+    })
+    .optional(),
+  type: z.enum(["public-key"]),
+});
+
+const Base64URLString = z.string();
+
+// AuthenticatorAttestationResponseJSON schema
+const AuthenticatorAttestationResponseJSON = z.object({
+  clientDataJSON: Base64URLString,
+  attestationObject: Base64URLString,
+  transports: z.array(z.string()).optional(), // optional, present in some browsers
+});
+
+// AuthenticatorAttachment is a union of 'platform' or 'cross-platform'
+const AuthenticatorAttachment = z.enum(["platform", "cross-platform"]);
+
+// AuthenticationExtensionsClientOutputs is loosely typed
+const AuthenticationExtensionsClientOutputs = z.record(z.string(), z.unknown());
+
+// PublicKeyCredentialType is typically just 'public-key'
+const PublicKeyCredentialType = z.literal("public-key");
+
+// Full schema for RegistrationResponseJSON
+export const RegistrationResponseJSONSchema = z.object({
+  id: Base64URLString,
+  rawId: Base64URLString,
+  response: AuthenticatorAttestationResponseJSON,
+  authenticatorAttachment: AuthenticatorAttachment.optional(),
+  clientExtensionResults: AuthenticationExtensionsClientOutputs,
+  type: PublicKeyCredentialType,
+});
+
+export const validateSignupSchema = z
+  .object({
+    email: z.email(),
+    firstName: z.string(),
+    lastName: z.string(),
+    dob: z.preprocess((val) => new Date(val as string), z.date()),
+    title: z.string().optional(),
+    password: z
+      .string()
+      .regex(/^(?=.*[A-Z])(?=.*[0-9])(?=.*[@$!%*?&]).{8,}$/, {
+        message:
+          "Password must be at least 8 characters long and include at least one uppercase letter, one number, and one special character (@$!%*?&)",
+      })
+      .optional(),
+    passkeyResponse: RegistrationResponseJSONSchema.optional(),
+  })
+  .refine((data) => data.password || data.passkeyResponse, {
+    message: "Either password or passkey is required",
+  });
+
+export const validateOtpInitiationSchema = z.object({
+  email: z.email(),
+});
+
+export const validateOtpInputSchema = z.object({
+  otp: z.string().nonempty(),
+});
+
+export const validateGoogleFlowSchema = z.object({
+  googleCode: z.string(),
+});
+
+export const validateGoogleSchema = z.object({
+  options: z.object({}).optional(),
+});
+
+export const validateEmailSigninSchema = z.object({
+  email: z.email(),
+});
+
+export const validateFactorSigninSchema = z.object({
+  authFactorData: z
+    .object({
+      password: z.string().optional(),
+      totp: z.string().optional(),
+      passkeyResponse: AuthenticationResponseSchema.optional(),
+    })
+    .refine((data) => data.password || data.totp || data.passkeyResponse, {
+      message: "Either password, totp or passkey is required",
+      path: ["authFactorData"],
+    }),
+});
+
+export const validateLoginSchema = z.object({
+  loginData: z
+    .object({
+      email: z.string().optional(),
+      password: z.string().min(8).optional(),
+      totp: z.string().optional(),
+      passkeyResponse: AuthenticationResponseSchema.optional(),
+    })
+    .optional(),
+  googleCode: z.string().optional(),
+});
+
+export const validatePasskeySignupOptionSchema = z.object({
+  email: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
+});
+
+export const validateEmailSchema = z.object({
+  userId: z.string(),
+  token: z.string(),
+});
+
+export const validateUpdateAuthPreferenceSchema = z.object({
+  userId: z.string(),
+  authOrder: z.array(z.enum(["password", "totp", "passkey"])).optional(),
+});
+
+export const validateAccountRecoverySchema = z.object({
+  recoveryCodes: z.string(),
+  length: z.number(),
+});
+
+export const validateGetRecoveryCodesSchema = z.object({
+  length: z.number(),
+});

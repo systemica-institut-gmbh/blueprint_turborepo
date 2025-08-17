@@ -1,0 +1,74 @@
+import { model, Schema, type InferSchemaType } from "mongoose";
+
+const schema = new Schema(
+  {
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    firstName: {
+      type: String,
+    },
+    lastName: {
+      type: String,
+    },
+    title: {
+      type: String,
+    },
+    contactNumber: {
+      type: String,
+    },
+    website: {
+      type: String,
+    },
+    avatar: {
+      type: Schema.Types.ObjectId,
+      ref: "Asset",
+    },
+    address: {
+      streetAndHouseNumber: {
+        type: String,
+      },
+      postcode: {
+        type: String,
+      },
+      location: {
+        type: String,
+      },
+      country: {
+        type: String,
+      },
+    },
+    dob: {
+      type: Date,
+      default: null,
+    },
+  },
+  { timestamps: true }
+);
+
+// Pre-save middleware to trigger cipher generation in User model
+schema.pre("save", async function (next) {
+  // const userDetailDoc = this;
+  // // If this is a new document or the dob field has changed
+  // if (userDetailDoc.isNew || userDetailDoc.isModified("dob")) {
+  //   try {
+  //     if (userDetailDoc.dob) {
+  //       // Get the User model and find the associated user
+  //       const User = mongoose.model("User");
+  //       const user = await User.findById(userDetailDoc.user);
+  //       if (user && !user.cipher) {
+  //         // Generate cipher for the user
+  //         await user.generateCipher();
+  //       }
+  //     }
+  //   } catch (error) {
+  //     return next(error as Error);
+  //   }
+  // }
+  // next();
+});
+
+export type UserDetail = InferSchemaType<typeof schema>;
+export const UserDetail = model("UserDetail", schema);
