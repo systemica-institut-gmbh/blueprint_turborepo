@@ -1,11 +1,11 @@
-// import { IDecodedUser } from "../user/userInterface";
+import { type DecodedUser } from "@repo/users/interfaces/decoded";
 import { type JwtVariables } from "hono/jwt";
 import type { SignatureAlgorithm } from "hono/utils/jwt/jwa";
 
 export interface AuthConfig {
   algorithm: SignatureAlgorithm;
   createToken: (
-    payload: JwtVariables,
+    payload: JwtVariables<DecodedUser>,
     algorithm: SignatureAlgorithm,
     expiresIn: number
   ) => Promise<string>;

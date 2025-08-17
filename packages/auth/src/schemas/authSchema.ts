@@ -9,7 +9,9 @@ const AuthenticationResponseSchema = z.object({
     signature: z.string(),
     userHandle: z.string().optional(),
   }),
-  authenticatorAttachment: z.enum(["platform", "cross-platform"]).optional(),
+  authenticatorAttachment: z
+    .enum(["ble", "cable", "hybrid", "internal", "nfc", "smart-card", "usb"])
+    .optional(),
   clientExtensionResults: z
     .object({
       appid: z.boolean().optional(),
@@ -31,7 +33,14 @@ const Base64URLString = z.string();
 const AuthenticatorAttestationResponseJSON = z.object({
   clientDataJSON: Base64URLString,
   attestationObject: Base64URLString,
-  transports: z.array(z.string()).optional(), // optional, present in some browsers
+  authenticatorData: Base64URLString.optional(),
+  transports: z
+    .array(
+      z.enum(["ble", "cable", "hybrid", "internal", "nfc", "smart-card", "usb"])
+    )
+    .optional(),
+  publicKeyAlgorithm: z.number().optional(),
+  publicKey: Base64URLString.optional(),
 });
 
 // AuthenticatorAttachment is a union of 'platform' or 'cross-platform'
@@ -72,6 +81,8 @@ export const validateSignupSchema = z
   .refine((data) => data.password || data.passkeyResponse, {
     message: "Either password or passkey is required",
   });
+
+export type ValidateSignupPayload = z.infer<typeof validateSignupSchema>;
 
 export const validateOtpInitiationSchema = z.object({
   email: z.email(),

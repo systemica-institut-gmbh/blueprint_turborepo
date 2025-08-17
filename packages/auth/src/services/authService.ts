@@ -9,6 +9,7 @@ import {
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import speakeasy from "speakeasy";
+import type { Session } from "hono-sessions";
 
 import { ResetPassword } from "../models/resetPassword";
 import { UserDetail } from "@repo/users/models/userDetail";
@@ -34,11 +35,15 @@ import { Totp } from "../models/totp";
 import { baseRoleTypes } from "@repo/shared/constants/roles";
 import { bullMQ } from "@repo/shared/config/bullMq/bullMQConfig";
 
-import { getConfig } from "../config/auth/authConfig";
+import { getConfig } from "../configs/auth/authConfig";
 import { Asset } from "@repo/assets/models/asset";
 import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
 import { type CookieOptions } from "hono/utils/cookie";
+import type { ValidateSignupPayload } from "../schemas/authSchema";
+import type { ExtendedSession } from "@repo/shared/interfaces/http/session";
+import type { Context } from "hono";
+import { setCookie } from "hono/cookie";
 
 const REFRESH_COOKIE_OPTIONS: CookieOptions = {
   httpOnly: true,
@@ -732,20 +737,16 @@ export const getAccountRecoveryCodesService = async (
 };
 
 export const signupService = async (
-  email: string,
-  firstName: string,
-  lastName: string,
-  dob: Date,
-  title?: string,
-  password?: string,
-  passkeyResponse?: RegistrationResponseJSON,
-  req?: Request,
-  res?: Response
+  payload: ValidateSignupPayload,
+  session: Session<ExtendedSession>,
+  c: Context
 ): Promise<ServiceResponse> => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
+  const mongoSession = await mongoose.startSession();
+  mongoSession.startTransaction();
   try {
-    const existingUser = await User.findOne({ email }).session(session);
+    const existingUser = await User.findOne({ email: payload.email }).session(
+      mongoSession
+    );
 
     // Already fully registered → Block signup
     if (existingUser) {
@@ -756,7 +757,7 @@ export const signupService = async (
     }
 
     const role = await Role.findOne({ roleType: baseRoleTypes.USER }).session(
-      session
+      mongoSession
     );
 
     if (!role) {
@@ -768,29 +769,32 @@ export const signupService = async (
 
     // User setup (either create new or update existing)
     const user = new User({
-      email,
-      firstName,
-      lastName,
+      email: payload.email,
+      firstName: payload.firstName,
+      lastName: payload.lastName,
       role: role?._id,
     });
 
-    await user.save({ session });
+    await user.save({ session: mongoSession });
 
     if (!user) {
-      throw new ApiError(400, "Error creating user");
+      return {
+        status: 400,
+        message: "Error creating user",
+      };
     }
 
     const userId = user._id;
 
     const userDetail = new UserDetail({
       user: userId,
-      title,
-      dob,
+      title: payload.title,
+      dob: payload.dob,
     });
 
-    await userDetail.save({ session });
+    await userDetail.save({ session: mongoSession });
 
-    const recoveryCodes = req?.session.secrets?.recoveryCodes;
+    const recoveryCodes = session.get("secrets")?.recoveryCodes;
 
     const authDetail = new AuthDetail({
       user: user._id,
@@ -798,27 +802,30 @@ export const signupService = async (
     });
 
     if (!authDetail || !userDetail) {
-      throw new ApiError(400, "Error creating user and auth details");
+      return {
+        status: 400,
+        message: "Error creating user and auth details",
+      };
     }
 
-    if (req?.session.authFlow === "google") {
+    if (session.get("authFlow") === "google") {
       authDetail.authMethods.push(AuthMethod.GOOGLE);
     }
-    if (password) {
+    if (payload.password) {
       const passwordDetails = new Password({
-        hash: password,
+        hash: payload.password,
       });
-      await passwordDetails.save({ session });
+      await passwordDetails.save({ session: mongoSession });
 
       authDetail.password = passwordDetails._id as unknown as Types.ObjectId;
       authDetail.authMethods.push(AuthMethod.PASSWORD);
-    } else if (passkeyResponse) {
-      const expectedChallenge = req?.session.secrets?.passkeyChallenge;
+    } else if (payload.passkeyResponse) {
+      const expectedChallenge = session.get("secrets")?.passkeyChallenge;
       if (!expectedChallenge) {
         return { status: 400, message: "session expired" };
       }
       const passkeyVerification = await verifyRegistrationResponse({
-        response: passkeyResponse,
+        response: payload.passkeyResponse,
         expectedChallenge: expectedChallenge,
         expectedOrigin: process.env.FRONTEND_BASE_URL!,
         expectedRPID: process.env.RPID!,
@@ -830,22 +837,22 @@ export const signupService = async (
       const passkeyDetails = new Passkey({
         credentialId: passkeyVerification.registrationInfo?.credential.id,
         publicKey: passkeyVerification.registrationInfo?.credential.publicKey,
-        transports: passkeyResponse.response.transports,
+        transports: payload.passkeyResponse.response.transports,
       });
 
-      await passkeyDetails.save({ session });
+      await passkeyDetails.save({ session: mongoSession });
 
       authDetail.passkeys.push(passkeyDetails._id as unknown as Types.ObjectId);
       authDetail.authMethods.push(AuthMethod.PASSKEYS);
     }
 
-    await authDetail.save({ session });
+    await authDetail.save({ session: mongoSession });
 
     // Sends the user data and tokens to signin.
     const accessTokenPayload = {
       userId: user._id,
       email: user.email,
-      userRole: user.userRole,
+      userRole: user.role,
     };
 
     const refreshTokenPayload = {
@@ -865,16 +872,16 @@ export const signupService = async (
       authConfig.refreshTokenExpiresIn
     );
 
-    res?.cookie("refreshToken", refreshToken, {
+    setCookie(c, "refreshToken", refreshToken, {
       ...REFRESH_COOKIE_OPTIONS,
       maxAge: authConfig.refreshTokenExpiresIn * 1000,
     });
 
-    await session.commitTransaction();
+    await mongoSession.commitTransaction();
 
     return {
       status: 200,
-      message: themeMessages.Success,
+      message: "User created successfully",
       user: {
         id: user._id,
         email: user.email,
@@ -886,10 +893,10 @@ export const signupService = async (
       accessToken: accessToken,
     };
   } catch (error) {
-    await session.abortTransaction();
+    await mongoSession.abortTransaction();
     throw error;
   } finally {
-    await session.endSession();
+    await mongoSession.endSession();
   }
 };
 
@@ -903,7 +910,7 @@ export const signupService = async (
  */
 export const initiateOtpService = async (
   email: string,
-  req: Request
+  session: Session<ExtendedSession>
 ): Promise<ServiceResponse> => {
   try {
     const secret = speakeasy.generateSecret({ length: 20 });
@@ -930,12 +937,12 @@ export const initiateOtpService = async (
       }
     );
 
-    req.session.email = email;
-    req.session.firstFactorAttempts = 0;
-    req.session.secondFactorAttempts = 0;
-    req.session.authMethods = undefined;
-    req.session.secrets = { emailOtp: secret.base32 };
-    req.session.save();
+    session.set("email", email);
+    session.set("firstFactorAttempts", 0);
+    session.set("secondFactorAttempts", 0);
+    session.set("authMethods", undefined);
+    session.set("secrets", { emailOtp: secret.base32 });
+    session.save();
 
     return {
       status: 200,

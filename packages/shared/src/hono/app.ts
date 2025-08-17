@@ -1,10 +1,14 @@
 import { Hono } from "hono";
 import type { JwtVariables } from "hono/jwt";
+import type { Session } from "hono-sessions";
+
+import type { DecodedUser } from "@repo/users/interfaces/decoded";
+import type { ExtendedSession } from "../interfaces/http/session";
 
 const app = new Hono<{
   Variables: JwtVariables & {
-    // TODO: Replace any with DecodedUser
-    user: any;
+    user: DecodedUser;
+    session: Session<ExtendedSession>;
   };
 }>();
 
