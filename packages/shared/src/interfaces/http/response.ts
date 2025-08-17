@@ -1,4 +1,5 @@
 import { Readable } from "stream";
+import { type ContentfulStatusCode } from "hono/utils/http-status";
 
 export interface ServiceResponse {
   meta?: {
@@ -8,7 +9,7 @@ export interface ServiceResponse {
     };
   };
   message?: string;
-  status: number;
+  status: ContentfulStatusCode;
   [key: string]: any;
   fileStream?: Readable;
 }
