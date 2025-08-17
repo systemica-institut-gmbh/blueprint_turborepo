@@ -2,7 +2,7 @@ import fs from "fs/promises";
 
 import mongoose from "mongoose";
 
-import { Product } from "../models/product";
+import { Product, ProductTypeEnum } from "../models/product";
 import { Price } from "../models/price";
 import { Tier } from "../models/tier";
 import { BillingProfile } from "@repo/billings/models/billingProfile";
@@ -17,7 +17,20 @@ import { CycleStatusEnum } from "@repo/billings/models/cycle";
 import { Asset, AssetProvider } from "@repo/assets/models/asset";
 import { uploadFileProcessor } from "@repo/assets/processors/uploadFileProcessor";
 
-import { type ServiceResponse } from "@repo/shared/interfaces/http/responseInterface";
+import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
+import type { ProductPayload, UpdateProductPayload } from "../schemas/product";
+
+import { type DecodedUser } from "@repo/users/interfaces/decoded";
+
+type TiersAndPricesType = {
+  tiers?: (Tier & {
+    _id: Types.ObjectId;
+    prices?: Price[];
+  })[];
+  prices?: (Price & {
+    _id: Types.ObjectId;
+  })[];
+};
 
 /**
  * Creates a new product.
@@ -28,15 +41,14 @@ import { type ServiceResponse } from "@repo/shared/interfaces/http/responseInter
  * @returns {Promise<ServiceResponse>} The result of the creation operation, including the created product details or an error message.
  */
 export const createProductService = async (
-  payload: IProduct,
-  image: Express.Multer.File,
-  req: Request
+  body: ProductPayload,
+  image?: File | Blob,
+  user?: DecodedUser
 ): Promise<ServiceResponse> => {
   const session = await mongoose.startSession();
   session.startTransaction();
   try {
-    const user = req.user;
-    let asset: IAsset | undefined;
+    let asset: Asset | undefined;
 
     // if (image) {
     //   const { path: localFilePath, filename } = image;
@@ -64,13 +76,13 @@ export const createProductService = async (
     //   )[0];
     // }
 
-    if (payload.type !== ProductTypeEnum.ADHOC) {
-      delete payload?.prices;
-      delete payload?.isShippable;
-      delete payload?.withdrawalCost;
-      delete payload?.withdrawalPeriod;
+    if (body.type !== ProductTypeEnum.ADHOC) {
+      delete body?.prices;
+      delete body?.isShippable;
+      delete body?.withdrawalCost;
+      delete body?.withdrawalPeriod;
 
-      const { tiers, ...productPayload } = payload;
+      const { tiers, ...productPayload } = body;
 
       const product = await Product.create(
         [
@@ -104,12 +116,12 @@ export const createProductService = async (
         }
       }
     } else {
-      delete payload?.tiers;
-      delete payload?.cancellationCost;
-      delete payload?.cancellationPeriod;
-      delete payload?.trialPeriod;
+      delete body?.tiers;
+      delete body?.cancellationCost;
+      delete body?.cancellationPeriod;
+      delete body?.trialPeriod;
 
-      const { prices, ...productPayload } = payload;
+      const { prices, ...productPayload } = body;
 
       const product = await Product.create(
         [{ ...productPayload, ...(asset?._id ? { image: asset?._id } : {}) }],
@@ -117,7 +129,6 @@ export const createProductService = async (
       );
 
       const updatedPrices = prices?.map((price) => {
-        delete price?.cycles;
         return {
           ...price,
           product: product?.[0]?._id,
@@ -139,7 +150,8 @@ export const createProductService = async (
     await session.abortTransaction();
     throw error;
   } finally {
-    if (image) await fs.unlink(image.path);
+    // TODO: Update when file upload is implemented
+    // if (image) await fs.unlink(image.path);
     await session.endSession();
   }
 };
@@ -157,17 +169,16 @@ export const createProductService = async (
 export const getAllProductsService = async (
   page: number,
   limit: number,
-  filter: {
+  filter?: Partial<{
     mask: boolean;
     search: string;
     status: boolean[];
     type: ProductTypeEnum[];
-  },
-  req: Request
+  }>,
+  user?: DecodedUser
 ): Promise<ServiceResponse> => {
   try {
-    const user = req.user;
-    const filterQuery: FilterQuery<IProduct> = {};
+    const filterQuery: FilterQuery<Product> = {};
 
     if (filter?.search) {
       filterQuery.$or = [
@@ -191,7 +202,7 @@ export const getAllProductsService = async (
     }
 
     const products = await Product.find(filterQuery)
-      .populate([
+      .populate<TiersAndPricesType>([
         {
           path: "tiers",
           populate: [{ path: "prices" }],
@@ -200,6 +211,7 @@ export const getAllProductsService = async (
       ])
       .skip((page - 1) * limit)
       .limit(limit);
+
     if (filter?.mask || !/1|2/.test(user?.userRole?.toString() || "")) {
       // Add isPurchased field & update price based on used cycles
       const plans = await Promise.all(
@@ -223,8 +235,10 @@ export const getAllProductsService = async (
               billingProfile: billingProfile?._id,
               status: CycleStatusEnum.EXPIRED,
             }).countDocuments();
+            const prices =
+              (product?.prices as TiersAndPricesType["prices"]) || [];
             const { price } = getPrice({
-              prices: product?.prices || [],
+              prices,
               cycles,
             });
 
@@ -257,12 +271,14 @@ export const getAllProductsService = async (
               status: CycleStatusEnum.EXPIRED,
             }).countDocuments();
             const tiers = [];
-            for (const tier of product?.tiers || []) {
+            const productTiers =
+              (product?.tiers as TiersAndPricesType["tiers"]) || [];
+            for (const tier of productTiers) {
+              const prices = tier?.prices || [];
               const { price } = getPrice({
-                prices: tier?.prices || [],
+                prices,
                 cycles,
               });
-              const _tier = tier?.toObject();
 
               const isRunning =
                 billingProfile?.status !== BillingProfileStatusEnum.CANCELLED &&
@@ -286,9 +302,9 @@ export const getAllProductsService = async (
                 isFreeTrialAvailable = true;
               }
 
-              delete _tier?.prices;
+              delete tier?.prices;
               tiers.push({
-                ..._tier,
+                ...tier,
                 isFreeTrialAvailable,
                 price,
                 isRunning,
@@ -343,12 +359,11 @@ export const getAllProductsService = async (
  */
 export const getProductByIdService = async (
   id: string,
-  mask: boolean,
-  req: Request
+  mask?: boolean,
+  user?: DecodedUser
 ): Promise<ServiceResponse> => {
   try {
-    const user = req.user;
-    const product = await Product.findById(id).populate([
+    const product = await Product.findById(id).populate<TiersAndPricesType>([
       {
         path: "tiers",
         populate: [{ path: "prices" }],
@@ -381,8 +396,11 @@ export const getProductByIdService = async (
         user: user?.userId,
         billingProfile: billingProfile?._id,
       }).countDocuments();
-      const plan = product?.toObject() as unknown as Omit<IProduct, "tiers"> & {
-        tiers: ITier & {
+      const plan = product?.toObject() as unknown as Omit<
+        Product & TiersAndPricesType,
+        "tiers"
+      > & {
+        tiers: Tier & {
           price: number;
         };
         currentlySubscribed: boolean;
@@ -390,24 +408,28 @@ export const getProductByIdService = async (
         vat?: number;
       };
       if (product?.type === ProductTypeEnum.ADHOC) {
+        const prices = (product?.prices as TiersAndPricesType["prices"]) || [];
         const { price } = getPrice({
-          prices: product?.prices || [],
+          prices,
           cycles,
         });
         plan.price = price;
         delete plan?.prices;
       } else {
-        const tiers = product?.tiers?.map((tier) => {
-          const { price } = getPrice({
-            prices: tier?.prices || [],
-            cycles,
-          });
-          return {
-            ...tier,
-            price,
-          };
-        });
-        plan.tiers = tiers as unknown as ITier & {
+        const tiers = (product?.tiers as TiersAndPricesType["tiers"])?.map(
+          (tier) => {
+            const prices = tier?.prices || [];
+            const { price } = getPrice({
+              prices,
+              cycles,
+            });
+            return {
+              ...tier,
+              price,
+            };
+          }
+        );
+        plan.tiers = tiers as unknown as Tier & {
           price: number;
         };
         delete plan?.prices;
@@ -433,13 +455,13 @@ export const getProductByIdService = async (
 
 export const getTierByIdService = async (
   id: string,
-  mask: boolean,
-  req: Request
+  mask?: boolean,
+  user?: DecodedUser
 ): Promise<ServiceResponse> => {
   try {
     const tier = await Tier.findById(id).populate<{
-      product: IProduct;
-      prices: IPrice[];
+      product: Product;
+      prices: Price[];
     }>([{ path: "product" }, { path: "prices" }]);
     if (!tier) {
       return {
@@ -447,8 +469,6 @@ export const getTierByIdService = async (
         status: 404,
       };
     }
-
-    const user = req.user;
 
     if (mask || !/1|2/.test(user?.userRole?.toString() || "")) {
       const billingProfile = await BillingProfile.findOne({
@@ -471,7 +491,7 @@ export const getTierByIdService = async (
 
       const isRunning =
         billingProfile?.status !== BillingProfileStatusEnum.CANCELLED &&
-        billingProfile?.tier?.equals(tier?._id as Types.ObjectId);
+        billingProfile?.tier?.equals(tier?._id);
 
       const isPending = !!(await BillingProfile.exists({
         user: user?.userId,
@@ -487,8 +507,9 @@ export const getTierByIdService = async (
         user: user?.userId,
         billingProfile: billingProfile?._id,
       }).countDocuments();
+      const prices = (tier?.prices as TiersAndPricesType["prices"]) || [];
       const { price } = getPrice({
-        prices: tier?.prices || [],
+        prices,
         cycles,
       });
 
@@ -531,37 +552,37 @@ export const getTierByIdService = async (
  */
 
 export const updateProductService = async (
-  productId: string,
-  payload: Partial<IProduct>,
-  productImage: Express.Multer.File,
-  req: Request
+  id: string,
+  payload: UpdateProductPayload,
+  image?: File | Blob,
+  user?: DecodedUser
 ): Promise<ServiceResponse> => {
   const session = await mongoose.startSession();
   session.startTransaction();
   try {
-    const user = req.user;
-    let asset: IAsset | undefined;
+    let asset: Asset | undefined;
 
-    if (productImage) {
-      const { path: localFilePath, filename } = productImage;
-      const bunnyFilename = "products/productImage/" + filename;
+    // TODO: Update when file upload is implemented
+    // if (image) {
+    //   const { path: localFilePath, filename } = image;
+    //   const bunnyFilename = "products/productImage/" + filename;
 
-      const path = await uploadFileProcessor(localFilePath, bunnyFilename);
+    //   const path = await uploadFileProcessor(localFilePath, bunnyFilename);
 
-      await fs.stat(localFilePath);
+    //   await fs.stat(localFilePath);
 
-      asset = await Asset.create({
-        uploader: user?.userId,
-        provider: AssetProvider.BUNNY,
-        type: "productImage",
-        mimetype: productImage.mimetype,
-        size: productImage.size,
-        path,
-        filename: filename.replace(/.\w+$/gi, ""),
-      });
-    }
+    //   asset = await Asset.create({
+    //     uploader: user?.userId,
+    //     provider: AssetProvider.BUNNY,
+    //     type: "productImage",
+    //     mimetype: productImage.mimetype,
+    //     size: productImage.size,
+    //     path,
+    //     filename: filename.replace(/.\w+$/gi, ""),
+    //   });
+    // }
 
-    const existingProduct = await Product.findById(productId);
+    const existingProduct = await Product.findById(id);
     if (!existingProduct) {
       await session.abortTransaction();
       return {
@@ -587,16 +608,18 @@ export const updateProductService = async (
       const { prices, ...productPayload } = payload;
 
       const updatedProduct = await Product.findByIdAndUpdate(
-        productId,
-        { ...productPayload, image: asset?._id },
+        id,
+        { ...productPayload, ...(asset && { image: asset?._id }) },
         { session, new: true }
-      ).populate<{ prices: IPrice[] }>([{ path: "prices" }]);
+      ).populate<{ prices: Price[] }>([{ path: "prices" }]);
 
       if (prices?.length) {
         await upsertPrice({
           type: ProductTypeEnum.ADHOC,
-          product: updatedProduct as IProduct,
-          prices,
+          product: updatedProduct as unknown as Product & {
+            prices: Price[];
+          },
+          prices: prices as unknown as Price[],
           session,
         });
       }
@@ -617,17 +640,18 @@ export const updateProductService = async (
       const { tiers, ...productPayload } = payload;
 
       const updatedProduct = await Product.findByIdAndUpdate(
-        productId,
-        { ...productPayload, image: asset?._id },
+        id,
+        { ...productPayload, ...(asset && { image: asset?._id }) },
         { session, new: true }
-      ).populate<{ tiers: ITier[] }>([
+      ).populate<{ tiers: Tier[] }>([
         { path: "tiers", populate: { path: "prices" } },
       ]);
 
       if (tiers?.length) {
-        const existingTiers = updatedProduct?.tiers || [];
+        const existingTiers =
+          (updatedProduct?.tiers as TiersAndPricesType["tiers"]) || [];
 
-        if (tiers.length <= existingTiers.length) {
+        if (tiers.length <= existingTiers?.length) {
           const updatedTiers = tiers.map((tier, index) => {
             return {
               ...tier,
@@ -647,8 +671,10 @@ export const updateProductService = async (
             if (prices?.length) {
               await upsertPrice({
                 type: payload?.type,
-                tier: tier as ITier,
-                prices,
+                tier: tier as unknown as Tier & {
+                  prices: Price[];
+                },
+                prices: prices as unknown as Price[],
                 session,
               });
             }
@@ -685,13 +711,15 @@ export const updateProductService = async (
               },
               tierPayload,
               { session, upsert: true, new: true }
-            ).populate<{ prices: IPrice[] }>([{ path: "prices" }]);
+            ).populate<{ prices: Price[] }>([{ path: "prices" }]);
 
             if (prices?.length) {
               await upsertPrice({
                 type: ProductTypeEnum.SUBSCRIPTION,
-                tier: updatedTier as ITier,
-                prices,
+                tier: updatedTier as unknown as Tier & {
+                  prices: Price[];
+                },
+                prices: prices as unknown as Price[],
                 session,
               });
             }
