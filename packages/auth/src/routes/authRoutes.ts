@@ -22,6 +22,7 @@ import {
 import {
   disable2FASchema,
   updateOtpSchema,
+  validateGetTotpSchema,
   validateOtpSchema,
 } from "../schemas/totpSchema";
 
@@ -42,13 +43,24 @@ import {
   refreshAccessTokenService,
   changeCurrentAuthMethodService,
   logoutService,
-  forgotPasswordService as forgotPasswordSvc,
-  resetPasswordService as resetPasswordSvc,
+  forgotPasswordService,
+  resetPasswordService,
   disable2FAService,
 } from "../services/authService";
 
+import {
+  generateRegistrationOptionService,
+  generateSigninOptionService,
+} from "../services/passkeyService";
+
+import {
+  getTotpService,
+  getTotpStatusService,
+  updateOtpService,
+  validateOtpService,
+} from "../services/totpService";
+
 import app from "@repo/shared/hono/app";
-import type { RegistrationResponseJSON } from "@simplewebauthn/server";
 
 /* ----------------EMAIL SIGNUP---------------- */
 app.post(
@@ -76,8 +88,7 @@ app.post(
       payload.email,
       session
     );
-    c.status(status as any);
-    return c.json(rest);
+    return c.json(rest, status);
   }
 );
 
@@ -86,10 +97,11 @@ app.post(
   describeRoute({ tags: ["Auth"], summary: "Verify signup OTP" }),
   zValidator("json", validateOtpInputSchema),
   async (c) => {
-    const body = c.req.valid("json");
-    const { status, ...rest } = await verifyOtpService(body.otp, c.req as any);
-    c.status(status as any);
-    return c.json(rest);
+    const payload = c.req.valid("json");
+    const session = c.get("session");
+
+    const { status, ...rest } = await verifyOtpService(payload.otp, session);
+    return c.json(rest, status);
   }
 );
 
@@ -99,14 +111,15 @@ app.post(
   describeRoute({ tags: ["Auth"], summary: "Google OAuth flow" }),
   zValidator("json", validateGoogleFlowSchema),
   async (c) => {
-    const body = c.req.valid("json");
+    const payload = c.req.valid("json");
+    const session = c.get("session");
+
     const { status, ...rest } = await googleFlowService(
-      body.googleCode,
-      c.req as any,
-      c.res as any
+      payload.googleCode,
+      session,
+      c
     );
-    c.status(status as any);
-    return c.json(rest);
+    return c.json(rest, status);
   }
 );
 
@@ -116,10 +129,11 @@ app.get(
   describeRoute({ tags: ["Auth"], summary: "Google OAuth redirect" }),
   zValidator("query", validateGoogleSchema),
   async (c) => {
-    const query = c.req.valid("query");
-    const { status, ...rest } = await googleAuthRedirectService(query.options);
-    c.status(status as any);
-    return c.json(rest);
+    const payload = c.req.valid("query");
+    const { status, ...rest } = await googleAuthRedirectService(
+      payload.options
+    );
+    return c.json(rest, status);
   }
 );
 
@@ -129,10 +143,14 @@ app.post(
   describeRoute({ tags: ["Auth"], summary: "Signin via email" }),
   zValidator("json", validateEmailSigninSchema),
   async (c) => {
-    const body = c.req.valid("json");
-    const { status, ...rest } = await emailSigninService(body.email, {} as any);
-    c.status(status as any);
-    return c.json(rest);
+    const payload = c.req.valid("json");
+    const session = c.get("session");
+
+    const { status, ...rest } = await emailSigninService(
+      payload.email,
+      session
+    );
+    return c.json(rest, status);
   }
 );
 
@@ -141,13 +159,15 @@ app.post(
   describeRoute({ tags: ["Auth"], summary: "Signin first factor" }),
   zValidator("json", validateFactorSigninSchema),
   async (c) => {
-    const body = c.req.valid("json");
+    const payload = c.req.valid("json");
+    const session = c.get("session");
+
     const { status, ...rest } = await firstFactorSigninService(
-      body.authFactorData as any,
-      c.get("session") as any
+      payload,
+      session,
+      c
     );
-    c.status(status as any);
-    return c.json(rest);
+    return c.json(rest, status);
   }
 );
 
@@ -156,13 +176,15 @@ app.post(
   describeRoute({ tags: ["Auth"], summary: "Signin second factor" }),
   zValidator("json", validateFactorSigninSchema),
   async (c) => {
-    const body = c.req.valid("json");
+    const payload = c.req.valid("json");
+    const session = c.get("session");
+
     const { status, ...rest } = await secondFactorSigninService(
-      body.authFactorData as any,
-      c.get("session") as any
+      payload,
+      session,
+      c
     );
-    c.status(status as any);
-    return c.json(rest);
+    return c.json(rest, status);
   }
 );
 
@@ -173,13 +195,9 @@ app.post(
   authRole([-1]),
   zValidator("json", validateUpdateAuthPreferenceSchema),
   async (c) => {
-    const body = c.req.valid("json");
-    const { status, ...rest } = (await updateAuthPreferenceService(
-      body.userId,
-      body.authOrder as any
-    )) as any;
-    c.status(status as any);
-    return c.json(rest);
+    const payload = c.req.valid("json");
+    const { status, ...rest } = await updateAuthPreferenceService(payload);
+    return c.json(rest, status);
   }
 );
 
@@ -189,15 +207,15 @@ app.post(
   describeRoute({ tags: ["Auth"], summary: "Account recovery" }),
   zValidator("json", validateAccountRecoverySchema),
   async (c) => {
-    const body = c.req.valid("json");
+    const payload = c.req.valid("json");
+    const session = c.get("session");
+
     const { status, ...rest } = await accountRecoveryService(
-      body.recoveryCodes,
-      body.length,
-      c.req as any,
-      c.res as any
+      payload,
+      session,
+      c
     );
-    c.status(status as any);
-    return c.json(rest);
+    return c.json(rest, status);
   }
 );
 
@@ -206,13 +224,14 @@ app.post(
   describeRoute({ tags: ["Auth"], summary: "Get account recovery codes" }),
   zValidator("json", validateGetRecoveryCodesSchema),
   async (c) => {
-    const body = c.req.valid("json");
+    const payload = c.req.valid("json");
+    const session = c.get("session");
+
     const { status, ...rest } = await getAccountRecoveryCodesService(
-      body.length,
-      c.req as any
+      payload.length,
+      session
     );
-    c.status(status as any);
-    return c.json(rest);
+    return c.json(rest, status);
   }
 );
 
@@ -222,8 +241,13 @@ app.post(
   describeRoute({ tags: ["Auth"], summary: "Generate passkey signup options" }),
   zValidator("json", validatePasskeySignupOptionSchema),
   async (c) => {
-    const body = c.req.valid("json");
-    const { status, ...rest } = { status: 200, message: "OK" } as any;
+    const payload = c.req.valid("json");
+    const session = c.get("session");
+
+    const { status, ...rest } = await generateRegistrationOptionService(
+      payload,
+      session
+    );
     return c.json(rest, status);
   }
 );
@@ -232,7 +256,9 @@ app.get(
   "/passkey/signin-options",
   describeRoute({ tags: ["Auth"], summary: "Generate passkey signin options" }),
   async (c) => {
-    const { status, ...rest } = { status: 200, message: "OK" } as any;
+    const session = c.get("session");
+
+    const { status, ...rest } = await generateSigninOptionService(session);
     return c.json(rest, status);
   }
 );
@@ -243,13 +269,15 @@ app.post(
   describeRoute({ tags: ["Auth"], summary: "Forgot password" }),
   zValidator("json", forgotPasswordSchema),
   async (c) => {
-    const body = c.req.valid("json");
-    const { status, ...rest } = (await forgotPasswordSvc(
-      body.email,
-      c.req as any
-    )) as any;
-    c.status(status as any);
-    return c.json(rest);
+    const payload = c.req.valid("json");
+    const session = c.get("session");
+
+    const { status, ...rest } = await forgotPasswordService(
+      payload.email,
+      session,
+      c
+    );
+    return c.json(rest, status);
   }
 );
 
@@ -258,13 +286,11 @@ app.put(
   describeRoute({ tags: ["Auth"], summary: "Reset password" }),
   zValidator("json", resetPasswordSchema),
   async (c) => {
-    const body = c.req.valid("json");
-    const { status, ...rest } = (await resetPasswordSvc(
-      body.id,
-      body.newPassword
-    )) as any;
-    c.status(status as any);
-    return c.json(rest);
+    const payload = c.req.valid("json");
+    const session = c.get("session");
+
+    const { status, ...rest } = await resetPasswordService(payload, session, c);
+    return c.json(rest, status);
   }
 );
 
@@ -274,7 +300,7 @@ app.get(
   describeRoute({ tags: ["Auth"], summary: "Get TOTP status" }),
   authRole([-1]),
   async (c) => {
-    const { status, ...rest } = { status: 200, message: "OK" } as any;
+    const { status, ...rest } = await getTotpStatusService(c);
     return c.json(rest, status);
   }
 );
@@ -285,22 +311,21 @@ app.post(
   zValidator("json", disable2FASchema),
   authRole([-1]),
   async (c) => {
-    const body = c.req.valid("json");
-    const { status, ...rest } = (await disable2FAService(
-      body.id,
-      body.otp
-    )) as any;
-    c.status(status as any);
-    return c.json(rest);
+    const payload = c.req.valid("json");
+    const { status, ...rest } = await disable2FAService(payload, c);
+    return c.json(rest, status);
   }
 );
 
 app.get(
   "/totp/setup",
   describeRoute({ tags: ["Auth"], summary: "Get TOTP setup" }),
+  zValidator("json", validateGetTotpSchema),
   authRole([-1]),
   async (c) => {
-    const { status, ...rest } = { status: 200, message: "OK" } as any;
+    const payload = c.req.valid("json");
+
+    const { status, ...rest } = await getTotpService(payload, c);
     return c.json(rest, status);
   }
 );
@@ -310,8 +335,8 @@ app.post(
   describeRoute({ tags: ["Auth"], summary: "Validate TOTP" }),
   zValidator("json", validateOtpSchema),
   async (c) => {
-    const body = c.req.valid("json");
-    const { status, ...rest } = { status: 200, message: "OK" } as any;
+    const payload = c.req.valid("json");
+    const { status, ...rest } = await validateOtpService(payload, c);
     return c.json(rest, status);
   }
 );
@@ -322,8 +347,10 @@ app.post(
   zValidator("json", updateOtpSchema),
   authRole([-1]),
   async (c) => {
-    const body = c.req.valid("json");
-    const { status, ...rest } = { status: 200, message: "OK" } as any;
+    const payload = c.req.valid("json");
+    const session = c.get("session");
+
+    const { status, ...rest } = await updateOtpService(payload, session, c);
     return c.json(rest, status);
   }
 );
@@ -333,11 +360,10 @@ app.get(
   "/methods",
   describeRoute({ tags: ["Auth"], summary: "Get available auth methods" }),
   async (c) => {
-    const { status, ...rest } = await changeCurrentAuthMethodService(
-      c.req as any
-    );
-    c.status(status as any);
-    return c.json(rest);
+    const session = c.get("session");
+
+    const { status, ...rest } = await changeCurrentAuthMethodService(session);
+    return c.json(rest, status);
   }
 );
 
@@ -346,12 +372,10 @@ app.post(
   "/refresh",
   describeRoute({ tags: ["Auth"], summary: "Refresh access token" }),
   async (c) => {
-    const { status, ...rest } = await refreshAccessTokenService(
-      c.req as any,
-      c.res as any
-    );
-    c.status(status as any);
-    return c.json(rest);
+    const session = c.get("session");
+
+    const { status, ...rest } = await refreshAccessTokenService(session, c);
+    return c.json(rest, status);
   }
 );
 
@@ -360,9 +384,10 @@ app.post(
   "/logout",
   describeRoute({ tags: ["Auth"], summary: "Logout" }),
   async (c) => {
-    const { status, ...rest } = await logoutService(c.req as any, c.res as any);
-    c.status(status as any);
-    return c.json(rest);
+    const session = c.get("session");
+
+    const { status, ...rest } = await logoutService(session, c);
+    return c.json(rest, status);
   }
 );
 

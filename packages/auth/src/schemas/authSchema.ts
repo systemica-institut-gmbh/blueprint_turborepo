@@ -1,5 +1,15 @@
 import { z } from "zod";
 
+const AuthenticationExtensionsClientOutputs = z.object({
+  appid: z.boolean().optional(),
+  credProps: z
+    .object({
+      rk: z.boolean().optional(),
+    })
+    .optional(),
+  hmacCreateSecret: z.boolean().optional(),
+});
+
 const AuthenticationResponseSchema = z.object({
   id: z.string(),
   rawId: z.string(),
@@ -9,21 +19,8 @@ const AuthenticationResponseSchema = z.object({
     signature: z.string(),
     userHandle: z.string().optional(),
   }),
-  authenticatorAttachment: z
-    .enum(["ble", "cable", "hybrid", "internal", "nfc", "smart-card", "usb"])
-    .optional(),
-  clientExtensionResults: z
-    .object({
-      appid: z.boolean().optional(),
-      credProps: z
-        .object({
-          rk: z.boolean().optional(),
-          uv: z.boolean().optional(),
-        })
-        .optional(),
-      hmacCreateSecret: z.boolean().optional(),
-    })
-    .optional(),
+  authenticatorAttachment: z.enum(["cross-platform", "platform"]).optional(),
+  clientExtensionResults: AuthenticationExtensionsClientOutputs,
   type: z.enum(["public-key"]),
 });
 
@@ -45,9 +42,6 @@ const AuthenticatorAttestationResponseJSON = z.object({
 
 // AuthenticatorAttachment is a union of 'platform' or 'cross-platform'
 const AuthenticatorAttachment = z.enum(["platform", "cross-platform"]);
-
-// AuthenticationExtensionsClientOutputs is loosely typed
-const AuthenticationExtensionsClientOutputs = z.record(z.string(), z.unknown());
 
 // PublicKeyCredentialType is typically just 'public-key'
 const PublicKeyCredentialType = z.literal("public-key");
@@ -117,6 +111,10 @@ export const validateFactorSigninSchema = z.object({
     }),
 });
 
+export type ValidateFactorSigninPayload = z.infer<
+  typeof validateFactorSigninSchema
+>;
+
 export const validateLoginSchema = z.object({
   loginData: z
     .object({
@@ -135,6 +133,10 @@ export const validatePasskeySignupOptionSchema = z.object({
   lastName: z.string(),
 });
 
+export type ValidatePasskeySignupOptionPayload = z.infer<
+  typeof validatePasskeySignupOptionSchema
+>;
+
 export const validateEmailSchema = z.object({
   userId: z.string(),
   token: z.string(),
@@ -142,13 +144,21 @@ export const validateEmailSchema = z.object({
 
 export const validateUpdateAuthPreferenceSchema = z.object({
   userId: z.string(),
-  authOrder: z.array(z.enum(["password", "totp", "passkey"])).optional(),
+  authOrder: z.array(z.enum(["password", "totp", "passkey"])),
 });
+
+export type ValidateUpdateAuthPreferencePayload = z.infer<
+  typeof validateUpdateAuthPreferenceSchema
+>;
 
 export const validateAccountRecoverySchema = z.object({
   recoveryCodes: z.string(),
   length: z.number(),
 });
+
+export type ValidateAccountRecoveryPayload = z.infer<
+  typeof validateAccountRecoverySchema
+>;
 
 export const validateGetRecoveryCodesSchema = z.object({
   length: z.number(),

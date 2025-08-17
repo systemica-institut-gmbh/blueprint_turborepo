@@ -13,3 +13,5 @@ export const resetPasswordSchema = z.object({
         "Password must be at least 8 characters long and include at least one uppercase letter, one number, and one special character (@$!%*?&)",
     }),
 });
+
+export type ValidateResetPasswordPayload = z.infer<typeof resetPasswordSchema>;
