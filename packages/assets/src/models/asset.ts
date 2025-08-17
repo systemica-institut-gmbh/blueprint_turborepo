@@ -19,5 +19,7 @@ const schema = new Schema(
   { timestamps: true }
 );
 
-export type Asset = InferSchemaType<typeof schema>;
+export type Asset = InferSchemaType<typeof schema> & {
+  _id: Schema.Types.ObjectId;
+};
 export const Asset = model<Asset>("Asset", schema);
