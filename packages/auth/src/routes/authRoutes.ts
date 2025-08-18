@@ -1,6 +1,8 @@
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 
+import app from "@repo/shared/hono/app";
+
 import {
   validateUpdateAuthPreferenceSchema,
   validateSignupSchema,
@@ -59,8 +61,6 @@ import {
   updateOtpService,
   validateOtpService,
 } from "../services/totpService";
-
-import app from "@repo/shared/hono/app";
 
 /* ----------------EMAIL SIGNUP---------------- */
 app.post(
