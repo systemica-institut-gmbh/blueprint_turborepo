@@ -1,3 +1,7 @@
+import { loadConfig } from "@repo/shared/utils/env/loadConfig";
+loadConfig(__dirname); // Load backend/.env last
+loadConfig(__dirname, "../../../../packages", "shared"); // Load shared/.env second
+
 import { serve } from "@hono/node-server";
 import { cors } from "hono/cors";
 import { Hono } from "hono";
@@ -7,6 +11,7 @@ import { ZodError } from "zod";
 import { openAPISpecs } from "hono-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
 import { sessionMiddleware, CookieStore, Session } from "hono-sessions";
+import routes from "./routes";
 
 const app = new Hono();
 
@@ -58,7 +63,8 @@ app.use(
 app.get("/", (c) => {
   return c.json({ message: "Hello World" });
 });
-// app.route("/api", routes);
+
+app.route("/api", routes);
 
 app.get(
   "/openapi",

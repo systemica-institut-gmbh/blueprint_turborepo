@@ -1,5 +1,5 @@
-import IORedis, { RedisOptions } from "ioredis";
-import logger from "@blueprint/shared/utils/logging/logger";
+import IORedis, { type RedisOptions } from "ioredis";
+// import logger from "@blueprint/shared/utils/logging/logger";
 
 let redis: IORedis | undefined;
 
@@ -35,9 +35,9 @@ export const initRedisClient = (
     };
 
     redis = new IORedis(updatePort, updateHost, redisOptions);
-    logger.info(`Connected to Redis on ${updateHost}:${updatePort}`);
+    console.info(`Connected to Redis on ${updateHost}:${updatePort}`);
   } catch (error) {
-    logger.error(`Failed to connect to Redis on ${host}:${port}: ${error}`);
+    console.error(`Failed to connect to Redis on ${host}:${port}: ${error}`);
 
     process.exit(1);
   }
