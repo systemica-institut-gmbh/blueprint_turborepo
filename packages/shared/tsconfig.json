@@ -28,7 +28,8 @@
     "noPropertyAccessFromIndexSignature": false,
     "paths": {
       "@repo/auth/*": ["../auth/src/*"],
-      "@repo/users/*": ["../users/src/*"]
+      "@repo/users/*": ["../users/src/*"],
+      "@repo/cookie/*": ["../cookie/src/*"]
     }
   }
 }
