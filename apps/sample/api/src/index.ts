@@ -2,22 +2,20 @@ import { loadConfig } from "@repo/shared/utils/env/loadConfig";
 loadConfig(__dirname, ".."); // Load backend/.env last
 loadConfig(__dirname, "../../../../packages", "shared"); // Load shared/.env second
 
-import { Http2Bindings, HttpBindings, serve } from "@hono/node-server";
+import { serve } from "@hono/node-server";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { MongooseError } from "mongoose";
 import { ZodError } from "zod";
 import { openAPISpecs } from "hono-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
-import { sessionMiddleware, CookieStore } from "hono-sessions";
+import { sessionMiddleware } from "hono-sessions";
 import app from "@repo/shared/hono/app";
 // @ts-ignore
 import { RedisStoreAdapter } from "hono-sessions-redis";
 import { connectToDatabase } from "@repo/shared/db/databaseConfig";
 import { initBullMQ } from "@repo/shared/config/bullMq/bullMQConfig";
 import { initRedisClient } from "@repo/shared/config/bullMq/redisConfig";
-import { authMiddleware } from "@repo/auth/middlewares/auth";
-import { excludedRoutes } from "./routes/excludedRoutes";
 import routes from "./routes";
 
 // Initialize Redis client for sessions

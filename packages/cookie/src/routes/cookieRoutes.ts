@@ -3,7 +3,7 @@ import { describeRoute } from "hono-openapi";
 
 import app from "@repo/shared/hono/app";
 
-import { setCookieSchema, deleteCookieSchema } from "../schemas/cookieSchema";
+import { cookieSchema, cookieByNameSchema } from "../schemas/cookieSchema";
 
 import {
   deleteAllCookiesService,
@@ -34,9 +34,9 @@ app.delete(
 app.post(
   "/",
   describeRoute({ tags: ["Cookie"], summary: "Set a cookie" }),
-  zValidator("json", setCookieSchema),
+  zValidator("json", cookieSchema),
   async (c) => {
-    const payload = c.req.valid("json").input;
+    const payload = c.req.valid("json");
 
     const { status, ...rest } = await setCookieService(payload, c);
     return c.json(rest, status);
@@ -55,7 +55,7 @@ app.get(
 app.delete(
   "/",
   describeRoute({ tags: ["Cookie"], summary: "Delete a cookie" }),
-  zValidator("json", deleteCookieSchema),
+  zValidator("json", cookieByNameSchema),
   async (c) => {
     const payload = c.req.valid("json");
 

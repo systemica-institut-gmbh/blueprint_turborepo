@@ -13,8 +13,8 @@ import { getConfig } from "../configs/cookie";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import type { CookieOptions } from "hono/utils/cookie";
 import type {
-  ValidateCookieConsentInput,
-  ValidateDeleteCookieInput,
+  CookiePayload,
+  CookieByNamePayload,
 } from "../schemas/cookieSchema";
 
 const XSRF_TOKEN_MAX_AGE = 60 * 60 * 1000; // 1 hour in ms
@@ -53,7 +53,7 @@ export const getCookiePolicyService = async (): Promise<ServiceResponse> => {
  * @returns {Promise<ServiceResponse>}
  */
 export const setCookieService = async (
-  input: ValidateCookieConsentInput,
+  payload: CookiePayload,
   c: Context
 ): Promise<ServiceResponse> => {
   try {
@@ -62,10 +62,10 @@ export const setCookieService = async (
     // Cookie Consent to store in cookie (not full DB object)
     const cookieConsentPayload = {
       consent: {
-        essential: input.essential,
-        external: input.external,
+        essential: payload.essential,
+        external: payload.external,
       },
-      policyVersion: input.policyVersion,
+      policyVersion: payload.policyVersion,
       timestamp: now.toISOString(),
     };
 
@@ -83,7 +83,7 @@ export const setCookieService = async (
     );
 
     let xsrfToken: string | null = null;
-    const acceptedEssential = input.essential?.includes("xsrf-token");
+    const acceptedEssential = payload.essential?.includes("xsrf-token");
 
     if (acceptedEssential) {
       const previousToken = getCookie(c, "XSRF-TOKEN");
@@ -124,10 +124,10 @@ export const setCookieService = async (
       await CookieConsent.findOneAndUpdate(
         { _id: c.get("user")._id },
         {
-          essential: input.essential,
-          external: input.external,
-          version: input.policyVersion,
-          source: input.source || "manual",
+          essential: payload.essential,
+          external: payload.external,
+          version: payload.policyVersion,
+          source: payload.source || "manual",
           acceptedAt: now,
           updatedAt: now,
         },
@@ -182,7 +182,7 @@ export const getUserCookieConsentService = async (
  * @returns {Promise<ServiceResponse>} The result of the cookie deletion operation.
  */
 export const deleteCookieService = async (
-  cookieDetails: ValidateDeleteCookieInput,
+  cookieDetails: CookieByNamePayload,
   c: Context
 ): Promise<ServiceResponse> => {
   try {

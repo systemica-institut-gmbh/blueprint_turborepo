@@ -1,6 +1,6 @@
-import { z } from "@repo/shared/config/validation/zodConfig";
+import { z } from "zod";
 
-export const CookieConsentInputSchema = z.object({
+export const cookieSchema = z.object({
   essential: z.array(z.string()).min(2),
   external: z.object({
     accepted: z.array(z.string()).optional(),
@@ -10,16 +10,10 @@ export const CookieConsentInputSchema = z.object({
   source: z.enum(["manual", "banner", "api"]).optional(),
 });
 
-export const setCookieSchema = z.object({
-  input: CookieConsentInputSchema,
-});
+export type CookiePayload = z.infer<typeof cookieSchema>;
 
-export type ValidateCookieConsentInput = z.infer<
-  typeof CookieConsentInputSchema
->;
-
-export const deleteCookieSchema = z.object({
+export const cookieByNameSchema = z.object({
   name: z.string().min(1),
 });
 
-export type ValidateDeleteCookieInput = z.infer<typeof deleteCookieSchema>;
+export type CookieByNamePayload = z.infer<typeof cookieByNameSchema>;
