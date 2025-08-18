@@ -353,24 +353,28 @@ export const firstFactorSigninService = async (
     }
 
     const accessTokenPayload = {
-      userId: user._id,
+      userId: user._id.toString(),
       email: user.email,
-      userRole: user.role,
+      userRole: user.role.roleType,
     };
 
     const refreshTokenPayload = {
-      userId: user._id,
+      userId: user._id.toString(),
     };
 
     // Otherwise, login is successful
     const accessToken = await authConfig.createToken(
-      accessTokenPayload,
+      {
+        jwtPayload: accessTokenPayload,
+      },
       authConfig.algorithm,
       authConfig.accessTokenExpiresIn
     );
 
     const refreshToken = await authConfig.createToken(
-      refreshTokenPayload,
+      {
+        jwtPayload: refreshTokenPayload,
+      },
       authConfig.algorithm,
       authConfig.refreshTokenExpiresIn
     );
@@ -434,7 +438,9 @@ export const secondFactorSigninService = async (
       };
     }
 
-    const user = await User.findOne({ email: session.get("email") });
+    const user = await User.findOne({ email: session.get("email") }).populate<{
+      role: Role;
+    }>("role", "-__v");
     if (!user) {
       return {
         status: 400,
@@ -573,24 +579,28 @@ export const secondFactorSigninService = async (
 
     // Otherwise, login is successful
     const accessTokenPayload = {
-      userId: user._id,
+      userId: user._id.toString(),
       email: user.email,
-      userRole: user.role,
+      userRole: user.role.roleType,
     };
 
     const refreshTokenPayload = {
-      userId: user._id,
+      userId: user._id.toString(),
     };
 
     // Otherwise, login is successful
     const accessToken = await authConfig.createToken(
-      accessTokenPayload,
+      {
+        jwtPayload: accessTokenPayload,
+      },
       authConfig.algorithm,
       authConfig.accessTokenExpiresIn
     );
 
     const refreshToken = await authConfig.createToken(
-      refreshTokenPayload,
+      {
+        jwtPayload: refreshTokenPayload,
+      },
       authConfig.algorithm,
       authConfig.refreshTokenExpiresIn
     );
@@ -646,7 +656,9 @@ export const accountRecoveryService = async (
       };
     }
 
-    const user = await User.findOne({ email: session.get("email") });
+    const user = await User.findOne({ email: session.get("email") }).populate<{
+      role: Role;
+    }>("role", "-__v");
     if (!user) {
       return {
         status: 400,
@@ -697,24 +709,28 @@ export const accountRecoveryService = async (
 
     // Otherwise, login is successful
     const accessTokenPayload = {
-      userId: user._id,
+      userId: user._id.toString(),
       email: user.email,
-      userRole: user.role,
+      userRole: user.role.roleType,
     };
 
     const refreshTokenPayload = {
-      userId: user._id,
+      userId: user._id.toString(),
     };
 
     // Otherwise, login is successful
     const accessToken = await authConfig.createToken(
-      accessTokenPayload,
+      {
+        jwtPayload: accessTokenPayload,
+      },
       authConfig.algorithm,
       authConfig.accessTokenExpiresIn
     );
 
     const refreshToken = await authConfig.createToken(
-      refreshTokenPayload,
+      {
+        jwtPayload: refreshTokenPayload,
+      },
       authConfig.algorithm,
       authConfig.refreshTokenExpiresIn
     );
@@ -1081,7 +1097,9 @@ export const googleFlowService = async (
       };
     }
 
-    const user = await User.findOne({ email: email });
+    const user = await User.findOne({ email: email }).populate<{
+      role: Role;
+    }>("role", "-__v");
     if (user) {
       const userDetail = await UserDetail.findOne({
         user: user._id,
@@ -1102,24 +1120,28 @@ export const googleFlowService = async (
       if (userAuthMethods.length === 1) {
         // Otherwise, login is successful
         const accessTokenPayload = {
-          userId: user._id,
+          userId: user._id.toString(),
           email: user.email,
-          userRole: user.role,
+          userRole: user.role.roleType,
         };
 
         const refreshTokenPayload = {
-          userId: user._id,
+          userId: user._id.toString(),
         };
 
         // Otherwise, login is successful
         const accessToken = await authConfig.createToken(
-          accessTokenPayload,
+          {
+            jwtPayload: accessTokenPayload,
+          },
           authConfig.algorithm,
           authConfig.accessTokenExpiresIn
         );
 
         const refreshToken = await authConfig.createToken(
-          refreshTokenPayload,
+          {
+            jwtPayload: refreshTokenPayload,
+          },
           authConfig.algorithm,
           authConfig.refreshTokenExpiresIn
         );
@@ -1464,7 +1486,7 @@ export const disable2FAService = async (
 ): Promise<ServiceResponse> => {
   // Check if the user already exists
   const userData = await User.findOne({ _id: payload.id })
-    .populate("role", "-__v")
+    .populate<{ role: Role }>("role", "-__v")
     .select("-__v");
 
   if (!userData) {
@@ -1538,22 +1560,26 @@ export const disable2FAService = async (
 
   // Generate a JWT token
   const accessTokenPayload = {
-    userId: userData._id,
+    userId: userData._id.toString(),
     email: userData.email,
-    userRole: userData.role,
+    userRole: userData.role.roleType,
   };
   const refreshTokenPayload = {
-    userId: userData._id,
+    userId: userData._id.toString(),
   };
 
   const accessToken = await authConfig.createToken(
-    accessTokenPayload,
+    {
+      jwtPayload: accessTokenPayload,
+    },
     authConfig.algorithm,
     authConfig.accessTokenExpiresIn
   );
 
   const refreshToken = await authConfig.createToken(
-    refreshTokenPayload,
+    {
+      jwtPayload: refreshTokenPayload,
+    },
     authConfig.algorithm,
     authConfig.refreshTokenExpiresIn
   );
@@ -1643,9 +1669,11 @@ export const refreshAccessTokenService = async (
     if (shouldRefresh) {
       newRefreshToken = await authConfig.createToken(
         {
-          userId: payload.userId,
-          email: payload.email,
-          userRole: payload.userRole,
+          jwtPayload: {
+            userId: payload.userId.toString(),
+            email: payload.email,
+            userRole: payload.userRole.roleType,
+          },
         },
         authConfig.algorithm,
         authConfig?.refreshTokenExpiresIn
