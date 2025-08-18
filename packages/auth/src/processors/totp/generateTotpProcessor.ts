@@ -1,12 +1,12 @@
 import speakeasy from "speakeasy";
-import { toDataURL, QRCodeToDataURLOptions } from "qrcode";
+import { toDataURL, type QRCodeToDataURLOptions } from "qrcode";
 
 import {
-  ITotpConfig,
-  ITotpResponse,
-} from "@blueprint/shared/interfaces/auth/totpInterface";
+  type ITotpConfig,
+  type ITotpResponse,
+} from "../../interfaces/totpInterface";
 
-import { defaultTotpConfig } from "@blueprint/shared/config/totp/totpConfig";
+import { defaultTotpConfig } from "../../configs/totp/totpConfig";
 
 export const generateTotp = async (
   email: string,
