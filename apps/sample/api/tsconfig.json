@@ -18,6 +18,9 @@
       ],
       "@repo/auth/*": [
         "../../../packages/auth/src/*"
+      ],
+      "@repo/cookie/*": [
+        "../../../packages/cookie/src/*"
       ]
     }
   },

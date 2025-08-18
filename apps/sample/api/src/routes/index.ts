@@ -1,8 +1,8 @@
-import { Hono } from "hono";
-import authRoutes from "@repo/auth/routes/authRoutes.js";
+import app from "@repo/shared/hono/app";
+import authRoutes from "@repo/auth/routes/authRoutes";
+import cookieRoutes from "@repo/cookie/routes/cookieRoutes";
 
-const app = new Hono();
-
-app.use("auth", authRoutes);
+app.route("/auth", authRoutes);
+app.route("/cookie", cookieRoutes);
 
 export default app;

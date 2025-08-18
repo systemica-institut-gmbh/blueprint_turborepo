@@ -2,6 +2,7 @@ import { User } from "@repo/users/models/user";
 import { type Role } from "../../models/role";
 import { type JwtVariables, sign, verify } from "hono/jwt";
 import type { SignatureAlgorithm } from "hono/utils/jwt/jwa";
+import type { DecodedUser } from "@repo/users/interfaces/decoded";
 
 export const createToken = async (
   payload: JwtVariables,
@@ -13,7 +14,22 @@ export const createToken = async (
 
     const exp = Math.floor(currentTime / 1000) + expiresIn;
 
-    return sign({ ...payload, exp }, process.env.JWT_SECRET!, algorithm);
+    let token: string;
+    if (algorithm === "EdDSA") {
+      token = await sign(
+        { ...payload.jwtPayload, exp },
+        JSON.parse(process.env.PRIVATE_JWK!),
+        algorithm
+      );
+    } else {
+      token = await sign(
+        { ...payload.jwtPayload, exp },
+        process.env.JWT_SECRET!,
+        algorithm
+      );
+    }
+
+    return token;
   } catch (error) {
     throw error;
   }
@@ -24,9 +40,16 @@ export const verifyToken = async (
   algorithm: SignatureAlgorithm
 ): Promise<any | null> => {
   try {
-    const decoded = await verify(token, process.env.JWT_SECRET!, {
-      alg: algorithm,
-    });
+    let decoded: Partial<DecodedUser>;
+    if (algorithm === "EdDSA") {
+      decoded = (await verify(token, JSON.parse(process.env.PUBLIC_JWK!), {
+        alg: algorithm,
+      })) as Partial<DecodedUser>;
+    } else {
+      decoded = (await verify(token, process.env.JWT_SECRET!, {
+        alg: algorithm,
+      })) as Partial<DecodedUser>;
+    }
 
     const userId = decoded?.userId as string;
 

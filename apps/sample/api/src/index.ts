@@ -1,21 +1,33 @@
 import { loadConfig } from "@repo/shared/utils/env/loadConfig";
-loadConfig(__dirname); // Load backend/.env last
+loadConfig(__dirname, ".."); // Load backend/.env last
 loadConfig(__dirname, "../../../../packages", "shared"); // Load shared/.env second
 
-import { serve } from "@hono/node-server";
+import { Http2Bindings, HttpBindings, serve } from "@hono/node-server";
 import { cors } from "hono/cors";
-import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { MongooseError } from "mongoose";
 import { ZodError } from "zod";
 import { openAPISpecs } from "hono-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
-import { sessionMiddleware, CookieStore, Session } from "hono-sessions";
+import { sessionMiddleware, CookieStore } from "hono-sessions";
+import app from "@repo/shared/hono/app";
+// @ts-ignore
+import { RedisStoreAdapter } from "hono-sessions-redis";
+import { connectToDatabase } from "@repo/shared/db/databaseConfig";
+import { initBullMQ } from "@repo/shared/config/bullMq/bullMQConfig";
+import { initRedisClient } from "@repo/shared/config/bullMq/redisConfig";
+import { authMiddleware } from "@repo/auth/middlewares/auth";
+import { excludedRoutes } from "./routes/excludedRoutes";
 import routes from "./routes";
 
-const app = new Hono();
+// Initialize Redis client for sessions
+const redisClient = initRedisClient();
 
-const store = new CookieStore();
+const store = new RedisStoreAdapter({
+  prefix: "AppPrefix:",
+  ttl: 3600, // seconds
+  client: redisClient,
+});
 
 app.use(
   "*",
@@ -52,50 +64,67 @@ app.onError((error, c) => {
 
 const allowUrls = process.env.ALLOW_ORIGINS || "[]";
 const allowedOrigins: string[] = JSON.parse(allowUrls);
+
 app.use(
   "/api/*",
   cors({
     origin: allowedOrigins,
+    allowHeaders: ["Content-Type", "Authorization", "x-access-token"],
+    exposeHeaders: ["x-access-token"],
     credentials: true,
   })
 );
 
-app.get("/", (c) => {
-  return c.json({ message: "Hello World" });
-});
+const init = async () => {
+  const bull = initBullMQ();
 
-app.route("/api", routes);
+  // fetching all queues
+  await bull.fetchQueuesFromRedis();
 
-app.get(
-  "/openapi",
-  openAPISpecs(app, {
-    documentation: {
-      info: {
-        title: "Hono",
-        version: "1.0.0",
-        description: "API for the application",
-      },
-      servers: [
-        {
-          url: "http://localhost:9000",
-          description: "Local server",
+  // // Connect to the database
+  await connectToDatabase();
+
+  // app.use(authMiddleware(excludedRoutes));
+
+  app.get("/", (c) => {
+    return c.json({ message: "Hello World" });
+  });
+
+  app.route("/api", routes);
+
+  app.get(
+    "/openapi",
+    openAPISpecs(app, {
+      documentation: {
+        info: {
+          title: "Hono",
+          version: "1.0.0",
+          description: "API for the application",
         },
-      ],
-    },
-  })
-);
-app.get(
-  "/docs",
-  Scalar({
-    theme: "purple",
-    url: "/openapi",
-  })
-);
+        servers: [
+          {
+            url: "http://localhost:9000",
+            description: "Local server",
+          },
+        ],
+      },
+    })
+  );
+  app.get(
+    "/docs",
+    Scalar({
+      theme: "purple",
+      url: "/openapi",
+    })
+  );
+};
+
+init();
 
 serve(
   {
-    fetch: app.fetch,
     port: 4000,
+    fetch: app.fetch,
   },
   (info) => {
     console.log(`Server is running on http://localhost:${info.port}`);
