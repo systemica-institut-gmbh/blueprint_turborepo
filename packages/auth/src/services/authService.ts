@@ -806,7 +806,7 @@ export const signupService = async (
     }
 
     // User setup (either create new or update existing)
-    const user = new User({
+    let user = new User({
       email: payload.email,
       firstName: payload.firstName,
       lastName: payload.lastName,
@@ -814,6 +814,10 @@ export const signupService = async (
     });
 
     await user.save({ session: mongoSession });
+
+    let roleType = (
+      await user.populate<{ role: { roleType: number } }>("role", "roleType")
+    ).role?.roleType;
 
     if (!user) {
       return {
@@ -888,24 +892,24 @@ export const signupService = async (
 
     // Sends the user data and tokens to signin.
     const accessTokenPayload = {
-      userId: user._id,
+      userId: user._id?.toString(),
       email: user.email,
-      userRole: user.role,
+      userRole: roleType,
     };
 
     const refreshTokenPayload = {
-      userId: user._id,
+      userId: user._id?.toString(),
     };
 
     // Otherwise, login is successful
     const accessToken = await authConfig.createToken(
-      accessTokenPayload,
+      { jwtPayload: accessTokenPayload },
       authConfig.algorithm,
       authConfig.accessTokenExpiresIn
     );
 
     const refreshToken = await authConfig.createToken(
-      refreshTokenPayload,
+      { jwtPayload: refreshTokenPayload },
       authConfig.algorithm,
       authConfig.refreshTokenExpiresIn
     );

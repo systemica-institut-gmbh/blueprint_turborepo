@@ -1,4 +1,4 @@
-import { type AuthConfig } from "@repo/shared/interfaces/auth/authConfigInterface";
+import { type AuthConfig } from "../../interfaces/authConfig";
 import { createToken, verifyToken } from "../../utils/security/jwtUtils";
 
 export const databaseConfig: Record<string, AuthConfig> = {
