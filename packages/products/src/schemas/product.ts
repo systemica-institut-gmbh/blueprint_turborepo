@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { ProductTypeEnum, VariantTypeEnum } from "../models/product";
-import { Types } from "mongoose";
 import { discountSchema } from "./discount";
 
 const featureSchema = z.object({
@@ -116,7 +115,15 @@ export const productSchema = z
         message: "Product sub type is required.",
       })
       .optional(),
-    image: z.instanceof(File).or(z.instanceof(Blob)).optional(),
+    image: z
+      .instanceof(File)
+      .meta({ openapi: { type: "string", format: "binary" } })
+      .or(
+        z
+          .instanceof(Blob)
+          .meta({ openapi: { type: "string", format: "binary" } })
+      )
+      .optional(),
     withdrawalPeriod: z.coerce
       .number()
       .min(-1, { message: "Must be greater than -1" })
@@ -144,10 +151,12 @@ export const productSchema = z
     isShippable: z
       .string()
       .transform((v) => v === "true")
+      .pipe(z.boolean())
       .optional(),
     status: z
       .string()
       .transform((v) => v === "true")
+      .pipe(z.boolean())
       .optional(),
     tiers: z
       .string()
@@ -162,30 +171,7 @@ export const productSchema = z
     prices: z
       .string()
       .transform((v) => JSON.parse(v))
-      .pipe(
-        z.array(
-          priceSchema
-            .omit({ extendedPrice: true, cycles: true })
-            .superRefine((data, ctx) => {
-              if (!data.startDate) {
-                ctx.addIssue({
-                  code: "custom",
-                  path: ["startDate"],
-                  message: "Start date is required.",
-                });
-              }
-              if (data.startDate && data.endDate) {
-                if (data.startDate > data.endDate) {
-                  ctx.addIssue({
-                    code: "custom",
-                    path: ["endDate"],
-                    message: "End date must be after start date.",
-                  });
-                }
-              }
-            })
-        )
-      )
+      .pipe(z.array(priceSchema))
       .optional(),
   })
   .superRefine((data, ctx) => {
@@ -226,7 +212,7 @@ export const productSchema = z
       if (!prices || prices.length < 2) return;
 
       const dateRanges = prices
-        .map((price, index) => {
+        .map((price: any, index: any) => {
           if (!price.startDate) return null;
           const start = new Date(price.startDate);
           const end = price.endDate
@@ -296,7 +282,11 @@ export const updateProductSchema = z
     description: z.string().nonempty({
       message: "Product description is required.",
     }),
-    image: z.instanceof(File).or(z.instanceof(Blob)).optional(),
+    image: z
+      .instanceof(File)
+      .or(z.instanceof(Blob))
+      .meta({ openapi: { type: "string", format: "binary" } })
+      .optional(),
     withdrawalPeriod: z.coerce
       .number()
       .min(-1, { message: "Must be greater than -1" })
@@ -324,10 +314,12 @@ export const updateProductSchema = z
     isShippable: z
       .string()
       .transform((v) => v === "true")
+      .pipe(z.boolean())
       .optional(),
     status: z
       .string()
       .transform((v) => v === "true")
+      .pipe(z.boolean())
       .optional(),
     tiers: z
       .string()
@@ -398,5 +390,6 @@ export const getProductByMaskSchema = z.object({
   mask: z
     .string()
     .transform((v) => v === "true")
+    .pipe(z.boolean())
     .optional(),
 });

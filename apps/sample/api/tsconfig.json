@@ -21,6 +21,12 @@
       ],
       "@repo/cookie/*": [
         "../../../packages/cookie/src/*"
+      ],
+      "@repo/billings/*": [
+        "../../../packages/billings/src/*"
+      ],
+      "@repo/products/*": [
+        "../../../packages/products/src/*"
       ]
     }
   },

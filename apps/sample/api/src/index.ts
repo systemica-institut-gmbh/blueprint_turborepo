@@ -10,7 +10,8 @@ import { ZodError } from "zod";
 import { openAPISpecs } from "hono-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
 import { sessionMiddleware } from "hono-sessions";
-import app from "@repo/shared/hono/app";
+import { Hono } from "hono";
+const app = new Hono();
 // @ts-ignore
 import { RedisStoreAdapter } from "hono-sessions-redis";
 import { connectToDatabase } from "@repo/shared/db/databaseConfig";
