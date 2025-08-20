@@ -1,4 +1,4 @@
-import { getConfig } from "../../config/email";
+import { getConfig } from "../../configs/email";
 import nodemailer from "nodemailer";
 
 let transporter: nodemailer.Transporter | null = null;
@@ -11,8 +11,6 @@ let transporter: nodemailer.Transporter | null = null;
 export const createTransporter = (): nodemailer.Transporter => {
   if (!transporter) {
     const emailConfig = getConfig();
-
-    console.log(emailConfig);
 
     const host = emailConfig.emailHost;
     const port = emailConfig.emailPort;

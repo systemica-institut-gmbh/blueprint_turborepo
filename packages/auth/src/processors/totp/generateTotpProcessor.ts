@@ -23,11 +23,6 @@ export const generateTotp = async (
     ...config,
     name: email,
   };
-  console.log({
-    length: mergedConfig.length,
-    name: mergedConfig.name,
-    issuer: mergedConfig.issuer,
-  });
 
   const secret = speakeasy.generateSecret({
     length: mergedConfig.length,

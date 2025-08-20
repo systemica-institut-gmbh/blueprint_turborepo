@@ -18,9 +18,9 @@ import "./configs/email";
 
 // @ts-ignore
 import { RedisStoreAdapter } from "hono-sessions-redis";
-import { connectToMongoDB } from "@repo/shared/config/mongodb";
-import { initBullMQ } from "@repo/shared/config/bullMq/bullMQ";
-import { initRedisClient } from "@repo/shared/config/redis";
+import { connectToMongoDB } from "@repo/shared/configs/mongodb";
+import { initBullMQ } from "@repo/shared/configs/bullMq/bullMQ";
+import { initRedisClient } from "@repo/shared/configs/redis";
 import routes from "./routes";
 
 const app = new Hono();

@@ -28,7 +28,7 @@ import { createTransporter } from "@repo/shared/processors/email/createTransport
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import { Totp } from "../models/totp";
 import { baseRoleTypes } from "@repo/shared/constants/roles";
-import { bullMQ } from "@repo/shared/config/bullMq/bullMQ";
+import { bullMQ } from "@repo/shared/configs/bullMq/bullMQ";
 
 import { getConfig } from "../configs/auth/authConfig";
 import { File } from "@repo/files/models/file";
