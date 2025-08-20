@@ -1,0 +1,15 @@
+{
+  "name": "1p",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@1password/connect": "^1.4.2"
+  }
+}
