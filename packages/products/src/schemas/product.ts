@@ -284,8 +284,12 @@ export const updateProductSchema = z
     }),
     image: z
       .instanceof(File)
-      .or(z.instanceof(Blob))
       .meta({ openapi: { type: "string", format: "binary" } })
+      .or(
+        z
+          .instanceof(Blob)
+          .meta({ openapi: { type: "string", format: "binary" } })
+      )
       .optional(),
     withdrawalPeriod: z.coerce
       .number()

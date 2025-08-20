@@ -12,4 +12,4 @@ const app = new Hono<{
   };
 }>();
 
-export default app;
+export type App = typeof app;
