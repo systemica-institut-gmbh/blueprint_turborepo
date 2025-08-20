@@ -1,5 +1,5 @@
 {
-  "name": "email",
+  "name": "qrcode",
   "module": "index.ts",
   "type": "module",
   "private": true,
@@ -8,5 +8,8 @@
   },
   "peerDependencies": {
     "typescript": "^5"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
   }
 }

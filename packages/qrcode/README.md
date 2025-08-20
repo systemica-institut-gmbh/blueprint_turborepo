@@ -1,4 +1,4 @@
-# email
+# qrcode
 
 To install dependencies:
 
