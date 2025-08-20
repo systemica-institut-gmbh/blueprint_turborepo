@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 18px;
+      color: var(--heading-color) !important;
+      line-height: 26px;
+    }
+
+    .content {
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-spacing: 0;
+    }
+
+    td {
+      padding-top: 8px;
+      padding-bottom: 8px;
+      font-weight: 400;
+    }
+
+    td.first-column {
+      width: 30%;
+      vertical-align: top;
+    }
+
+    td.second-column {
+      width: 70%;
+      vertical-align: top;
+    }
+
+    .whitespace-pre-wrap {
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+
+<body>
+  <div>
+    <p class="content">Terminstornierung</p>
+
+    <p>
+      Der Termin am {{serviceDate}} {{serviceStartTime}}, {{serviceDuration}}
+      wurde storniert. Bitte beachten Sie, dass abhängig vom
+      Stornierungszeitpunkt ein Ausfallhonorar erhoben werden kann.
+    </p>
+    <table class="mb-6">
+      <tr>
+        <td class="first-column">Kontaktdaten</td>
+        <td class="second-column whitespace-pre-wrap">{{contactDetails}}</td>
+      </tr>
+      <tr>
+        <td class="first-column align-top">
+          Stornierung und Terminänderungen
+        </td>
+        <td class="second-column whitespace-pre-wrap">{{dataProtection}}</td>
+      </tr>
+    </table>
+  </div>
+</body>
+
+</html>

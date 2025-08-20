@@ -1,0 +1,73 @@
+<script>
+  export let formData;
+</script>
+
+<html lang="en">
+  <head>
+    <style>
+      header {
+        margin-bottom: 4rem;
+        .information {
+          display: flex;
+          justify-content: space-between;
+        }
+        .left,
+        .right {
+          flex: 1;
+          h6 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #0e0e0e;
+          }
+          p {
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+            &:last-child {
+              margin-bottom: 0;
+            }
+          }
+        }
+        .right {
+          p {
+            display: flex;
+            margin-bottom: 0.25rem;
+            &:last-child {
+              margin-bottom: 0;
+            }
+            span {
+              max-width: 8rem;
+              width: 100%;
+            }
+          }
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="information">
+        <div class="left">
+          {#if formData.invoiceAddress.companyName}
+          <h6>{formData.invoiceAddress.companyName}</h6>
+          {/if} {#if formData.invoiceAddress}
+          <p>{formData.invoiceAddress.name}</p>
+          <p>{formData.invoiceAddress.streetAddress}</p>
+          <p>
+            {formData.invoiceAddress.postalCode}
+            {formData.invoiceAddress.location}
+          </p>
+          <p>{formData.invoiceAddress.country}</p>
+          {/if}
+        </div>
+        <div class="right">
+          {#if formData.documentType}
+          <h6>{formData.documentType}</h6>
+          {/if} {#if formData.headerDetails}{#each formData.headerDetails as
+          item}
+          <p><span>{item.headerVariable}</span> {item.headerValue}</p>
+          {/each} {/if}
+        </div>
+      </div>
+    </header>
+  </body>
+</html>

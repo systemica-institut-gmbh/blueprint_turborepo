@@ -1,0 +1,49 @@
+<div
+  style="
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    color: var(--text-color);
+    line-height: 26px;
+  "
+>
+  <div style="margin: 10px 0">
+    <p>Hello {{recipientGreetingName}},</p>
+
+    <p>
+      This is a reminder that your invoice <strong>{{invoiceId}}</strong> is now
+      <strong>due</strong>.
+    </p>
+
+    <div
+      style="
+        background-color: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 15px;
+        margin: 20px 0;
+        border-radius: 4px;
+      "
+    >
+      <p style="margin: 5px 0">
+        <strong>Invoice Number:</strong> {{invoiceId}}
+      </p>
+      <p style="margin: 5px 0"><strong>Amount Due:</strong> {{amount}}</p>
+      <p style="margin: 5px 0"><strong>Due Date:</strong> {{dueDate}}</p>
+    </div>
+
+    <p>
+      Please arrange payment as soon as possible to avoid any late fees or
+      service interruptions. If you have already made the payment, please
+      disregard this notice.
+    </p>
+
+    <p>
+      If you have any questions or need assistance, please contact our support
+      team.
+    </p>
+
+    <p>Thank you for your prompt attention to this matter.</p>
+
+    <p>Best regards,</p>
+    <p><strong>{{company}}</strong></p>
+  </div>
+</div>
