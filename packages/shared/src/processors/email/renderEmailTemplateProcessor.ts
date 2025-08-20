@@ -1,6 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
-import { getConfig } from "../../config/email/emailConfig";
+import { getConfig } from "../../config/email";
 import { type SmtpTemplate } from "../../interfaces/email/smtpInterface";
 
 // Module‑level cache for static email template files

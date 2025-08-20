@@ -65,7 +65,14 @@ export function setConfig(configKey: keyof typeof configs): void {
 }
 
 export function getConfig() {
-  return currentConfig;
+  return {
+    ...currentConfig,
+    emailFrom: `Blueprint Support Desk <${process.env.SMTP_USER}>`,
+    emailHost: process.env.SMTP_HOST,
+    emailPort: process.env.SMTP_PORT,
+    emailUser: process.env.SMTP_USER,
+    emailPassword: process.env.SMTP_PASSWORD,
+  };
 }
 
 export function addConfig(configKey: string): void {

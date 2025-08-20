@@ -1,5 +1,5 @@
 import type { SendMailOptions, Transporter } from "nodemailer";
-import { getConfig } from "../../config/email/emailConfig";
+import { getConfig } from "../../config/email";
 
 /**
  * Converts HTML content to plain text.

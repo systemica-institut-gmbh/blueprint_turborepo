@@ -1,4 +1,4 @@
-import { getConfig } from "../../config/email/emailConfig";
+import { getConfig } from "../../config/email";
 import nodemailer from "nodemailer";
 
 let transporter: nodemailer.Transporter | null = null;

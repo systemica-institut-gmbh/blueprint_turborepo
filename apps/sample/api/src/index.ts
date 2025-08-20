@@ -14,10 +14,7 @@ import { sessionMiddleware } from "hono-sessions";
 import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
-
-(async () => {
-  await import("./configs/email.js");
-})();
+import "./configs/email";
 
 // @ts-ignore
 import { RedisStoreAdapter } from "hono-sessions-redis";
