@@ -1,6 +1,7 @@
 import { loadConfig } from "@repo/shared/utils/env/loadConfig";
-loadConfig(__dirname, ".."); // Load api/.env last
+
 loadConfig(__dirname, "../../../../packages", "shared"); // Load shared/.env second
+loadConfig(__dirname, ".."); // Load api/.env last
 
 import { serve } from "@hono/node-server";
 import { cors } from "hono/cors";
@@ -13,6 +14,10 @@ import { sessionMiddleware } from "hono-sessions";
 import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
+
+(async () => {
+  await import("./configs/email.js");
+})();
 
 // @ts-ignore
 import { RedisStoreAdapter } from "hono-sessions-redis";

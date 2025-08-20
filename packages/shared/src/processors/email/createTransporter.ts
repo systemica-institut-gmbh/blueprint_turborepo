@@ -12,6 +12,8 @@ export const createTransporter = (): nodemailer.Transporter => {
   if (!transporter) {
     const emailConfig = getConfig();
 
+    console.log(emailConfig);
+
     const host = emailConfig.emailHost;
     const port = emailConfig.emailPort;
     const user = emailConfig.emailUser;
