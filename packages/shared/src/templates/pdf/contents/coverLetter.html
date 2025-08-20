@@ -1,0 +1,61 @@
+<script>
+  export let formData;
+
+  const total = formData?.data.reduce(
+    (sum, person) => sum + parseFloat(person.amount),
+    0
+  );
+</script>
+
+<main>
+  <div class="heading grey-bar">
+    <h6>Hausgeldabrechnung {formData.year}</h6>
+  </div>
+  <article class="article">
+    <div class="article-header">
+      <p>
+        <span>Eigentümergemeinschaft</span> {formData.streetAddress},
+        {formData.postcode}, {formData.place}, {formData.country}
+      </p>
+      <p><span>Verwaltungseinheit</span> {formData.objectId}</p>
+      <p><span>Zeitraum</span> {formData.startDate} - {formData.endDate}</p>
+    </div>
+    <p>Hallo {formData.title} {formData.firstName} {formData.lastName},</p>
+    <p>
+      nachstehend möchten wir Ihnen den neuen Einzelwirtschaftsplan bekannt
+      geben. Für Ihr Sondereigentum ergeben sich die folgenden Beträge:
+    </p>
+    <h6>Zusammengefasster anteiliger Wirtschaftsplan für Ihr Sondereigentum</h6>
+    <ul>
+      <li style="display: flex; justify-content: space-between">
+        <span style="width: auto"
+          >Ihr Anteil an den geplanten Gemeinschaftskosten</span
+        >
+      </li>
+      <li style="display: flex; justify-content: space-between">
+        <span>Ihr Anteil an den geplanten Gemeinschaftserträgen</span>{10}
+      </li>
+      <li style="display: flex; justify-content: space-between">
+        <span style="width: auto">Ihr Anteil an den geplanten Rücklagen</span
+        >{10}
+      </li>
+      <hr />
+      <li style="display: flex; justify-content: space-between">
+        <span style="width: auto">Summe der Anteile (brutto)</span>{10}
+      </li>
+      <li>
+        <h6 style="display: flex; justify-content: space-between">
+          <span style="width: auto">Monatliches Hausgeld</span>{10}
+        </h6>
+      </li>
+    </ul>
+    <p>
+      Gegenüber dem bisherigen Hausgeld von monatlich {10} ergibt sich eine
+      Veränderung um {10}.
+    </p>
+    <p>Für Rückfragen stehen wir gerne zur Verfügung.</p>
+
+    <p>Freundliche Grüße</p>
+    <p>Ihre VWED Hausverwaltungsgesellschaft mbH</p>
+  </article>
+</main>

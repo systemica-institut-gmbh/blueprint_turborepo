@@ -1,11 +1,6 @@
-import { Types } from "mongoose";
-import { mongoose } from "@repo/shared/db/databaseConfig";
+import mongoose, { Types } from "mongoose";
 import { workerNames } from "@repo/shared/constants/workerNames";
-import {
-  type AuthenticationResponseJSON,
-  type RegistrationResponseJSON,
-  verifyRegistrationResponse,
-} from "@simplewebauthn/server";
+import { verifyRegistrationResponse } from "@simplewebauthn/server";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import speakeasy from "speakeasy";
@@ -33,7 +28,7 @@ import { createTransporter } from "@repo/shared/processors/email/createTransport
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import { Totp } from "../models/totp";
 import { baseRoleTypes } from "@repo/shared/constants/roles";
-import { bullMQ } from "@repo/shared/config/bullMq/bullMQConfig";
+import { bullMQ } from "@repo/shared/config/bullMq/bullMQ";
 
 import { getConfig } from "../configs/auth/authConfig";
 import { File } from "@repo/files/models/file";
