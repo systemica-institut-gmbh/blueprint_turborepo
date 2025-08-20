@@ -16,9 +16,9 @@ import { secureHeaders } from "hono/secure-headers";
 
 // @ts-ignore
 import { RedisStoreAdapter } from "hono-sessions-redis";
-import { connectToDatabase } from "@repo/shared/db/databaseConfig";
-import { initBullMQ } from "@repo/shared/config/bullMq/bullMQConfig";
-import { initRedisClient } from "@repo/shared/config/bullMq/redisConfig";
+import { connectToMongoDB } from "@repo/shared/config/mongodb";
+import { initBullMQ } from "@repo/shared/config/bullMq/bullMQ";
+import { initRedisClient } from "@repo/shared/config/redis";
 import routes from "./routes";
 
 const app = new Hono();
@@ -89,7 +89,7 @@ const init = async () => {
   await bull.fetchQueuesFromRedis();
 
   // Connect to the database
-  await connectToDatabase();
+  await connectToMongoDB();
 
   app.get("/", (c) => {
     return c.json({ message: "Hello World" });

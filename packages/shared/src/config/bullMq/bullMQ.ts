@@ -1,7 +1,7 @@
 import { type ConnectionOptions, Job, Queue, Worker } from "bullmq";
-import { initRedisClient } from "../../db/redisConfig";
+import { initRedisClient } from "../redis";
 import { BullMQAdapter } from "@bull-board/api/bullMQAdapter";
-import { addQueue } from "./bullBoardConfig";
+import { addQueue } from "./bullBoard";
 
 const redis = initRedisClient();
 export let bullMQ: BullMQ;

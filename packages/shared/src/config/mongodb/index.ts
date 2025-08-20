@@ -11,7 +11,7 @@ import mongoose, { type ConnectOptions } from "mongoose";
  * @param {Function} [afterConnectCallback] - Optional callback to execute after the database connection is established.
  * @returns {Promise<void>} A promise that resolves when the connection is established.
  */
-export async function connectToDatabase(
+export async function connectToMongoDB(
   afterConnectCallback?: () => void
 ): Promise<void> {
   try {
