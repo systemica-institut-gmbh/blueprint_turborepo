@@ -61,7 +61,7 @@ export const mergePdfProcessor = async ({
       // Use provided font path or default to blueprint shared font location
       const fontPath =
         annotationStyle?.fontPath ||
-        path.join(__dirname, "..", "..", "font", "Inter-Medium.ttf");
+        path.join(__dirname, "..", "..", "fonts", "Inter-Medium.ttf");
 
       const fontBytes = await fs.readFile(fontPath);
       customFont = await mergedPdf.embedFont(fontBytes);
