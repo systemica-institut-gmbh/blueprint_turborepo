@@ -1,8 +1,5 @@
 // 1Password Connect Configuration
-export {
-  initOnePasswordClient,
-  getOnePasswordClient,
-} from "../../config/1p/1pConfig";
+export { initOnePasswordClient, getOnePasswordClient } from "../configs/1p";
 
 // Vault operations
 export { getVault } from "./getVault";
