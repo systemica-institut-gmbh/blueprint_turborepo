@@ -1,6 +1,5 @@
-import fs from "fs/promises";
-
 import mongoose from "mongoose";
+import { v4 as uuidv4 } from "uuid";
 
 import { Product, ProductTypeEnum } from "../models/product";
 import { Price } from "../models/price";
@@ -14,8 +13,10 @@ import { getPrice } from "../utils/getPrice";
 import { upsertPrice } from "../utils/upsertPrice";
 import { type FilterQuery, Types } from "mongoose";
 import { CycleStatusEnum } from "@repo/billings/models/cycle";
-import { Asset, AssetProvider } from "@repo/assets/models/asset";
-import { uploadFileProcessor } from "@repo/assets/processors/uploadFileProcessor";
+
+import { File as FileModel, FileProvider } from "@repo/files/models/file";
+import { deleteFileProcessor } from "@repo/files/processors/deleteFileProcessor";
+import { uploadFileBufferProcessor } from "@repo/files/processors/uploadFileProcessor";
 
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import type { ProductPayload, UpdateProductPayload } from "../schemas/product";
@@ -42,39 +43,37 @@ type TiersAndPricesType = {
  */
 export const createProductService = async (
   body: ProductPayload,
-  image?: File | Blob,
+  image?: File,
   user?: DecodedUser
 ): Promise<ServiceResponse> => {
   const session = await mongoose.startSession();
   session.startTransaction();
   try {
-    let asset: Asset | undefined;
+    let file;
+    if (image) {
+      const arrayBuffer = await image.arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+      const pathname = `products/images/${uuidv4()}-${image.name}`;
 
-    // if (image) {
-    //   const { path: localFilePath, filename } = image;
-    //   const bunnyFilename = "products/images/" + filename;
+      const path = await uploadFileBufferProcessor(buffer, pathname);
 
-    //   const path = await uploadFileProcessor(localFilePath, bunnyFilename);
-
-    //   await fs.stat(localFilePath);
-
-    //   asset = (
-    //     await Asset.create(
-    //       [
-    //         {
-    //           uploader: user?.userId,
-    //           provider: AssetProvider.BUNNY,
-    //           type: "product",
-    //           mimetype: image.mimetype,
-    //           size: image.size,
-    //           path,
-    //           filename: filename.replace(/.\w+$/gi, ""), // remove the extension from the filename
-    //         },
-    //       ],
-    //       { session }
-    //     )
-    //   )[0];
-    // }
+      file = (
+        await FileModel.create(
+          [
+            {
+              uploader: user?.userId,
+              provider: FileProvider.BUNNY,
+              type: "product",
+              mimetype: image.type,
+              size: image.size,
+              path,
+              filename: image.name.replace(/.\w+$/gi, ""), // remove the extension from the filename
+            },
+          ],
+          { session }
+        )
+      )[0];
+    }
 
     if (body.type !== ProductTypeEnum.ADHOC) {
       delete body?.prices;
@@ -88,7 +87,7 @@ export const createProductService = async (
         [
           {
             ...productPayload,
-            ...(asset?._id ? { image: asset?._id } : {}),
+            ...(file?._id ? { image: file?._id } : {}),
           },
         ],
         { session }
@@ -124,7 +123,7 @@ export const createProductService = async (
       const { prices, ...productPayload } = body;
 
       const product = await Product.create(
-        [{ ...productPayload, ...(asset?._id ? { image: asset?._id } : {}) }],
+        [{ ...productPayload, ...(file?._id ? { image: file?._id } : {}) }],
         { session }
       );
 
@@ -150,8 +149,6 @@ export const createProductService = async (
     await session.abortTransaction();
     throw error;
   } finally {
-    // TODO: Update when file upload is implemented
-    // if (image) await fs.unlink(image.path);
     await session.endSession();
   }
 };
@@ -554,33 +551,38 @@ export const getTierByIdService = async (
 export const updateProductService = async (
   id: string,
   payload: UpdateProductPayload,
-  image?: File | Blob,
+  image?: File,
   user?: DecodedUser
 ): Promise<ServiceResponse> => {
   const session = await mongoose.startSession();
   session.startTransaction();
   try {
-    let asset: Asset | undefined;
+    let file;
 
-    // TODO: Update when file upload is implemented
-    // if (image) {
-    //   const { path: localFilePath, filename } = image;
-    //   const bunnyFilename = "products/productImage/" + filename;
+    if (image) {
+      const arrayBuffer = await image.arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+      const pathname = `products/images/${uuidv4()}-${image.name}`;
 
-    //   const path = await uploadFileProcessor(localFilePath, bunnyFilename);
+      const path = await uploadFileBufferProcessor(buffer, pathname);
 
-    //   await fs.stat(localFilePath);
-
-    //   asset = await Asset.create({
-    //     uploader: user?.userId,
-    //     provider: AssetProvider.BUNNY,
-    //     type: "productImage",
-    //     mimetype: productImage.mimetype,
-    //     size: productImage.size,
-    //     path,
-    //     filename: filename.replace(/.\w+$/gi, ""),
-    //   });
-    // }
+      file = (
+        await FileModel.create(
+          [
+            {
+              uploader: user?.userId,
+              provider: FileProvider.BUNNY,
+              type: "product",
+              mimetype: image.type,
+              size: image.size,
+              path,
+              filename: image.name.replace(/.\w+$/gi, ""),
+            },
+          ],
+          { session }
+        )
+      )[0];
+    }
 
     const existingProduct = await Product.findById(id);
     if (!existingProduct) {
@@ -609,7 +611,7 @@ export const updateProductService = async (
 
       const updatedProduct = await Product.findByIdAndUpdate(
         id,
-        { ...productPayload, ...(asset && { image: asset?._id }) },
+        { ...productPayload, ...(file && { image: file?._id }) },
         { session, new: true }
       ).populate<{ prices: Price[] }>([{ path: "prices" }]);
 
@@ -641,7 +643,7 @@ export const updateProductService = async (
 
       const updatedProduct = await Product.findByIdAndUpdate(
         id,
-        { ...productPayload, ...(asset && { image: asset?._id }) },
+        { ...productPayload, ...(file && { image: file?._id }) },
         { session, new: true }
       ).populate<{ tiers: Tier[] }>([
         { path: "tiers", populate: { path: "prices" } },
@@ -665,8 +667,6 @@ export const updateProductService = async (
             await Tier.findOneAndUpdate({ _id: tier._id }, tierPayload, {
               session,
             });
-
-            console.log({ tier, prices });
 
             if (prices?.length) {
               await upsertPrice({
@@ -726,6 +726,16 @@ export const updateProductService = async (
             i++;
           }
         }
+      }
+    }
+
+    if (file && existingProduct?.image) {
+      const existingFile = await FileModel.findByIdAndDelete(
+        existingProduct?.image,
+        { session }
+      );
+      if (existingFile) {
+        await deleteFileProcessor(existingFile?.path);
       }
     }
 

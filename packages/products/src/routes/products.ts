@@ -2,7 +2,7 @@ import { type App } from "@repo/shared/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 
-import { authRole } from "@repo/auth/middlewares/auth";
+import { requireRole } from "@repo/auth/middlewares/auth";
 
 import {
   getAllProductsSchema,
@@ -31,9 +31,10 @@ export const registerProductsRoutes = (app: App) => {
     "/",
     describeRoute({ summary: "Create a product" }),
     zValidator("form", productSchema),
-    authRole([1, 2]),
+    requireRole([1, 2]),
     async (c) => {
       const { image, ...body } = c.req.valid("form");
+
       const user = c.get("user");
 
       const { status, ...rest } = await createProductService(body, image, user);
@@ -46,7 +47,7 @@ export const registerProductsRoutes = (app: App) => {
     "/",
     describeRoute({ summary: "Get all products" }),
     zValidator("query", getAllProductsSchema),
-    authRole([-1]),
+    requireRole([-1]),
     async (c) => {
       const { page, limit, filter } = c.req.valid("query");
       const user = c.get("user");
@@ -67,7 +68,7 @@ export const registerProductsRoutes = (app: App) => {
     describeRoute({ summary: "Get a product by id" }),
     zValidator("param", productIdSchema),
     zValidator("query", getProductByMaskSchema),
-    authRole([-1]),
+    requireRole([-1]),
     async (c) => {
       const { id } = c.req.valid("param");
       const { mask } = c.req.valid("query");
@@ -84,7 +85,7 @@ export const registerProductsRoutes = (app: App) => {
     describeRoute({ summary: "Get a tier by id" }),
     zValidator("param", productIdSchema),
     zValidator("query", getProductByMaskSchema),
-    authRole([-1]),
+    requireRole([-1]),
     async (c) => {
       const { id } = c.req.valid("param");
       const { mask } = c.req.valid("query");
@@ -101,7 +102,7 @@ export const registerProductsRoutes = (app: App) => {
     describeRoute({ summary: "Update a product" }),
     zValidator("param", productIdSchema),
     zValidator("form", updateProductSchema),
-    authRole([1, 2]),
+    requireRole([1, 2]),
     async (c) => {
       const { id } = c.req.valid("param");
       const { image, ...body } = c.req.valid("form");

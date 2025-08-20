@@ -24,7 +24,7 @@ const schema = new Schema(
     },
     avatar: {
       type: Schema.Types.ObjectId,
-      ref: "Asset",
+      ref: "File",
     },
     address: {
       streetAndHouseNumber: {
