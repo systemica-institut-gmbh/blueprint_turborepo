@@ -1,11 +1,13 @@
-import { registerAuthRoutes } from "@repo/auth/routes/auth";
-import { registerCookieRoutes } from "@repo/cookie/routes/cookie";
-import { registerProductsRoutes } from "@repo/products/routes/products";
 import { Hono } from "hono";
 import type { JwtVariables } from "hono/jwt";
 import type { Session } from "hono-sessions";
 import type { DecodedUser } from "@repo/users/interfaces/decoded";
 import type { ExtendedSession } from "@repo/shared/interfaces/http/session";
+
+import { registerAuthRoutes } from "@repo/auth/routes/auth";
+import { registerCookieRoutes } from "@repo/cookie/routes/cookie";
+import { registerProductsRoutes } from "@repo/products/routes/products";
+import { registerContactRoutes } from "@repo/contacts/routes/contact";
 
 const app = new Hono<{
   Variables: JwtVariables & {
@@ -17,5 +19,6 @@ const app = new Hono<{
 registerAuthRoutes(app.basePath("/auth"));
 registerCookieRoutes(app.basePath("/cookie"));
 registerProductsRoutes(app.basePath("/products"));
+registerContactRoutes(app.basePath("/contacts"));
 
 export default app;
