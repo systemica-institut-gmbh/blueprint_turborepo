@@ -27,7 +27,7 @@ import {
   validateOtpSchema,
 } from "../schemas/totpSchema";
 
-import { authRole } from "../middlewares/auth";
+import { requireRole } from "../middlewares/auth";
 
 import {
   emailSigninService,
@@ -62,11 +62,7 @@ import {
 } from "../services/totpService";
 
 export const registerAuthRoutes = (app: App) => {
-  app.use(
-    describeRoute({
-      tags: ["Auth"],
-    })
-  );
+  app.use(describeRoute({ tags: ["Auth"] }));
 
   app.post(
     "/signup",
@@ -197,7 +193,7 @@ export const registerAuthRoutes = (app: App) => {
   app.post(
     "/preference",
     describeRoute({ summary: "Update auth preference" }),
-    authRole([-1]),
+    requireRole([-1]),
     zValidator("json", validateUpdateAuthPreferenceSchema),
     async (c) => {
       const payload = c.req.valid("json");
@@ -313,7 +309,7 @@ export const registerAuthRoutes = (app: App) => {
   app.get(
     "/totp/status",
     describeRoute({ summary: "Get TOTP status" }),
-    authRole([-1]),
+    requireRole([-1]),
     async (c) => {
       const { status, ...rest } = await getTotpStatusService(c);
       return c.json(rest, status);
@@ -324,7 +320,7 @@ export const registerAuthRoutes = (app: App) => {
     "/disable-2fa",
     describeRoute({ summary: "Disable 2FA" }),
     zValidator("json", disable2FASchema),
-    authRole([-1]),
+    requireRole([-1]),
     async (c) => {
       const payload = c.req.valid("json");
       const { status, ...rest } = await disable2FAService(payload, c);
@@ -336,7 +332,7 @@ export const registerAuthRoutes = (app: App) => {
     "/totp/setup",
     describeRoute({ summary: "Get TOTP setup" }),
     zValidator("json", validateGetTotpSchema),
-    authRole([-1]),
+    requireRole([-1]),
     async (c) => {
       const payload = c.req.valid("json");
 
@@ -360,7 +356,7 @@ export const registerAuthRoutes = (app: App) => {
     "/update-otp",
     describeRoute({ summary: "Update TOTP" }),
     zValidator("json", updateOtpSchema),
-    authRole([-1]),
+    requireRole([-1]),
     async (c) => {
       const payload = c.req.valid("json");
       const session = c.get("session");

@@ -118,11 +118,6 @@ export const productSchema = z
     image: z
       .instanceof(File)
       .meta({ openapi: { type: "string", format: "binary" } })
-      .or(
-        z
-          .instanceof(Blob)
-          .meta({ openapi: { type: "string", format: "binary" } })
-      )
       .optional(),
     withdrawalPeriod: z.coerce
       .number()
@@ -285,11 +280,6 @@ export const updateProductSchema = z
     image: z
       .instanceof(File)
       .meta({ openapi: { type: "string", format: "binary" } })
-      .or(
-        z
-          .instanceof(Blob)
-          .meta({ openapi: { type: "string", format: "binary" } })
-      )
       .optional(),
     withdrawalPeriod: z.coerce
       .number()

@@ -27,7 +27,7 @@ const schema = new Schema(
     },
     image: {
       type: Schema.Types.ObjectId,
-      ref: "Asset",
+      ref: "File",
     },
     variant: {
       type: String,

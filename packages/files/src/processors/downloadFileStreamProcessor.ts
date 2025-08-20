@@ -1,4 +1,4 @@
-import { bunnyApi } from "@blueprint/shared/config/storage/bunnyConfig";
+import { bunnyApi } from "../config/bunny";
 import { Readable } from "stream";
 
 /**

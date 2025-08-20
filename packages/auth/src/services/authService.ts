@@ -36,7 +36,7 @@ import { baseRoleTypes } from "@repo/shared/constants/roles";
 import { bullMQ } from "@repo/shared/config/bullMq/bullMQConfig";
 
 import { getConfig } from "../configs/auth/authConfig";
-import { Asset } from "@repo/assets/models/asset";
+import { File } from "@repo/files/models/file";
 import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
 import { type CookieOptions } from "hono/utils/cookie";
@@ -166,7 +166,7 @@ export const firstFactorSigninService = async (
       };
     }
     const userDetail = await UserDetail.findOne({ user: user._id }).populate<{
-      avatar: Asset;
+      avatar: File;
     }>([{ path: "avatar" }]);
 
     const firstFactorAttempts = session.get("firstFactorAttempts") || 0;
@@ -364,17 +364,13 @@ export const firstFactorSigninService = async (
 
     // Otherwise, login is successful
     const accessToken = await authConfig.createToken(
-      {
-        jwtPayload: accessTokenPayload,
-      },
+      { jwtPayload: accessTokenPayload },
       authConfig.algorithm,
       authConfig.accessTokenExpiresIn
     );
 
     const refreshToken = await authConfig.createToken(
-      {
-        jwtPayload: refreshTokenPayload,
-      },
+      { jwtPayload: refreshTokenPayload },
       authConfig.algorithm,
       authConfig.refreshTokenExpiresIn
     );
@@ -590,17 +586,13 @@ export const secondFactorSigninService = async (
 
     // Otherwise, login is successful
     const accessToken = await authConfig.createToken(
-      {
-        jwtPayload: accessTokenPayload,
-      },
+      { jwtPayload: accessTokenPayload },
       authConfig.algorithm,
       authConfig.accessTokenExpiresIn
     );
 
     const refreshToken = await authConfig.createToken(
-      {
-        jwtPayload: refreshTokenPayload,
-      },
+      { jwtPayload: refreshTokenPayload },
       authConfig.algorithm,
       authConfig.refreshTokenExpiresIn
     );
@@ -720,17 +712,13 @@ export const accountRecoveryService = async (
 
     // Otherwise, login is successful
     const accessToken = await authConfig.createToken(
-      {
-        jwtPayload: accessTokenPayload,
-      },
+      { jwtPayload: accessTokenPayload },
       authConfig.algorithm,
       authConfig.accessTokenExpiresIn
     );
 
     const refreshToken = await authConfig.createToken(
-      {
-        jwtPayload: refreshTokenPayload,
-      },
+      { jwtPayload: refreshTokenPayload },
       authConfig.algorithm,
       authConfig.refreshTokenExpiresIn
     );
@@ -1131,17 +1119,13 @@ export const googleFlowService = async (
 
         // Otherwise, login is successful
         const accessToken = await authConfig.createToken(
-          {
-            jwtPayload: accessTokenPayload,
-          },
+          { jwtPayload: accessTokenPayload },
           authConfig.algorithm,
           authConfig.accessTokenExpiresIn
         );
 
         const refreshToken = await authConfig.createToken(
-          {
-            jwtPayload: refreshTokenPayload,
-          },
+          { jwtPayload: refreshTokenPayload },
           authConfig.algorithm,
           authConfig.refreshTokenExpiresIn
         );
@@ -1569,17 +1553,13 @@ export const disable2FAService = async (
   };
 
   const accessToken = await authConfig.createToken(
-    {
-      jwtPayload: accessTokenPayload,
-    },
+    { jwtPayload: accessTokenPayload },
     authConfig.algorithm,
     authConfig.accessTokenExpiresIn
   );
 
   const refreshToken = await authConfig.createToken(
-    {
-      jwtPayload: refreshTokenPayload,
-    },
+    { jwtPayload: refreshTokenPayload },
     authConfig.algorithm,
     authConfig.refreshTokenExpiresIn
   );
@@ -1672,7 +1652,7 @@ export const refreshAccessTokenService = async (
           jwtPayload: {
             userId: payload.userId.toString(),
             email: payload.email,
-            userRole: payload.userRole.roleType,
+            userRole: payload.userRole,
           },
         },
         authConfig.algorithm,
@@ -1701,7 +1681,7 @@ export const refreshAccessTokenService = async (
     );
 
     const accessToken = await authConfig.createToken(
-      payload,
+      { jwtPayload: payload },
       authConfig.algorithm,
       authConfig.accessTokenExpiresIn
     );

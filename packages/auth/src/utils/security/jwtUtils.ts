@@ -3,6 +3,7 @@ import { type Role } from "../../models/role";
 import { type JwtVariables, sign, verify } from "hono/jwt";
 import type { SignatureAlgorithm } from "hono/utils/jwt/jwa";
 import type { DecodedUser } from "@repo/users/interfaces/decoded";
+import type { JWTPayload } from "hono/utils/jwt/types";
 
 export const createToken = async (
   payload: JwtVariables,
@@ -38,20 +39,20 @@ export const createToken = async (
 export const verifyToken = async (
   token: string,
   algorithm: SignatureAlgorithm
-): Promise<any | null> => {
+): Promise<(DecodedUser & JWTPayload) | null> => {
   try {
-    let decoded: Partial<DecodedUser>;
+    let decoded: (DecodedUser & JWTPayload) | null = null;
     if (algorithm === "EdDSA") {
       decoded = (await verify(token, JSON.parse(process.env.PUBLIC_JWK!), {
         alg: algorithm,
-      })) as Partial<DecodedUser>;
+      })) as DecodedUser & JWTPayload;
     } else {
       decoded = (await verify(token, process.env.JWT_SECRET!, {
         alg: algorithm,
-      })) as Partial<DecodedUser>;
+      })) as DecodedUser & JWTPayload;
     }
 
-    const userId = decoded?.userId as string;
+    const userId = decoded?.userId;
 
     const user = await User.findById(userId).populate<{
       role: Role;
@@ -59,11 +60,10 @@ export const verifyToken = async (
 
     if (!user) return null;
 
-    decoded.userId = userId;
     decoded.userRole = user.role.roleType;
     decoded.email = user.email;
 
-    return decoded as any;
+    return decoded;
   } catch (error) {
     console.error({ error });
 

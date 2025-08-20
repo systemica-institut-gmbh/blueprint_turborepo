@@ -1,6 +1,6 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 
-export enum AssetProvider {
+export enum FileProvider {
   BUNNY = "Bunny",
   LOCAL = "Local",
 }
@@ -8,7 +8,7 @@ export enum AssetProvider {
 const schema = new Schema(
   {
     uploader: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    provider: { type: String, enum: AssetProvider, required: true },
+    provider: { type: String, enum: FileProvider, required: true },
     type: { type: String, required: true },
     mimetype: { type: String, required: true },
     size: { type: Number, required: true },
@@ -19,7 +19,7 @@ const schema = new Schema(
   { timestamps: true }
 );
 
-export type Asset = InferSchemaType<typeof schema> & {
+export type File = InferSchemaType<typeof schema> & {
   _id: Schema.Types.ObjectId;
 };
-export const Asset = model<Asset>("Asset", schema);
+export const File = model<File>("File", schema);

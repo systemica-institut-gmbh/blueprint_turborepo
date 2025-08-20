@@ -1,27 +1,28 @@
-import fs from "fs";
-import { bunnyApi } from "../config/bunnyConfig";
+import fs from "fs/promises";
+import { bunnyApi } from "../config/bunny";
 
 /**
  * Uploads a file to BunnyCDN.
  *
- * @param {string} filePath - The local path of the file to upload.
- * @param {string} fileName - The name of the file.
+ * @param {string} filepath - The local path of the file to upload.
+ * @param {string} pathname - The name of the file.
  *
  * @returns {Promise<string>} - The URL of the uploaded file.
  * @throws {Error} - If the file upload fails.
  */
 export const uploadFileProcessor = async (
-  filePath: string,
-  fileName: string
+  filepath: string,
+  pathname: string
 ): Promise<string | undefined> => {
-  if (!fs.existsSync(filePath)) {
-    console.error(`File does not exist: ${filePath}`);
+  if (!(await fs.exists(filepath))) {
+    console.error(`File does not exist: ${filepath}`);
   }
 
-  const fileStream = fs.createReadStream(filePath);
+  const fileHandle = await fs.open(filepath, "r");
+  const fileStream = fileHandle.createReadStream();
 
   try {
-    const uploadedFileResponse = await bunnyApi.put(fileName, fileStream, {
+    const uploadedFileResponse = await bunnyApi.put(pathname, fileStream, {
       headers: {
         "Content-Type": "application/octet-stream",
       },
@@ -31,7 +32,7 @@ export const uploadFileProcessor = async (
       uploadedFileResponse.data.HttpCode === 201 &&
       uploadedFileResponse.data.Message === "File uploaded."
     ) {
-      return process.env.BUNNY_PULL_ZONE_URL + fileName;
+      return process.env.BUNNY_PULL_ZONE_URL + pathname;
     } else {
       throw new Error(
         "Failed to upload. Status: " + uploadedFileResponse.status
@@ -47,24 +48,16 @@ export const uploadFileProcessor = async (
  * Uploads a file buffer to BunnyCDN.
  *
  * @param {Buffer} buffer - The file buffer to upload.
- * @param {string} fileName - The name of the file.
+ * @param {string} pathname - The name of the file.
  *
  * @returns {Promise<string>} - The URL of the uploaded file.
  */
 export const uploadFileBufferProcessor = async (
   buffer: Buffer,
-  fileName: string
+  pathname: string
 ) => {
-  if (!buffer) {
-    throw new Error("Buffer is required");
-  }
-
-  if (!fileName) {
-    throw new Error("File name is required");
-  }
-
   try {
-    const uploadedFileResponse = await bunnyApi.put(fileName, buffer, {
+    const uploadedFileResponse = await bunnyApi.put(pathname, buffer, {
       headers: {
         "Content-Type": "application/octet-stream",
       },
@@ -74,7 +67,7 @@ export const uploadFileBufferProcessor = async (
       uploadedFileResponse.data.HttpCode === 201 &&
       uploadedFileResponse.data.Message === "File uploaded."
     ) {
-      return process.env.BUNNY_PULL_ZONE_URL + fileName;
+      return process.env.BUNNY_PULL_ZONE_URL + pathname;
     } else {
       throw new Error(
         "Failed to upload. Status: " + uploadedFileResponse.status

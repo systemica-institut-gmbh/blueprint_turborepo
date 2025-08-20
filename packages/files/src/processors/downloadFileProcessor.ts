@@ -1,8 +1,7 @@
-import { bunnyApi } from "@blueprint/shared/config/storage/bunnyConfig";
+import { bunnyApi } from "../config/bunny";
 import fs from "fs";
 import path from "path";
 import process from "process";
-import logger from "@blueprint/shared/utils/logging/logger";
 
 /**
  * Downloads a file from a given URL and saves it locally.
@@ -33,7 +32,7 @@ export const downloadFileProcessor = async (
     // Ensure target directory exists
     if (!fs.existsSync(downloadedDirectory)) {
       fs.mkdirSync(downloadedDirectory, { recursive: true });
-      logger.info(`Created directory: ${downloadedDirectory}`);
+      console.info(`Created directory: ${downloadedDirectory}`);
     }
 
     const response = await bunnyApi.get(fileName, {
@@ -50,7 +49,7 @@ export const downloadFileProcessor = async (
 
     return new Promise<string>((resolve, reject) => {
       writer.on("finish", () => {
-        logger.info(`File successfully downloaded to: ${filePath}`);
+        console.info(`File successfully downloaded to: ${filePath}`);
         resolve(filePath);
       });
 
@@ -60,7 +59,7 @@ export const downloadFileProcessor = async (
       });
     });
   } catch (error) {
-    logger.error(`Download failed: ${error}`);
+    console.error(`Download failed: ${error}`);
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);
     }

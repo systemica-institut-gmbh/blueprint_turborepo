@@ -29,8 +29,8 @@
       "@repo/billings/*": [
         "../billings/src/*"
       ],
-      "@repo/assets/*": [
-        "../assets/src/*"
+      "@repo/files/*": [
+        "../files/src/*"
       ],
       "@repo/shared/*": [
         "../shared/src/*"
