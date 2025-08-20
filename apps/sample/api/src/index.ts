@@ -1,5 +1,5 @@
 import { loadConfig } from "@repo/shared/utils/env/loadConfig";
-loadConfig(__dirname, ".."); // Load backend/.env last
+loadConfig(__dirname, ".."); // Load api/.env last
 loadConfig(__dirname, "../../../../packages", "shared"); // Load shared/.env second
 
 import { serve } from "@hono/node-server";
@@ -11,13 +11,17 @@ import { openAPISpecs } from "hono-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
 import { sessionMiddleware } from "hono-sessions";
 import { Hono } from "hono";
-const app = new Hono();
+import { logger } from "hono/logger";
+import { secureHeaders } from "hono/secure-headers";
+
 // @ts-ignore
 import { RedisStoreAdapter } from "hono-sessions-redis";
 import { connectToDatabase } from "@repo/shared/db/databaseConfig";
 import { initBullMQ } from "@repo/shared/config/bullMq/bullMQConfig";
 import { initRedisClient } from "@repo/shared/config/bullMq/redisConfig";
 import routes from "./routes";
+
+const app = new Hono();
 
 // Initialize Redis client for sessions
 const redisClient = initRedisClient();
@@ -27,6 +31,10 @@ const store = new RedisStoreAdapter({
   ttl: 3600, // seconds
   client: redisClient,
 });
+
+app.use(logger());
+
+app.use(secureHeaders());
 
 app.use(
   "*",
@@ -80,16 +88,18 @@ const init = async () => {
   // fetching all queues
   await bull.fetchQueuesFromRedis();
 
-  // // Connect to the database
+  // Connect to the database
   await connectToDatabase();
-
-  // app.use(authMiddleware(excludedRoutes));
 
   app.get("/", (c) => {
     return c.json({ message: "Hello World" });
   });
 
   app.route("/api", routes);
+
+  app.get("/health", (c) => {
+    return c.json({ message: "OK" });
+  });
 
   app.get(
     "/openapi",
@@ -102,7 +112,7 @@ const init = async () => {
         },
         servers: [
           {
-            url: "http://localhost:9000",
+            url: "http://localhost:4000",
             description: "Local server",
           },
         ],
