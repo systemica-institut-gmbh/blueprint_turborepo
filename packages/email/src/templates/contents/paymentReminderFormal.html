@@ -1,0 +1,56 @@
+<div
+  style="
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    color: var(--text-color);
+    line-height: 26px;
+  "
+>
+  <div style="margin: 10px 0">
+    <p>Hello {{recipientGreetingName}},</p>
+
+    <p>
+      <strong>Formal Payment Reminder</strong>
+    </p>
+
+    <p>
+      Our records indicate that your invoice
+      <strong>{{invoiceId}}</strong> remains unpaid despite previous reminders.
+      The payment was due on <strong>{{dueDate}}</strong> and the outstanding
+      amount is listed below.
+    </p>
+
+    <div
+      style="
+        background-color: #f8d7da;
+        border-left: 4px solid #dc3545;
+        padding: 15px;
+        margin: 20px 0;
+        border-radius: 4px;
+      "
+    >
+      <p style="margin: 5px 0">
+        <strong>Invoice Number:</strong> {{invoiceId}}
+      </p>
+      <p style="margin: 5px 0"><strong>Amount Due:</strong> {{amount}}</p>
+      <p style="margin: 5px 0"><strong>Due Date:</strong> {{dueDate}}</p>
+    </div>
+
+    <p>
+      Please arrange payment immediately to avoid further action. If payment is
+      not received within the next 7 days, we may initiate legal proceedings or
+      suspend your services.
+    </p>
+
+    <p>
+      If you have already settled this invoice, please disregard this notice.
+      For any questions or if you require assistance, contact our support team
+      without delay.
+    </p>
+
+    <p>We appreciate your prompt attention to this urgent matter.</p>
+
+    <p>Best regards,</p>
+    <p><strong>{{company}}</strong></p>
+  </div>
+</div>

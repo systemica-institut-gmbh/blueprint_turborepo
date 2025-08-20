@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{emailSubject}}</title>
+</head>
+
+<body style="
+      font-family: Arial, sans-serif;
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 26px;
+      color: var(--dark-text-color);
+      margin: 0;
+      padding: 0;
+      background-color: var(--light-background-color);
+    ">
+  <center>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
+      style="max-width: 630px; margin: 0 auto; background-color: var(--white-color)">
+      <tr>
+        <td style="padding: 20px">
+          <!-- Email header -->
+          {{> logo}}
+
+          <!-- Email greeting -->
+          {{{greeting}}}
+
+          <!-- Email context -->
+          {{{content}}}
+
+          <!-- Email closing -->
+          {{{closing}}}
+
+          <!-- Email footer -->
+          {{> footer}}
+        </td>
+      </tr>
+    </table>
+  </center>
+</body>
+
+</html>
