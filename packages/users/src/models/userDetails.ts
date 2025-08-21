@@ -70,5 +70,5 @@ schema.pre("save", async function (next) {
   // next();
 });
 
-export type UserDetail = InferSchemaType<typeof schema>;
-export const UserDetail = model("UserDetail", schema);
+export type UserDetails = InferSchemaType<typeof schema>;
+export const UserDetails = model("UserDetails", schema);

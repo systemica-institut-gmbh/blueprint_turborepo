@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { setCookie } from "hono/cookie";
 
 import { User } from "@repo/users/models/user";
-import { UserDetail } from "@repo/users/models/userDetail";
+import { UserDetails } from "@repo/users/models/userDetails";
 import { AuthDetail } from "../models/authDetail";
 import { Totp } from "../models/totp";
 import type { Role } from "../models/role";
@@ -98,7 +98,7 @@ export const validateOtpService = async (
 ): Promise<ServiceResponse> => {
   // Get user
   const userData = await User.findOne({ _id: payload.id })
-    .populate("role")
+    .populate<{ role: Role }>("role")
     .select("-__v");
   if (!userData) {
     return {
@@ -107,7 +107,7 @@ export const validateOtpService = async (
     };
   }
 
-  let userDetails = await UserDetail.findOne({ user: payload.id });
+  let userDetails = await UserDetails.findOne({ user: payload.id });
   const authDetails = await AuthDetail.findOne({ user: payload.id });
 
   if (!userDetails) {
@@ -141,21 +141,21 @@ export const validateOtpService = async (
     if (codeExists || TEST_OTP === payload.otp) {
       // Generate a new JWT token for the user
       const accessTokenPayload = {
-        userId: userData._id,
+        userId: userData._id.toString(),
         email: userData.email,
-        userRole: userData.role,
+        userRole: userData.role.roleType,
       };
       const refreshTokenPayload = {
-        userId: userData._id,
+        userId: userData._id.toString(),
       };
 
       const accessToken = await authConfig.createToken(
-        accessTokenPayload,
+        { jwtPayload: accessTokenPayload },
         authConfig.algorithm,
         authConfig.accessTokenExpiresIn
       );
       const refreshToken = await authConfig.createToken(
-        refreshTokenPayload,
+        { jwtPayload: refreshTokenPayload },
         authConfig.algorithm,
         authConfig.refreshTokenExpiresIn
       );
@@ -194,21 +194,21 @@ export const validateOtpService = async (
 
     // Generate a new JWT token for the user
     const accessTokenPayload = {
-      userId: userData._id,
+      userId: userData._id.toString(),
       email: userData.email,
-      userRole: userData.role,
+      userRole: userData.role.roleType,
     };
     const refreshTokenPayload = {
-      userId: userData._id,
+      userId: userData._id.toString(),
     };
 
     const accessToken = await authConfig.createToken(
-      accessTokenPayload,
+      { jwtPayload: accessTokenPayload },
       authConfig.algorithm,
       authConfig.accessTokenExpiresIn
     );
     const refreshToken = await authConfig.createToken(
-      refreshTokenPayload,
+      { jwtPayload: refreshTokenPayload },
       authConfig.algorithm,
       authConfig.refreshTokenExpiresIn
     );
@@ -412,21 +412,21 @@ export const updateOtpService = async (
 
     // Generate a new JWT token for the user
     const accessTokenPayload = {
-      userId: userData._id,
+      userId: userData._id.toString(),
       email: userData.email,
-      userRole: userData.role,
+      userRole: userData.role.roleType,
     };
     const refreshTokenPayload = {
-      userId: userData._id,
+      userId: userData._id.toString(),
     };
 
     const accessToken = await authConfig.createToken(
-      accessTokenPayload,
+      { jwtPayload: accessTokenPayload },
       authConfig.algorithm,
       authConfig.accessTokenExpiresIn
     );
     const refreshToken = await authConfig.createToken(
-      refreshTokenPayload,
+      { jwtPayload: refreshTokenPayload },
       authConfig.algorithm,
       authConfig.refreshTokenExpiresIn
     );
