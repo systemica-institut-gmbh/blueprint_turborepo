@@ -24,7 +24,7 @@ import {
   validateOtpSchema,
 } from "../schemas/totp";
 
-import { requireRole } from "../middlewares/auth";
+import { authenticateUser, requireRole } from "../middlewares/auth";
 
 import {
   emailSigninService,
@@ -70,7 +70,9 @@ export const registerAuthRoutes = (app: App) => {
       const session = c.get("session");
 
       const { status, ...rest } = await signupService(payload, session, c);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -86,7 +88,9 @@ export const registerAuthRoutes = (app: App) => {
         payload.email,
         session
       );
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -99,7 +103,9 @@ export const registerAuthRoutes = (app: App) => {
       const session = c.get("session");
 
       const { status, ...rest } = await verifyOtpService(payload.otp, session);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -117,7 +123,9 @@ export const registerAuthRoutes = (app: App) => {
         session,
         c
       );
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -131,7 +139,9 @@ export const registerAuthRoutes = (app: App) => {
       const { status, ...rest } = await googleAuthRedirectService(
         payload.options
       );
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -148,7 +158,9 @@ export const registerAuthRoutes = (app: App) => {
         payload.email,
         session
       );
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -165,7 +177,9 @@ export const registerAuthRoutes = (app: App) => {
         session,
         c
       );
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -182,7 +196,9 @@ export const registerAuthRoutes = (app: App) => {
         session,
         c
       );
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -190,12 +206,15 @@ export const registerAuthRoutes = (app: App) => {
   app.post(
     "/preference",
     describeRoute({ summary: "Update auth preference" }),
+    authenticateUser(),
     requireRole([-1]),
     zValidator("json", validateUpdateAuthPreferenceSchema),
     async (c) => {
       const payload = c.req.valid("json");
       const { status, ...rest } = await updateAuthPreferenceService(payload);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -213,7 +232,9 @@ export const registerAuthRoutes = (app: App) => {
         session,
         c
       );
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -229,7 +250,9 @@ export const registerAuthRoutes = (app: App) => {
         payload.length,
         session
       );
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -249,7 +272,9 @@ export const registerAuthRoutes = (app: App) => {
         payload,
         session
       );
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -263,7 +288,9 @@ export const registerAuthRoutes = (app: App) => {
       const session = c.get("session");
 
       const { status, ...rest } = await generateSigninOptionService(session);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -281,7 +308,9 @@ export const registerAuthRoutes = (app: App) => {
         session,
         c
       );
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -298,7 +327,9 @@ export const registerAuthRoutes = (app: App) => {
         session,
         c
       );
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -309,32 +340,40 @@ export const registerAuthRoutes = (app: App) => {
     requireRole([-1]),
     async (c) => {
       const { status, ...rest } = await getTotpStatusService(c);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
   app.post(
     "/disable-2fa",
     describeRoute({ summary: "Disable 2FA" }),
-    zValidator("json", disable2FASchema),
+    authenticateUser(),
     requireRole([-1]),
+    zValidator("json", disable2FASchema),
     async (c) => {
       const payload = c.req.valid("json");
       const { status, ...rest } = await disable2FAService(payload, c);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
   app.get(
     "/totp/setup",
     describeRoute({ summary: "Get TOTP setup" }),
-    zValidator("json", validateGetTotpSchema),
+    authenticateUser(),
     requireRole([-1]),
+    zValidator("json", validateGetTotpSchema),
     async (c) => {
       const payload = c.req.valid("json");
 
       const { status, ...rest } = await getTotpService(payload, c);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -345,21 +384,26 @@ export const registerAuthRoutes = (app: App) => {
     async (c) => {
       const payload = c.req.valid("json");
       const { status, ...rest } = await validateOtpService(payload, c);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
   app.post(
     "/update-otp",
     describeRoute({ summary: "Update TOTP" }),
-    zValidator("json", updateOtpSchema),
+    authenticateUser(),
     requireRole([-1]),
+    zValidator("json", updateOtpSchema),
     async (c) => {
       const payload = c.req.valid("json");
       const session = c.get("session");
 
       const { status, ...rest } = await updateOtpService(payload, session, c);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -371,7 +415,9 @@ export const registerAuthRoutes = (app: App) => {
       const session = c.get("session");
 
       const { status, ...rest } = await changeCurrentAuthMethodService(session);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -383,7 +429,9 @@ export const registerAuthRoutes = (app: App) => {
       const session = c.get("session");
 
       const { status, ...rest } = await refreshAccessTokenService(session, c);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -392,6 +440,8 @@ export const registerAuthRoutes = (app: App) => {
     const session = c.get("session");
 
     const { status, ...rest } = await logoutService(session, c);
-    return c.json(rest, status);
+
+    c.status(status);
+    return c.json(rest);
   });
 };

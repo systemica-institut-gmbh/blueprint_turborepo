@@ -1,7 +1,7 @@
 import { describeRoute } from "hono-openapi";
 import type { App } from "@repo/shared/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
-import { requireRole } from "@repo/auth/middlewares/auth";
+import { authenticateUser, requireRole } from "@repo/auth/middlewares/auth";
 
 import {
   getAllUsersSchema,
@@ -25,65 +25,98 @@ export const registerUsersRoutes = (app: App) => {
   /* User Routes */
   app.get(
     "/",
+    describeRoute({ summary: "Get all users" }),
     zValidator("json", getAllUsersSchema),
+    authenticateUser(),
     requireRole([1, 2]),
     async (c) => {
       const payload = c.req.valid("json");
+
       const { status, ...rest } = await getAllUsersService(payload);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
-  app.get("/:id", zValidator("json", userIdSchema), async (c) => {
-    const payload = c.req.valid("json");
-    const { status, ...rest } = await getByIdService(payload);
-    return c.json(rest, status);
-  });
+  app.get(
+    "/:id",
+    describeRoute({ summary: "Get user by id" }),
+    zValidator("json", userIdSchema),
+    async (c) => {
+      const payload = c.req.valid("json");
+
+      const { status, ...rest } = await getByIdService(payload);
+
+      c.status(status);
+      return c.json(rest);
+    }
+  );
 
   app.patch(
     "/details",
+    describeRoute({ summary: "Update user details" }),
     zValidator("form", updateUserSchema),
+    authenticateUser(),
     requireRole([-1]),
     async (c) => {
       const payload = c.req.valid("form");
+
       const { status, ...rest } = await updateUserDetailsServices(payload, c);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
   app.delete(
     "/:id",
+    describeRoute({ summary: "Soft delete user" }),
     zValidator("json", userIdSchema),
+    authenticateUser(),
     requireRole([-1]),
     async (c) => {
       const payload = c.req.valid("json");
+
       const { status, ...rest } = await handleUserSoftDeleteService(payload, c);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
   app.patch(
     "/:userId/lock",
+    describeRoute({ summary: "Lock user account" }),
     zValidator("json", handleUserAccountLockSchema),
+    authenticateUser(),
     requireRole([1, 2]),
     async (c) => {
       const payload = c.req.valid("json");
+
       const { status, ...rest } = await handleUserAccountLockService(
         payload,
         c
       );
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
   app.post(
     "/:userId/send-email",
+    describeRoute({ summary: "Send email to user" }),
     zValidator("form", handleUserSendEmailSchema),
+    authenticateUser(),
     requireRole([1, 2]),
     async (c) => {
       const payload = c.req.valid("form");
+
       const { status, ...rest } = await handleUserSendEmailService(payload, c);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 };

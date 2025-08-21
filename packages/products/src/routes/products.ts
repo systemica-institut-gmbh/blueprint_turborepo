@@ -2,7 +2,7 @@ import { type App } from "@repo/shared/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 
-import { requireRole } from "@repo/auth/middlewares/auth";
+import { authenticateUser, requireRole } from "@repo/auth/middlewares/auth";
 
 import {
   getAllProductsSchema,
@@ -30,8 +30,9 @@ export const registerProductsRoutes = (app: App) => {
   app.post(
     "/",
     describeRoute({ summary: "Create a product" }),
-    zValidator("form", productSchema),
+    authenticateUser(),
     requireRole([1, 2]),
+    zValidator("form", productSchema),
     async (c) => {
       const { image, ...body } = c.req.valid("form");
 
@@ -39,15 +40,17 @@ export const registerProductsRoutes = (app: App) => {
 
       const { status, ...rest } = await createProductService(body, image, user);
 
-      return c.json(rest, status);
+      c.status(status);
+      return c.json(rest);
     }
   );
 
   app.get(
     "/",
     describeRoute({ summary: "Get all products" }),
-    zValidator("query", getAllProductsSchema),
+    authenticateUser(true),
     requireRole([-1]),
+    zValidator("query", getAllProductsSchema),
     async (c) => {
       const { page, limit, filter } = c.req.valid("query");
       const user = c.get("user");
@@ -59,16 +62,18 @@ export const registerProductsRoutes = (app: App) => {
         user
       );
 
-      return c.json(rest, status);
+      c.status(status);
+      return c.json(rest);
     }
   );
 
   app.get(
     "/:id",
     describeRoute({ summary: "Get a product by id" }),
+    authenticateUser(true),
+    requireRole([-1]),
     zValidator("param", productIdSchema),
     zValidator("query", getProductByMaskSchema),
-    requireRole([-1]),
     async (c) => {
       const { id } = c.req.valid("param");
       const { mask } = c.req.valid("query");
@@ -76,16 +81,18 @@ export const registerProductsRoutes = (app: App) => {
 
       const { status, ...rest } = await getProductByIdService(id, mask, user);
 
-      return c.json(rest, status);
+      c.status(status);
+      return c.json(rest);
     }
   );
 
   app.get(
     "/tiers/:id",
     describeRoute({ summary: "Get a tier by id" }),
+    authenticateUser(true),
+    requireRole([-1]),
     zValidator("param", productIdSchema),
     zValidator("query", getProductByMaskSchema),
-    requireRole([-1]),
     async (c) => {
       const { id } = c.req.valid("param");
       const { mask } = c.req.valid("query");
@@ -93,16 +100,18 @@ export const registerProductsRoutes = (app: App) => {
 
       const { status, ...rest } = await getTierByIdService(id, mask, user);
 
-      return c.json(rest, status);
+      c.status(status);
+      return c.json(rest);
     }
   );
 
   app.patch(
     "/:id",
     describeRoute({ summary: "Update a product" }),
+    authenticateUser(),
+    requireRole([1, 2]),
     zValidator("param", productIdSchema),
     zValidator("form", updateProductSchema),
-    requireRole([1, 2]),
     async (c) => {
       const { id } = c.req.valid("param");
       const { image, ...body } = c.req.valid("form");
@@ -115,7 +124,8 @@ export const registerProductsRoutes = (app: App) => {
         user
       );
 
-      return c.json(rest, status);
+      c.status(status);
+      return c.json(rest);
     }
   );
 };

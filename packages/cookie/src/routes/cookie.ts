@@ -24,7 +24,9 @@ export const registerCookieRoutes = (app: App) => {
     describeRoute({ summary: "Get cookie policy" }),
     async (c) => {
       const { status, ...rest } = await getCookiePolicyService();
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -33,7 +35,9 @@ export const registerCookieRoutes = (app: App) => {
     describeRoute({ summary: "Delete all cookies" }),
     async (c) => {
       const { status, ...rest } = await deleteAllCookiesService(c);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -45,7 +49,9 @@ export const registerCookieRoutes = (app: App) => {
       const payload = c.req.valid("json");
 
       const { status, ...rest } = await setCookieService(payload, c);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -54,7 +60,9 @@ export const registerCookieRoutes = (app: App) => {
     describeRoute({ summary: "Get user cookie consent" }),
     async (c) => {
       const { status, ...rest } = await getUserCookieConsentService(c);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 
@@ -66,7 +74,9 @@ export const registerCookieRoutes = (app: App) => {
       const payload = c.req.valid("json");
 
       const { status, ...rest } = await deleteCookieService(payload, c);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 };

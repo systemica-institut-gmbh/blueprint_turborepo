@@ -19,8 +19,11 @@ export const registerContactRoutes = (app: App) => {
     zValidator("form", createContactSchema),
     async (c) => {
       const payload = c.req.valid("form");
+
       const { status, ...rest } = await createContactService(payload);
-      return c.json(rest, status);
+
+      c.status(status);
+      return c.json(rest);
     }
   );
 };

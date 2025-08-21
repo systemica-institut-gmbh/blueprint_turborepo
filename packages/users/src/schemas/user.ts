@@ -2,11 +2,20 @@ import { z } from "zod";
 import mongoose from "mongoose";
 
 export const getAllUsersSchema = z.object({
-  page: z.number().optional().default(1),
-  limit: z.number().optional().default(10),
+  page: z.coerce.number().optional().default(1),
+  limit: z.coerce.number().optional().default(10),
   filter: z
     .string()
-    .transform((v) => (v ? JSON.parse(v) : v))
+    .transform((v) => JSON.parse(v || "{}"))
+    .pipe(
+      z
+        .object({
+          search: z.string(),
+          isArchived: z.array(z.boolean()),
+          dueInvoices: z.boolean(),
+        })
+        .partial()
+    )
     .optional(),
   simplified: z.string().optional(),
 });

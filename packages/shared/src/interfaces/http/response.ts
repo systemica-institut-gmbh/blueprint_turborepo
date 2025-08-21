@@ -12,7 +12,7 @@ export interface ServiceResponse {
     };
   };
   message?: string;
-  status: ContentfulStatusCode & ContentlessStatusCode;
+  status: ContentfulStatusCode | ContentlessStatusCode;
   [key: string]: any;
   fileStream?: Readable;
 }
