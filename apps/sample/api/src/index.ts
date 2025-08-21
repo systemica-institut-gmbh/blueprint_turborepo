@@ -18,6 +18,7 @@ import "./configs/email";
 
 // @ts-ignore
 import { RedisStoreAdapter } from "hono-sessions-redis";
+import { rateLimiter } from "@repo/shared/middlewares/rateLimiter";
 import { connectToMongoDB } from "@repo/shared/configs/mongodb";
 import { initBullMQ } from "@repo/shared/configs/bullMq/bullMQ";
 import { initRedisClient } from "@repo/shared/configs/redis";
@@ -42,7 +43,7 @@ app.use(
   "*",
   sessionMiddleware({
     store,
-    encryptionKey: "password_at_least_32_characters_long", // Required for CookieStore, recommended for others.
+    encryptionKey: process.env.SESSION_SECRET, // Required for CookieStore, recommended for others.
     // You can also supply a function instead of a plain string
     // encryptionKey: () => 'function_that_returns_a_long_string'
     expireAfterSeconds: 900, // Expire session after 15 minutes of inactivity
@@ -51,6 +52,7 @@ app.use(
       sameSite: "Lax", // Recommended for basic CSRF protection in modern browsers
       path: "/", // Required for this library to work properly
       httpOnly: true, // Recommended to avoid XSS attacks
+      secure: process.env.NODE_ENV === "production",
     },
   })
 );
@@ -73,6 +75,8 @@ app.onError((error, c) => {
 
 const allowUrls = process.env.ALLOW_ORIGINS || "[]";
 const allowedOrigins: string[] = JSON.parse(allowUrls);
+
+app.use("/api/*", rateLimiter);
 
 app.use(
   "/api/*",
