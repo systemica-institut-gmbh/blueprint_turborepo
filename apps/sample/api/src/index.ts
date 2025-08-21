@@ -1,6 +1,6 @@
 import { loadConfig } from "@repo/shared/utils/env/loadConfig";
 
-loadConfig(__dirname, "../../../../packages", "shared"); // Load shared/.env second
+loadConfig(__dirname, "../.."); // Load the shared .env
 loadConfig(__dirname, ".."); // Load api/.env last
 
 import { serve } from "@hono/node-server";
@@ -16,7 +16,7 @@ import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
 import "./configs/email";
 
-// @ts-ignore
+// @ts-ignore (TODO: fix this)
 import { RedisStoreAdapter } from "hono-sessions-redis";
 import { rateLimiter } from "@repo/shared/middlewares/rateLimiter";
 import { connectToMongoDB } from "@repo/shared/configs/mongodb";
@@ -66,10 +66,7 @@ app.onError((error, c) => {
   } else if (error instanceof ZodError) {
     return c.json({ message: error.message, error }, 400);
   } else {
-    return c.json(
-      { message: error?.message || "Internal server error", error },
-      500
-    );
+    return c.json({ message: error?.message || "Internal server error", error }, 500);
   }
 });
 
