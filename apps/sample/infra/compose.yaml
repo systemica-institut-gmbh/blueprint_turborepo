@@ -1,4 +1,4 @@
-name: blueprint-dev-services
+name: blueprint-sample-dev-services
 
 services:
   mongodb1:
@@ -79,7 +79,7 @@ services:
 
   dragonfly:
     container_name: dragonfly
-    image: docker.dragonflydb.io/dragonflydb/dragonfly:latest
+    image: docker.dragonflydb.io/dragonflydb/dragonfly
     restart: always
     ports:
       - "6379:6379"
@@ -87,7 +87,7 @@ services:
       - blueprint-application-dev
     command: ["dragonfly", "--flagfile=/etc/dragonfly/dragonfly.flags"]
     volumes:
-      - ./shared/config/dragonfly/dragonfly.dev.flags:/etc/dragonfly/dragonfly.flags
+      - ./config/dragonfly.flags:/etc/dragonfly/dragonfly.flags
       - ./data/dragonfly_data:/data
 
 networks:

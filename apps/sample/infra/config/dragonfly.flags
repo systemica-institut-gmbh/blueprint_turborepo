@@ -1,0 +1,6 @@
+--port=6379
+--dir=/data
+--dbfilename=dragonfly_dev
+--proactor_threads=2
+--df_snapshot_format=true
+--default_lua_flags=allow-undeclared-keys
