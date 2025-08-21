@@ -13,7 +13,7 @@ import { AuthDetail } from "../models/authDetail";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import type { Session } from "hono-sessions";
 import type { ExtendedSession } from "@repo/shared/interfaces/http/session";
-import type { ValidatePasskeySignupOptionPayload } from "../schemas/authSchema";
+import type { ValidatePasskeySignupOptionPayload } from "../schemas/auth";
 /**
  * Generates authentication options for a user based on their email.
  *

@@ -7,7 +7,7 @@ import speakeasy from "speakeasy";
 import type { Session } from "hono-sessions";
 
 import { ResetPassword } from "../models/resetPassword";
-import { UserDetail } from "@repo/users/models/userDetail";
+import { UserDetails } from "@repo/users/models/userDetails";
 import { User } from "@repo/users/models/user";
 import { Role } from "../models/role";
 import { AuthMethod, AuthDetail } from "../models/authDetail";
@@ -30,7 +30,7 @@ import { Totp } from "../models/totp";
 import { baseRoleTypes } from "@repo/shared/constants/roles";
 import { bullMQ } from "@repo/shared/configs/bullMq/bullMQ";
 
-import { getConfig } from "../configs/auth/authConfig";
+import { getConfig } from "../configs/auth";
 import { File } from "@repo/files/models/file";
 import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
@@ -40,12 +40,12 @@ import type {
   ValidateFactorSigninPayload,
   ValidateSignupPayload,
   ValidateUpdateAuthPreferencePayload,
-} from "../schemas/authSchema";
+} from "../schemas/auth";
 import type { ExtendedSession } from "@repo/shared/interfaces/http/session";
 import type { Context } from "hono";
 import { setCookie, deleteCookie, getCookie } from "hono/cookie";
-import type { ValidateDisable2FAPayload } from "../schemas/totpSchema";
-import type { ValidateResetPasswordPayload } from "../schemas/passwordSchema";
+import type { ValidateDisable2FAPayload } from "../schemas/totp";
+import type { ValidateResetPasswordPayload } from "../schemas/password";
 
 const REFRESH_COOKIE_OPTIONS: CookieOptions = {
   httpOnly: true,
@@ -160,7 +160,7 @@ export const firstFactorSigninService = async (
         nextScreen: "/auth/signup/",
       };
     }
-    const userDetail = await UserDetail.findOne({ user: user._id }).populate<{
+    const userDetail = await UserDetails.findOne({ user: user._id }).populate<{
       avatar: File;
     }>([{ path: "avatar" }]);
 
@@ -439,7 +439,7 @@ export const secondFactorSigninService = async (
         nextScreen: "/auth/signup/",
       };
     }
-    const userDetail = await UserDetail.findOne({ user: user._id }).populate(
+    const userDetail = await UserDetails.findOne({ user: user._id }).populate(
       "avatar"
     );
 
@@ -653,7 +653,7 @@ export const accountRecoveryService = async (
       };
     }
 
-    const userDetail = await UserDetail.findOne({ user: user._id }).populate(
+    const userDetail = await UserDetails.findOne({ user: user._id }).populate(
       "avatar"
     );
 
@@ -827,7 +827,7 @@ export const signupService = async (
 
     const userId = user._id;
 
-    const userDetail = new UserDetail({
+    const userDetail = new UserDetails({
       user: userId,
       title: payload.title,
       dob: payload.dob,
@@ -1084,7 +1084,7 @@ export const googleFlowService = async (
       role: Role;
     }>("role", "-__v");
     if (user) {
-      const userDetail = await UserDetail.findOne({
+      const userDetail = await UserDetails.findOne({
         user: user._id,
       }).populate("avatar");
       const authDetail = await AuthDetail.findOne({
@@ -1475,7 +1475,7 @@ export const disable2FAService = async (
     };
   }
 
-  let userDetail = await UserDetail.findOne({ user: payload.id });
+  let userDetail = await UserDetails.findOne({ user: payload.id });
   let authDetail = await AuthDetail.findOne({ user: payload.id }).populate([
     "passkeys",
     "totp",
@@ -1671,7 +1671,7 @@ export const refreshAccessTokenService = async (
           "User's critical info is updated since the refresh token is issued. Please re-authenticate.",
       };
     }
-    const userDetail = await UserDetail.findOne({ user: user._id }).populate(
+    const userDetail = await UserDetails.findOne({ user: user._id }).populate(
       "avatar"
     );
 

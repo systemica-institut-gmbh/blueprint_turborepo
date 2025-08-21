@@ -3,7 +3,7 @@ import type { DecodedUser } from "@repo/users/interfaces/decoded";
 import type { CookieOptions } from "hono/utils/cookie";
 import { getCookie, setCookie } from "hono/cookie";
 
-import { getConfig } from "../configs/auth/authConfig";
+import { getConfig } from "../configs/auth";
 import type { JWTPayload } from "hono/utils/jwt/types";
 
 const REFRESH_COOKIE_OPTIONS: CookieOptions = {

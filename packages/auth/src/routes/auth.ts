@@ -14,18 +14,15 @@ import {
   validateOtpInputSchema,
   validatePasskeySignupOptionSchema,
   validateGetRecoveryCodesSchema,
-} from "../schemas/authSchema";
+} from "../schemas/auth";
 
-import {
-  forgotPasswordSchema,
-  resetPasswordSchema,
-} from "../schemas/passwordSchema";
+import { forgotPasswordSchema, resetPasswordSchema } from "../schemas/password";
 import {
   disable2FASchema,
   updateOtpSchema,
   validateGetTotpSchema,
   validateOtpSchema,
-} from "../schemas/totpSchema";
+} from "../schemas/totp";
 
 import { requireRole } from "../middlewares/auth";
 
@@ -47,19 +44,19 @@ import {
   forgotPasswordService,
   resetPasswordService,
   disable2FAService,
-} from "../services/authService";
+} from "../services/auth";
 
 import {
   generateRegistrationOptionService,
   generateSigninOptionService,
-} from "../services/passkeyService";
+} from "../services/passkey";
 
 import {
   getTotpService,
   getTotpStatusService,
   updateOtpService,
   validateOtpService,
-} from "../services/totpService";
+} from "../services/totp";
 
 export const registerAuthRoutes = (app: App) => {
   app.use(describeRoute({ tags: ["Auth"] }));
