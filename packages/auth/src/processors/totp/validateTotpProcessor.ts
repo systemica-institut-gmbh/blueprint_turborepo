@@ -1,5 +1,5 @@
 import { type Encoding, totp, type TotpVerifyOptions } from "speakeasy";
-import { defaultTotpConfig } from "../../configs/totp/totpConfig";
+import { defaultTotpConfig } from "../../configs/totp";
 
 export const validateTotp = (params: TotpVerifyOptions): boolean => {
   const {

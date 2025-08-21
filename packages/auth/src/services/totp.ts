@@ -19,9 +19,9 @@ import type {
   ValidateGetTotpPayload,
   ValidateOtpPayload,
   ValidateUpdateOtpPayload,
-} from "../schemas/totpSchema";
+} from "../schemas/totp";
 
-import { getConfig } from "../configs/auth/authConfig";
+import { getConfig } from "../configs/auth";
 
 const authConfig = getConfig();
 

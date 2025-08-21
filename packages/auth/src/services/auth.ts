@@ -30,7 +30,7 @@ import { Totp } from "../models/totp";
 import { baseRoleTypes } from "@repo/shared/constants/roles";
 import { bullMQ } from "@repo/shared/configs/bullMq/bullMQ";
 
-import { getConfig } from "../configs/auth/authConfig";
+import { getConfig } from "../configs/auth";
 import { File } from "@repo/files/models/file";
 import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
@@ -40,12 +40,12 @@ import type {
   ValidateFactorSigninPayload,
   ValidateSignupPayload,
   ValidateUpdateAuthPreferencePayload,
-} from "../schemas/authSchema";
+} from "../schemas/auth";
 import type { ExtendedSession } from "@repo/shared/interfaces/http/session";
 import type { Context } from "hono";
 import { setCookie, deleteCookie, getCookie } from "hono/cookie";
-import type { ValidateDisable2FAPayload } from "../schemas/totpSchema";
-import type { ValidateResetPasswordPayload } from "../schemas/passwordSchema";
+import type { ValidateDisable2FAPayload } from "../schemas/totp";
+import type { ValidateResetPasswordPayload } from "../schemas/password";
 
 const REFRESH_COOKIE_OPTIONS: CookieOptions = {
   httpOnly: true,
