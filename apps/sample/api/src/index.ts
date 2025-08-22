@@ -3,7 +3,6 @@ import { loadConfig } from "@repo/shared/utils/env/loadConfig";
 loadConfig(__dirname, "../.."); // Load the shared .env
 loadConfig(__dirname, ".."); // Load api/.env last
 
-import { serve } from "@hono/node-server";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { MongooseError } from "mongoose";
@@ -66,7 +65,10 @@ app.onError((error, c) => {
   } else if (error instanceof ZodError) {
     return c.json({ message: error.message, error }, 400);
   } else {
-    return c.json({ message: error?.message || "Internal server error", error }, 500);
+    return c.json(
+      { message: error?.message || "Internal server error", error },
+      500
+    );
   }
 });
 
@@ -133,12 +135,7 @@ const init = async () => {
 
 init();
 
-serve(
-  {
-    port: 4000,
-    fetch: app.fetch,
-  },
-  (info) => {
-    console.log(`Server is running on http://localhost:${info.port}`);
-  }
-);
+export default {
+  port: 4000,
+  fetch: app.fetch,
+};

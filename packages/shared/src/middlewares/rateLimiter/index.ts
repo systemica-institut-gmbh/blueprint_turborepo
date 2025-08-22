@@ -1,4 +1,4 @@
-import { getConnInfo } from "@hono/node-server/conninfo";
+import { getConnInfo } from "hono/bun";
 import { rateLimiter as RateLimiter } from "hono-rate-limiter";
 
 // Default rate limits
