@@ -33,6 +33,9 @@
       ],
       "@repo/files/*": [
         "../../../packages/files/src/*"
+      ],
+      "@repo/clients/*": [
+        "../../../packages/clients/src/*"
       ]
     }
   },

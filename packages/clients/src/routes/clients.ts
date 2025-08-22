@@ -1,0 +1,135 @@
+import { type App } from "@repo/shared/hono/app";
+import { validator as zValidator } from "hono-openapi/zod";
+import { describeRoute } from "hono-openapi";
+
+import { authenticateUser, requireRole } from "@repo/auth/middlewares/auth";
+
+import {
+  clientSchema,
+  getAllClientsSchema,
+  idSchema,
+  updateClientDetailsSchema,
+  updateClientSchema,
+} from "../schemas/clients";
+
+import {
+  createClientService,
+  getClientByIdService,
+  getAllClientsService,
+  deleteClientService,
+  updateClientService,
+  updateClientDetailsService,
+} from "../services/clients";
+
+export const registerClientsRoutes = (app: App) => {
+  app.use(
+    describeRoute({
+      tags: ["Clients"],
+    })
+  );
+
+  app.post(
+    "/",
+    describeRoute({ summary: "Create a client" }),
+    authenticateUser(),
+    requireRole([1, 2, 3]),
+    zValidator("json", clientSchema),
+    async (c) => {
+      const payload = c.req.valid("json");
+
+      const { status, ...rest } = await createClientService(payload);
+
+      c.status(status);
+      return c.json(rest);
+    }
+  );
+
+  app.get(
+    "/",
+    describeRoute({ summary: "Get all clients" }),
+    authenticateUser(),
+    requireRole([1, 2, 3]),
+    zValidator("query", getAllClientsSchema),
+    async (c) => {
+      const { page, limit, filter } = c.req.valid("query");
+      const user = c.get("user");
+
+      const { status, ...rest } = await getAllClientsService(
+        page,
+        limit,
+        filter
+      );
+
+      c.status(status);
+      return c.json(rest);
+    }
+  );
+
+  app.get(
+    "/:id",
+    describeRoute({ summary: "Get client by id" }),
+    authenticateUser(),
+    requireRole([1, 2, 3]),
+    zValidator("param", idSchema),
+    async (c) => {
+      const { id } = c.req.valid("param");
+
+      const { status, ...rest } = await getClientByIdService(id);
+
+      c.status(status);
+      return c.json(rest);
+    }
+  );
+
+  app.patch(
+    "/:id",
+    describeRoute({ summary: "Update a client" }),
+    authenticateUser(),
+    requireRole([1, 2, 3]),
+    zValidator("param", idSchema),
+    zValidator("json", updateClientSchema),
+    async (c) => {
+      const { id } = c.req.valid("param");
+      const payload = c.req.valid("json");
+
+      const { status, ...rest } = await updateClientService(id, payload);
+
+      c.status(status);
+      return c.json(rest);
+    }
+  );
+
+  app.patch(
+    "/details/:id",
+    describeRoute({ summary: "Update a client details" }),
+    authenticateUser(),
+    requireRole([1, 2, 3]),
+    zValidator("param", idSchema),
+    zValidator("json", updateClientDetailsSchema),
+    async (c) => {
+      const { id } = c.req.valid("param");
+      const payload = c.req.valid("json");
+
+      const { status, ...rest } = await updateClientDetailsService(id, payload);
+
+      c.status(status);
+      return c.json(rest);
+    }
+  );
+
+  app.delete(
+    "/:id",
+    describeRoute({ summary: "Delete a client" }),
+    authenticateUser(),
+    requireRole([1, 2, 3]),
+    zValidator("param", idSchema),
+    async (c) => {
+      const { id } = c.req.valid("param");
+
+      const { status, ...rest } = await deleteClientService(id);
+
+      c.status(status);
+      return c.json(rest);
+    }
+  );
+};
