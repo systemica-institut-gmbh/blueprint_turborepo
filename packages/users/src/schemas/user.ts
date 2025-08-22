@@ -1,5 +1,4 @@
 import { z } from "zod";
-import mongoose from "mongoose";
 
 export const getAllUsersSchema = z.object({
   page: z.coerce.number().optional().default(1),
@@ -20,19 +19,13 @@ export const getAllUsersSchema = z.object({
   simplified: z.string().optional(),
 });
 
-export type ValidatedGetAllUsersSchema = z.infer<typeof getAllUsersSchema>;
+export type GetAllUsersPayload = z.infer<typeof getAllUsersSchema>;
 
 export const userIdSchema = z.object({
-  id: z
-    .string()
-    .min(1)
-    .refine((id) => mongoose.isValidObjectId(id), {
-      message: "Invalid user id",
-      path: ["id"],
-    }),
+  id: z.string().nonempty(),
 });
 
-export type ValidatedUserIdSchema = z.infer<typeof userIdSchema>;
+export type UserIdPayload = z.infer<typeof userIdSchema>;
 
 export const updateUserSchema = z
   .object({
@@ -56,44 +49,28 @@ export const updateUserSchema = z
   })
   .partial();
 
-export type ValidatedUpdateUserSchema = z.infer<typeof updateUserSchema>;
+export type UpdateUserPayload = z.infer<typeof updateUserSchema>;
 
 export const updateUserNoteSchema = z.object({
-  note: z.string(),
-  id: z
-    .string()
-    .min(1)
-    .refine((id) => mongoose.isValidObjectId(id), {
-      message: "Invalid user id",
-      path: ["id"],
-    }),
+  note: z.string().nonempty(),
+  id: z.string().nonempty(),
 });
 
-export type ValidatedUpdateUserNoteSchema = z.infer<
-  typeof updateUserNoteSchema
->;
+export type UpdateUserNoteSchema = z.infer<typeof updateUserNoteSchema>;
 
 export const getUserInvoiceIdSchema = z.object({
-  id: z.string().refine((val) => mongoose.isValidObjectId(val), {
-    message: "Invalid id",
-    path: ["id"],
-  }),
+  id: z.string().nonempty(),
 });
 
-export type ValidatedGetUserInvoiceIdSchema = z.infer<
-  typeof getUserInvoiceIdSchema
->;
+export type GetUserInvoiceIdSchema = z.infer<typeof getUserInvoiceIdSchema>;
 
 export const handleUserAccountLockSchema = z.object({
-  userId: z.string().refine((val) => mongoose.isValidObjectId(val), {
-    message: "Invalid user id",
-    path: ["userId"],
-  }),
+  userId: z.string().nonempty(),
   lock: z.boolean(),
   reason: z.string(),
 });
 
-export type ValidatedHandleUserAccountLockSchema = z.infer<
+export type HandleUserAccountLockPayload = z.infer<
   typeof handleUserAccountLockSchema
 >;
 
@@ -107,6 +84,6 @@ export const handleUserSendEmailSchema = z.object({
     .optional(),
 });
 
-export type ValidatedHandleUserSendEmailSchema = z.infer<
+export type HandleUserSendEmailPayload = z.infer<
   typeof handleUserSendEmailSchema
 >;

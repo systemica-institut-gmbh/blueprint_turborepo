@@ -1,45 +1,35 @@
-import fs from "fs/promises";
-import { z } from "zod";
-import { Schema, Types, type FilterQuery } from "mongoose";
+import mongoose, { Types, type FilterQuery } from "mongoose";
 
-import type { Context } from "hono";
 import type { Role } from "@repo/auth/models/role";
 import type {
-  ValidatedGetAllUsersSchema,
-  ValidatedHandleUserAccountLockSchema,
-  ValidatedHandleUserSendEmailSchema,
-  ValidatedUserIdSchema,
-  updateUserSchema,
+  GetAllUsersPayload,
+  HandleUserAccountLockPayload,
+  HandleUserSendEmailPayload,
+  UpdateUserPayload,
+  UserIdPayload,
 } from "../schemas/user";
+
+import { v4 as uuidv4 } from "uuid";
 
 import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
 import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
-import { uploadFileProcessor } from "@repo/files/processors/uploadFileProcessor";
+import { uploadFileBufferProcessor } from "@repo/files/processors/uploadFileProcessor";
 import { deleteFileProcessor } from "@repo/files/processors/deleteFileProcessor";
 import { workerNames } from "@repo/shared/constants/workerNames";
 
 import { User } from "../models/user";
 import { UserDetails } from "../models/userDetails";
 import { File as FileModel, FileProvider } from "@repo/files/models/file";
+import type { DecodedUser } from "../interfaces/decoded";
 
 const { email: emailQueue } = workerNames;
 
-/**
- * Retrieves a paginated list of users.
- *
- * @async
- * @param {number} page - The page number to retrieve.
- * @param {number} limit - The number of items per page.
- * @returns {Promise<Object>} The result of the retrieval operation, including
- * the list of users, current page, total pages, and total number of users.
- */
-
 export const getAllUsersService = async (
-  payload: ValidatedGetAllUsersSchema
+  payload: GetAllUsersPayload
 ): Promise<ServiceResponse> => {
   try {
-    const { search, isArchived, dueInvoices } = payload.filter;
+    const { search, isArchived, dueInvoices } = payload.filter || {};
     const filterQuery: FilterQuery<User> = {};
 
     if (search) {
@@ -87,13 +77,8 @@ export const getAllUsersService = async (
   }
 };
 
-/**
- * Retrieves a user by their ID.
- * @param {string} id - The ID of the user to retrieve.
- * @returns {Promise<ServiceResponse>} An object containing the status, message, and the user data if successful, or an error message if not.
- */
 export const getByIdService = async (
-  payload: ValidatedUserIdSchema
+  payload: UserIdPayload
 ): Promise<ServiceResponse> => {
   try {
     const user = await User.findById(payload.id).populate([
@@ -124,37 +109,42 @@ export const getByIdService = async (
  * @returns {Promise<ServiceResponse>} The result of the update operation.
  */
 export const updateUserDetailsServices = async (
-  payload: z.infer<typeof updateUserSchema>,
-  c: Context
+  payload: Omit<UpdateUserPayload, "avatar">,
+  image?: File,
+  decodedUser?: DecodedUser
 ): Promise<ServiceResponse> => {
+  const session = await mongoose.startSession();
+  session.startTransaction();
   try {
-    const decodedUser = c.get("user");
+    let file;
 
-    let asset;
+    if (image) {
+      const arrayBuffer = await image.arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+      const pathname = `products/images/${uuidv4()}-${image.name}`;
 
-    if (payload.avatar) {
-      const { path: localFilePath, filename } = payload.avatar;
-      const bunnyFilename = "users/avatar/" + filename;
+      const path = await uploadFileBufferProcessor(buffer, pathname);
 
-      const path = await uploadFileProcessor(localFilePath, bunnyFilename);
-
-      await fs.stat(localFilePath);
-
-      asset = await FileModel.create({
-        uploader: decodedUser?.userId,
-        provider: FileProvider.BUNNY,
-        type: "avatar",
-        mimetype: payload.avatar.mimetype,
-        size: payload.avatar.size,
-        path,
-        filename: filename.replace(/.\w+$/gi, ""), // remove the extension from the filename
-      });
+      file = (
+        await FileModel.create(
+          [
+            {
+              uploader: decodedUser?.userId,
+              provider: FileProvider.BUNNY,
+              type: "product",
+              mimetype: image.type,
+              size: image.size,
+              path,
+              filename: image.name.replace(/.\w+$/gi, ""), // remove the extension from the filename
+            },
+          ],
+          { session }
+        )
+      )[0];
     }
 
     // Find the user by ID and check if the user is not deleted
-    const user = await User.findById(
-      new Schema.Types.ObjectId(decodedUser?.userId)
-    ).populate<{
+    const user = await User.findById(decodedUser?.userId).populate<{
       role: Role;
     }>({ path: "role" });
 
@@ -186,8 +176,8 @@ export const updateUserDetailsServices = async (
       }
     }
 
-    // If the asset is created, add the asset ID to the userDetailsData
-    if (asset) userDetailsData.avatar = asset?._id as unknown as Types.ObjectId;
+    // If the file is created, add the file ID to the userDetailsData
+    if (file) userDetailsData.avatar = file?._id as unknown as Types.ObjectId;
 
     // Update the user's details in the User model
     const updatedUser = await User.findByIdAndUpdate(user?._id, userData, {
@@ -198,7 +188,7 @@ export const updateUserDetailsServices = async (
     const userDetails = await UserDetails.findOne({
       user: user?._id,
     }).populate<{ avatar: FileModel }>({ path: "avatar" });
-    if (payload.avatar && userDetails?.avatar) {
+    if (image && userDetails?.avatar) {
       await deleteFileProcessor(userDetails.avatar?.path);
       await FileModel.findByIdAndDelete(userDetails.avatar?._id);
     }
@@ -220,17 +210,15 @@ export const updateUserDetailsServices = async (
       },
     };
   } catch (error) {
-    console.log(error?.toString(), error);
-
+    await session.abortTransaction();
     throw error;
   } finally {
-    if (payload.avatar) await fs.unlink(payload.avatar.path);
+    await session.endSession();
   }
 };
 
 export const handleUserAccountLockService = async (
-  payload: ValidatedHandleUserAccountLockSchema,
-  c: Context
+  payload: HandleUserAccountLockPayload
 ): Promise<ServiceResponse> => {
   try {
     const user = await User.findOneAndUpdate(
@@ -282,8 +270,7 @@ export const handleUserAccountLockService = async (
 };
 
 export const handleUserSendEmailService = async (
-  payload: ValidatedHandleUserSendEmailSchema,
-  c: Context
+  payload: HandleUserSendEmailPayload
 ): Promise<ServiceResponse> => {
   try {
     const user = await User.findById(payload.userId);
@@ -319,11 +306,10 @@ export const handleUserSendEmailService = async (
 };
 
 export const handleUserSoftDeleteService = async (
-  payload: ValidatedUserIdSchema,
-  c: Context
+  payload: UserIdPayload,
+  decodedUser: DecodedUser
 ): Promise<ServiceResponse> => {
   try {
-    const decodedUser = c.get("user");
     const user = await User.findById(payload.id).populate<{
       role: { roleType: number };
     }>([{ path: "role", select: "roleType" }]);

@@ -60,9 +60,14 @@ export const registerUsersRoutes = (app: App) => {
     authenticateUser(),
     requireRole([-1]),
     async (c) => {
-      const payload = c.req.valid("form");
+      const { avatar, ...payload } = c.req.valid("form");
+      const user = c.get("user");
 
-      const { status, ...rest } = await updateUserDetailsServices(payload, c);
+      const { status, ...rest } = await updateUserDetailsServices(
+        payload,
+        avatar,
+        user
+      );
 
       c.status(status);
       return c.json(rest);
@@ -77,8 +82,12 @@ export const registerUsersRoutes = (app: App) => {
     requireRole([-1]),
     async (c) => {
       const payload = c.req.valid("json");
+      const user = c.get("user");
 
-      const { status, ...rest } = await handleUserSoftDeleteService(payload, c);
+      const { status, ...rest } = await handleUserSoftDeleteService(
+        payload,
+        user
+      );
 
       c.status(status);
       return c.json(rest);
@@ -94,10 +103,7 @@ export const registerUsersRoutes = (app: App) => {
     async (c) => {
       const payload = c.req.valid("json");
 
-      const { status, ...rest } = await handleUserAccountLockService(
-        payload,
-        c
-      );
+      const { status, ...rest } = await handleUserAccountLockService(payload);
 
       c.status(status);
       return c.json(rest);
@@ -113,7 +119,7 @@ export const registerUsersRoutes = (app: App) => {
     async (c) => {
       const payload = c.req.valid("form");
 
-      const { status, ...rest } = await handleUserSendEmailService(payload, c);
+      const { status, ...rest } = await handleUserSendEmailService(payload);
 
       c.status(status);
       return c.json(rest);
