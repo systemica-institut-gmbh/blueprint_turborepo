@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 import { workerNames } from "../../constants/workerNames";
-import { bullMQ } from "../../config/bullMq/bullMQ";
+import { bullMQ } from "../../configs/bullMQ/bullMQ";
 import type { PluginOptions } from "../../interfaces/retention";
 import type { User } from "@repo/users/models/user";
 import { generateJobId } from "../../utils/worker/generateJobId";
