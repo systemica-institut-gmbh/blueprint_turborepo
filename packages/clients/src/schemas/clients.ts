@@ -10,7 +10,11 @@ export const clientSchema = z.object({
   lastName: z.string().nonempty(),
   email: z.email().nonempty(),
   status: z.enum(ClientStatusEnum),
-  details: z.string().nonempty(),
+  details: z.object({
+    title: z.string().optional(),
+    birthdate: z.date(),
+    ownCipher: z.string().optional(),
+  }),
 });
 
 export type ClientPayload = z.infer<typeof clientSchema>;

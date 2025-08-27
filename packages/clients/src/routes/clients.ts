@@ -14,7 +14,7 @@ import {
 
 import {
   createClientService,
-  getClientByIdService,
+  getClientOfUserByIdService,
   getAllClientsService,
   deleteClientService,
   updateClientService,
@@ -37,7 +37,7 @@ export const registerClientsRoutes = (app: App) => {
     async (c) => {
       const payload = c.req.valid("json");
 
-      const { status, ...rest } = await createClientService(payload);
+      const { status, ...rest } = await createClientService(payload, c);
 
       c.status(status);
       return c.json(rest);
@@ -52,9 +52,9 @@ export const registerClientsRoutes = (app: App) => {
     zValidator("query", getAllClientsSchema),
     async (c) => {
       const { page, limit, filter } = c.req.valid("query");
-      const user = c.get("user");
 
       const { status, ...rest } = await getAllClientsService(
+        c,
         page,
         limit,
         filter
@@ -74,7 +74,7 @@ export const registerClientsRoutes = (app: App) => {
     async (c) => {
       const { id } = c.req.valid("param");
 
-      const { status, ...rest } = await getClientByIdService(id);
+      const { status, ...rest } = await getClientOfUserByIdService(id, c);
 
       c.status(status);
       return c.json(rest);
@@ -92,7 +92,7 @@ export const registerClientsRoutes = (app: App) => {
       const { id } = c.req.valid("param");
       const payload = c.req.valid("json");
 
-      const { status, ...rest } = await updateClientService(id, payload);
+      const { status, ...rest } = await updateClientService(id, payload, c);
 
       c.status(status);
       return c.json(rest);
@@ -101,7 +101,7 @@ export const registerClientsRoutes = (app: App) => {
 
   app.patch(
     "/details/:id",
-    describeRoute({ summary: "Update a client details" }),
+    describeRoute({ summary: "Update client details" }),
     authenticateUser(),
     requireRole([1, 2, 3]),
     zValidator("param", idSchema),
@@ -110,7 +110,11 @@ export const registerClientsRoutes = (app: App) => {
       const { id } = c.req.valid("param");
       const payload = c.req.valid("json");
 
-      const { status, ...rest } = await updateClientDetailsService(id, payload);
+      const { status, ...rest } = await updateClientDetailsService(
+        id,
+        payload,
+        c
+      );
 
       c.status(status);
       return c.json(rest);
@@ -126,7 +130,7 @@ export const registerClientsRoutes = (app: App) => {
     async (c) => {
       const { id } = c.req.valid("param");
 
-      const { status, ...rest } = await deleteClientService(id);
+      const { status, ...rest } = await deleteClientService(id, c);
 
       c.status(status);
       return c.json(rest);

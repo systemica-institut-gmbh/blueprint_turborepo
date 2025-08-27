@@ -1,3 +1,4 @@
+import type { Context } from "hono";
 import type { FilterQuery } from "mongoose";
 import { Client } from "../models/client";
 import { ClientDetails } from "../models/clientDetails";
@@ -11,34 +12,62 @@ import type {
 import mongoose from "mongoose";
 
 export const createClientService = async (
-  payload: ClientPayload
+  payload: ClientPayload,
+  c: Context
 ): Promise<ServiceResponse> => {
-  const clientDetails = await ClientDetails.create(payload.details);
+  const mongoSession = await mongoose.startSession();
+  mongoSession.startTransaction();
+  try {
+    const user = c.get("user");
 
-  if (!clientDetails) {
+    const clientDetails = new ClientDetails({
+      ...payload.details,
+      createdBy: user.userId,
+    });
+    await clientDetails.save({ session: mongoSession });
+
+    if (!clientDetails) {
+      return {
+        status: 400,
+        message: "Failed to create client details",
+      };
+    }
+
+    const client = await Client.create(
+      {
+        ...payload,
+        details: clientDetails._id,
+        createdBy: user.userId,
+      },
+      { session: mongoSession }
+    );
+
+    await mongoSession.commitTransaction();
+
     return {
-      status: 400,
-      message: "Failed to create client details",
+      message: "Client Created Successfully!",
+      status: 201,
+      client: client,
     };
+  } catch (error) {
+    await mongoSession.abortTransaction();
+    throw error;
+  } finally {
+    await mongoSession.endSession();
   }
-
-  const client = await Client.create({
-    ...payload,
-    details: clientDetails._id,
-  });
-
-  return {
-    message: "Client Created Successfully!",
-    status: 201,
-    client: client,
-  };
 };
 
-export const getClientByIdService = async (
-  id: string
+export const getClientOfUserByIdService = async (
+  id: string,
+  c: Context
 ): Promise<ServiceResponse> => {
   try {
-    const client = await Client.findById(id).populate("details");
+    const user = c.get("user");
+
+    const client = await Client.findOne({
+      _id: id,
+      createdBy: user.userId,
+    }).populate("details");
 
     if (!client) {
       return {
@@ -58,6 +87,7 @@ export const getClientByIdService = async (
 };
 
 export const getAllClientsService = async (
+  c: Context,
   page: number,
   limit: number,
   filter?: Partial<{
@@ -65,7 +95,11 @@ export const getAllClientsService = async (
     status: ClientStatusEnum[];
   }>
 ): Promise<ServiceResponse> => {
-  const filterQuery: FilterQuery<Client> = {};
+  const user = c.get("user");
+
+  const filterQuery: FilterQuery<Client> = {
+    createdBy: user.userId,
+  };
 
   if (filter?.search) {
     filterQuery.$or = [
@@ -79,10 +113,11 @@ export const getAllClientsService = async (
     filterQuery.status = { $in: filter?.status };
   }
 
-  const clients = await Client.find()
+  const clients = await Client.find(filterQuery)
     .populate("details")
     .skip((page - 1) * limit)
-    .limit(limit);
+    .limit(limit)
+    .sort({ createdAt: -1 });
 
   return {
     meta: {
@@ -99,9 +134,16 @@ export const getAllClientsService = async (
 
 export const updateClientService = async (
   id: string,
-  payload: UpdateClientPayload
+  payload: UpdateClientPayload,
+  c: Context
 ): Promise<ServiceResponse> => {
-  const client = await Client.findByIdAndUpdate(id, { payload }, { new: true });
+  const user = c.get("user");
+
+  const client = await Client.findOneAndUpdate(
+    { _id: id, createdBy: user.userId },
+    { payload },
+    { new: true }
+  );
 
   if (!client) {
     return {
@@ -119,9 +161,11 @@ export const updateClientService = async (
 
 export const updateClientDetailsService = async (
   id: string,
-  payload: UpdateClientDetailsPayload
+  payload: UpdateClientDetailsPayload,
+  c: Context
 ): Promise<ServiceResponse> => {
-  const client = await Client.findById(id);
+  const user = c.get("user");
+  const client = await Client.findOne({ _id: id, createdBy: user.userId });
 
   if (!client) {
     return {
@@ -144,12 +188,18 @@ export const updateClientDetailsService = async (
 };
 
 export const deleteClientService = async (
-  id: string
+  id: string,
+  c: Context
 ): Promise<ServiceResponse> => {
+  const user = c.get("user");
+
   const session = await mongoose.startSession();
   session.startTransaction();
   try {
-    const client = await Client.findByIdAndDelete(id, { session });
+    const client = await Client.findOneAndDelete(
+      { _id: id, createdBy: user.userId },
+      { session }
+    );
 
     if (!client) {
       return {
