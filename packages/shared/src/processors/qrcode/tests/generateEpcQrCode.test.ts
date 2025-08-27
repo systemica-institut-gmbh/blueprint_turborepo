@@ -146,5 +146,41 @@ describe("generateEpcQrCodeProcessor", () => {
     expect(imageUrl).toBeDefined();
   });
 
-  
+  it("should generate QR code with custom colors", async () => {
+    const blackQrCode = await generateEpcQrCodeProcessor({
+      reference: "INV-COLOR-1",
+      paymentAmount: 100,
+      bic: "DEUTDEFF",
+      creditorName: "ACME GmbH", 
+      iban: "DE89370400440532013000"
+    }, {
+      color: {
+        dark: "#000000",
+        light: "#ffffff"
+      }
+    });
+
+    expect(blackQrCode).toBeDefined();
+    expect(blackQrCode).toContain("data:image/png;base64");
+
+    const whiteQrCode = await generateEpcQrCodeProcessor({
+      reference: "INV-COLOR-2", 
+      paymentAmount: 100,
+      bic: "DEUTDEFF",
+      creditorName: "ACME GmbH",
+      iban: "DE89370400440532013000"
+    }, {
+      color: {
+        dark: "#ffffff",
+        light: "#000000" 
+      }
+    });
+
+    console.log(whiteQrCode);
+    console.log(blackQrCode);
+
+    expect(whiteQrCode).toBeDefined();
+    expect(whiteQrCode).toContain("data:image/png;base64");
+    expect(whiteQrCode).not.toBe(blackQrCode);
+  });
 });
