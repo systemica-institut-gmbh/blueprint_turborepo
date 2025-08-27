@@ -11,7 +11,7 @@ export const clientSchema = z.object({
   email: z.email().nonempty().max(254),
   status: z.enum(ClientStatusEnum),
   details: z.object({
-    title: z.string().optional(),
+    title: z.string().max(24).optional(),
     birthdate: z.iso.datetime().refine(
       (v) => {
         const today = new Date();
@@ -58,7 +58,7 @@ export const updateClientSchema = clientSchema.omit({
 export type UpdateClientPayload = z.infer<typeof updateClientSchema>;
 
 export const updateClientDetailsSchema = z.object({
-  title: z.string().nonempty(),
+  title: z.string().max(24).optional(),
   birthdate: z.iso.datetime().refine(
     (v) => {
       const today = new Date();
