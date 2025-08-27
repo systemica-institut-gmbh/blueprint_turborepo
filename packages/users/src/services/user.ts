@@ -12,42 +12,41 @@ import type {
 import { v4 as uuidv4 } from "uuid";
 
 import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
-import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
+// import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
 import { uploadFileBufferProcessor } from "@repo/files/processors/uploadFileProcessor";
 import { deleteFileProcessor } from "@repo/files/processors/deleteFileProcessor";
-import { workerNames } from "@repo/shared/constants/workerNames";
+// import { workerNames } from "@repo/shared/constants/workerNames";
 
 import { User } from "../models/user";
 import { UserDetails } from "../models/userDetails";
 import { File as FileModel, FileProvider } from "@repo/files/models/file";
 import type { DecodedUser } from "../interfaces/decoded";
 
-const { email: emailQueue } = workerNames;
+// const { email: emailQueue } = workerNames;
 
 export const getAllUsersService = async (
-  payload: GetAllUsersPayload
+  query: GetAllUsersPayload
 ): Promise<ServiceResponse> => {
   try {
-    const { search, isArchived, dueInvoices } = payload.filter || {};
     const filterQuery: FilterQuery<User> = {};
 
-    if (search) {
+    if (query.search) {
       filterQuery.$or = [
-        { firstName: { $regex: search, $options: "i" } },
-        { lastName: { $regex: search, $options: "i" } },
-        { email: { $regex: search, $options: "i" } },
+        { firstName: { $regex: query.search, $options: "i" } },
+        { lastName: { $regex: query.search, $options: "i" } },
+        { email: { $regex: query.search, $options: "i" } },
       ];
     }
 
-    if (isArchived && isArchived.length > 0) {
-      filterQuery.isArchived = { $in: isArchived };
+    if (query.isArchived && query.isArchived.length > 0) {
+      filterQuery.isArchived = { $in: query.isArchived };
     }
 
     // Fetch users with pagination
     const users = await User.find(filterQuery)
       .populate([
-        ...(dueInvoices
+        ...(query.dueInvoices
           ? [
               { path: "dueInvoicesNumber" },
               {
@@ -58,8 +57,8 @@ export const getAllUsersService = async (
             ]
           : []),
       ])
-      .skip((payload.page - 1) * payload.limit)
-      .limit(payload.limit);
+      .skip((query.page - 1) * query.limit)
+      .limit(query.limit);
 
     return {
       status: 200,
@@ -67,8 +66,8 @@ export const getAllUsersService = async (
       users,
       meta: {
         pagination: {
-          limit: payload.limit,
-          page: payload.page,
+          limit: query.limit,
+          page: query.page,
         },
       },
     };

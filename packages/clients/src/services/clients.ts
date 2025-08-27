@@ -5,21 +5,20 @@ import { ClientDetails } from "../models/clientDetails";
 import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
 import type {
   ClientPayload,
-  ClientStatusEnum,
+  GetAllClientsQuery,
   UpdateClientDetailsPayload,
   UpdateClientPayload,
 } from "../schemas/clients";
 import mongoose from "mongoose";
+import type { DecodedUser } from "@repo/users/interfaces/decoded";
 
 export const createClientService = async (
   payload: ClientPayload,
-  c: Context
+  user: DecodedUser
 ): Promise<ServiceResponse> => {
   const mongoSession = await mongoose.startSession();
   mongoSession.startTransaction();
   try {
-    const user = c.get("user");
-
     const clientDetails = new ClientDetails({
       ...payload.details,
       createdBy: user.userId,
@@ -59,11 +58,9 @@ export const createClientService = async (
 
 export const getClientOfUserByIdService = async (
   id: string,
-  c: Context
+  user: DecodedUser
 ): Promise<ServiceResponse> => {
   try {
-    const user = c.get("user");
-
     const client = await Client.findOne({
       _id: id,
       createdBy: user.userId,
@@ -89,43 +86,36 @@ export const getClientOfUserByIdService = async (
 };
 
 export const getAllClientsService = async (
-  c: Context,
-  page: number,
-  limit: number,
-  filter?: Partial<{
-    search: string;
-    status: ClientStatusEnum[];
-  }>
+  query: GetAllClientsQuery,
+  user: DecodedUser
 ): Promise<ServiceResponse> => {
-  const user = c.get("user");
-
   const filterQuery: FilterQuery<Client> = {
     createdBy: user.userId,
   };
 
-  if (filter?.search) {
+  if (query.search) {
     filterQuery.$or = [
-      { firstName: { $regex: filter?.search, $options: "i" } },
-      { lastName: { $regex: filter?.search, $options: "i" } },
-      { email: { $regex: filter?.search, $options: "i" } },
+      { firstName: { $regex: query.search, $options: "i" } },
+      { lastName: { $regex: query.search, $options: "i" } },
+      { email: { $regex: query.search, $options: "i" } },
     ];
   }
 
-  if (filter?.status && filter?.status.length > 0) {
-    filterQuery.status = { $in: filter?.status };
+  if (query.status && query.status.length > 0) {
+    filterQuery.status = { $in: query.status };
   }
 
   const clients = await Client.find(filterQuery)
     .populate("details")
-    .skip((page - 1) * limit)
-    .limit(limit)
+    .skip((query.page - 1) * query.limit)
+    .limit(query.limit)
     .sort({ createdAt: -1 });
 
   return {
     meta: {
       pagination: {
-        page,
-        limit,
+        page: query.page,
+        limit: query.limit,
       },
     },
     status: 200,
@@ -137,10 +127,8 @@ export const getAllClientsService = async (
 export const updateClientService = async (
   id: string,
   payload: UpdateClientPayload,
-  c: Context
+  user: DecodedUser
 ): Promise<ServiceResponse> => {
-  const user = c.get("user");
-
   const client = await Client.findOneAndUpdate(
     { _id: id, createdBy: user.userId },
     { payload },
@@ -164,9 +152,8 @@ export const updateClientService = async (
 export const updateClientDetailsService = async (
   id: string,
   payload: UpdateClientDetailsPayload,
-  c: Context
+  user: DecodedUser
 ): Promise<ServiceResponse> => {
-  const user = c.get("user");
   const client = await Client.findOne({ _id: id, createdBy: user.userId });
 
   if (!client) {
@@ -191,10 +178,8 @@ export const updateClientDetailsService = async (
 
 export const deleteClientService = async (
   id: string,
-  c: Context
+  user: DecodedUser
 ): Promise<ServiceResponse> => {
-  const user = c.get("user");
-
   const session = await mongoose.startSession();
   session.startTransaction();
   try {

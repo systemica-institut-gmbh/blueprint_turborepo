@@ -1,9 +1,7 @@
 {
   "compilerOptions": {
     // Environment setup & latest features
-    "lib": [
-      "ESNext"
-    ],
+    "lib": ["ESNext"],
     "target": "ESNext",
     "module": "Preserve",
     "moduleDetection": "force",
@@ -25,12 +23,9 @@
     "noUnusedParameters": false,
     "noPropertyAccessFromIndexSignature": false,
     "paths": {
-      "@repo/shared/*": [
-        "../shared/src/*"
-      ],
-      "@repo/auth/*": [
-        "../auth/src/*"
-      ],
+      "@repo/shared/*": ["../shared/src/*"],
+      "@repo/auth/*": ["../auth/src/*"],
+      "@repo/users/*": ["../users/src/*"]
     }
   }
 }

@@ -39,8 +39,9 @@ export const registerClientsRoutes = (app: App) => {
     zValidator("json", clientSchema),
     async (c) => {
       const payload = c.req.valid("json");
+      const user = c.get("user");
 
-      const { status, ...rest } = await createClientService(payload, c);
+      const { status, ...rest } = await createClientService(payload, user);
 
       c.status(status);
       return c.json(rest);
@@ -55,14 +56,10 @@ export const registerClientsRoutes = (app: App) => {
     }),
     zValidator("query", getAllClientsSchema),
     async (c) => {
-      const { page, limit, filter } = c.req.valid("query");
+      const query = c.req.valid("query");
+      const user = c.get("user");
 
-      const { status, ...rest } = await getAllClientsService(
-        c,
-        page,
-        limit,
-        filter
-      );
+      const { status, ...rest } = await getAllClientsService(query, user);
 
       c.status(status);
       return c.json(rest);
@@ -78,8 +75,9 @@ export const registerClientsRoutes = (app: App) => {
     zValidator("param", idSchema),
     async (c) => {
       const { id } = c.req.valid("param");
+      const user = c.get("user");
 
-      const { status, ...rest } = await getClientOfUserByIdService(id, c);
+      const { status, ...rest } = await getClientOfUserByIdService(id, user);
 
       c.status(status);
       return c.json(rest);
@@ -97,8 +95,9 @@ export const registerClientsRoutes = (app: App) => {
     async (c) => {
       const { id } = c.req.valid("param");
       const payload = c.req.valid("json");
+      const user = c.get("user");
 
-      const { status, ...rest } = await updateClientService(id, payload, c);
+      const { status, ...rest } = await updateClientService(id, payload, user);
 
       c.status(status);
       return c.json(rest);
@@ -116,11 +115,12 @@ export const registerClientsRoutes = (app: App) => {
     async (c) => {
       const { id } = c.req.valid("param");
       const payload = c.req.valid("json");
+      const user = c.get("user");
 
       const { status, ...rest } = await updateClientDetailsService(
         id,
         payload,
-        c
+        user
       );
 
       c.status(status);
@@ -137,8 +137,9 @@ export const registerClientsRoutes = (app: App) => {
     zValidator("param", idSchema),
     async (c) => {
       const { id } = c.req.valid("param");
+      const user = c.get("user");
 
-      const { status, ...rest } = await deleteClientService(id, c);
+      const { status, ...rest } = await deleteClientService(id, user);
 
       c.status(status);
       return c.json(rest);
