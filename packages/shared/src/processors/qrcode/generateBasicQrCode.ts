@@ -4,7 +4,7 @@ import type { QRCodeToDataURLOptions } from "qrcode";
 const defaultOptions: QRCodeToDataURLOptions = {
   color: {
     dark: "#000000", // Black foreground
-    light: "#ffffff", // White background
+    light: "#ffffff00", // White background
   },
   margin: 4,
   errorCorrectionLevel: "M",
