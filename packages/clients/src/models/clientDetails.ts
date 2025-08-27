@@ -4,6 +4,7 @@ const schema = new Schema(
   {
     title: {
       type: String,
+      trim: true,
     },
     birthdate: { type: Date },
     ownCipher: {

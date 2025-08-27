@@ -67,7 +67,9 @@ export const getClientOfUserByIdService = async (
     const client = await Client.findOne({
       _id: id,
       createdBy: user.userId,
-    }).populate("details");
+    })
+      .populate("details")
+      .lean();
 
     if (!client) {
       return {

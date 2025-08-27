@@ -6,13 +6,23 @@ export enum ClientStatusEnum {
 }
 
 export const clientSchema = z.object({
-  firstName: z.string().nonempty(),
-  lastName: z.string().nonempty(),
-  email: z.email().nonempty(),
+  firstName: z.string().nonempty().max(24),
+  lastName: z.string().nonempty().max(24),
+  email: z.email().nonempty().max(254),
   status: z.enum(ClientStatusEnum),
   details: z.object({
     title: z.string().optional(),
-    birthdate: z.date(),
+    birthdate: z.iso.datetime().refine(
+      (v) => {
+        const today = new Date();
+        const minDate = new Date("1900-01-01");
+        const birthdate = new Date(v);
+        return birthdate < today && birthdate > minDate;
+      },
+      {
+        message: "Birthdate must be in the past and not before 1900",
+      }
+    ),
     ownCipher: z.string().optional(),
   }),
 });
@@ -49,7 +59,18 @@ export type UpdateClientPayload = z.infer<typeof updateClientSchema>;
 
 export const updateClientDetailsSchema = z.object({
   title: z.string().nonempty(),
-  birthdate: z.iso.datetime(),
+  birthdate: z.iso.datetime().refine(
+    (v) => {
+      const today = new Date();
+      const minDate = new Date("1900-01-01");
+      const birthdate = new Date(v);
+      return birthdate < today && birthdate > minDate;
+    },
+    {
+      message: "Birthdate must be in the past and not before 1900",
+    }
+  ),
+  ownCipher: z.string().optional(),
 });
 
 export type UpdateClientDetailsPayload = z.infer<
