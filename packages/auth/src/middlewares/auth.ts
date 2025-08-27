@@ -13,9 +13,17 @@ const REFRESH_COOKIE_OPTIONS: CookieOptions = {
   path: "/",
 };
 
-export const authenticateUser =
-  (allowUnauthenticated: boolean = false) =>
+export interface AuthOptions {
+  allowUnauthenticated?: boolean;
+  roles?: number[] | -1;
+  negRoles?: number[];
+}
+
+export const authenticate =
+  (options: AuthOptions = {}) =>
   async (c: Context, next: Next) => {
+    const { allowUnauthenticated = false, roles, negRoles } = options;
+
     try {
       const authConfig = getConfig();
 
@@ -39,6 +47,7 @@ export const authenticateUser =
         }
       }
 
+      // Handle refresh token logic
       if (refreshToken) {
         const refreshPayload = await authConfig.verifyToken(
           refreshToken,
@@ -72,6 +81,39 @@ export const authenticateUser =
           });
         }
       }
+
+      // Handle role checking if roles are specified
+      if (roles !== undefined) {
+        const user = c.get("user") as DecodedUser;
+
+        if (!user) {
+          return c.json({ message: "Unauthorized" }, 401);
+        }
+
+        let authorized = false;
+
+        if (roles === -1) {
+          authorized = true;
+        } else {
+          authorized = roles.includes(user.userRole as number);
+        }
+
+        if (negRoles) {
+          authorized = !negRoles.includes(user.userRole as number);
+        }
+
+        // If the user is not authorized, return an error
+        if (!authorized) {
+          return c.json(
+            {
+              message:
+                "Unauthorized! Required Role is not present in the User!",
+            },
+            401
+          );
+        }
+      }
+
       return next();
     } catch (error) {
       console.log({ error });
@@ -80,32 +122,9 @@ export const authenticateUser =
     }
   };
 
-export const requireRole =
-  (roles: number[] | -1, negRoles?: number[]) =>
-  async (c: Context, next: Next) => {
-    let authorized = false;
+// Backward compatibility exports
+export const authenticateUser = (allowUnauthenticated: boolean = false) =>
+  authenticate({ allowUnauthenticated });
 
-    const user = c.get("user") as DecodedUser;
-
-    if (roles === -1) {
-      authorized = true;
-    } else {
-      authorized = roles.includes(user.userRole as number);
-    }
-
-    if (negRoles) {
-      authorized = !negRoles.includes(user.userRole as number);
-    }
-
-    // If the user is not authorized, return an error
-    if (!authorized) {
-      return c.json(
-        {
-          message: "Unauthorized! Required Role is not present in the User!",
-        },
-        401
-      );
-    }
-
-    next();
-  };
+export const requireRole = (roles: number[] | -1, negRoles?: number[]) =>
+  authenticate({ roles, negRoles });
