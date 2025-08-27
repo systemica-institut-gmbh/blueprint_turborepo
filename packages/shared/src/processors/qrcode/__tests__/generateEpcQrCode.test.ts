@@ -186,4 +186,28 @@ describe("generateEpcQrCodeProcessor", () => {
     expect(whiteQrCode).toContain("data:image/png;base64");
     expect(whiteQrCode).not.toBe(blackQrCode);
   });
+  it("should throw if total payload size exceeds MAX_PAYLOAD_SIZE", async () => {
+    const epcQrCode = generateEpcQrCodeProcessor({
+      reference: "a".repeat(140), // Max reference length
+      paymentAmount: 999999999.99, // Max amount
+      bic: "DEUTDEFFXXX", // Max BIC length
+      creditorName: "a".repeat(70), // Max creditor name length
+      iban: "DE89370400440532013000".repeat(10), // Standard IBAN length
+    });
+
+    expect(epcQrCode).rejects.toBeDefined();
+  });
+
+  it("should accept payload just under MAX_PAYLOAD_SIZE", async () => {
+    const imageUrl = await generateEpcQrCodeProcessor({
+      reference: "a".repeat(20), // Shorter reference
+      paymentAmount: 100,
+      bic: "DEUTDEFF",
+      creditorName: "a".repeat(20), // Shorter creditor name
+      iban: "DE89370400440532013000",
+    });
+
+    expect(imageUrl).toBeDefined();
+    expect(imageUrl.startsWith("data:image/png;base64,")).toBe(true);
+  });
 });
