@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { electronicFormatIBAN, isValidIBAN } from "ibantools";
 
 export const validateEpcQrCode = z.object({
   paymentAmount: z
@@ -18,7 +19,15 @@ export const validateEpcQrCode = z.object({
     .string()
     .trim()
     .nonempty()
-    .transform((val) => val.toUpperCase().replace(/\s/g, "")),
+    .refine(
+      (val) => {
+        const iban = electronicFormatIBAN(val);
+        if (!iban) return false;
+        const isValid = isValidIBAN(iban);
+        return isValid;
+      },
+      { message: "Invalid IBAN" }
+    ),
 });
 
 export type ValidateEpcQrCodePayload = z.infer<typeof validateEpcQrCode>;

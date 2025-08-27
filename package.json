@@ -25,6 +25,6 @@
     "packages/*"
   ],
   "dependencies": {
-    "@rrfo/encryption": "C:/Drive/blueprint_packages/encryption/"
+    "@rrfo/encryption": "link:@rrfo/encryption"
   }
 }
