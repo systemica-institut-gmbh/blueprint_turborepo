@@ -56,7 +56,7 @@ schema.pre("save", async function (next) {
   //   try {
   //     if (userDetailDoc.dob) {
   //       // Get the User model and find the associated user
-  //       const User = mongoose.model("User");
+  //       const User = model("User");
   //       const user = await User.findById(userDetailDoc.user);
   //       if (user && !user.cipher) {
   //         // Generate cipher for the user

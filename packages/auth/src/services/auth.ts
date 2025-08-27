@@ -28,7 +28,7 @@ import { createTransporter } from "@repo/shared/processors/email/createTransport
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import { Totp } from "../models/totp";
 import { baseRoleTypes } from "@repo/shared/constants/roles";
-import { bullMQ } from "@repo/shared/configs/bullMq/bullMQ";
+import { bullMQ } from "@repo/shared/configs/bullMQ/bullMQ";
 
 import { getConfig } from "../configs/auth";
 import { File } from "@repo/files/models/file";
@@ -962,21 +962,21 @@ export const initiateOtpService = async (
       step: 600, // 10 mins
     });
 
-    const queue = bullMQ.getQueue(emailQueue.name);
-    await queue.add(
-      emailQueue.jobs.sendConfirmationOtp,
-      {
-        email,
-        otp,
-      },
-      {
-        jobId: generateJobId(
-          emailQueue.name,
-          emailQueue.jobs.sendConfirmationOtp
-        ),
-        ...bullMQ.defaultOptions,
-      }
-    );
+    // const queue = bullMQ.getQueue(emailQueue.name);
+    // await queue.add(
+    //   emailQueue.jobs.sendConfirmationOtp,
+    //   {
+    //     email,
+    //     otp,
+    //   },
+    //   {
+    //     jobId: generateJobId(
+    //       emailQueue.name,
+    //       emailQueue.jobs.sendConfirmationOtp
+    //     ),
+    //     ...bullMQ.defaultOptions,
+    //   }
+    // );
 
     session.set("email", email);
     session.set("firstFactorAttempts", 0);

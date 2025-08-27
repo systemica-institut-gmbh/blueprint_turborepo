@@ -62,7 +62,7 @@ const schema = new Schema(
   { timestamps: true }
 );
 
-// authDetailSchema.plugin(applyEncryption);
+// schema.plugin(applyEncryption);
 
 schema.pre("save", function (next) {
   this.authDetailsUpdatedAt = new Date();
