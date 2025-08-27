@@ -3,6 +3,9 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "scripts": {
+    "test": "bun test --reporter=junit --reporter-outfile=./src/tests/result/junit-report.xml"
+  },
   "devDependencies": {
     "@types/bun": "latest",
     "@types/speakeasy": "^2.0.10"

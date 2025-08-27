@@ -4,7 +4,7 @@
     "strict": true,
     "skipLibCheck": true,
     "types": [
-      "node"
+      "bun"
     ],
     "jsx": "react-jsx",
     "jsxImportSource": "hono/jsx",

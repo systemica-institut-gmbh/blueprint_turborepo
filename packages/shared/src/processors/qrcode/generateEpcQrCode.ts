@@ -1,6 +1,6 @@
 import * as QRCode from "qrcode";
 import type { QRCodeToDataURLOptions } from "qrcode";
-import type { IGenerateQrCode } from "../interfaces/qrcode";
+import type { IGenerateQrCode } from "../../interfaces/qrcode";
 
 const defaultOptions: QRCodeToDataURLOptions = {
   color: {

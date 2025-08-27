@@ -38,3 +38,7 @@ yarn-error.log*
 *.pem
 
 turborepo/data
+
+
+# Test results
+tests/*

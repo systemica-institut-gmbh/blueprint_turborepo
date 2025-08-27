@@ -5,7 +5,6 @@
     "start": "bun run src/index.ts"
   },
   "dependencies": {
-    "@hono/node-server": "^1.18.2",
     "@hono/zod-validator": "^0.7.2",
     "@scalar/hono-api-reference": "^0.9.13",
     "hono": "^4.9.2",
@@ -17,7 +16,7 @@
     "zod-openapi": "^5.3.1"
   },
   "devDependencies": {
-    "@types/node": "^20.11.17",
+    "@types/bun": "^1.2.21",
     "tsx": "^4.7.1",
     "typescript": "^5.8.3"
   }
