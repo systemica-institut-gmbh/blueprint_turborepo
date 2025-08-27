@@ -195,7 +195,7 @@ alwaysApply: true
 - **Resources (examples)**
   - `packages/users/src/*`: models, services, routes, schemas.
   - `packages/products/src/*`: deep CRUD with utilities.
-  - `packages/contacts/src/*`: contact form handling + email.
+  - `packages/contact-form/src/*`: contact form handling + email.
   - `packages/files/src/*`: file provider model + processors.
 
 - **Frontend**

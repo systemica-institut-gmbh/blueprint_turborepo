@@ -19,8 +19,8 @@
       "@repo/auth/*": [
         "../../../packages/auth/src/*"
       ],
-      "@repo/cookie/*": [
-        "../../../packages/cookie/src/*"
+      "@repo/cookies/*": [
+        "../../../packages/cookies/src/*"
       ],
       "@repo/billings/*": [
         "../../../packages/billings/src/*"
@@ -28,8 +28,8 @@
       "@repo/products/*": [
         "../../../packages/products/src/*"
       ],
-      "@repo/contacts/*": [
-        "../../../packages/contacts/src/*"
+      "@repo/contact-form/*": [
+        "../../../packages/contact-form/src/*"
       ],
       "@repo/files/*": [
         "../../../packages/files/src/*"
