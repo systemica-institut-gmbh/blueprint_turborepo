@@ -32,19 +32,16 @@ export type ClientPayload = z.infer<typeof clientSchema>;
 export const getAllClientsSchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).default(24),
-  filter: z
+  search: z.string().optional(),
+  status: z
     .string()
-    .transform((v) => JSON.parse(v || "{}"))
-    .pipe(
-      z
-        .object({
-          search: z.string(),
-          status: z.array(z.enum(ClientStatusEnum)),
-        })
-        .partial()
+    .transform((v) =>
+      v ? v.split(",").map((status) => status.trim() as ClientStatusEnum) : []
     )
     .optional(),
 });
+
+export type GetAllClientsQuery = z.infer<typeof getAllClientsSchema>;
 
 export const idSchema = z.object({
   id: z.string(),

@@ -26,14 +26,14 @@ export const registerUsersRoutes = (app: App) => {
   app.get(
     "/",
     describeRoute({ summary: "Get all users" }),
-    zValidator("json", getAllUsersSchema),
+    zValidator("query", getAllUsersSchema),
     authenticateUser({
       roles: [1, 2],
     }),
     async (c) => {
-      const payload = c.req.valid("json");
+      const query = c.req.valid("query");
 
-      const { status, ...rest } = await getAllUsersService(payload);
+      const { status, ...rest } = await getAllUsersService(query);
 
       c.status(status);
       return c.json(rest);

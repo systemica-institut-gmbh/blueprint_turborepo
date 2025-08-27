@@ -3,18 +3,16 @@ import { z } from "zod";
 export const getAllUsersSchema = z.object({
   page: z.coerce.number().optional().default(1),
   limit: z.coerce.number().optional().default(10),
-  filter: z
+  search: z.string().optional(),
+  isArchived: z
     .string()
-    .transform((v) => JSON.parse(v || "{}"))
-    .pipe(
-      z
-        .object({
-          search: z.string(),
-          isArchived: z.array(z.boolean()),
-          dueInvoices: z.boolean(),
-        })
-        .partial()
+    .transform((v) =>
+      v ? v.split(",").map((archived) => archived.trim() === "true") : []
     )
+    .optional(),
+  dueInvoices: z
+    .string()
+    .transform((v) => v?.trim() === "true")
     .optional(),
   simplified: z.string().optional(),
 });
