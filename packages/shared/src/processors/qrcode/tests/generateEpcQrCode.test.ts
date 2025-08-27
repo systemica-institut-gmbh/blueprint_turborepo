@@ -1,0 +1,189 @@
+import { describe, expect, it } from "bun:test";
+import { generateEpcQrCodeProcessor } from "../generateEpcQrCode";
+
+describe("generateEpcQrCodeProcessor", () => {
+  it("should generate a QR code data URL for valid input", async () => {
+    const imageUrl = await generateEpcQrCodeProcessor({
+      reference: "INV123456",
+      paymentAmount: 100,
+      bic: "bic123456",
+      creditorName: "Creditor Name",
+      iban: "DE12 3456 7890 1234 5678 90",
+    });
+
+    expect(imageUrl).toBeDefined();
+    expect(typeof imageUrl).toBe("string");
+    expect(imageUrl.startsWith("data:image/png;base64,")).toBe(true);
+  });
+
+  it("should return the same data URL for identical inputs (cache hit)", async () => {
+    const params = {
+      reference: "INV-Cache-1",
+      paymentAmount: 50,
+      bic: "bIc12345",
+      creditorName: "Creditor",
+      iban: "DE44 5001 0517 5407 3249 31",
+    };
+
+    const first = await generateEpcQrCodeProcessor(params);
+    const second = await generateEpcQrCodeProcessor(params);
+    expect(second).toBe(first);
+  });
+
+  it("should throw if reference is empty", async () => {
+    const epcQrCode = generateEpcQrCodeProcessor({
+      reference: "",
+      paymentAmount: 10,
+      bic: "DEUTDEFF",
+      creditorName: "ACME GmbH",
+      iban: "DE89370400440532013000",
+    });
+
+    expect(epcQrCode).rejects.toBeDefined();
+  });
+
+  it("should throw if reference exceeds 140 characters", async () => {
+    const epcQrCode = generateEpcQrCodeProcessor({
+      reference: "a".repeat(141),
+      paymentAmount: 10,
+      bic: "DEUTDEFF",
+      creditorName: "ACME GmbH",
+      iban: "DE89370400440532013000",
+    });
+
+    expect(epcQrCode).rejects.toBeDefined();
+  });
+
+  it("should throw if creditorName exceeds 70 characters", async () => {
+    const epcQrCode = generateEpcQrCodeProcessor({
+      reference: "INV123",
+      paymentAmount: 10,
+      bic: "DEUTDEFF",
+      creditorName: "X".repeat(71),
+      iban: "DE89370400440532013000",
+    });
+
+    expect(epcQrCode).rejects.toBeDefined();
+  });
+
+  it("should throw if BIC is shorter than 8 characters", async () => {
+    const epcQrCode = generateEpcQrCodeProcessor({
+      reference: "INV123",
+      paymentAmount: 10,
+      bic: "DEUTDEF",
+      creditorName: "ACME GmbH",
+      iban: "DE89370400440532013000",
+    });
+
+    expect(epcQrCode).rejects.toBeDefined();
+  });
+
+  it("should throw if BIC is longer than 11 characters", async () => {
+    const epcQrCode = generateEpcQrCodeProcessor({
+      reference: "INV123",
+      paymentAmount: 10,
+      bic: "DEUTDEFFXXXZ",
+      creditorName: "ACME GmbH",
+      iban: "DE89370400440532013000",
+    });
+
+    expect(epcQrCode).rejects.toBeDefined();
+  });
+
+  it("should throw if amount is less than or equal to 0", async () => {
+    const epcQrCode = generateEpcQrCodeProcessor({
+      reference: "INV123",
+      paymentAmount: 0,
+      bic: "DEUTDEFF",
+      creditorName: "ACME GmbH",
+      iban: "DE89370400440532013000",
+    });
+
+    expect(epcQrCode).rejects.toBeDefined();
+
+    const epcQrCode2 = generateEpcQrCodeProcessor({
+      reference: "INV123",
+      paymentAmount: -1,
+      bic: "DEUTDEFF",
+      creditorName: "ACME GmbH",
+      iban: "DE89370400440532013000",
+    });
+
+    expect(epcQrCode2).rejects.toBeDefined();
+  });
+
+  it("should throw if amount exceeds 999,999,999.99", async () => {
+    const epcQrCode = generateEpcQrCodeProcessor({
+      reference: "INV123",
+      paymentAmount: 1_000_000_000,
+      bic: "DEUTDEFF",
+      creditorName: "ACME GmbH",
+      iban: "DE89370400440532013000",
+    });
+
+    expect(epcQrCode).rejects.toBeDefined();
+  });
+
+  it("should accept amount at upper boundary (999,999,999.99)", async () => {
+    const imageUrl = await generateEpcQrCodeProcessor({
+      reference: "INV-BOUNDARY",
+      paymentAmount: 999_999_999.99,
+      bic: "DEUTDEFF",
+      creditorName: "ACME GmbH",
+      iban: "DE89370400440532013000",
+    });
+    expect(imageUrl).toBeDefined();
+  });
+
+  it("should succeed with lowercase BIC and spaced IBAN (transforms applied)", async () => {
+    const imageUrl = await generateEpcQrCodeProcessor({
+      reference: "INV-TRANSFORM",
+      paymentAmount: 10.345, // will be rounded to 10.35
+      bic: "deutdeff",
+      creditorName: "ACME GmbH",
+      iban: "de89 3704 0044 0532 0130 00",
+    });
+    expect(imageUrl).toBeDefined();
+  });
+
+  it("should generate QR code with custom colors", async () => {
+    const blackQrCode = await generateEpcQrCodeProcessor(
+      {
+        reference: "INV-COLOR-1",
+        paymentAmount: 100,
+        bic: "DEUTDEFF",
+        creditorName: "ACME GmbH",
+        iban: "DE89370400440532013000",
+      },
+      {
+        color: {
+          dark: "#000000",
+          light: "#ffffff",
+        },
+      }
+    );
+
+    expect(blackQrCode).toBeDefined();
+    expect(blackQrCode).toContain("data:image/png;base64");
+
+    const whiteQrCode = await generateEpcQrCodeProcessor(
+      {
+        reference: "INV-COLOR-2",
+        paymentAmount: 100,
+        bic: "DEUTDEFF",
+        creditorName: "ACME GmbH",
+        iban: "DE89370400440532013000",
+      },
+      {
+        color: {
+          dark: "#ffffff",
+          light: "#000000",
+        },
+      }
+    );
+
+    expect(whiteQrCode).toBeDefined();
+    expect(whiteQrCode).toContain("data:image/png;base64");
+    expect(whiteQrCode).not.toBe(blackQrCode);
+  });
+});
