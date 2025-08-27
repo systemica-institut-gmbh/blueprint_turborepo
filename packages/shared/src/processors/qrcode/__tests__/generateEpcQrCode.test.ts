@@ -7,18 +7,61 @@ describe("generateEpcQrCodeProcessor", () => {
       {
         reference: "INV123456",
         paymentAmount: 100,
-        bic: "bic123456",
+        bic: "DEUTDEFF",
+        creditorName: "Creditor Name",
+        iban: "DE89370400440532013000",
+      },
+      { dotColor: "#000000", backgroundColor: "#ffffff" }
+    );
+
+    expect(epcQrCode).toBeDefined();
+    expect(typeof epcQrCode).toBe("string");
+    expect(epcQrCode.startsWith("data:image/png;base64,")).toBe(true);
+  });
+
+  it("should generate a QR code data URL for valid input with spaces in IBAN", async () => {
+    const epcQrCode = await generateEpcQrCodeProcessor(
+      {
+        reference: "INV123456",
+        paymentAmount: 100,
+        bic: "DEUTDEFF",
+        creditorName: "Creditor Name",
+        iban: "DE89 3704 0044 0532 0130 00",
+      },
+      { dotColor: "#000000", backgroundColor: "#ffffff" }
+    );
+
+    expect(epcQrCode).toBeDefined();
+    expect(typeof epcQrCode).toBe("string");
+    expect(epcQrCode.startsWith("data:image/png;base64,")).toBe(true);
+  });
+
+  it("should throw if IBAN is invalid", async () => {
+    const epcQrCode = generateEpcQrCodeProcessor(
+      {
+        reference: "INV123456",
+        paymentAmount: 100,
+        bic: "DEUTDEFF",
+        creditorName: "Creditor Name",
+        iban: "DE12345678901234567890",
+      },
+      { dotColor: "#000000", backgroundColor: "#ffffff" }
+    );
+    expect(epcQrCode).rejects.toBeDefined();
+  });
+
+  it("should throw if IBAN is invalid with spaces", async () => {
+    const epcQrCode = generateEpcQrCodeProcessor(
+      {
+        reference: "INV123456",
+        paymentAmount: 100,
+        bic: "DEUTDEFF",
         creditorName: "Creditor Name",
         iban: "DE12 3456 7890 1234 5678 90",
       },
       { dotColor: "#000000", backgroundColor: "#ffffff" }
     );
-
-    console.log(epcQrCode);
-
-    expect(epcQrCode).toBeDefined();
-    expect(typeof epcQrCode).toBe("string");
-    expect(epcQrCode.startsWith("data:image/png;base64,")).toBe(true);
+    expect(epcQrCode).rejects.toBeDefined();
   });
 
   it("should throw if reference is empty", async () => {
