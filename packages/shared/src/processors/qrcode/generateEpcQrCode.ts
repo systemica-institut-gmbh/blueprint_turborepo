@@ -57,9 +57,9 @@ export const generateEpcQrCodeProcessor = async (
       bic,
       creditorName,
       iban,
-      `EUR${paymentAmount}`, // Payment Amount
-      "", // Additional newline
-      "", // Additional newline
+      `EUR${paymentAmount.toFixed(2)}`,
+      "",
+      "",
       reference,
     ].join("\n");
 
