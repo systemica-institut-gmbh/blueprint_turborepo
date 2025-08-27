@@ -54,9 +54,9 @@ export const generateEpcQrCodeProcessor = async (
       EPC_VERSION, // Version
       "1", // Coding
       "SCT", // Identification
-      bic, // Optional BIC
+      bic,
       creditorName,
-      iban, // Sanitize IBAN
+      iban,
       `EUR${paymentAmount}`, // Payment Amount
       "", // Additional newline
       "", // Additional newline
