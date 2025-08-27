@@ -19,11 +19,11 @@ export const validateEpcQrCode = z.object({
     .string()
     .trim()
     .nonempty()
+    .transform((val) => electronicFormatIBAN(val))
     .refine(
       (val) => {
-        const iban = electronicFormatIBAN(val);
-        if (!iban) return false;
-        const isValid = isValidIBAN(iban);
+        if (!val) return false;
+        const isValid = isValidIBAN(val);
         return isValid;
       },
       { message: "Invalid IBAN" }

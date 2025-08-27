@@ -25,7 +25,7 @@ export const generateBasicQrCodeProcessor = async (
 ): Promise<string> => {
   try {
     if (!text.trim()) {
-      throw new Error("Text must be a non-empty string for Normal QR Code");
+      throw new Error("Text must be a non-empty string for Basic QR Code");
     }
 
     // Merge default options with provided options

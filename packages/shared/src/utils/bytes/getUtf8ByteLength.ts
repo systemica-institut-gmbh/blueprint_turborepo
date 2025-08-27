@@ -6,15 +6,17 @@ import { stableStringify } from "../json/stableStringify";
  * - object/array: deterministically stringifies (stable key order) then measures
  * - other primitives: stringifies then measures
  */
+
 export const getUtf8ByteLength = (
   input: string | Uint8Array | Record<string, unknown> | unknown[]
 ): number => {
+  const encoder = new TextEncoder();
   if (typeof input === "string") {
-    return new TextEncoder().encode(input).length;
+    return encoder.encode(input).length;
   }
   if (input instanceof Uint8Array) {
     return input.byteLength;
   }
   const asString = stableStringify(input as unknown);
-  return new TextEncoder().encode(asString).length;
+  return encoder.encode(asString).length;
 };
