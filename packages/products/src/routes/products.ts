@@ -2,7 +2,7 @@ import { type App } from "@repo/shared/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 
-import { authenticateUser, requireRole } from "@repo/auth/middlewares/auth";
+import { authenticate } from "@repo/auth/middlewares/auth";
 
 import {
   getAllProductsSchema,
@@ -30,8 +30,9 @@ export const registerProductsRoutes = (app: App) => {
   app.post(
     "/",
     describeRoute({ summary: "Create a product" }),
-    authenticateUser(),
-    requireRole([1, 2]),
+    authenticate({
+      roles: [1, 2],
+    }),
     zValidator("form", productSchema),
     async (c) => {
       const { image, ...body } = c.req.valid("form");
@@ -48,8 +49,10 @@ export const registerProductsRoutes = (app: App) => {
   app.get(
     "/",
     describeRoute({ summary: "Get all products" }),
-    authenticateUser(true),
-    requireRole([-1]),
+    authenticate({
+      allowUnauthenticated: true,
+      roles: [-1],
+    }),
     zValidator("query", getAllProductsSchema),
     async (c) => {
       const { page, limit, filter } = c.req.valid("query");
@@ -70,8 +73,10 @@ export const registerProductsRoutes = (app: App) => {
   app.get(
     "/:id",
     describeRoute({ summary: "Get a product by id" }),
-    authenticateUser(true),
-    requireRole([-1]),
+    authenticate({
+      allowUnauthenticated: true,
+      roles: [-1],
+    }),
     zValidator("param", productIdSchema),
     zValidator("query", getProductByMaskSchema),
     async (c) => {
@@ -89,8 +94,10 @@ export const registerProductsRoutes = (app: App) => {
   app.get(
     "/tiers/:id",
     describeRoute({ summary: "Get a tier by id" }),
-    authenticateUser(true),
-    requireRole([-1]),
+    authenticate({
+      allowUnauthenticated: true,
+      roles: [-1],
+    }),
     zValidator("param", productIdSchema),
     zValidator("query", getProductByMaskSchema),
     async (c) => {
@@ -108,8 +115,9 @@ export const registerProductsRoutes = (app: App) => {
   app.patch(
     "/:id",
     describeRoute({ summary: "Update a product" }),
-    authenticateUser(),
-    requireRole([1, 2]),
+    authenticate({
+      roles: [1, 2],
+    }),
     zValidator("param", productIdSchema),
     zValidator("form", updateProductSchema),
     async (c) => {

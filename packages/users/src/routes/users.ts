@@ -1,7 +1,11 @@
 import { describeRoute } from "hono-openapi";
 import type { App } from "@repo/shared/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
-import { authenticateUser, requireRole } from "@repo/auth/middlewares/auth";
+import {
+  authenticate,
+  authenticateUser,
+  requireRole,
+} from "@repo/auth/middlewares/auth";
 
 import {
   getAllUsersSchema,
@@ -27,8 +31,9 @@ export const registerUsersRoutes = (app: App) => {
     "/",
     describeRoute({ summary: "Get all users" }),
     zValidator("json", getAllUsersSchema),
-    authenticateUser(),
-    requireRole([1, 2]),
+    authenticate({
+      roles: [1, 2],
+    }),
     async (c) => {
       const payload = c.req.valid("json");
 
@@ -57,8 +62,9 @@ export const registerUsersRoutes = (app: App) => {
     "/details",
     describeRoute({ summary: "Update user details" }),
     zValidator("form", updateUserSchema),
-    authenticateUser(),
-    requireRole([-1]),
+    authenticate({
+      roles: [-1],
+    }),
     async (c) => {
       const { avatar, ...payload } = c.req.valid("form");
       const user = c.get("user");
@@ -78,8 +84,9 @@ export const registerUsersRoutes = (app: App) => {
     "/:id",
     describeRoute({ summary: "Soft delete user" }),
     zValidator("json", userIdSchema),
-    authenticateUser(),
-    requireRole([-1]),
+    authenticate({
+      roles: [-1],
+    }),
     async (c) => {
       const payload = c.req.valid("json");
       const user = c.get("user");
@@ -98,8 +105,9 @@ export const registerUsersRoutes = (app: App) => {
     "/:userId/lock",
     describeRoute({ summary: "Lock user account" }),
     zValidator("json", handleUserAccountLockSchema),
-    authenticateUser(),
-    requireRole([1, 2]),
+    authenticate({
+      roles: [1, 2],
+    }),
     async (c) => {
       const payload = c.req.valid("json");
 
@@ -114,8 +122,9 @@ export const registerUsersRoutes = (app: App) => {
     "/:userId/send-email",
     describeRoute({ summary: "Send email to user" }),
     zValidator("form", handleUserSendEmailSchema),
-    authenticateUser(),
-    requireRole([1, 2]),
+    authenticate({
+      roles: [1, 2],
+    }),
     async (c) => {
       const payload = c.req.valid("form");
 
