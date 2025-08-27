@@ -19,7 +19,7 @@ export interface AuthOptions {
   negRoles?: number[];
 }
 
-export const authenticate =
+export const authenticateUser =
   (options: AuthOptions = {}) =>
   async (c: Context, next: Next) => {
     const { allowUnauthenticated = false, roles, negRoles } = options;
@@ -121,10 +121,3 @@ export const authenticate =
       return c.json({ message: "Unauthorized" }, 401);
     }
   };
-
-// Backward compatibility exports
-export const authenticateUser = (allowUnauthenticated: boolean = false) =>
-  authenticate({ allowUnauthenticated });
-
-export const requireRole = (roles: number[] | -1, negRoles?: number[]) =>
-  authenticate({ roles, negRoles });

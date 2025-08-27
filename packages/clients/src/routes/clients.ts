@@ -2,11 +2,7 @@ import { type App } from "@repo/shared/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 
-import {
-  authenticate,
-  authenticateUser,
-  requireRole,
-} from "@repo/auth/middlewares/auth";
+import { authenticateUser } from "@repo/auth/middlewares/auth";
 
 import { RoleEnum } from "@repo/shared/enums/role";
 
@@ -37,7 +33,7 @@ export const registerClientsRoutes = (app: App) => {
   app.post(
     "/",
     describeRoute({ summary: "Create a client" }),
-    authenticate({
+    authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN, RoleEnum.USER],
     }),
     zValidator("json", clientSchema),
@@ -54,7 +50,7 @@ export const registerClientsRoutes = (app: App) => {
   app.get(
     "/",
     describeRoute({ summary: "Get all clients" }),
-    authenticate({
+    authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN, RoleEnum.USER],
     }),
     zValidator("query", getAllClientsSchema),
@@ -76,7 +72,7 @@ export const registerClientsRoutes = (app: App) => {
   app.get(
     "/:id",
     describeRoute({ summary: "Get client by id" }),
-    authenticate({
+    authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN, RoleEnum.USER],
     }),
     zValidator("param", idSchema),
@@ -93,7 +89,7 @@ export const registerClientsRoutes = (app: App) => {
   app.patch(
     "/:id",
     describeRoute({ summary: "Update a client" }),
-    authenticate({
+    authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN, RoleEnum.USER],
     }),
     zValidator("param", idSchema),
@@ -112,7 +108,7 @@ export const registerClientsRoutes = (app: App) => {
   app.patch(
     "/details/:id",
     describeRoute({ summary: "Update client details" }),
-    authenticate({
+    authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN, RoleEnum.USER],
     }),
     zValidator("param", idSchema),
@@ -135,7 +131,7 @@ export const registerClientsRoutes = (app: App) => {
   app.delete(
     "/:id",
     describeRoute({ summary: "Delete a client" }),
-    authenticate({
+    authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN, RoleEnum.USER],
     }),
     zValidator("param", idSchema),

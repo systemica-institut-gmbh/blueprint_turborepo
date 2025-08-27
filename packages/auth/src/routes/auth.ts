@@ -24,7 +24,7 @@ import {
   validateOtpSchema,
 } from "../schemas/totp";
 
-import { authenticate } from "../middlewares/auth";
+import { authenticateUser } from "../middlewares/auth";
 
 import {
   emailSigninService,
@@ -206,7 +206,7 @@ export const registerAuthRoutes = (app: App) => {
   app.post(
     "/preference",
     describeRoute({ summary: "Update auth preference" }),
-    authenticate({
+    authenticateUser({
       roles: [-1],
     }),
     zValidator("json", validateUpdateAuthPreferenceSchema),
@@ -338,7 +338,7 @@ export const registerAuthRoutes = (app: App) => {
   app.get(
     "/totp/status",
     describeRoute({ summary: "Get TOTP status" }),
-    authenticate({
+    authenticateUser({
       roles: [-1],
     }),
     async (c) => {
@@ -352,7 +352,7 @@ export const registerAuthRoutes = (app: App) => {
   app.post(
     "/disable-2fa",
     describeRoute({ summary: "Disable 2FA" }),
-    authenticate({
+    authenticateUser({
       roles: [-1],
     }),
     zValidator("json", disable2FASchema),
@@ -368,7 +368,7 @@ export const registerAuthRoutes = (app: App) => {
   app.get(
     "/totp/setup",
     describeRoute({ summary: "Get TOTP setup" }),
-    authenticate({
+    authenticateUser({
       roles: [-1],
     }),
     zValidator("json", validateGetTotpSchema),
@@ -398,7 +398,7 @@ export const registerAuthRoutes = (app: App) => {
   app.post(
     "/update-otp",
     describeRoute({ summary: "Update TOTP" }),
-    authenticate({
+    authenticateUser({
       roles: [-1],
     }),
     zValidator("json", updateOtpSchema),

@@ -2,7 +2,7 @@ import { type App } from "@repo/shared/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 
-import { authenticate } from "@repo/auth/middlewares/auth";
+import { authenticateUser } from "@repo/auth/middlewares/auth";
 
 import {
   getAllProductsSchema,
@@ -30,7 +30,7 @@ export const registerProductsRoutes = (app: App) => {
   app.post(
     "/",
     describeRoute({ summary: "Create a product" }),
-    authenticate({
+    authenticateUser({
       roles: [1, 2],
     }),
     zValidator("form", productSchema),
@@ -49,7 +49,7 @@ export const registerProductsRoutes = (app: App) => {
   app.get(
     "/",
     describeRoute({ summary: "Get all products" }),
-    authenticate({
+    authenticateUser({
       allowUnauthenticated: true,
       roles: [-1],
     }),
@@ -73,7 +73,7 @@ export const registerProductsRoutes = (app: App) => {
   app.get(
     "/:id",
     describeRoute({ summary: "Get a product by id" }),
-    authenticate({
+    authenticateUser({
       allowUnauthenticated: true,
       roles: [-1],
     }),
@@ -94,7 +94,7 @@ export const registerProductsRoutes = (app: App) => {
   app.get(
     "/tiers/:id",
     describeRoute({ summary: "Get a tier by id" }),
-    authenticate({
+    authenticateUser({
       allowUnauthenticated: true,
       roles: [-1],
     }),
@@ -115,7 +115,7 @@ export const registerProductsRoutes = (app: App) => {
   app.patch(
     "/:id",
     describeRoute({ summary: "Update a product" }),
-    authenticate({
+    authenticateUser({
       roles: [1, 2],
     }),
     zValidator("param", productIdSchema),

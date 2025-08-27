@@ -1,7 +1,7 @@
 import { describeRoute } from "hono-openapi";
 import type { App } from "@repo/shared/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
-import { authenticate } from "@repo/auth/middlewares/auth";
+import { authenticateUser } from "@repo/auth/middlewares/auth";
 
 import {
   getAllUsersSchema,
@@ -27,7 +27,7 @@ export const registerUsersRoutes = (app: App) => {
     "/",
     describeRoute({ summary: "Get all users" }),
     zValidator("json", getAllUsersSchema),
-    authenticate({
+    authenticateUser({
       roles: [1, 2],
     }),
     async (c) => {
@@ -58,7 +58,7 @@ export const registerUsersRoutes = (app: App) => {
     "/details",
     describeRoute({ summary: "Update user details" }),
     zValidator("form", updateUserSchema),
-    authenticate({
+    authenticateUser({
       roles: [-1],
     }),
     async (c) => {
@@ -80,7 +80,7 @@ export const registerUsersRoutes = (app: App) => {
     "/:id",
     describeRoute({ summary: "Soft delete user" }),
     zValidator("json", userIdSchema),
-    authenticate({
+    authenticateUser({
       roles: [-1],
     }),
     async (c) => {
@@ -101,7 +101,7 @@ export const registerUsersRoutes = (app: App) => {
     "/:userId/lock",
     describeRoute({ summary: "Lock user account" }),
     zValidator("json", handleUserAccountLockSchema),
-    authenticate({
+    authenticateUser({
       roles: [1, 2],
     }),
     async (c) => {
@@ -118,7 +118,7 @@ export const registerUsersRoutes = (app: App) => {
     "/:userId/send-email",
     describeRoute({ summary: "Send email to user" }),
     zValidator("form", handleUserSendEmailSchema),
-    authenticate({
+    authenticateUser({
       roles: [1, 2],
     }),
     async (c) => {
