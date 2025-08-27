@@ -10,6 +10,8 @@ const defaultOptions: QRCodeToDataURLOptions = {
     dark: "#000000", // Black foreground
     light: "#ffffff", // White background
   },
+  margin: 4,
+  errorCorrectionLevel: "M",
   width: 300,
 };
 
