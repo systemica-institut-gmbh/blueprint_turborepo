@@ -31,7 +31,7 @@ import { baseRoleTypes } from "@repo/shared/constants/roles";
 import { bullMQ } from "@repo/shared/configs/bullMQ/bullMQ";
 
 import { getConfig } from "../configs/auth";
-import { File } from "@repo/files/models/file";
+import { File } from "@repo/file-storage/models/file";
 import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
 import { type CookieOptions } from "hono/utils/cookie";

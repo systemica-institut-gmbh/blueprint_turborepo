@@ -1,5 +1,5 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
-import { applyEncryption } from "@rrfo/encryption";
+// import { applyEncryption } from "@rrfo/encryption";
 import { applyDataRetentionPlugin } from "@repo/shared/plugins/retention";
 import {
   generateCipher,
@@ -156,9 +156,9 @@ schema.pre("save", async function (next) {
   next();
 });
 
-schema.plugin(applyEncryption, {
-  excludeFields: ["role"],
-});
+// schema.plugin(applyEncryption, {
+//   excludeFields: ["role"],
+// });
 
 schema.plugin(applyDataRetentionPlugin, {
   retentionDays: 30,

@@ -14,9 +14,12 @@ import { upsertPrice } from "../utils/upsertPrice";
 import { type FilterQuery, Types } from "mongoose";
 import { CycleStatusEnum } from "@repo/billings/models/cycle";
 
-import { File as FileModel, FileProvider } from "@repo/files/models/file";
-import { deleteFileProcessor } from "@repo/files/processors/deleteFileProcessor";
-import { uploadFileBufferProcessor } from "@repo/files/processors/uploadFileProcessor";
+import {
+  File as FileModel,
+  FileProvider,
+} from "@repo/file-storage/models/file";
+import { deleteFileProcessor } from "@repo/file-storage/processors/deleteFileProcessor";
+import { uploadFileBufferProcessor } from "@repo/file-storage/processors/uploadFileProcessor";
 
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import type { ProductPayload, UpdateProductPayload } from "../schemas/product";

@@ -85,6 +85,7 @@ export const authenticateUser =
       // Handle role checking if roles are specified
       if (roles !== undefined) {
         const user = c.get("user") as DecodedUser;
+        console.log({ user });
 
         if (!user) {
           return c.json({ message: "Unauthorized" }, 401);

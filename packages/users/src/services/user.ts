@@ -14,13 +14,16 @@ import { v4 as uuidv4 } from "uuid";
 import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
 // import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
-import { uploadFileBufferProcessor } from "@repo/files/processors/uploadFileProcessor";
-import { deleteFileProcessor } from "@repo/files/processors/deleteFileProcessor";
+import { uploadFileBufferProcessor } from "@repo/file-storage/processors/uploadFileProcessor";
+import { deleteFileProcessor } from "@repo/file-storage/processors/deleteFileProcessor";
 // import { workerNames } from "@repo/shared/constants/workerNames";
 
 import { User } from "../models/user";
 import { UserDetails } from "../models/userDetails";
-import { File as FileModel, FileProvider } from "@repo/files/models/file";
+import {
+  File as FileModel,
+  FileProvider,
+} from "@repo/file-storage/models/file";
 import type { DecodedUser } from "../interfaces/decoded";
 
 // const { email: emailQueue } = workerNames;
