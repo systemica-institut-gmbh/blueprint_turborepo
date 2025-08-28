@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "bun test --reporter=junit --reporter-outfile=./src/tests/result/junit-report.xml"
+    "test": "bun test --reporter=junit --reporter-outfile=./src/__test__/result/junit-report.xml"
   },
   "devDependencies": {
     "@types/bun": "latest",
