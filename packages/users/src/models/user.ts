@@ -130,7 +130,6 @@ schema.pre("save", async function (next) {
   if (userDoc.isNew && !userDoc.cipher) {
     try {
       const userDetails = await UserDetails.findOne({ user: userDoc._id })
-        .findOne({ user: userDoc._id })
         .select("dob");
       if (!userDetails?.dob) {
         return next();
