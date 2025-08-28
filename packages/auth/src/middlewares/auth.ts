@@ -15,7 +15,7 @@ const REFRESH_COOKIE_OPTIONS: CookieOptions = {
 
 export interface AuthOptions {
   allowUnauthenticated?: boolean;
-  roles?: number[] | -1;
+  roles?: number[];
   negRoles?: number[];
 }
 
@@ -92,7 +92,7 @@ export const authenticateUser =
 
         let authorized = false;
 
-        if (roles === -1) {
+        if (roles.includes(-1)) {
           authorized = true;
         } else {
           authorized = roles.includes(user.userRole as number);
