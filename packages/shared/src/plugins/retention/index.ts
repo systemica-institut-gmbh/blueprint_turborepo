@@ -1,9 +1,9 @@
 import mongoose, { Schema } from "mongoose";
-import { workerNames } from "../../constants/workerNames";
-import { bullMQ } from "../../configs/bullMQ/bullMQ";
+import { workerNames } from "../../constants/worker";
+import { bullMQ } from "../../configs/bullMQ";
 import type { PluginOptions } from "../../interfaces/retention";
-import type { User } from "@repo/users/models/user";
-import { generateJobId } from "../../utils/worker/generateJobId";
+import type { User } from "@repo/users/models";
+import { generateJobId } from "../../utils/worker";
 
 const { dataRetention } = workerNames;
 

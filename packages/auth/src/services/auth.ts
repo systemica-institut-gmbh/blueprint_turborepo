@@ -1,5 +1,5 @@
 import mongoose, { Types } from "mongoose";
-import { workerNames } from "@repo/shared/constants/workerNames";
+import { workerNames } from "@repo/shared/constants/worker";
 import { verifyRegistrationResponse } from "@simplewebauthn/server";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";

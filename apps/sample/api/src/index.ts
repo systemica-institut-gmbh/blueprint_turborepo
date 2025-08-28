@@ -19,7 +19,7 @@ import "./configs/email";
 import { RedisStoreAdapter } from "hono-sessions-redis";
 import { rateLimiter } from "@repo/shared/middlewares/rateLimiter";
 import { connectToMongoDB } from "@repo/shared/configs/mongodb";
-import { initBullMQ } from "@repo/shared/configs/bullMq/bullMQ";
+import { initBullMQ } from "@repo/shared/configs/bullMQ";
 import { initRedisClient } from "@repo/shared/configs/redis";
 import routes from "./routes";
 
