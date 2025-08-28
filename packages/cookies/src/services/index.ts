@@ -1,21 +1,19 @@
+import crypto from "crypto";
 import type { Context } from "hono";
+import type { CookieOptions } from "hono/utils/cookie";
+
 import {
   getCookie,
   setCookie,
   deleteCookie,
   setSignedCookie,
 } from "hono/cookie";
-import crypto from "crypto";
 
-import { CookieConsent } from "../models/CookieConsent";
+import { CookieConsent } from "../models";
 
-import { getConfig } from "../configs/cookie";
+import { getConfig } from "../configs";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
-import type { CookieOptions } from "hono/utils/cookie";
-import type {
-  CookiePayload,
-  CookieByNamePayload,
-} from "../schemas/cookieSchema";
+import type { CookiePayload, CookieByNamePayload } from "../schemas";
 
 const XSRF_TOKEN_MAX_AGE = 60 * 60 * 1000; // 1 hour in ms
 const XSRF_SLIDING_REFRESH_THRESHOLD = 40 * 60 * 1000; // 40 minutes in ms

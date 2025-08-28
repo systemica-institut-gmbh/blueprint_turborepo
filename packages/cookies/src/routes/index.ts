@@ -2,7 +2,7 @@ import type { App } from "@repo/shared/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 
-import { cookieSchema, cookieByNameSchema } from "../schemas/cookieSchema";
+import { cookieSchema, cookieByNameSchema } from "../schemas";
 
 import {
   deleteAllCookiesService,
@@ -10,7 +10,7 @@ import {
   getCookiePolicyService,
   getUserCookieConsentService,
   setCookieService,
-} from "../services/cookie";
+} from "../services";
 
 export const registerCookieRoutes = (app: App) => {
   app.use(

@@ -3,8 +3,8 @@ import { validator as zValidator } from "hono-openapi/zod";
 
 import type { App } from "@repo/shared/hono/app";
 
-import { createContactSchema } from "../schemas/contact";
-import { createContactService } from "../services/contact";
+import { createContactSchema } from "../schemas";
+import { createContactService } from "../services";
 
 export const registerContactRoutes = (app: App) => {
   app.use(

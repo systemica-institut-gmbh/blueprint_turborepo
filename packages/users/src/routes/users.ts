@@ -1,7 +1,7 @@
 import { describeRoute } from "hono-openapi";
 import type { App } from "@repo/shared/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
-import { authenticateUser } from "@repo/auth/middlewares/auth";
+import { authenticateUser } from "@repo/auth/middlewares";
 import { RoleEnum } from "@repo/shared/enums/roles";
 
 import {

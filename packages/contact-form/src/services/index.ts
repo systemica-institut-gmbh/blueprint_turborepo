@@ -6,7 +6,7 @@ import { createTransporter } from "@repo/shared/processors/email/createTransport
 
 import { renderEmailTemplateProcessor } from "@repo/shared/processors/email/renderEmailTemplateProcessor";
 import { sendEmailProcessor } from "@repo/shared/processors/email/sendEmailProcessor";
-import type { CreateContactPayload } from "../schemas/contact";
+import type { CreateContactPayload } from "../schemas";
 
 /**
  * Handles creating a new contact.
