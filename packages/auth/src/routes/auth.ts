@@ -14,15 +14,13 @@ import {
   validateOtpInputSchema,
   validatePasskeySignupOptionSchema,
   validateGetRecoveryCodesSchema,
-} from "../schemas/auth";
-
-import { forgotPasswordSchema, resetPasswordSchema } from "../schemas/password";
-import {
   disable2FASchema,
   updateOtpSchema,
   validateGetTotpSchema,
   validateOtpSchema,
-} from "../schemas/totp";
+} from "../schemas";
+
+import { forgotPasswordSchema, resetPasswordSchema } from "../schemas/password";
 
 import { authenticateUser } from "../middlewares/auth";
 

@@ -1,4 +1,4 @@
-import { Passkey } from "../../models/passkey";
+import { Passkey } from "../../models";
 
 import {
   verifyAuthenticationResponse,

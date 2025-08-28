@@ -6,8 +6,7 @@ import {
   getNextCipherChar,
 } from "@repo/shared/utils/security/generateCipher";
 import { UserDetails } from "./userDetails";
-import { AuthDetail } from "@repo/auth/models/authDetail";
-import { ResetPassword } from "@repo/auth/models/resetPassword";
+import { AuthDetail, ResetPassword } from "@repo/auth/models";
 // import { InvoiceStatusEnum } from "@blueprint/shared/interfaces/invoice/invoiceInterface";
 
 const schema = new Schema(
@@ -129,8 +128,9 @@ schema.pre("save", async function (next) {
 
   if (userDoc.isNew && !userDoc.cipher) {
     try {
-      const userDetails = await UserDetails.findOne({ user: userDoc._id })
-        .select("dob");
+      const userDetails = await UserDetails.findOne({
+        user: userDoc._id,
+      }).select("dob");
       if (!userDetails?.dob) {
         return next();
       }

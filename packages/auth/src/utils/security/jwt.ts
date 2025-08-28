@@ -1,5 +1,5 @@
 import { User } from "@repo/users/models/user";
-import { type Role } from "../../models/role";
+import { type Role } from "../../models";
 import { type JwtVariables, sign, verify } from "hono/jwt";
 import type { SignatureAlgorithm } from "hono/utils/jwt/jwa";
 import type { DecodedUser } from "@repo/users/interfaces/decoded";

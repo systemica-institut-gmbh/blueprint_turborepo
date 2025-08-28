@@ -1,6 +1,6 @@
 import mongoose, { Types, type FilterQuery } from "mongoose";
 
-import type { Role } from "@repo/auth/models/role";
+import type { Role } from "@repo/auth/models";
 import type {
   GetAllUsersPayload,
   HandleUserAccountLockPayload,

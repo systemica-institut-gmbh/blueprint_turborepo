@@ -6,13 +6,17 @@ import crypto from "crypto";
 import speakeasy from "speakeasy";
 import type { Session } from "hono-sessions";
 
-import { ResetPassword } from "../models/resetPassword";
 import { UserDetails } from "@repo/users/models/userDetails";
 import { User } from "@repo/users/models/user";
-import { Role } from "../models/role";
-import { AuthMethod, AuthDetail } from "../models/authDetail";
-import { Password } from "../models/password";
-import { Passkey } from "../models/passkey";
+import {
+  AuthMethod,
+  AuthDetail,
+  Password,
+  ResetPassword,
+  Passkey,
+  Totp,
+  Role,
+} from "../models";
 
 import { validateTotpProcessor } from "../processors/totp/validateTotp";
 import { renderEmailTemplateProcessor } from "@repo/shared/processors/email/renderEmailTemplateProcessor";
@@ -28,11 +32,10 @@ import {
 
 import { createTransporter } from "@repo/shared/processors/email/createTransporter";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
-import { Totp } from "../models/totp";
 import { baseRoleTypes } from "@repo/shared/constants/roles";
 // import { bullMQ } from "@repo/shared/configs/bullMQ/bullMQ";
 
-import { getConfig } from "../configs/auth";
+import { getConfig } from "../configs";
 import { File } from "@repo/file-storage/models/file";
 // import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
@@ -42,12 +45,12 @@ import type {
   ValidateFactorSigninPayload,
   ValidateSignupPayload,
   ValidateUpdateAuthPreferencePayload,
-} from "../schemas/auth";
+  ValidateDisable2FAPayload,
+  ValidateResetPasswordPayload,
+} from "../schemas";
 import type { ExtendedSession } from "@repo/shared/interfaces/http/session";
 import type { Context } from "hono";
 import { setCookie, deleteCookie, getCookie } from "hono/cookie";
-import type { ValidateDisable2FAPayload } from "../schemas/totp";
-import type { ValidateResetPasswordPayload } from "../schemas/password";
 
 const REFRESH_COOKIE_OPTIONS: CookieOptions = {
   httpOnly: true,
