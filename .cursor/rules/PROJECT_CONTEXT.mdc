@@ -62,7 +62,7 @@ alwaysApply: true
     - `users`: profile update, email queueing stubs, soft-delete stub.
     - `products`: CRUD with nested tiers/prices, helpers (`utils/*`).
     - `contacts`: incoming contact form, email with template and attachments.
-    - `files`: file upload/download/delete processors; providers in `models/file.ts`.
+    - `files`: file upload/download/delete processors; providers in `models/index.ts`.
 
 - **Views (V in MVC)**:
   - API is headless; “views” are:
@@ -146,7 +146,7 @@ alwaysApply: true
   - Create queues/workers via central BullMQ initializer; do not instantiate ad-hoc.
 
 - **Files/Storage**:
-  - Use `uploadFileBufferProcessor`, `deleteFileProcessor` from `packages/files/src/processors/*` with provider info from `models/file.ts`.
+  - Use `uploadFileBufferProcessor`, `deleteFileProcessor` from `packages/files/src/processors/*` with provider info from `models/index.ts`.
   - Persist files via provider paths; keep cleanup in services.
 
 - **Emails**:

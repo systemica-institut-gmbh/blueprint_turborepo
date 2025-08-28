@@ -1,7 +1,7 @@
-import { bunnyApi } from "../config/bunny";
 import fs from "fs";
 import path from "path";
 import process from "process";
+import { bunnyApi } from "../configs";
 
 /**
  * Downloads a file from a given URL and saves it locally.

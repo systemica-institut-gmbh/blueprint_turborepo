@@ -1,4 +1,4 @@
-import { bunnyApi } from "../config/bunny";
+import { bunnyApi } from "../configs";
 
 /**
  * Deletes a file from BunnyCDN storage.

@@ -6,7 +6,7 @@ import type {
   UpdateClientDetailsPayload,
   UpdateClientPayload,
 } from "../schemas";
-import type { DecodedUser } from "@repo/users/interfaces/decoded";
+import type { DecodedUser } from "@repo/users/interfaces";
 import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
 
 export const createClientService = async (

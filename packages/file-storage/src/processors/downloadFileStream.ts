@@ -1,5 +1,5 @@
-import { bunnyApi } from "../config/bunny";
 import { Readable } from "stream";
+import { bunnyApi } from "../configs";
 
 /**
  * Downloads a file from BunnyCDN and returns a stream.

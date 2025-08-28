@@ -1,5 +1,5 @@
 import fs from "fs/promises";
-import { bunnyApi } from "../config/bunny";
+import { bunnyApi } from "../configs";
 
 /**
  * Uploads a file to BunnyCDN.

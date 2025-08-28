@@ -22,11 +22,8 @@ import {
 
 import { User } from "../models/user";
 import { UserDetails } from "../models/userDetails";
-import {
-  File as FileModel,
-  FileProvider,
-} from "@repo/file-storage/models/file";
-import type { DecodedUser } from "../interfaces/decoded";
+import { File as FileModel, FileProvider } from "@repo/file-storage/models";
+import type { DecodedUser } from "../interfaces";
 
 // const { email: emailQueue } = workerNames;
 
