@@ -4,7 +4,7 @@ import { describeRoute } from "hono-openapi";
 
 import { authenticateUser } from "@repo/auth/middlewares/auth";
 
-import { RoleEnum } from "@repo/shared/enums/role";
+import { RoleEnum } from "@repo/shared/enums/roles";
 
 import {
   clientSchema,

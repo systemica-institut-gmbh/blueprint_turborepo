@@ -5,7 +5,7 @@ import { type ITotpConfig, type ITotpResponse } from "../../interfaces/totp";
 
 import { defaultTotpConfig } from "../../configs/totp";
 
-export const generateTotp = async (
+export const generateTotpProcessor = async (
   email: string,
   config?: Partial<ITotpConfig>,
   qrCodeOptions?: QRCodeToDataURLOptions

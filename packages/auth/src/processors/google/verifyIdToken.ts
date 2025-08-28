@@ -1,6 +1,6 @@
 import { OAuth2Client } from "google-auth-library";
 
-export const verifyGoogleIdToken = async (
+export const verifyGoogleIdTokenProcessor = async (
   googleAuthClient: OAuth2Client,
   token: string
 ) => {

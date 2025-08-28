@@ -75,5 +75,6 @@ export const uploadFileBufferProcessor = async (
     }
   } catch (error) {
     console.error(`Error uploading file: ${error}`);
+    throw error;
   }
 };

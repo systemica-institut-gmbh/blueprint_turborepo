@@ -14,8 +14,10 @@ import { v4 as uuidv4 } from "uuid";
 import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
 // import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
-import { uploadFileBufferProcessor } from "@repo/file-storage/processors/uploadFileProcessor";
-import { deleteFileProcessor } from "@repo/file-storage/processors/deleteFileProcessor";
+import {
+  uploadFileBufferProcessor,
+  deleteFileProcessor,
+} from "@repo/file-storage/processors";
 // import { workerNames } from "@repo/shared/constants/workerNames";
 
 import { User } from "../models/user";

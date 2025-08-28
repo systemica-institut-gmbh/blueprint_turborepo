@@ -14,25 +14,27 @@ import { AuthMethod, AuthDetail } from "../models/authDetail";
 import { Password } from "../models/password";
 import { Passkey } from "../models/passkey";
 
-import { validateTotp } from "../processors/totp/validateTotpProcessor";
+import { validateTotpProcessor } from "../processors/totp/validateTotp";
 import { renderEmailTemplateProcessor } from "@repo/shared/processors/email/renderEmailTemplateProcessor";
 import { sendEmailProcessor } from "@repo/shared/processors/email/sendEmailProcessor";
-import { verifyPasskeyResponseProcessor } from "../processors/passkey/verifyPasskeyResponseProcessor";
-import { validateRecoveryPhraseProcessor } from "../processors/recovery/validateRecoveryPhraseProcessor";
-import { regenerateRecoveryCodesProcessor } from "../processors/recovery/regenerateRecoveryCodesProcessor";
-import { verifyGoogleIdToken } from "../processors/google/verifyIdTokenProcessor";
-import { getGoogleUserProfile } from "../processors/google/getUserProfileProcessor";
-import { getGoogleAuthClient } from "../processors/google/getOAuthClientProcessor";
+import { verifyPasskeyResponseProcessor } from "../processors/passkey/verifyPasskeyResponse";
+import { validateRecoveryPhraseProcessor } from "../processors/recovery/validateRecoveryPhrase";
+import { regenerateRecoveryCodesProcessor } from "../processors/recovery/regenerateRecoveryCodes";
+import {
+  verifyGoogleIdTokenProcessor,
+  getGoogleUserProfileProcessor,
+  getGoogleAuthClientProcessor,
+} from "../processors/google";
 
 import { createTransporter } from "@repo/shared/processors/email/createTransporter";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import { Totp } from "../models/totp";
 import { baseRoleTypes } from "@repo/shared/constants/roles";
-import { bullMQ } from "@repo/shared/configs/bullMQ/bullMQ";
+// import { bullMQ } from "@repo/shared/configs/bullMQ/bullMQ";
 
 import { getConfig } from "../configs/auth";
 import { File } from "@repo/file-storage/models/file";
-import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
+// import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
 import { type CookieOptions } from "hono/utils/cookie";
 import type {
@@ -205,7 +207,7 @@ export const firstFactorSigninService = async (
       ) {
         await authDetail.populate("totp");
         recoveryOption = authDetail.totp?.recoveryOption;
-        const isTOTPValid = validateTotp({
+        const isTOTPValid = validateTotpProcessor({
           secret: authDetail.totp?.secret,
           token: payload.authFactorData.totp,
         });
@@ -483,7 +485,7 @@ export const secondFactorSigninService = async (
       ) {
         await authDetail.populate("totp");
         recoveryOption = (authDetail.totp as unknown as Totp).recoveryOption;
-        const isTOTPValid = validateTotp({
+        const isTOTPValid = validateTotpProcessor({
           secret: (authDetail.totp as unknown as Totp).secret,
           token: payload.authFactorData.totp,
         });
@@ -1046,7 +1048,7 @@ export const googleFlowService = async (
   c: Context
 ): Promise<ServiceResponse> => {
   try {
-    const googleAuthClient = await getGoogleAuthClient();
+    const googleAuthClient = await getGoogleAuthClientProcessor();
     const { tokens } = await googleAuthClient.getToken(googleCode);
 
     if (!tokens) {
@@ -1064,8 +1066,8 @@ export const googleFlowService = async (
       };
     }
 
-    await verifyGoogleIdToken(googleAuthClient, id_token);
-    const googleUserProfile = await getGoogleUserProfile(
+    await verifyGoogleIdTokenProcessor(googleAuthClient, id_token);
+    const googleUserProfile = await getGoogleUserProfileProcessor(
       googleAuthClient,
       tokens
     );
@@ -1224,7 +1226,7 @@ export const googleAuthRedirectService = async (
     const prompt = options.prompt || "consent";
     const redirectUri = process.env.GOOGLE_REDIRECT_URI || "";
 
-    const googleAuthClient = await getGoogleAuthClient();
+    const googleAuthClient = await getGoogleAuthClientProcessor();
     const url = googleAuthClient.generateAuthUrl({
       access_type: accessType,
       prompt: prompt,
@@ -1507,7 +1509,7 @@ export const disable2FAService = async (
   const codeExists = codes.includes(payload.otp);
 
   // Verify the OTP
-  const isValidOTP = await validateTotp({
+  const isValidOTP = await validateTotpProcessor({
     secret: totpDetails.secret,
     token: payload.otp,
   });
