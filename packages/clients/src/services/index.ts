@@ -1,16 +1,13 @@
-import type { Context } from "hono";
-import type { FilterQuery } from "mongoose";
-import { Client } from "../models/client";
-import { ClientDetails } from "../models/clientDetails";
-import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
+import mongoose, { type FilterQuery } from "mongoose";
+import { Client, ClientDetail } from "../models";
 import type {
   ClientPayload,
   GetAllClientsQuery,
   UpdateClientDetailsPayload,
   UpdateClientPayload,
-} from "../schemas/clients";
-import mongoose from "mongoose";
+} from "../schemas";
 import type { DecodedUser } from "@repo/users/interfaces/decoded";
+import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
 
 export const createClientService = async (
   payload: ClientPayload,
@@ -19,7 +16,7 @@ export const createClientService = async (
   const mongoSession = await mongoose.startSession();
   mongoSession.startTransaction();
   try {
-    const clientDetails = new ClientDetails({
+    const clientDetails = new ClientDetail({
       ...payload.details,
       createdBy: user.userId,
     });
@@ -129,24 +126,33 @@ export const updateClientService = async (
   payload: UpdateClientPayload,
   user: DecodedUser
 ): Promise<ServiceResponse> => {
-  const client = await Client.findOneAndUpdate(
-    { _id: id, createdBy: user.userId },
-    { payload },
-    { new: true }
-  );
+  const mongoSession = await mongoose.startSession();
+  mongoSession.startTransaction();
+  try {
+    const client = await Client.findOneAndUpdate(
+      { _id: id, createdBy: user.userId },
+      { payload },
+      { new: true, session: mongoSession }
+    );
 
-  if (!client) {
+    if (!client) {
+      return {
+        status: 404,
+        message: "Client not Found!",
+      };
+    }
+
     return {
-      status: 404,
-      message: "Client not Found!",
+      message: "Client updated Successfully!",
+      status: 200,
+      client,
     };
+  } catch (error) {
+    await mongoSession.abortTransaction();
+    throw error;
+  } finally {
+    await mongoSession.endSession();
   }
-
-  return {
-    message: "Client updated Successfully!",
-    status: 200,
-    client,
-  };
 };
 
 export const updateClientDetailsService = async (
@@ -154,26 +160,35 @@ export const updateClientDetailsService = async (
   payload: UpdateClientDetailsPayload,
   user: DecodedUser
 ): Promise<ServiceResponse> => {
-  const client = await Client.findOne({ _id: id, createdBy: user.userId });
+  const mongoSession = await mongoose.startSession();
+  mongoSession.startTransaction();
+  try {
+    const client = await Client.findOne({ _id: id, createdBy: user.userId });
 
-  if (!client) {
+    if (!client) {
+      return {
+        status: 404,
+        message: "Client not Found!",
+      };
+    }
+
+    const clientDetails = await ClientDetail.findOneAndUpdate(
+      { _id: client.details },
+      { payload },
+      { new: true, session: mongoSession }
+    );
+
     return {
-      status: 404,
-      message: "Client not Found!",
+      message: "Client Details updated Successfully!",
+      status: 200,
+      clientDetails,
     };
+  } catch (error) {
+    await mongoSession.abortTransaction();
+    throw error;
+  } finally {
+    await mongoSession.endSession();
   }
-
-  const clientDetails = await ClientDetails.findOneAndUpdate(
-    { _id: client.details },
-    { payload },
-    { new: true }
-  );
-
-  return {
-    message: "Client Details updated Successfully!",
-    status: 200,
-    clientDetails,
-  };
 };
 
 export const deleteClientService = async (
@@ -195,7 +210,7 @@ export const deleteClientService = async (
       };
     }
 
-    const clientDetails = await ClientDetails.findOneAndDelete(
+    const clientDetails = await ClientDetail.findOneAndDelete(
       {
         _id: client.details,
       },

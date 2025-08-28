@@ -15,5 +15,5 @@ const schema = new Schema(
   { timestamps: true }
 );
 
-export type ClientDetails = InferSchemaType<typeof schema>;
-export const ClientDetails = model("ClientDetails", schema);
+export type ClientDetail = InferSchemaType<typeof schema>;
+export const ClientDetail = model("ClientDetail", schema);

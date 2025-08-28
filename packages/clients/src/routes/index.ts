@@ -2,7 +2,7 @@ import { type App } from "@repo/shared/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 
-import { authenticateUser } from "@repo/auth/middlewares/auth";
+import { authenticateUser } from "@repo/auth/middlewares";
 
 import { RoleEnum } from "@repo/shared/enums/roles";
 
@@ -12,7 +12,7 @@ import {
   idSchema,
   updateClientDetailsSchema,
   updateClientSchema,
-} from "../schemas/clients";
+} from "../schemas";
 
 import {
   createClientService,
@@ -21,7 +21,7 @@ import {
   deleteClientService,
   updateClientService,
   updateClientDetailsService,
-} from "../services/clients";
+} from "../services";
 
 export const registerClientsRoutes = (app: App) => {
   app.use(

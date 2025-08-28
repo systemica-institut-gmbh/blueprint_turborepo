@@ -1,6 +1,6 @@
 import app from "@repo/shared/hono/app";
 import { mock, describe, it, expect, beforeEach, afterEach } from "bun:test";
-import { registerAuthRoutes } from "../auth";
+import { registerAuthRoutes } from "..";
 import { Types } from "mongoose";
 
 // Create trackable mock functions

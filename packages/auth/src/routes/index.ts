@@ -18,11 +18,11 @@ import {
   updateOtpSchema,
   validateGetTotpSchema,
   validateOtpSchema,
+  resetPasswordSchema,
+  forgotPasswordSchema,
 } from "../schemas";
 
-import { forgotPasswordSchema, resetPasswordSchema } from "../schemas/password";
-
-import { authenticateUser } from "../middlewares/auth";
+import { authenticateUser } from "../middlewares";
 
 import {
   emailSigninService,
@@ -42,19 +42,13 @@ import {
   forgotPasswordService,
   resetPasswordService,
   disable2FAService,
-} from "../services/auth";
-
-import {
   generateRegistrationOptionService,
   generateSigninOptionService,
-} from "../services/passkey";
-
-import {
   getTotpService,
   getTotpStatusService,
   updateOtpService,
   validateOtpService,
-} from "../services/totp";
+} from "../services";
 
 export const registerAuthRoutes = (app: App) => {
   app.use(describeRoute({ tags: ["Auth"] }));
