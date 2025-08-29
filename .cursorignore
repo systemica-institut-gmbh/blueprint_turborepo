@@ -1,0 +1,54 @@
+# General VCS and OS noise
+.git/
+**/.DS_Store
+**/Thumbs.db
+
+# Package managers
+**/node_modules/**
+**/.pnpm-store/**
+**/pnpm-lock.yaml
+**/yarn.lock
+**/package-lock.json
+**/bun.lock
+
+# Build artifacts
+**/dist/**
+**/build/**
+**/out/**
+**/.next/**
+**/.turbo/**
+**/.cache/**
+**/.vite/**
+
+# Coverage and logs
+**/coverage/**
+**/*.log
+
+# Environment files
+*.env
+*.env.*
+**/.env
+**/.env.*
+
+# Editor/Tooling
+**/.vscode/**
+**/.idea/**
+
+# Binaries and large assets (keep HTML templates indexed)
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/*.gif
+**/*.bmp
+**/*.ico
+**/*.svg
+**/*.pdf
+**/*.ttf
+**/*.otf
+**/*.woff
+**/*.woff2
+
+# Project-specific large or generated content
+apps/**/infra/**
+packages/shared/src/fonts/**
+packages/shared/src/templates/pdf/components/images/**

@@ -1,0 +1,55 @@
+Repository map and tech stack
+- Monorepo managed by Turborepo. Top-level `package.json` and `turbo.json`.
+- TypeScript across all packages. Node runtimes include Bun (notably in `apps/sample/api`).
+- Web server framework: Hono (see `packages/shared/src/hono/app.ts`).
+- Data/config includes Redis, MongoDB, PDF and email utilities under `packages/shared`.
+
+Monorepo structure
+- apps/
+  - sample/api: Bun service using Hono, routes in `src/routes`.
+  - sample/infra: docker-compose and infra bits.
+- packages/
+  - auth, users, clients, products, files, billings, contacts, cookie: feature modules exposing `routes/`, `services/`, `schemas/`, `models/`.
+  - shared: cross-cutting configs (Mongo, Redis, email, pdf), processors, templates, and Hono app bootstrap.
+  - eslint-config, typescript-config, ui: tooling and UI primitives.
+
+Primary entry points to understand request flow
+- `packages/shared/src/hono/app.ts`: creates and configures the Hono app, middlewares, and shared concerns.
+- Each package exposes its own router under `src/routes/*.ts` that mounts endpoints.
+- Business logic lives in `src/services/*.ts` and reusable operations in `src/processors/**`.
+- Validation via `src/schemas/*.ts` and persistence models in `src/models/*.ts`.
+
+Conventions
+- Strong separation between routing (HTTP), services (business), processors (composable ops), and models/schemas.
+- Use TypeScript types and interfaces in `src/interfaces/**`.
+- Security utilities live in `packages/auth/src/utils/security/**`.
+- Prefer explicit, descriptive names; avoid single-letter variables. Early returns over deep nesting.
+
+Testing locations
+- Tests colocated under `__test__` folders within processors (e.g., `packages/shared/src/processors/email/__test__/sendEmail.test.ts`).
+
+Indexing priorities (high → low)
+1) `packages/**/src/routes/**`, `packages/**/src/services/**`, `packages/**/src/processors/**`, `packages/**/src/schemas/**`, `packages/**/src/models/**`
+2) `packages/shared/src/hono/app.ts` and `packages/shared/src/configs/**`
+3) `apps/sample/api/src/**`
+4) Type and interface definitions under `packages/**/src/interfaces/**`
+
+De-emphasize or skip
+- Generated artifacts, build outputs, binaries, large images, and fonts (see .cursorignore).
+- Infrastructure manifests unless explicitly editing infra: `apps/**/infra/**`.
+
+Common tasks and starting points
+- Add a new API endpoint: create schema in `src/schemas`, service in `src/services`, and route in `src/routes`. Wire it into the Hono app if needed.
+- Email/PDF templates: HTML under `packages/shared/src/templates/**`; processors in `packages/shared/src/processors/{email,pdf}`.
+
+Run and build (typical)
+- Install: use Bun or pnpm depending on local setup. For Bun-based apps: `bun install` at repo root.
+- Dev for sample API: from `apps/sample/api`, `bun run dev`.
+
+Cursor guidance
+- When searching, start broad with semantic queries around authentication, users, products, etc., then narrow to package `src/routes` and `src/services`.
+- Prefer reading package-level `index.ts` files for re-exports when exploring.
+- Keep edits minimal and localized; match existing formatting and TypeScript strictness.
+
+Security and secrets
+- Never commit `.env*` or secrets. Use config loaders under `packages/shared/src/utils/env/loadConfig.ts`.
