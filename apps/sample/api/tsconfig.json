@@ -1,0 +1,23 @@
+{
+  "extends": "@repo/typescript-config/base.json",
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["bun"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "hono/jsx",
+    "outDir": "./dist",
+    "paths": {
+      "@repo/shared/*": ["../../../packages/shared/src/*"],
+      "@repo/users/*": ["../../../packages/users/src/*"],
+      "@repo/auth/*": ["../../../packages/auth/src/*"],
+      "@repo/cookies/*": ["../../../packages/cookies/src/*"],
+      "@repo/billings/*": ["../../../packages/billings/src/*"],
+      "@repo/products/*": ["../../../packages/products/src/*"],
+      "@repo/contact-form/*": ["../../../packages/contact-form/src/*"],
+      "@repo/file-storage/*": ["../../../packages/file-storage/src/*"],
+      "@repo/clients/*": ["../../../packages/clients/src/*"]
+    }
+  },
+  "exclude": ["node_modules"]
+}

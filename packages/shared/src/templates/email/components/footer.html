@@ -1,0 +1,19 @@
+<!-- Email footer - using CSS custom properties -->
+<div style="
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--footer-text-color);
+    margin: 40px 0 56px;
+  ">
+  <p style="margin: 0;color: var(--footer-name-color);">{{senderFooterName}}</p>
+  <p style="margin: 0;">{{senderStreetAddress}}</p>
+  <p style="margin: 0;">{{senderPlace}} {{senderPostCode}}</p>
+  <p style="margin: 0;">{{senderVATorTaxID}}</p>
+  <p style="padding-top: 10px; margin: 0;">
+    Telefon: {{senderTelephone}}
+  </p>
+  <p style="margin: 0;">Email: <a href="mailto:{{senderEmailAddress}}"
+      style="color: var(--primary-color); text-decoration: none;">{{senderEmailAddress}}</a></p>
+  <p style="margin: 0;">Internet: <a href="https://{{senderWebAddress}}"
+      style="color: var(--primary-color); text-decoration: none;">{{senderWebAddress}}</a></p>
+</div>

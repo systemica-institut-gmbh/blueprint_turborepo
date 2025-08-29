@@ -1,0 +1,24 @@
+{
+  "name": "auth",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "bun test --reporter=junit --reporter-outfile=./src/__test__/result/junit-report.xml"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/speakeasy": "^2.0.10"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^13.1.2",
+    "@types/qrcode": "^1.5.5",
+    "bcryptjs": "^3.0.2",
+    "hono-sessions": "^0.8.0",
+    "qrcode": "^1.5.4",
+    "speakeasy": "^2.0.0"
+  }
+}
