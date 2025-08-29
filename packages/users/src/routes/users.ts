@@ -1,7 +1,8 @@
 import { describeRoute } from "hono-openapi";
 import type { App } from "@repo/shared/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
-import { authenticateUser } from "@repo/auth/middlewares/auth";
+import { authenticateUser } from "@repo/auth/middlewares";
+import { RoleEnum } from "@repo/shared/enums/roles";
 
 import {
   getAllUsersSchema,
@@ -28,7 +29,7 @@ export const registerUsersRoutes = (app: App) => {
     describeRoute({ summary: "Get all users" }),
     zValidator("query", getAllUsersSchema),
     authenticateUser({
-      roles: [1, 2],
+      roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN],
     }),
     async (c) => {
       const query = c.req.valid("query");
@@ -102,7 +103,7 @@ export const registerUsersRoutes = (app: App) => {
     describeRoute({ summary: "Lock user account" }),
     zValidator("json", handleUserAccountLockSchema),
     authenticateUser({
-      roles: [1, 2],
+      roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN],
     }),
     async (c) => {
       const payload = c.req.valid("json");
@@ -119,7 +120,7 @@ export const registerUsersRoutes = (app: App) => {
     describeRoute({ summary: "Send email to user" }),
     zValidator("form", handleUserSendEmailSchema),
     authenticateUser({
-      roles: [1, 2],
+      roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN],
     }),
     async (c) => {
       const payload = c.req.valid("form");

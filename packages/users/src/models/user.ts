@@ -1,13 +1,12 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
-import { applyEncryption } from "@rrfo/encryption";
+// import { applyEncryption } from "@rrfo/encryption";
 import { applyDataRetentionPlugin } from "@repo/shared/plugins/retention";
 import {
   generateCipher,
   getNextCipherChar,
 } from "@repo/shared/utils/security/generateCipher";
 import { UserDetails } from "./userDetails";
-import { AuthDetail } from "@repo/auth/models/authDetail";
-import { ResetPassword } from "@repo/auth/models/resetPassword";
+import { AuthDetail, ResetPassword } from "@repo/auth/models";
 // import { InvoiceStatusEnum } from "@blueprint/shared/interfaces/invoice/invoiceInterface";
 
 const schema = new Schema(
@@ -129,9 +128,9 @@ schema.pre("save", async function (next) {
 
   if (userDoc.isNew && !userDoc.cipher) {
     try {
-      const userDetails = await UserDetails.findOne({ user: userDoc._id })
-        .findOne({ user: userDoc._id })
-        .select("dob");
+      const userDetails = await UserDetails.findOne({
+        user: userDoc._id,
+      }).select("dob");
       if (!userDetails?.dob) {
         return next();
       }
@@ -156,9 +155,9 @@ schema.pre("save", async function (next) {
   next();
 });
 
-schema.plugin(applyEncryption, {
-  excludeFields: ["role"],
-});
+// schema.plugin(applyEncryption, {
+//   excludeFields: ["role"],
+// });
 
 schema.plugin(applyDataRetentionPlugin, {
   retentionDays: 30,

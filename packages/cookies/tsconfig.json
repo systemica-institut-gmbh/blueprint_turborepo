@@ -29,7 +29,7 @@
     "paths": {
       "@repo/shared/*": ["../shared/src/*"],
       "@repo/users/*": ["../users/src/*"],
-      "@repo/files/*": ["../files/src/*"],
+      "@repo/file-storage/*": ["../file-storage/src/*"],
       "@repo/auth/*": ["../auth/src/*"]
     }
   }

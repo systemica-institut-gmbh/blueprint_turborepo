@@ -3,7 +3,7 @@ import {
   getNextCipherChar,
 } from "@repo/shared/utils/security/generateCipher";
 import { Schema, model, type InferSchemaType } from "mongoose";
-import { ClientDetails } from "./clientDetails";
+import { ClientDetail } from "./clientDetail";
 
 const schema = new Schema(
   {

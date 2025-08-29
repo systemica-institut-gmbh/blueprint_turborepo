@@ -1,6 +1,6 @@
 import mongoose, { Types, type FilterQuery } from "mongoose";
 
-import type { Role } from "@repo/auth/models/role";
+import type { Role } from "@repo/auth/models";
 import type {
   GetAllUsersPayload,
   HandleUserAccountLockPayload,
@@ -14,14 +14,16 @@ import { v4 as uuidv4 } from "uuid";
 import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
 // import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
-import { uploadFileBufferProcessor } from "@repo/files/processors/uploadFileProcessor";
-import { deleteFileProcessor } from "@repo/files/processors/deleteFileProcessor";
+import {
+  uploadFileBufferProcessor,
+  deleteFileProcessor,
+} from "@repo/file-storage/processors";
 // import { workerNames } from "@repo/shared/constants/workerNames";
 
 import { User } from "../models/user";
 import { UserDetails } from "../models/userDetails";
-import { File as FileModel, FileProvider } from "@repo/files/models/file";
-import type { DecodedUser } from "../interfaces/decoded";
+import { File as FileModel, FileProvider } from "@repo/file-storage/models";
+import type { DecodedUser } from "../interfaces";
 
 // const { email: emailQueue } = workerNames;
 

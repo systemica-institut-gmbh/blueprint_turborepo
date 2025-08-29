@@ -3,43 +3,21 @@
   "compilerOptions": {
     "strict": true,
     "skipLibCheck": true,
-    "types": [
-      "bun"
-    ],
+    "types": ["bun"],
     "jsx": "react-jsx",
     "jsxImportSource": "hono/jsx",
     "outDir": "./dist",
     "paths": {
-      "@repo/shared/*": [
-        "../../../packages/shared/src/*"
-      ],
-      "@repo/users/*": [
-        "../../../packages/users/src/*"
-      ],
-      "@repo/auth/*": [
-        "../../../packages/auth/src/*"
-      ],
-      "@repo/cookies/*": [
-        "../../../packages/cookies/src/*"
-      ],
-      "@repo/billings/*": [
-        "../../../packages/billings/src/*"
-      ],
-      "@repo/products/*": [
-        "../../../packages/products/src/*"
-      ],
-      "@repo/contact-form/*": [
-        "../../../packages/contact-form/src/*"
-      ],
-      "@repo/files/*": [
-        "../../../packages/files/src/*"
-      ],
-      "@repo/clients/*": [
-        "../../../packages/clients/src/*"
-      ]
+      "@repo/shared/*": ["../../../packages/shared/src/*"],
+      "@repo/users/*": ["../../../packages/users/src/*"],
+      "@repo/auth/*": ["../../../packages/auth/src/*"],
+      "@repo/cookies/*": ["../../../packages/cookies/src/*"],
+      "@repo/billings/*": ["../../../packages/billings/src/*"],
+      "@repo/products/*": ["../../../packages/products/src/*"],
+      "@repo/contact-form/*": ["../../../packages/contact-form/src/*"],
+      "@repo/file-storage/*": ["../../../packages/file-storage/src/*"],
+      "@repo/clients/*": ["../../../packages/clients/src/*"]
     }
   },
-  "exclude": [
-    "node_modules"
-  ]
+  "exclude": ["node_modules"]
 }

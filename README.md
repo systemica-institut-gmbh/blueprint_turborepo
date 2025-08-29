@@ -1,135 +1,119 @@
-# Turborepo starter
+# Blueprint Turborepo Setup
 
-This Turborepo starter is maintained by the Turborepo core team.
+Quick setup guide for the Blueprint Turborepo project.
 
-## Using this example
+## Prerequisites
 
-Run the following command:
+Install these first:
 
-```sh
-npx create-turbo@latest
+- **Bun**: `curl -fsSL https://bun.sh/install | bash`
+- **Docker Desktop**: [Download here](https://www.docker.com/products/docker-desktop/)
+- **Git**: [Download here](https://git-scm.com/downloads)
+
+## Quick Start
+
+```bash
+# 1. Clone and enter project
+git clone https://gitlab.rrfo.de/rrfoorg/dev/blueprint/blueprint_turborepo.git
+cd blueprint_turborepo
+
+# 2. Install dependencies
+bun install
+
+# 3. Start infrastructure (MongoDB + Redis)
+docker compose -f apps/sample/infra/compose.yaml up -d
+
+# 4. Create environment files (see below)
+# 5. Start the API
+cd apps/sample/api && bun run dev
 ```
 
-## What's inside?
+✅ **API runs at**: `http://localhost:3000` | **Docs**: `http://localhost:3000/docs`
 
-This Turborepo includes the following packages/apps:
+## Tech Stack
 
-### Apps and Packages
+- **Runtime**: Bun
+- **API**: Hono + TypeScript
+- **Database**: MongoDB + Mongoose
+- **Cache**: Redis (Dragonfly)
+- **Validation**: Zod + OpenAPI
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+## Environment Setup
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+Create these files:
 
-### Utilities
+**`apps/sample/.env.<development/staging/production`** (Core settings)
+**`apps/sample/api/.env.<development/staging/production`** (API overrides)
 
-This Turborepo has some additional tools already setup for you:
+You can copy `.env.example.<development/staging/production`.
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+## Common Commands
 
-### Build
+```bash
+# Development
+bun run dev              # Start all dev servers
+cd apps/sample/api && bun run dev    # API only
 
-To build all apps and packages, run the following command:
+# Infrastructure
+docker compose -f apps/sample/infra/compose.yaml up -d    # Start
+docker compose -f apps/sample/infra/compose.yaml down     # Stop
 
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+# Build & Test
+bun run build           # Build all
+bun run lint            # Lint code
+bun run test            # Run tests
 ```
 
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+## Verify Setup
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+```bash
+# Check services
+docker exec mongodb1 mongosh --eval "rs.status()" --quiet
+docker exec dragonfly redis-cli ping
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
+# Test API
+curl http://localhost:3000/health
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+## Troubleshooting
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
+**Port conflicts:**
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+```bash
+lsof -i :3000        # Check what's using port
+kill -9 <PID>        # Kill the process
 ```
 
-### Remote Caching
+**MongoDB issues:**
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+```bash
+docker compose -f apps/sample/infra/compose.yaml restart mongodb1
+docker compose -f apps/sample/infra/compose.yaml logs mongodb1
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+**Bun issues:**
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+```bash
+rm -rf node_modules bun.lock && bun install
 ```
 
-## Useful Links
+**Docker permissions (Linux):**
 
-Learn more about the power of Turborepo:
+```bash
+sudo usermod -aG docker $USER && newgrp docker
+```
 
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+## Project Structure
+
+```
+apps/sample/api/     # Main API
+packages/auth/       # Authentication
+packages/users/      # User management
+packages/shared/     # Shared utilities
+```
+
+**Explore:** `http://localhost:3000/docs` for API documentation
+
+---
+
+**Questions?** Check package READMEs or API docs at `/docs`

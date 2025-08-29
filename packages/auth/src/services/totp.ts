@@ -3,12 +3,10 @@ import { setCookie } from "hono/cookie";
 
 import { User } from "@repo/users/models/user";
 import { UserDetails } from "@repo/users/models/userDetails";
-import { AuthDetail } from "../models/authDetail";
-import { Totp } from "../models/totp";
-import type { Role } from "../models/role";
+import { type Role, AuthDetail, Totp } from "../models";
 
-import { generateTotp } from "../processors/totp/generateTotpProcessor";
-import { validateTotp } from "../processors/totp/validateTotpProcessor";
+import { generateTotpProcessor } from "../processors/totp/generateTotp";
+import { validateTotpProcessor } from "../processors/totp/validateTotp";
 
 import type { Context } from "hono";
 import type { Session } from "hono-sessions";
@@ -19,9 +17,9 @@ import type {
   ValidateGetTotpPayload,
   ValidateOtpPayload,
   ValidateUpdateOtpPayload,
-} from "../schemas/totp";
+} from "../schemas";
 
-import { getConfig } from "../configs/auth";
+import { getConfig } from "../configs";
 
 const authConfig = getConfig();
 
@@ -184,7 +182,7 @@ export const validateOtpService = async (
   // # ------------------------------------
 
   // Verify the OTP
-  const isValidOTP = validateTotp({
+  const isValidOTP = validateTotpProcessor({
     secret: totpDetails.secret,
     token: payload.otp,
   });
@@ -285,7 +283,7 @@ export const getTotpService = async (
       };
     }
 
-    const totpData = await generateTotp(user?.email);
+    const totpData = await generateTotpProcessor(user?.email);
 
     const recoveryCodes = Array.from(
       { length: 4 },
@@ -379,7 +377,7 @@ export const updateOtpService = async (
     const codeExists = codes?.includes(payload.otp);
 
     // Verify the OTP using the TOTP secret
-    const isValidOTP = validateTotp({
+    const isValidOTP = validateTotpProcessor({
       secret: totpDetails.secret,
       token: payload.otp,
     });
@@ -388,7 +386,7 @@ export const updateOtpService = async (
 
     if (codeExists || isValidOTP || TEST_OTP === payload.otp) {
       // Generate a new TOTP secret and recovery codes
-      const totp = await generateTotp(userData?.email);
+      const totp = await generateTotpProcessor(userData?.email);
       const recoveryCodes = Array.from(
         { length: 4 },
         () => crypto.randomBytes(5).toString("hex").toUpperCase() // 10-character hex code

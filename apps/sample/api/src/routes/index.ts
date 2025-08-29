@@ -4,12 +4,12 @@ import type { Session } from "hono-sessions";
 import type { DecodedUser } from "@repo/users/interfaces/decoded";
 import type { ExtendedSession } from "@repo/shared/interfaces/http/session";
 
-import { registerAuthRoutes } from "@repo/auth/routes/auth";
-import { registerCookieRoutes } from "@repo/cookies/routes/cookie";
-import { registerProductsRoutes } from "@repo/products/routes/products";
-import { registerContactRoutes } from "@repo/contact-form/routes/contact";
+import { registerAuthRoutes } from "@repo/auth/routes";
+import { registerCookieRoutes } from "@repo/cookies/routes";
+// import { registerProductsRoutes } from "@repo/products/routes";
+import { registerContactRoutes } from "@repo/contact-form/routes";
 import { registerUsersRoutes } from "@repo/users/routes/users";
-import { registerClientsRoutes } from "@repo/clients/routes/clients";
+import { registerClientsRoutes } from "@repo/clients/routes";
 
 const app = new Hono<{
   Variables: JwtVariables & {
@@ -20,7 +20,7 @@ const app = new Hono<{
 
 registerAuthRoutes(app.basePath("/auth"));
 registerCookieRoutes(app.basePath("/cookies"));
-registerProductsRoutes(app.basePath("/products"));
+// registerProductsRoutes(app.basePath("/products"));
 registerContactRoutes(app.basePath("/contacts"));
 registerUsersRoutes(app.basePath("/users"));
 registerClientsRoutes(app.basePath("/clients"));

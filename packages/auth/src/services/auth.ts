@@ -1,38 +1,43 @@
 import mongoose, { Types } from "mongoose";
-import { workerNames } from "@repo/shared/constants/workerNames";
+import { workerNames } from "@repo/shared/constants/worker";
 import { verifyRegistrationResponse } from "@simplewebauthn/server";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import speakeasy from "speakeasy";
 import type { Session } from "hono-sessions";
 
-import { ResetPassword } from "../models/resetPassword";
 import { UserDetails } from "@repo/users/models/userDetails";
 import { User } from "@repo/users/models/user";
-import { Role } from "../models/role";
-import { AuthMethod, AuthDetail } from "../models/authDetail";
-import { Password } from "../models/password";
-import { Passkey } from "../models/passkey";
+import {
+  AuthMethod,
+  AuthDetail,
+  Password,
+  ResetPassword,
+  Passkey,
+  Totp,
+  Role,
+} from "../models";
 
-import { validateTotp } from "../processors/totp/validateTotpProcessor";
+import { validateTotpProcessor } from "../processors/totp/validateTotp";
 import { renderEmailTemplateProcessor } from "@repo/shared/processors/email/renderEmailTemplateProcessor";
 import { sendEmailProcessor } from "@repo/shared/processors/email/sendEmailProcessor";
-import { verifyPasskeyResponseProcessor } from "../processors/passkey/verifyPasskeyResponseProcessor";
-import { validateRecoveryPhraseProcessor } from "../processors/recovery/validateRecoveryPhraseProcessor";
-import { regenerateRecoveryCodesProcessor } from "../processors/recovery/regenerateRecoveryCodesProcessor";
-import { verifyGoogleIdToken } from "../processors/google/verifyIdTokenProcessor";
-import { getGoogleUserProfile } from "../processors/google/getUserProfileProcessor";
-import { getGoogleAuthClient } from "../processors/google/getOAuthClientProcessor";
+import { verifyPasskeyResponseProcessor } from "../processors/passkey/verifyPasskeyResponse";
+import { validateRecoveryPhraseProcessor } from "../processors/recovery/validateRecoveryPhrase";
+import { regenerateRecoveryCodesProcessor } from "../processors/recovery/regenerateRecoveryCodes";
+import {
+  verifyGoogleIdTokenProcessor,
+  getGoogleUserProfileProcessor,
+  getGoogleAuthClientProcessor,
+} from "../processors/google";
 
 import { createTransporter } from "@repo/shared/processors/email/createTransporter";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
-import { Totp } from "../models/totp";
 import { baseRoleTypes } from "@repo/shared/constants/roles";
-import { bullMQ } from "@repo/shared/configs/bullMQ/bullMQ";
+// import { bullMQ } from "@repo/shared/configs/bullMQ/bullMQ";
 
-import { getConfig } from "../configs/auth";
-import { File } from "@repo/files/models/file";
-import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
+import { getConfig } from "../configs";
+import { File } from "@repo/file-storage/models";
+// import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
 import { type CookieOptions } from "hono/utils/cookie";
 import type {
@@ -40,12 +45,12 @@ import type {
   ValidateFactorSigninPayload,
   ValidateSignupPayload,
   ValidateUpdateAuthPreferencePayload,
-} from "../schemas/auth";
+  ValidateDisable2FAPayload,
+  ValidateResetPasswordPayload,
+} from "../schemas";
 import type { ExtendedSession } from "@repo/shared/interfaces/http/session";
 import type { Context } from "hono";
 import { setCookie, deleteCookie, getCookie } from "hono/cookie";
-import type { ValidateDisable2FAPayload } from "../schemas/totp";
-import type { ValidateResetPasswordPayload } from "../schemas/password";
 
 const REFRESH_COOKIE_OPTIONS: CookieOptions = {
   httpOnly: true,
@@ -205,7 +210,7 @@ export const firstFactorSigninService = async (
       ) {
         await authDetail.populate("totp");
         recoveryOption = authDetail.totp?.recoveryOption;
-        const isTOTPValid = validateTotp({
+        const isTOTPValid = validateTotpProcessor({
           secret: authDetail.totp?.secret,
           token: payload.authFactorData.totp,
         });
@@ -483,7 +488,7 @@ export const secondFactorSigninService = async (
       ) {
         await authDetail.populate("totp");
         recoveryOption = (authDetail.totp as unknown as Totp).recoveryOption;
-        const isTOTPValid = validateTotp({
+        const isTOTPValid = validateTotpProcessor({
           secret: (authDetail.totp as unknown as Totp).secret,
           token: payload.authFactorData.totp,
         });
@@ -1046,7 +1051,7 @@ export const googleFlowService = async (
   c: Context
 ): Promise<ServiceResponse> => {
   try {
-    const googleAuthClient = await getGoogleAuthClient();
+    const googleAuthClient = await getGoogleAuthClientProcessor();
     const { tokens } = await googleAuthClient.getToken(googleCode);
 
     if (!tokens) {
@@ -1064,8 +1069,8 @@ export const googleFlowService = async (
       };
     }
 
-    await verifyGoogleIdToken(googleAuthClient, id_token);
-    const googleUserProfile = await getGoogleUserProfile(
+    await verifyGoogleIdTokenProcessor(googleAuthClient, id_token);
+    const googleUserProfile = await getGoogleUserProfileProcessor(
       googleAuthClient,
       tokens
     );
@@ -1224,7 +1229,7 @@ export const googleAuthRedirectService = async (
     const prompt = options.prompt || "consent";
     const redirectUri = process.env.GOOGLE_REDIRECT_URI || "";
 
-    const googleAuthClient = await getGoogleAuthClient();
+    const googleAuthClient = await getGoogleAuthClientProcessor();
     const url = googleAuthClient.generateAuthUrl({
       access_type: accessType,
       prompt: prompt,
@@ -1507,7 +1512,7 @@ export const disable2FAService = async (
   const codeExists = codes.includes(payload.otp);
 
   // Verify the OTP
-  const isValidOTP = await validateTotp({
+  const isValidOTP = await validateTotpProcessor({
     secret: totpDetails.secret,
     token: payload.otp,
   });

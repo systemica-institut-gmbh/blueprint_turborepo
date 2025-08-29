@@ -2,9 +2,7 @@
   "extends": "@repo/typescript-config/base.json",
   "compilerOptions": {
     // Environment setup & latest features
-    "lib": [
-      "ESNext"
-    ],
+    "lib": ["ESNext"],
     "target": "ESNext",
     "module": "Preserve",
     "moduleDetection": "force",
@@ -27,15 +25,9 @@
     "noPropertyAccessFromIndexSignature": false,
     // Aliases
     "paths": {
-      "@repo/shared/*": [
-        "../shared/src/*"
-      ],
-      "@repo/users/*": [
-        "../users/src/*"
-      ],
-      "@repo/files/*": [
-        "../files/src/*"
-      ]
+      "@repo/shared/*": ["../shared/src/*"],
+      "@repo/users/*": ["../users/src/*"],
+      "@repo/file-storage/*": ["../file-storage/src/*"]
     }
   }
 }

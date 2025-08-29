@@ -3,6 +3,7 @@ import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 
 import { authenticateUser } from "@repo/auth/middlewares/auth";
+import { RoleEnum } from "@repo/shared/enums/roles";
 
 import {
   getAllProductsSchema,
@@ -31,7 +32,7 @@ export const registerProductsRoutes = (app: App) => {
     "/",
     describeRoute({ summary: "Create a product" }),
     authenticateUser({
-      roles: [1, 2],
+      roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN],
     }),
     zValidator("form", productSchema),
     async (c) => {
@@ -116,7 +117,7 @@ export const registerProductsRoutes = (app: App) => {
     "/:id",
     describeRoute({ summary: "Update a product" }),
     authenticateUser({
-      roles: [1, 2],
+      roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN],
     }),
     zValidator("param", productIdSchema),
     zValidator("form", updateProductSchema),

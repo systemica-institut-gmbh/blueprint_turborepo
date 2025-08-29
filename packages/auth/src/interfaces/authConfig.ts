@@ -1,4 +1,4 @@
-import type { DecodedUser } from "@repo/users/interfaces/decoded";
+import type { DecodedUser } from "@repo/users/interfaces";
 import type { JwtVariables } from "hono/jwt";
 import type { SignatureAlgorithm } from "hono/utils/jwt/jwa";
 import type { JWTPayload } from "hono/utils/jwt/types";

@@ -7,13 +7,12 @@ import {
 } from "@simplewebauthn/server";
 
 import { User } from "@repo/users/models/user";
-import { Passkey } from "../models/passkey";
-import { AuthDetail } from "../models/authDetail";
+import { Passkey, AuthDetail } from "../models";
 
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import type { Session } from "hono-sessions";
 import type { ExtendedSession } from "@repo/shared/interfaces/http/session";
-import type { ValidatePasskeySignupOptionPayload } from "../schemas/auth";
+import type { ValidatePasskeySignupOptionPayload } from "../schemas";
 /**
  * Generates authentication options for a user based on their email.
  *
