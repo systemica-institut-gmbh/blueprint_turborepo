@@ -38,6 +38,7 @@ export const getAllClientsSchema = z.object({
     .transform((v) =>
       v ? v.split(",").map((status) => status.trim() as ClientStatusEnum) : []
     )
+    .pipe(z.array(z.enum(ClientStatusEnum)))
     .optional(),
 });
 
