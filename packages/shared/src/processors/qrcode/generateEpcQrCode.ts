@@ -5,13 +5,7 @@ import {
 } from "../../schemas/qrcode";
 import { getUtf8ByteLength } from "../../utils/bytes/getUtf8ByteLength";
 import type { GenerateQrCodeOptions } from "../../interfaces/qrcode";
-
-const defaultOptions: Partial<GenerateQrCodeOptions> = {
-  margin: 4,
-  errorCorrectionLevel: "M",
-  width: 300,
-  backgroundColor: "#ffffff00",
-};
+import { defaultQrCodeOptions } from "../../constants/qrcode";
 
 const EPC_VERSION = "002";
 const MAX_PAYLOAD_SIZE = 331; // in byte
@@ -65,7 +59,7 @@ export const generateEpcQrCodeProcessor = async (
 
     // Merge default options with provided options
     const { backgroundColor, dotColor, ...rest } = {
-      ...defaultOptions,
+      ...defaultQrCodeOptions,
       ...options,
     };
 
@@ -80,6 +74,6 @@ export const generateEpcQrCodeProcessor = async (
 
     return qr;
   } catch (error) {
-    throw error;
+    throw new Error("EPC QR generation failed: " + (error as Error).message);
   }
 };
