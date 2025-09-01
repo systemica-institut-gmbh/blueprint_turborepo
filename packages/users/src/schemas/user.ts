@@ -9,10 +9,12 @@ export const getAllUsersSchema = z.object({
     .transform((v) =>
       v ? v.split(",").map((archived) => archived.trim() === "true") : []
     )
+    .pipe(z.array(z.boolean()))
     .optional(),
   dueInvoices: z
     .string()
     .transform((v) => v?.trim() === "true")
+    .pipe(z.boolean())
     .optional(),
   simplified: z.string().optional(),
 });
