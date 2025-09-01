@@ -1,12 +1,6 @@
 import * as QRCode from "qrcode";
 import type { GenerateQrCodeOptions } from "../../interfaces/qrcode";
-
-const defaultOptions: Partial<GenerateQrCodeOptions> = {
-  margin: 4,
-  errorCorrectionLevel: "M",
-  width: 300,
-  backgroundColor: "#ffffff00",
-};
+import { defaultQrCodeOptions } from "../../constants/qrcode";
 
 /**
  * Generates a basic QR code for arbitrary text input.
@@ -30,7 +24,7 @@ export const generateBasicQrCodeProcessor = async (
 
     // Merge default options with provided options
     const { backgroundColor, dotColor, ...rest } = {
-      ...defaultOptions,
+      ...defaultQrCodeOptions,
       ...options,
     };
 
@@ -45,6 +39,6 @@ export const generateBasicQrCodeProcessor = async (
 
     return qr;
   } catch (error) {
-    throw error;
+    throw new Error("Basic QR generation failed: " + (error as Error).message);
   }
 };
