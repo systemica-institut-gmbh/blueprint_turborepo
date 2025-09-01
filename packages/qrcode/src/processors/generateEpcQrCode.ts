@@ -1,11 +1,8 @@
 import * as QRCode from "qrcode";
-import {
-  validateEpcQrCode,
-  type ValidateEpcQrCodePayload,
-} from "../../schemas/qrcode";
-import { getUtf8ByteLength } from "../../utils/bytes/getUtf8ByteLength";
-import type { GenerateQrCodeOptions } from "../../interfaces/qrcode";
-import { defaultQrCodeOptions } from "../../constants/qrcode";
+import { validateEpcQrCode, type ValidateEpcQrCodePayload } from "../schemas";
+import { getUtf8ByteLength } from "@repo/shared/utils/bytes/getUtf8ByteLength";
+import type { GenerateQrCodeOptions } from "../interfaces";
+import { defaultQrCodeOptions } from "../constants";
 
 const EPC_VERSION = "002";
 const MAX_PAYLOAD_SIZE = 331; // in byte

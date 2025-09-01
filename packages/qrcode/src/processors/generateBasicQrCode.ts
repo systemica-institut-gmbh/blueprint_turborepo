@@ -1,6 +1,6 @@
 import * as QRCode from "qrcode";
-import type { GenerateQrCodeOptions } from "../../interfaces/qrcode";
-import { defaultQrCodeOptions } from "../../constants/qrcode";
+import type { GenerateQrCodeOptions } from "../interfaces";
+import { defaultQrCodeOptions } from "../constants";
 
 /**
  * Generates a basic QR code for arbitrary text input.
