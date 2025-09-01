@@ -1,4 +1,4 @@
-import * as QRCode from "qrcode";
+import { toDataURL } from "qrcode";
 import type { GenerateQrCodeOptions } from "../interfaces";
 import { defaultQrCodeOptions } from "../constants";
 
@@ -29,7 +29,7 @@ export const generateBasicQrCodeProcessor = async (
     };
 
     // Generate the QR Code as a data URL
-    const qr = await QRCode.toDataURL(text, {
+    const qr = await toDataURL(text, {
       ...rest,
       color: {
         dark: dotColor,
