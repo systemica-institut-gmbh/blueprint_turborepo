@@ -9,10 +9,12 @@ export const getAllUsersSchema = z.object({
     .transform((v) =>
       v ? v.split(",").map((archived) => archived.trim() === "true") : []
     )
+    .meta({ openapi: { type: "string", format: "float" } })
     .optional(),
   dueInvoices: z
     .string()
     .transform((v) => v?.trim() === "true")
+    .meta({ openapi: { type: "string", format: "float" } })
     .optional(),
   simplified: z.string().optional(),
 });
