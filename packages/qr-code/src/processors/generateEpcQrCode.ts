@@ -1,5 +1,5 @@
 // Use require to avoid naming conflicts with local package
-const qrcodeLib = require("qrcode");
+import { toDataURL } from "qrcode";
 import { validateEpcQrCode, type ValidateEpcQrCodePayload } from "../schemas";
 import { getUtf8ByteLength } from "@repo/shared/utils/bytes/getUtf8ByteLength";
 import type { GenerateQrCodeOptions } from "../interfaces";
@@ -62,7 +62,7 @@ export const generateEpcQrCodeProcessor = async (
     };
 
     // Generate the QR Code as a data URL
-    const qr = await qrcodeLib.toDataURL(qrData, {
+    const qr = await toDataURL(qrData, {
       ...rest,
       color: {
         dark: dotColor,
