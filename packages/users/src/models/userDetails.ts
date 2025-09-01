@@ -1,4 +1,5 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
+import { applyEncryption } from "@repo/encryption/mongoose/plugin";
 
 const schema = new Schema(
   {
@@ -69,6 +70,8 @@ schema.pre("save", async function (next) {
   // }
   // next();
 });
+
+schema.plugin(applyEncryption);
 
 export type UserDetails = InferSchemaType<typeof schema>;
 export const UserDetails = model("UserDetails", schema);
