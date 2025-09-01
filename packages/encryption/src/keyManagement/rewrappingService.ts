@@ -1,4 +1,4 @@
-import sodium from "libsodium-wrappers";
+import * as sodium from "libsodium-wrappers";
 import { Document } from "mongoose";
 import { KeyManager } from "./keyManager";
 import { WrappedKey, KEK } from "../types/index";
@@ -38,8 +38,8 @@ export class RewrappingService {
   }
 
   /**
- * Initialize the rewrapping service
- */
+   * Initialize the rewrapping service
+   */
   async initialize(): Promise<void> {
     await sodium.ready;
     await this.keyManager.initialize();
@@ -47,8 +47,8 @@ export class RewrappingService {
   }
 
   /**
- * Re-wrap all encrypted fields in a document with a new KEK version
- */
+   * Re-wrap all encrypted fields in a document with a new KEK version
+   */
   async rewrapDocument(
     doc: Document,
     kekToRotate: "KEK1" | "KEK2",
@@ -178,8 +178,8 @@ export class RewrappingService {
   }
 
   /**
- * Unwrap a key using a KEK (copied from EnvelopeEncryption for consistency)
- */
+   * Unwrap a key using a KEK (copied from EnvelopeEncryption for consistency)
+   */
   private async unwrapKey(
     wrappedKey: WrappedKey,
     kek: KEK
@@ -203,8 +203,8 @@ export class RewrappingService {
   }
 
   /**
- * Wrap a key using a KEK (copied from EnvelopeEncryption for consistency)
- */
+   * Wrap a key using a KEK (copied from EnvelopeEncryption for consistency)
+   */
   private async wrapKey(key: Uint8Array, kek: KEK): Promise<WrappedKey> {
     // Generate random nonce for key wrapping
     const nonce = sodium.randombytes_buf(
@@ -228,8 +228,8 @@ export class RewrappingService {
   }
 
   /**
- * Validate that the new KEK version exists and is accessible
- */
+   * Validate that the new KEK version exists and is accessible
+   */
   async validateKEKVersion(
     kekId: "KEK1" | "KEK2",
     version: string
@@ -244,8 +244,8 @@ export class RewrappingService {
   }
 
   /**
- * Get statistics about documents that would be affected by rewrapping
- */
+   * Get statistics about documents that would be affected by rewrapping
+   */
   async getImpactAnalysis(
     Model: any,
     kekToRotate: "KEK1" | "KEK2",

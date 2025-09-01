@@ -1,4 +1,4 @@
-import sodium from "libsodium-wrappers";
+import * as sodium from "libsodium-wrappers";
 import { KEK, KeyManagementError } from "../types/index";
 import { getConfig, getEnvKeyConfig, validateConfig } from "../utils/config";
 import { logger } from "../utils/logger";
