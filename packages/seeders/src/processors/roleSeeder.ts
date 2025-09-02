@@ -1,5 +1,5 @@
 import { Role } from "@repo/auth/models/role";
-import { baseRoles } from "../../constants/roles";
+import { baseRoles } from "@repo/shared/constants/roles";
 
 /**
  * Seeds roles into the database if they don't already exist.
