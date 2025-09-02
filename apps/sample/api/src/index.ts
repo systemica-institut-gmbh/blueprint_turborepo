@@ -22,6 +22,7 @@ import { connectToMongoDB } from "@repo/shared/configs/mongodb";
 import { initBullMQ } from "@repo/shared/configs/bullMQ";
 import { initRedisClient } from "@repo/shared/configs/redis";
 import routes from "./routes";
+import { seedInitialDataProcessor } from "@repo/shared/processors/seeder";
 
 const app = new Hono();
 
@@ -95,6 +96,9 @@ const init = async () => {
 
   // Connect to the database
   await connectToMongoDB();
+
+  // Seed initial data
+  await seedInitialDataProcessor();
 
   app.get("/", (c) => {
     return c.json({ message: "Hello World" });
