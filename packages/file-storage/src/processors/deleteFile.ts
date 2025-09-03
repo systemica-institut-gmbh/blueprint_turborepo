@@ -1,4 +1,4 @@
-import { bunnyApi } from "../configs";
+import { bunnyApi, getBunnyStorageZone } from "../configs";
 
 /**
  * Deletes a file from BunnyCDN storage.
@@ -17,16 +17,22 @@ export const deleteFileProcessor = async (pathname: string) => {
     if (!pathname) {
       throw new Error("File name is required");
     }
-    const response = await bunnyApi.delete(
-      pathname?.replace(process.env.BUNNY_PULL_ZONE_URL || "", "")
-    );
-    if (response.status === 200) {
-      console.info(`Deleted file: ${pathname}`);
-    } else {
-      console.error("Failed to delete file");
+    const api = bunnyApi();
+    const zone = getBunnyStorageZone();
+    let apiPath = pathname.trim();
+    // Strip protocol + host OR bare host (pull zone or otherwise)
+    apiPath = apiPath.replace(/^(?:https?:\/\/)?[^/]+\//i, "");
+    // Remove leading slashes
+    apiPath = apiPath.replace(/^\/+/, "");
+    // If path still contains zone prefix (from full storage URL), drop it
+    if (zone && apiPath.toLowerCase().startsWith(`${zone.toLowerCase()}/`)) {
+      apiPath = apiPath.slice(zone.length + 1);
+    }
+    const res = await api.delete(apiPath);
+    if (res.status !== 200) {
+      throw new Error(`Failed to delete file. Status: ${res.status}`);
     }
   } catch (error) {
-    console.error(`Failed to delete file ${pathname}: ${error}`);
     throw error;
   }
 };

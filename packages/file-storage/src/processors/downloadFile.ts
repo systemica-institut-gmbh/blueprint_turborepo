@@ -13,12 +13,8 @@ import { bunnyApi } from "../configs";
  * @throws {Error} - If the file URL is missing or if there is an error downloading
  *   the file.
  */
-export const downloadFileProcessor = async (
-  fileUrl: string,
-  targetDir?: string
-): Promise<string> => {
-  const defaultLocalStoragePath =
-    process.env.LOCAL_FILE_STORAGE_DIR || "/frontend/public/components";
+export const downloadFileProcessor = async (fileUrl: string, targetDir?: string): Promise<string> => {
+  const defaultLocalStoragePath = process.env.LOCAL_FILE_STORAGE_DIR || "/frontend/public/components";
   const downloadedDirectory = targetDir || defaultLocalStoragePath;
 
   if (!fileUrl) {
@@ -32,24 +28,25 @@ export const downloadFileProcessor = async (
     // Ensure target directory exists
     if (!fs.existsSync(downloadedDirectory)) {
       fs.mkdirSync(downloadedDirectory, { recursive: true });
-      console.info(`Created directory: ${downloadedDirectory}`);
-    }
-
-    const response = await bunnyApi.get(fileName, {
-      responseType: "stream",
-      timeout: 30000,
-    });
-
-    if (response.status !== 200) {
-      throw new Error(`Failed to download file. Status: ${response.status}`);
+      // created target directory
     }
 
     const writer = fs.createWriteStream(filePath);
-    response.data.pipe(writer);
+    const storagePath = fileUrl.replace(/^https?:\/\/[^/]+\/?/i, "").replace(/^\/+/, "");
+    const api = bunnyApi();
+    const res = await api.get(storagePath, { responseType: "stream" });
+    if (res.status !== 200) {
+      throw new Error(`Failed to download file. Status: ${res.status}`);
+    }
+    res.data.pipe(writer);
+    await new Promise<void>((resolve, reject) => {
+      writer.on("finish", resolve);
+      writer.on("error", reject);
+    });
 
     return new Promise<string>((resolve, reject) => {
       writer.on("finish", () => {
-        console.info(`File successfully downloaded to: ${filePath}`);
+        // file written successfully
         resolve(filePath);
       });
 
@@ -59,7 +56,6 @@ export const downloadFileProcessor = async (
       });
     });
   } catch (error) {
-    console.error(`Download failed: ${error}`);
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);
     }

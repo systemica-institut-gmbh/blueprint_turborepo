@@ -1,12 +1,49 @@
-import axios from "axios";
+import axios, { type AxiosInstance } from "axios";
 
-const bunnyStorageZoneName = process.env.BUNNY_STORAGE_ZONE_NAME!;
-const bunnyStorageServiceUrl = process.env.BUNNY_STORAGE_SERVICE_URL!;
-const bunnyStorageAccessToken = process.env.BUNNY_STORAGE_ACCESS_TOKEN!;
+let cachedClient: AxiosInstance | null = null;
 
-export const bunnyApi = axios.create({
-  baseURL: `${bunnyStorageServiceUrl}/${bunnyStorageZoneName}/`,
-  headers: {
-    AccessKey: bunnyStorageAccessToken,
-  },
-});
+export const getBunnyApi = (): AxiosInstance => {
+  if (cachedClient) return cachedClient;
+
+  const zoneName = process.env.BUNNY_STORAGE_ZONE_NAME;
+  const accessToken = process.env.BUNNY_STORAGE_ACCESS_TOKEN;
+  const region = process.env.BUNNY_STORAGE_REGION || ""; // e.g. "ny", "la", "sg"; empty for DE region
+  const baseHostname = process.env.BUNNY_STORAGE_BASE_HOSTNAME || "storage.bunnycdn.com";
+
+  if (!zoneName) throw new Error("BUNNY_STORAGE_ZONE_NAME is not set");
+  if (!accessToken) throw new Error("BUNNY_STORAGE_ACCESS_TOKEN is not set");
+
+  const hostPrefix = region ? `${region}.` : "";
+  const storageHostname = `${hostPrefix}${baseHostname}`;
+  const baseURL = `https://${storageHostname}/${zoneName}/`;
+
+  cachedClient = axios.create({
+    baseURL,
+    headers: { AccessKey: accessToken },
+  });
+  return cachedClient;
+};
+
+export const getBunnyPullBaseUrl = (): string => {
+  const pull = process.env.BUNNY_PULL_ZONE_URL;
+  if (!pull) throw new Error("BUNNY_PULL_ZONE_URL is not set");
+  let normalized = pull.replace(/\/+$/, "");
+  if (!/^https?:\/\//i.test(normalized)) {
+    normalized = `https://${normalized}`;
+  }
+  return normalized;
+};
+
+export const getBunnyStorageZone = (): string => {
+  // Prefer deriving from initialized client baseURL
+  try {
+    const api = getBunnyApi();
+    const base = api.defaults.baseURL || "";
+    const url = new URL(base);
+    const segments = url.pathname.replace(/^\/+|\/+$/g, "").split("/");
+    if (segments[0]) return segments[0];
+  } catch {}
+  const zoneName = process.env.BUNNY_STORAGE_ZONE_NAME;
+  if (!zoneName) throw new Error("BUNNY_STORAGE_ZONE_NAME is not set");
+  return zoneName;
+};
