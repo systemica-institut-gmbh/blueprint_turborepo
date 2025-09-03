@@ -1,0 +1,17 @@
+<div style="margin-bottom: 15px; line-height: 1.4;">
+    <div style="font-weight: bold; margin-bottom: 5px;">LIEFERANSCHRIFT</div>
+    <div>
+        {% if formData.shippingAddress.firstName and formData.shippingAddress.surName %}
+        <div>{{formData.shippingAddress.firstName}} {{formData.shippingAddress.surName}}</div>
+        {% endif %}
+        {% if formData.shippingAddress.companyName %}
+        <div>{{formData.shippingAddress.companyName}}</div>
+        {% endif %}
+        {% if formData.shippingAddress.streetAddress and formData.shippingAddress.houseNumber %}
+        <div>{{formData.shippingAddress.streetAddress}} {{formData.shippingAddress.houseNumber}}</div>
+        {% endif %}
+        {% if formData.shippingAddress.postalCode and formData.shippingAddress.city %}
+        <div>{{formData.shippingAddress.postalCode}} {{formData.shippingAddress.city}}</div>
+        {% endif %}
+    </div>
+</div>

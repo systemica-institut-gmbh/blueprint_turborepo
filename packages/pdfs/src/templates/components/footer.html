@@ -1,0 +1,70 @@
+<footer style="display: flex; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: 20px;">
+  <div style="position: relative;">
+    <div style="position: absolute; background-color: #0e0e0e; width: 1rem; height: 1px; top: 50%; left: 0; transform: translateY(-50%);"></div>
+    
+    <div style="flex: 1; font-size: 0.85rem;">
+      {% if formData.paymentMethod and formData.paymentMethod == 'Bank Transfer' %}
+        {% if formData.total or formData.invoiceId %}
+        <article style="margin-bottom: 1rem;">
+          <p style="margin-bottom: 0.5rem;">
+            Wir bitten um sofortige Überweisung des vollständigen
+            Rechnungsbetrags in Höhe von 
+            {% if formData.total %}<span style="color: #0e0e0e; font-weight: bold;">{{ formData.total }} €</span>{% endif %}
+            {% if formData.invoiceId %} unter Angabe der Rechnungsnummer <span style="color: #0e0e0e; font-weight: bold;">{{ formData.invoiceId }}</span>{% endif %},
+            spätestens jedoch innerhalb von 14 Tagen auf das genannte Konto. Zur
+            Überweisung können Sie den QR-Code verwenden.
+          </p>
+          {% if formData.bank or formData.iban or formData.bic %}
+          <ul style="list-style: none; margin: 0.25rem 0 1rem; padding: 0;">
+            {% if formData.bank %}<li style="margin-bottom: 0.25rem;"><span style="width: 8rem; display: inline-block; color: #0e0e0e;">Bank</span>{{ formData.bank }}</li>{% endif %}
+            {% if formData.iban %}<li style="margin-bottom: 0.25rem;"><span style="width: 8rem; display: inline-block; color: #0e0e0e;">IBAN</span>{{ formData.iban }}</li>{% endif %}
+            {% if formData.bic %}<li style="margin-bottom: 0.25rem;"><span style="width: 8rem; display: inline-block; color: #0e0e0e;">BIC</span>{{ formData.bic }}</li>{% endif %}
+          </ul>
+          {% endif %}
+        </article>
+        {% endif %}
+      {% endif %}
+      
+      {% if formData.senderCompanyNameOfficial or formData.senderStreetAddress or formData.senderPostCode or formData.senderPlace or formData.senderVATorTaxID or formData.phone %}
+      <p style="margin: 0;">
+        {% set hasPrevious = false %}
+        
+        {% if formData.senderCompanyNameOfficial %}
+          <span style="color: #0e0e0e; font-weight: bold;">{{ formData.senderCompanyNameOfficial }}</span>
+          {% set hasPrevious = true %}
+        {% endif %}
+        
+        {% if formData.senderStreetAddress %}
+          {% if hasPrevious %}<span style="color: #0e0e0e; margin: 0 0.4em; font-size: 12px; font-weight: bold;">•</span>{% endif %}{{ formData.senderStreetAddress }}
+          {% set hasPrevious = true %}
+        {% endif %}
+        
+        {% if formData.senderPostCode %}
+          {% if hasPrevious %}<span style="color: #0e0e0e; margin: 0 0.4em; font-size: 12px; font-weight: bold;">•</span>{% endif %}{{ formData.senderPostCode }}
+          {% set hasPrevious = true %}
+        {% endif %}
+        
+        {% if formData.senderPlace %}
+          {% if hasPrevious %}<span style="color: #0e0e0e; margin: 0 0.4em; font-size: 12px; font-weight: bold;">•</span>{% endif %}{{ formData.senderPlace }}
+          {% set hasPrevious = true %}
+        {% endif %}
+        
+        {% if formData.senderVATorTaxID %}
+          {% if hasPrevious %}<span style="color: #0e0e0e; margin: 0 0.4em; font-size: 12px; font-weight: bold;">•</span>{% endif %}{{ formData.senderVATorTaxID }}
+          {% set hasPrevious = true %}
+        {% endif %}
+        
+        {% if formData.phone %}
+          {% if hasPrevious %}<span style="color: #0e0e0e; margin: 0 0.4em; font-size: 12px; font-weight: bold;">•</span>{% endif %}{{ formData.phone }}
+        {% endif %}
+      </p>
+      {% endif %}
+    </div>
+  </div>
+  
+  {% if formData.qrCode %}
+  <div style="max-width: 8rem; width: 100%;">
+    <img src="{{ formData.qrCode }}" alt="QR Code" style="width: 100%; height: 100%;" />
+  </div>
+  {% endif %}
+</footer>
