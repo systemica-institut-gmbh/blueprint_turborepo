@@ -125,7 +125,6 @@ await mergePdfProcessor({
 
 Uses Svelte components to render dynamic HTML templates.
 
-
 ```
 templates/pdf/
 ├── base.html                // Base template

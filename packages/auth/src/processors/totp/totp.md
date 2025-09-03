@@ -8,17 +8,17 @@ The implementation follows a modular structure with a main processor and subproc
 
 ## Features
 
-### 1. Generate TOTP Secret:
+### 1. Generate TOTP Secret
 
 - Creates a unique secret for each user.
 - Encodes the secret in formats like ASCII, Base32, and OTP Auth URL, compatible with TOTP apps such as Google Authenticator.
 
-### 2. Generate QR Code:
+### 2. Generate QR Code
 
 - Converts the TOTP secret into a scannable QR code for easier user setup.
 - Allows customization of the QR code, such as size and error correction levels.
 
-### 3. Validate TOTP:
+### 3. Validate TOTP
 
 - Verifies user-provided TOTP tokens against the secret.
 - Supports a configurable time window for validation.

@@ -210,6 +210,7 @@ If a `POST`, `PUT`, `PATCH`, or `DELETE` operation requires significant processi
   - Optionally, additional metadata such as:
     - Estimated time to completion.
     - A link to cancel the operation:
+
       ```json
       {
         "status": "IN_PROGRESS",
