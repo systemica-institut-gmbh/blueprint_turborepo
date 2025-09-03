@@ -35,7 +35,7 @@ export const authenticateUser =
       if (accessToken) {
         payload = await authConfig.verifyToken(
           accessToken,
-          authConfig.algorithm
+          authConfig.algorithm,
         );
       }
 
@@ -51,7 +51,7 @@ export const authenticateUser =
       if (refreshToken) {
         const refreshPayload = await authConfig.verifyToken(
           refreshToken,
-          authConfig.algorithm
+          authConfig.algorithm,
         );
         if (refreshPayload) {
           const currentTimestamp = Math.floor(Date.now() / 1000);
@@ -72,7 +72,7 @@ export const authenticateUser =
                 },
               },
               authConfig.algorithm,
-              authConfig?.refreshTokenExpiresIn
+              authConfig?.refreshTokenExpiresIn,
             );
           }
           setCookie(c, "refreshToken", newRefreshToken, {
@@ -109,7 +109,7 @@ export const authenticateUser =
               message:
                 "Unauthorized! Required Role is not present in the User!",
             },
-            401
+            401,
           );
         }
       }

@@ -7,7 +7,7 @@ const schema = new Schema(
     transports: { type: [String], required: true },
     counter: { type: Number },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export type Passkey = InferSchemaType<typeof schema>;

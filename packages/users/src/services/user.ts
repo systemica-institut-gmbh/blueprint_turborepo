@@ -14,7 +14,10 @@ import { v4 as uuidv4 } from "uuid";
 import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
 // import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
-import { uploadFileBufferProcessor, deleteFileProcessor } from "@repo/file-storage/processors";
+import {
+  uploadFileBufferProcessor,
+  deleteFileProcessor,
+} from "@repo/file-storage/processors";
 // import { workerNames } from "@repo/shared/constants/workerNames";
 
 import { User } from "../models/user";
@@ -24,7 +27,9 @@ import type { DecodedUser } from "../interfaces";
 
 // const { email: emailQueue } = workerNames;
 
-export const getAllUsersService = async (query: GetAllUsersPayload): Promise<ServiceResponse> => {
+export const getAllUsersService = async (
+  query: GetAllUsersPayload,
+): Promise<ServiceResponse> => {
   try {
     const filterQuery: FilterQuery<User> = {};
 
@@ -73,7 +78,9 @@ export const getAllUsersService = async (query: GetAllUsersPayload): Promise<Ser
   }
 };
 
-export const getByIdService = async (payload: UserIdPayload): Promise<ServiceResponse> => {
+export const getByIdService = async (
+  payload: UserIdPayload,
+): Promise<ServiceResponse> => {
   try {
     const user = await User.findById(payload.id).populate([
       { path: "userDetail", populate: { path: "avatar" } },
@@ -105,11 +112,13 @@ export const getByIdService = async (payload: UserIdPayload): Promise<ServiceRes
 export const updateUserDetailsServices = async (
   payload: Omit<UpdateUserPayload, "avatar">,
   image?: File,
-  decodedUser?: DecodedUser
+  decodedUser?: DecodedUser,
 ): Promise<ServiceResponse> => {
   try {
     // Resolve user
-    const user = await User.findById(decodedUser?.userId).populate<{ role: Role }>({ path: "role" });
+    const user = await User.findById(decodedUser?.userId).populate<{
+      role: Role;
+    }>({ path: "role" });
     if (!user) {
       return { status: 404, message: "User not found" };
     }
@@ -143,7 +152,8 @@ export const updateUserDetailsServices = async (
 
     const userDetailsData: Partial<UserDetails> = {};
     if (payload.title) userDetailsData.title = payload.title;
-    if (payload.contactNumber) userDetailsData.contactNumber = payload.contactNumber;
+    if (payload.contactNumber)
+      userDetailsData.contactNumber = payload.contactNumber;
     if (payload.website) userDetailsData.website = payload.website;
     if (payload.address) userDetailsData.address = payload.address;
     if (payload.dob) userDetailsData.dob = new Date(payload.dob);
@@ -151,13 +161,18 @@ export const updateUserDetailsServices = async (
 
     // Fetch existing details to possibly delete previous avatar
     const previousUserDetails = image
-      ? await UserDetails.findOne({ user: user._id }).populate<{ avatar: FileModel }>({ path: "avatar" })
+      ? await UserDetails.findOne({ user: user._id }).populate<{
+          avatar: FileModel;
+        }>({ path: "avatar" })
       : null;
 
     // Persist updates
     const [updatedUser, updatedUserDetails] = await Promise.all([
       User.findByIdAndUpdate(user._id, userData, { new: true }),
-      UserDetails.findOneAndUpdate({ user: user._id }, userDetailsData, { new: true, upsert: true }).populate<{
+      UserDetails.findOneAndUpdate({ user: user._id }, userDetailsData, {
+        new: true,
+        upsert: true,
+      }).populate<{
         avatar: FileModel;
       }>({ path: "avatar" }),
     ]);
@@ -181,7 +196,9 @@ export const updateUserDetailsServices = async (
   }
 };
 
-export const handleUserAccountLockService = async (payload: HandleUserAccountLockPayload): Promise<ServiceResponse> => {
+export const handleUserAccountLockService = async (
+  payload: HandleUserAccountLockPayload,
+): Promise<ServiceResponse> => {
   try {
     const user = await User.findOneAndUpdate(
       { _id: payload.userId },
@@ -193,7 +210,7 @@ export const handleUserAccountLockService = async (payload: HandleUserAccountLoc
           },
         },
       },
-      { new: true }
+      { new: true },
     );
 
     // if (payload.lock) {
@@ -231,7 +248,9 @@ export const handleUserAccountLockService = async (payload: HandleUserAccountLoc
   }
 };
 
-export const handleUserSendEmailService = async (payload: HandleUserSendEmailPayload): Promise<ServiceResponse> => {
+export const handleUserSendEmailService = async (
+  payload: HandleUserSendEmailPayload,
+): Promise<ServiceResponse> => {
   try {
     const user = await User.findById(payload.userId);
     if (!user) {
@@ -267,7 +286,7 @@ export const handleUserSendEmailService = async (payload: HandleUserSendEmailPay
 
 export const handleUserSoftDeleteService = async (
   payload: UserIdPayload,
-  decodedUser: DecodedUser
+  decodedUser: DecodedUser,
 ): Promise<ServiceResponse> => {
   try {
     const user = await User.findById(payload.id).populate<{

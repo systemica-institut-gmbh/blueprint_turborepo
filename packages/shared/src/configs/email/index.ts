@@ -7,7 +7,7 @@ export const configs: Record<string, any> = {
       "..",
       "..",
       "templates",
-      "email"
+      "email",
     ),
     // CSS variables for email templates (similar to PDF cssVariables)
     cssVariables: {
@@ -82,7 +82,7 @@ export function addConfig(configKey: string): void {
 
 export function updateConfig(
   configKey: string,
-  config: Record<string, any>
+  config: Record<string, any>,
 ): void {
   // Deep merge with default config to preserve defaults
   if (configs[configKey]) {

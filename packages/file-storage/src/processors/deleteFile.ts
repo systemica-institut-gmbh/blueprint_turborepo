@@ -25,8 +25,10 @@ export const deleteFileProcessor = async (pathname: string) => {
       apiPath = apiPath.replace(/^https?:\/\/[^\/]+\//i, "");
     } else {
       const slashIndex = apiPath.indexOf("/");
-      const firstSegment = slashIndex === -1 ? apiPath : apiPath.slice(0, slashIndex);
-      const looksLikeHost = firstSegment.includes(".") || firstSegment.includes(":");
+      const firstSegment =
+        slashIndex === -1 ? apiPath : apiPath.slice(0, slashIndex);
+      const looksLikeHost =
+        firstSegment.includes(".") || firstSegment.includes(":");
       if (looksLikeHost) {
         apiPath = apiPath.slice(firstSegment.length + 1);
       }

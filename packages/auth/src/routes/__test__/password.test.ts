@@ -63,7 +63,7 @@ beforeEach(async () => {
     "@repo/shared/processors/email/renderEmailTemplateProcessor",
     () => ({
       renderEmailTemplateProcessor: mockRenderEmailTemplate,
-    })
+    }),
   );
   mock.module("@repo/shared/processors/email/sendEmailProcessor", () => ({
     sendEmailProcessor: mockSendEmail,

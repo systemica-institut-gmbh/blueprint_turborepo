@@ -46,7 +46,6 @@ The main entry point for TOTP operations. It provides two primary methods:
 - **Description:** Validates a user-provided TOTP token.
 
 - **Parameters:**
-
   - `params` (Partial<ITotpValidation>, required): Contains the secret, token, and optional configuration (e.g., encoding, window).
 
 - **Returns:**

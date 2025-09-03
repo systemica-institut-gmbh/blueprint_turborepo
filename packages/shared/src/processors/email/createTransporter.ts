@@ -19,7 +19,7 @@ export const createTransporter = (): nodemailer.Transporter => {
 
     if (!host || !port || !user || !pass) {
       throw new Error(
-        "Email configuration is not properly set. Please check your email configuration."
+        "Email configuration is not properly set. Please check your email configuration.",
       );
     }
 

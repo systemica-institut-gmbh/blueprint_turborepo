@@ -8,7 +8,7 @@ import { OPConnect } from "@1password/connect";
  */
 export const getVault = async (
   client: OPConnect,
-  vaultTitle: string | "FIRST_VAULT"
+  vaultTitle: string | "FIRST_VAULT",
 ): Promise<string> => {
   const vaults = await client.listVaults();
   let vaultId: string | null = null;

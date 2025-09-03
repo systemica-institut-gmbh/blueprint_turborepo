@@ -17,12 +17,12 @@ export const baseRoleTypes = Object.fromEntries(
   baseRoles.map((role) => [
     role.name.toUpperCase().replace(" ", "_"),
     role.type,
-  ])
+  ]),
 );
 
 export const baseRoleNames = Object.fromEntries(
   baseRoles.map((role) => [
     role.name.toUpperCase().replace(" ", "_"),
     role.name,
-  ])
+  ]),
 );

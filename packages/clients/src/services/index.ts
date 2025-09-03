@@ -11,7 +11,7 @@ import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
 
 export const createClientService = async (
   payload: ClientPayload,
-  user: DecodedUser
+  user: DecodedUser,
 ): Promise<ServiceResponse> => {
   const mongoSession = await mongoose.startSession();
   mongoSession.startTransaction();
@@ -35,7 +35,7 @@ export const createClientService = async (
         details: clientDetails._id,
         createdBy: user.userId,
       },
-      { session: mongoSession }
+      { session: mongoSession },
     );
 
     await mongoSession.commitTransaction();
@@ -55,7 +55,7 @@ export const createClientService = async (
 
 export const getClientOfUserByIdService = async (
   id: string,
-  user: DecodedUser
+  user: DecodedUser,
 ): Promise<ServiceResponse> => {
   try {
     const client = await Client.findOne({
@@ -84,7 +84,7 @@ export const getClientOfUserByIdService = async (
 
 export const getAllClientsService = async (
   query: GetAllClientsQuery,
-  user: DecodedUser
+  user: DecodedUser,
 ): Promise<ServiceResponse> => {
   const filterQuery: FilterQuery<Client> = {
     createdBy: user.userId,
@@ -124,7 +124,7 @@ export const getAllClientsService = async (
 export const updateClientService = async (
   id: string,
   payload: UpdateClientPayload,
-  user: DecodedUser
+  user: DecodedUser,
 ): Promise<ServiceResponse> => {
   const mongoSession = await mongoose.startSession();
   mongoSession.startTransaction();
@@ -132,7 +132,7 @@ export const updateClientService = async (
     const client = await Client.findOneAndUpdate(
       { _id: id, createdBy: user.userId },
       { payload },
-      { new: true, session: mongoSession }
+      { new: true, session: mongoSession },
     );
 
     if (!client) {
@@ -158,7 +158,7 @@ export const updateClientService = async (
 export const updateClientDetailsService = async (
   id: string,
   payload: UpdateClientDetailsPayload,
-  user: DecodedUser
+  user: DecodedUser,
 ): Promise<ServiceResponse> => {
   const mongoSession = await mongoose.startSession();
   mongoSession.startTransaction();
@@ -175,7 +175,7 @@ export const updateClientDetailsService = async (
     const clientDetails = await ClientDetail.findOneAndUpdate(
       { _id: client.details },
       { payload },
-      { new: true, session: mongoSession }
+      { new: true, session: mongoSession },
     );
 
     return {
@@ -193,14 +193,14 @@ export const updateClientDetailsService = async (
 
 export const deleteClientService = async (
   id: string,
-  user: DecodedUser
+  user: DecodedUser,
 ): Promise<ServiceResponse> => {
   const session = await mongoose.startSession();
   session.startTransaction();
   try {
     const client = await Client.findOneAndDelete(
       { _id: id, createdBy: user.userId },
-      { session }
+      { session },
     );
 
     if (!client) {
@@ -214,7 +214,7 @@ export const deleteClientService = async (
       {
         _id: client.details,
       },
-      { session }
+      { session },
     );
 
     if (!clientDetails) {

@@ -48,10 +48,10 @@ async function generateKeys() {
   console.log("\n Keys generated successfully!");
   console.log("\n Next steps:");
   console.log(
-    " 1. Copy the environment variables to your .env file for development"
+    " 1. Copy the environment variables to your .env file for development",
   );
   console.log(
-    " 2. For production, create the items in 1Password as shown above"
+    " 2. For production, create the items in 1Password as shown above",
   );
   console.log(" 3. Never commit these keys to version control!");
 }

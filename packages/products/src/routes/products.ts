@@ -25,7 +25,7 @@ export const registerProductsRoutes = (app: App) => {
   app.use(
     describeRoute({
       tags: ["Products"],
-    })
+    }),
   );
 
   app.post(
@@ -44,7 +44,7 @@ export const registerProductsRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.get(
@@ -63,12 +63,12 @@ export const registerProductsRoutes = (app: App) => {
         page,
         limit,
         filter,
-        user
+        user,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.get(
@@ -89,7 +89,7 @@ export const registerProductsRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.get(
@@ -110,7 +110,7 @@ export const registerProductsRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.patch(
@@ -130,11 +130,11 @@ export const registerProductsRoutes = (app: App) => {
         id,
         body,
         image,
-        user
+        user,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 };

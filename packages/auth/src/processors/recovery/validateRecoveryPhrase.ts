@@ -2,7 +2,7 @@ import { type AuthDetail } from "../../models";
 
 export const validateRecoveryPhraseProcessor = async (
   authDetail: AuthDetail,
-  recoveryCodes: string
+  recoveryCodes: string,
 ): Promise<boolean> => {
   try {
     if (!authDetail.recoveryCodes) {

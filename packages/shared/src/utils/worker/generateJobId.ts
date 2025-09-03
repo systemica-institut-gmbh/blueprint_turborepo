@@ -2,7 +2,7 @@
 export const generateJobId = (
   queueName: string,
   jobName: string,
-  suffix?: string
+  suffix?: string,
 ): string => {
   const baseId = `${queueName}:${jobName}`;
   const now = new Date();
@@ -17,7 +17,7 @@ export const generateJobId = (
 
 export const generateUniqueJobId = (
   queueName: string,
-  jobName: string
+  jobName: string,
 ): string => {
   const timestamp = Date.now();
   return `${queueName}:${jobName}:${timestamp}`;

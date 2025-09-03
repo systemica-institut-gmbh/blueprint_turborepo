@@ -16,7 +16,7 @@ const schema = new Schema(
     filename: { type: String, required: true },
     alt: { type: String },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export type File = InferSchemaType<typeof schema> & {

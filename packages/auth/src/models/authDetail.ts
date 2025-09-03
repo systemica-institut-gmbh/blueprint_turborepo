@@ -59,7 +59,7 @@ const schema = new Schema(
       default: Date.now,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // schema.plugin(applyEncryption);

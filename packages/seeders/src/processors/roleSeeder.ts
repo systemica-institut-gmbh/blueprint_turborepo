@@ -19,7 +19,7 @@ export const roleSeeder = async (): Promise<void> => {
           await role.save();
           console.log(`${baseRole.name} role created`);
         }
-      })
+      }),
     );
     console.log("Roles seeded successfully");
   } catch (error) {

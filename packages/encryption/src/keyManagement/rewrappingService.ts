@@ -54,7 +54,7 @@ export class RewrappingService {
     kekToRotate: "KEK1" | "KEK2",
     fromVersion: string,
     toVersion: string,
-    dryRun: boolean = false
+    dryRun: boolean = false,
   ): Promise<boolean> {
     try {
       // Extract envelope metadata from document. Middleware may have cleared
@@ -83,7 +83,7 @@ export class RewrappingService {
 
       if (!metadata || typeof metadata !== "object") {
         logger.debug(
-          `Document ${doc._id} has no encryption metadata, skipping`
+          `Document ${doc._id} has no encryption metadata, skipping`,
         );
         return true; // Not an error, just no encrypted fields
       }
@@ -95,7 +95,7 @@ export class RewrappingService {
       for (const [fieldName, envelopeData] of Object.entries(metadata)) {
         if (!envelopeData || typeof envelopeData !== "object") {
           logger.warn(
-            `Invalid envelope for field ${fieldName} in document ${doc._id}`
+            `Invalid envelope for field ${fieldName} in document ${doc._id}`,
           );
           continue;
         }
@@ -110,7 +110,7 @@ export class RewrappingService {
 
         if (!currentWrappedDEK) {
           logger.warn(
-            `No ${wrappedDEKKey} found for field ${fieldName} in document ${doc._id}`
+            `No ${wrappedDEKKey} found for field ${fieldName} in document ${doc._id}`,
           );
           continue;
         }
@@ -118,7 +118,7 @@ export class RewrappingService {
         // Check if this DEK was wrapped with the version we're rotating from
         if (currentWrappedDEK.kekVersion !== fromVersion) {
           logger.debug(
-            `Field ${fieldName} in document ${doc._id} uses KEK version ${currentWrappedDEK.kekVersion}, not ${fromVersion}. Skipping.`
+            `Field ${fieldName} in document ${doc._id} uses KEK version ${currentWrappedDEK.kekVersion}, not ${fromVersion}. Skipping.`,
           );
           updatedMetadata[fieldName] = envelope; // Keep unchanged
           continue;
@@ -148,12 +148,12 @@ export class RewrappingService {
           sodium.memzero(dek);
 
           logger.debug(
-            `Re-wrapped ${fieldName} in document ${doc._id}: ${fromVersion} → ${toVersion}`
+            `Re-wrapped ${fieldName} in document ${doc._id}: ${fromVersion} → ${toVersion}`,
           );
         } catch (error) {
           logger.error(
             `Failed to re-wrap field ${fieldName} in document ${doc._id}`,
-            error
+            error,
           );
           throw error; // Re-throw to mark document as failed
         }
@@ -166,7 +166,7 @@ export class RewrappingService {
         logger.debug(`Updated encryption metadata for document ${doc._id}`);
       } else if (hasChanges && dryRun) {
         logger.info(
-          `[DRY RUN] Would update encryption metadata for document ${doc._id}`
+          `[DRY RUN] Would update encryption metadata for document ${doc._id}`,
         );
       }
 
@@ -182,15 +182,15 @@ export class RewrappingService {
    */
   private async unwrapKey(
     wrappedKey: WrappedKey,
-    kek: KEK
+    kek: KEK,
   ): Promise<Uint8Array> {
     const wrapped = sodium.from_base64(
       wrappedKey.data,
-      sodium.base64_variants.ORIGINAL
+      sodium.base64_variants.ORIGINAL,
     );
     const nonce = sodium.from_base64(
       wrappedKey.nonce,
-      sodium.base64_variants.ORIGINAL
+      sodium.base64_variants.ORIGINAL,
     );
 
     return sodium.crypto_aead_xchacha20poly1305_ietf_decrypt(
@@ -198,7 +198,7 @@ export class RewrappingService {
       wrapped,
       null, // No additional data
       nonce,
-      kek.key
+      kek.key,
     );
   }
 
@@ -208,7 +208,7 @@ export class RewrappingService {
   private async wrapKey(key: Uint8Array, kek: KEK): Promise<WrappedKey> {
     // Generate random nonce for key wrapping
     const nonce = sodium.randombytes_buf(
-      sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES
+      sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES,
     );
 
     // Wrap the key
@@ -217,7 +217,7 @@ export class RewrappingService {
       null, // No additional data
       null, // No secret nonce
       nonce,
-      kek.key
+      kek.key,
     );
 
     return {
@@ -232,7 +232,7 @@ export class RewrappingService {
    */
   async validateKEKVersion(
     kekId: "KEK1" | "KEK2",
-    version: string
+    version: string,
   ): Promise<boolean> {
     try {
       await this.keyManager.getKEK(kekId, version);
@@ -249,7 +249,7 @@ export class RewrappingService {
   async getImpactAnalysis(
     Model: any,
     kekToRotate: "KEK1" | "KEK2",
-    fromVersion: string
+    fromVersion: string,
   ): Promise<{
     totalDocuments: number;
     documentsWithEncryption: number;

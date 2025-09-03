@@ -52,7 +52,7 @@ export const loadConfig = (...pathNames: string[]) => {
     } else {
       // Log warning if no file is found
       console.warn(
-        `No environment file found for ${env} or default configuration.`
+        `No environment file found for ${env} or default configuration.`,
       );
     }
   } catch (error) {

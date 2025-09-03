@@ -10,7 +10,7 @@ import { fileTypeFromBuffer } from "file-type";
 export const uploadFileProcessor = async (
   filepath: string,
   pathname: string,
-  options?: { extension?: string; mime?: string }
+  options?: { extension?: string; mime?: string },
 ): Promise<string> => {
   if (!(await fs.exists(filepath))) {
     throw new Error(`File does not exist: ${filepath}`);
@@ -28,9 +28,13 @@ export const uploadFileProcessor = async (
       if (!ext) {
         // Peek small buffer to detect type
         const peek = Buffer.alloc(4100);
-        const bytes = await fileHandle.read(peek, 0, 4100, 0).catch(() => ({ bytesRead: 0 }) as any);
+        const bytes = await fileHandle
+          .read(peek, 0, 4100, 0)
+          .catch(() => ({ bytesRead: 0 }) as any);
         if (bytes && (bytes as any).bytesRead > 0) {
-          const detected = await fileTypeFromBuffer(peek).catch(() => undefined);
+          const detected = await fileTypeFromBuffer(peek).catch(
+            () => undefined,
+          );
           ext = detected?.ext;
         }
       }

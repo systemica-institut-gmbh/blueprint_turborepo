@@ -82,7 +82,7 @@ const schema = new Schema(
     toObject: {
       virtuals: true,
     },
-  }
+  },
 );
 
 // Instance method to generate a cipher for the user
@@ -103,7 +103,7 @@ schema.methods.generateCipher = async function () {
     const baseCipher = generateCipher(
       userDoc.firstName,
       userDoc.lastName,
-      userDetails.dob.toISOString()
+      userDetails.dob.toISOString(),
     );
     // Check for existing ciphers with the same pattern
     const existingCiphers = await User.find({
@@ -137,7 +137,7 @@ schema.pre("save", async function (next) {
       const baseCipher = generateCipher(
         userDoc.firstName,
         userDoc.lastName,
-        userDetails.dob.toISOString()
+        userDetails.dob.toISOString(),
       );
       const existingCiphers = await User.find({
         cipher: { $regex: new RegExp(`^${baseCipher}`, "i") },

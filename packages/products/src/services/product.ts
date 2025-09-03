@@ -46,7 +46,7 @@ type TiersAndPricesType = {
 export const createProductService = async (
   body: ProductPayload,
   image?: File,
-  user?: DecodedUser
+  user?: DecodedUser,
 ): Promise<ServiceResponse> => {
   const session = await mongoose.startSession();
   session.startTransaction();
@@ -72,7 +72,7 @@ export const createProductService = async (
               filename: image.name.replace(/.\w+$/gi, ""), // remove the extension from the filename
             },
           ],
-          { session }
+          { session },
         )
       )[0];
     }
@@ -92,7 +92,7 @@ export const createProductService = async (
             ...(file?._id ? { image: file?._id } : {}),
           },
         ],
-        { session }
+        { session },
       );
 
       for (const tier of tiers || []) {
@@ -100,7 +100,7 @@ export const createProductService = async (
 
         const updatedTier = await Tier.create(
           [{ ...tierPayload, product: product?.[0]?._id }],
-          { session }
+          { session },
         );
 
         if (updatedTier?.length) {
@@ -126,7 +126,7 @@ export const createProductService = async (
 
       const product = await Product.create(
         [{ ...productPayload, ...(file?._id ? { image: file?._id } : {}) }],
-        { session }
+        { session },
       );
 
       const updatedPrices = prices?.map((price) => {
@@ -174,7 +174,7 @@ export const getAllProductsService = async (
     status: boolean[];
     type: ProductTypeEnum[];
   }>,
-  user?: DecodedUser
+  user?: DecodedUser,
 ): Promise<ServiceResponse> => {
   try {
     const filterQuery: FilterQuery<Product> = {};
@@ -317,7 +317,7 @@ export const getAllProductsService = async (
               tiers,
             };
           }
-        })
+        }),
       );
       return {
         status: 200,
@@ -359,7 +359,7 @@ export const getAllProductsService = async (
 export const getProductByIdService = async (
   id: string,
   mask?: boolean,
-  user?: DecodedUser
+  user?: DecodedUser,
 ): Promise<ServiceResponse> => {
   try {
     const product = await Product.findById(id).populate<TiersAndPricesType>([
@@ -426,7 +426,7 @@ export const getProductByIdService = async (
               ...tier,
               price,
             };
-          }
+          },
         );
         plan.tiers = tiers as unknown as Tier & {
           price: number;
@@ -455,7 +455,7 @@ export const getProductByIdService = async (
 export const getTierByIdService = async (
   id: string,
   mask?: boolean,
-  user?: DecodedUser
+  user?: DecodedUser,
 ): Promise<ServiceResponse> => {
   try {
     const tier = await Tier.findById(id).populate<{
@@ -554,7 +554,7 @@ export const updateProductService = async (
   id: string,
   payload: UpdateProductPayload,
   image?: File,
-  user?: DecodedUser
+  user?: DecodedUser,
 ): Promise<ServiceResponse> => {
   const session = await mongoose.startSession();
   session.startTransaction();
@@ -581,7 +581,7 @@ export const updateProductService = async (
               filename: image.name.replace(/.\w+$/gi, ""),
             },
           ],
-          { session }
+          { session },
         )
       )[0];
     }
@@ -614,7 +614,7 @@ export const updateProductService = async (
       const updatedProduct = await Product.findByIdAndUpdate(
         id,
         { ...productPayload, ...(file && { image: file?._id }) },
-        { session, new: true }
+        { session, new: true },
       ).populate<{ prices: Price[] }>([{ path: "prices" }]);
 
       if (prices?.length) {
@@ -646,7 +646,7 @@ export const updateProductService = async (
       const updatedProduct = await Product.findByIdAndUpdate(
         id,
         { ...productPayload, ...(file && { image: file?._id }) },
-        { session, new: true }
+        { session, new: true },
       ).populate<{ tiers: Tier[] }>([
         { path: "tiers", populate: { path: "prices" } },
       ]);
@@ -691,7 +691,7 @@ export const updateProductService = async (
                   $in: existingTiers.slice(tiers.length).map((t) => t._id),
                 },
               },
-              { session }
+              { session },
             );
 
             await Price.deleteMany({
@@ -712,7 +712,7 @@ export const updateProductService = async (
                 product: updatedProduct?._id,
               },
               tierPayload,
-              { session, upsert: true, new: true }
+              { session, upsert: true, new: true },
             ).populate<{ prices: Price[] }>([{ path: "prices" }]);
 
             if (prices?.length) {
@@ -734,7 +734,7 @@ export const updateProductService = async (
     if (file && existingProduct?.image) {
       const existingFile = await FileModel.findByIdAndDelete(
         existingProduct?.image,
-        { session }
+        { session },
       );
       if (existingFile) {
         await deleteFileProcessor(existingFile?.path);
@@ -767,7 +767,7 @@ export const updateProductService = async (
  */
 
 export const deleteProductService = async (
-  id: string
+  id: string,
 ): Promise<ServiceResponse> => {
   try {
     const product = await Product.findByIdAndDelete(id);

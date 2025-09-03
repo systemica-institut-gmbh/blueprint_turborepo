@@ -15,15 +15,15 @@ export class FileEncryption {
   }
 
   /**
- * Initialize the file encryption module
- */
+   * Initialize the file encryption module
+   */
   async initialize(): Promise<void> {
     await this.envelopeEncryption.initialize();
   }
 
   /**
- * Encrypt a file and save the envelope
- */
+   * Encrypt a file and save the envelope
+   */
   async sealFile(inputFilePath: string, outputFilePath: string): Promise<void> {
     try {
       logger.info("Encrypting file", {
@@ -56,17 +56,17 @@ export class FileEncryption {
       logger.error("Failed to encrypt file", error);
       throw new EncryptionError(
         `Failed to encrypt file: ${inputFilePath}`,
-        "FILE_SEAL_ERROR"
+        "FILE_SEAL_ERROR",
       );
     }
   }
 
   /**
- * Decrypt a file from an envelope
- */
+   * Decrypt a file from an envelope
+   */
   async unsealFile(
     inputFilePath: string,
-    outputFilePath: string
+    outputFilePath: string,
   ): Promise<void> {
     try {
       logger.info("Decrypting file", {
@@ -92,19 +92,19 @@ export class FileEncryption {
       logger.error("Failed to decrypt file", error);
       throw new EncryptionError(
         `Failed to decrypt file: ${inputFilePath}`,
-        "FILE_UNSEAL_ERROR"
+        "FILE_UNSEAL_ERROR",
       );
     }
   }
 
   /**
- * Encrypt large files using streaming
- * Note: For XChaCha20-Poly1305, we need the entire plaintext to create the authentication tag,
- * so we'll chunk the file and encrypt each chunk separately
- */
+   * Encrypt large files using streaming
+   * Note: For XChaCha20-Poly1305, we need the entire plaintext to create the authentication tag,
+   * so we'll chunk the file and encrypt each chunk separately
+   */
   private async sealFileStream(
     inputFilePath: string,
-    outputFilePath: string
+    outputFilePath: string,
   ): Promise<void> {
     const CHUNK_SIZE = 1024 * 1024; // 1MB chunks
     const chunks: Envelope[] = [];
@@ -143,8 +143,8 @@ export class FileEncryption {
   }
 
   /**
- * Check if a file is encrypted by reading its header
- */
+   * Check if a file is encrypted by reading its header
+   */
   async isEncryptedFile(filePath: string): Promise<boolean> {
     try {
       const content = await fs.readFile(filePath, {
@@ -171,8 +171,8 @@ export class FileEncryption {
   }
 
   /**
- * Get metadata about an encrypted file without decrypting it
- */
+   * Get metadata about an encrypted file without decrypting it
+   */
   async getEncryptedFileMetadata(filePath: string): Promise<any> {
     try {
       const content = await fs.readFile(filePath, "utf-8");
@@ -198,7 +198,7 @@ export class FileEncryption {
     } catch (error) {
       throw new EncryptionError(
         "Failed to read encrypted file metadata",
-        "METADATA_ERROR"
+        "METADATA_ERROR",
       );
     }
   }

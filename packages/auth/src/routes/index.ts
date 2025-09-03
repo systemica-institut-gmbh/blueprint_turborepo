@@ -65,7 +65,7 @@ export const registerAuthRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.post(
@@ -78,12 +78,12 @@ export const registerAuthRoutes = (app: App) => {
 
       const { status, ...rest } = await initiateOtpService(
         payload.email,
-        session
+        session,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.post(
@@ -98,7 +98,7 @@ export const registerAuthRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   /* ----------------GOOGLE OAUTH SIGNUP---------------- */
@@ -113,12 +113,12 @@ export const registerAuthRoutes = (app: App) => {
       const { status, ...rest } = await googleFlowService(
         payload.googleCode,
         session,
-        c
+        c,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // to redirect user to google OAuth page.
@@ -129,12 +129,12 @@ export const registerAuthRoutes = (app: App) => {
     async (c) => {
       const payload = c.req.valid("query");
       const { status, ...rest } = await googleAuthRedirectService(
-        payload.options
+        payload.options,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   /* ----------------EMAIL SIGNIN---------------- */
@@ -148,12 +148,12 @@ export const registerAuthRoutes = (app: App) => {
 
       const { status, ...rest } = await emailSigninService(
         payload.email,
-        session
+        session,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.post(
@@ -167,12 +167,12 @@ export const registerAuthRoutes = (app: App) => {
       const { status, ...rest } = await firstFactorSigninService(
         payload,
         session,
-        c
+        c,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.post(
@@ -186,12 +186,12 @@ export const registerAuthRoutes = (app: App) => {
       const { status, ...rest } = await secondFactorSigninService(
         payload,
         session,
-        c
+        c,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   /* ----------------USER AUTH DETAILS---------------- */
@@ -208,7 +208,7 @@ export const registerAuthRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   /* ----------------RECOVERY ROUTES---------------- */
@@ -223,12 +223,12 @@ export const registerAuthRoutes = (app: App) => {
       const { status, ...rest } = await accountRecoveryService(
         payload,
         session,
-        c
+        c,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.post(
@@ -241,12 +241,12 @@ export const registerAuthRoutes = (app: App) => {
 
       const { status, ...rest } = await getAccountRecoveryCodesService(
         payload.length,
-        session
+        session,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   /* ----------------PASSKEY ROUTES---------------- */
@@ -263,12 +263,12 @@ export const registerAuthRoutes = (app: App) => {
 
       const { status, ...rest } = await generateRegistrationOptionService(
         payload,
-        session
+        session,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.get(
@@ -284,7 +284,7 @@ export const registerAuthRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   /* ----------------Password Routes---------------- */
@@ -299,12 +299,12 @@ export const registerAuthRoutes = (app: App) => {
       const { status, ...rest } = await forgotPasswordService(
         payload.email,
         session,
-        c
+        c,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.put(
@@ -318,12 +318,12 @@ export const registerAuthRoutes = (app: App) => {
       const { status, ...rest } = await resetPasswordService(
         payload,
         session,
-        c
+        c,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   /* ----------------TOTP Routes---------------- */
@@ -338,7 +338,7 @@ export const registerAuthRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.post(
@@ -354,7 +354,7 @@ export const registerAuthRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.get(
@@ -371,7 +371,7 @@ export const registerAuthRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.post(
@@ -384,7 +384,7 @@ export const registerAuthRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.post(
@@ -402,7 +402,7 @@ export const registerAuthRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   /* ----------------SESSION RELATED---------------- */
@@ -416,7 +416,7 @@ export const registerAuthRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   /* ----------------ACCESS TOKEN REFRESH---------------- */
@@ -430,7 +430,7 @@ export const registerAuthRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   /* ----------------LOGOUT---------------- */

@@ -3,6 +3,10 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "scripts": {
+    "format": "prettier -w .",
+    "format:check": "prettier -c ."
+  },
   "devDependencies": {
     "@types/bun": "latest",
     "@types/libsodium-wrappers": "^0.7.13",

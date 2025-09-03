@@ -14,16 +14,16 @@ export class EnvelopeEncryption {
   }
 
   /**
- * Initialize sodium library
- */
+   * Initialize sodium library
+   */
   async initialize(): Promise<void> {
     await sodium.ready;
     await this.keyManager.initialize();
   }
 
   /**
- * Seal (encrypt) data using envelope encryption
- */
+   * Seal (encrypt) data using envelope encryption
+   */
   async seal(plaintext: Buffer | string | object): Promise<Envelope> {
     try {
       // Convert input to buffer
@@ -34,7 +34,7 @@ export class EnvelopeEncryption {
 
       // Generate random nonce for data encryption
       const nonce = sodium.randombytes_buf(
-        sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES
+        sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES,
       );
 
       // Encrypt the data with the DEK
@@ -43,7 +43,7 @@ export class EnvelopeEncryption {
         null, // No additional data
         null, // No secret nonce
         nonce,
-        dek
+        dek,
       );
 
       // Get current KEKs
@@ -58,7 +58,7 @@ export class EnvelopeEncryption {
       const envelope: Envelope = {
         ciphertext: sodium.to_base64(
           new Uint8Array([...nonce, ...ciphertext]),
-          sodium.base64_variants.ORIGINAL
+          sodium.base64_variants.ORIGINAL,
         ),
         algorithm: "XChaCha20-Poly1305",
         wrappedDEK1,
@@ -83,8 +83,8 @@ export class EnvelopeEncryption {
   }
 
   /**
- * Unseal (decrypt) data from envelope
- */
+   * Unseal (decrypt) data from envelope
+   */
   async unseal(envelope: Envelope): Promise<Buffer | string> {
     try {
       // Validate envelope
@@ -93,14 +93,14 @@ export class EnvelopeEncryption {
       // Decode ciphertext and extract nonce
       const combined = sodium.from_base64(
         envelope.ciphertext,
-        sodium.base64_variants.ORIGINAL
+        sodium.base64_variants.ORIGINAL,
       );
       const nonce = combined.slice(
         0,
-        sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES
+        sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES,
       );
       const ciphertext = combined.slice(
-        sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES
+        sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES,
       );
 
       // Try to unwrap DEK with KEK1 first
@@ -110,7 +110,7 @@ export class EnvelopeEncryption {
       try {
         const kek1 = await this.keyManager.getKEK(
           "KEK1",
-          envelope.wrappedDEK1.kekVersion
+          envelope.wrappedDEK1.kekVersion,
         );
         dek = await this.unwrapKey(envelope.wrappedDEK1, kek1);
         usedKEK = "KEK1";
@@ -121,7 +121,7 @@ export class EnvelopeEncryption {
         try {
           const kek2 = await this.keyManager.getKEK(
             "KEK2",
-            envelope.wrappedDEK2.kekVersion
+            envelope.wrappedDEK2.kekVersion,
           );
           dek = await this.unwrapKey(envelope.wrappedDEK2, kek2);
           usedKEK = "KEK2";
@@ -129,7 +129,7 @@ export class EnvelopeEncryption {
           logger.error("Failed to unwrap with both KEKs", error2);
           throw new EncryptionError(
             "Failed to unwrap DEK with either KEK",
-            "UNWRAP_ERROR"
+            "UNWRAP_ERROR",
           );
         }
       }
@@ -144,7 +144,7 @@ export class EnvelopeEncryption {
         ciphertext,
         null, // No additional data
         nonce,
-        dek
+        dek,
       );
 
       // Clear DEK from memory
@@ -165,12 +165,12 @@ export class EnvelopeEncryption {
   }
 
   /**
- * Wrap a key using a KEK
- */
+   * Wrap a key using a KEK
+   */
   private async wrapKey(key: Uint8Array, kek: KEK): Promise<WrappedKey> {
     // Generate random nonce for key wrapping
     const nonce = sodium.randombytes_buf(
-      sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES
+      sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES,
     );
 
     // Wrap the key
@@ -179,7 +179,7 @@ export class EnvelopeEncryption {
       null, // No additional data
       null, // No secret nonce
       nonce,
-      kek.key
+      kek.key,
     );
 
     return {
@@ -190,19 +190,19 @@ export class EnvelopeEncryption {
   }
 
   /**
- * Unwrap a key using a KEK
- */
+   * Unwrap a key using a KEK
+   */
   private async unwrapKey(
     wrappedKey: WrappedKey,
-    kek: KEK
+    kek: KEK,
   ): Promise<Uint8Array> {
     const wrapped = sodium.from_base64(
       wrappedKey.data,
-      sodium.base64_variants.ORIGINAL
+      sodium.base64_variants.ORIGINAL,
     );
     const nonce = sodium.from_base64(
       wrappedKey.nonce,
-      sodium.base64_variants.ORIGINAL
+      sodium.base64_variants.ORIGINAL,
     );
 
     return sodium.crypto_aead_xchacha20poly1305_ietf_decrypt(
@@ -210,13 +210,13 @@ export class EnvelopeEncryption {
       wrapped,
       null, // No additional data
       nonce,
-      kek.key
+      kek.key,
     );
   }
 
   /**
- * Convert input to buffer
- */
+   * Convert input to buffer
+   */
   private toBuffer(input: Buffer | string | object): Uint8Array {
     if (Buffer.isBuffer(input)) {
       return new Uint8Array(input);
@@ -228,8 +228,8 @@ export class EnvelopeEncryption {
   }
 
   /**
- * Validate envelope structure
- */
+   * Validate envelope structure
+   */
   private validateEnvelope(envelope: Envelope): void {
     if (
       !envelope.ciphertext ||
@@ -238,28 +238,28 @@ export class EnvelopeEncryption {
     ) {
       throw new EncryptionError(
         "Invalid envelope structure",
-        "INVALID_ENVELOPE"
+        "INVALID_ENVELOPE",
       );
     }
 
     if (envelope.algorithm !== "XChaCha20-Poly1305") {
       throw new EncryptionError(
         `Unsupported algorithm: ${envelope.algorithm}`,
-        "UNSUPPORTED_ALGORITHM"
+        "UNSUPPORTED_ALGORITHM",
       );
     }
   }
 
   /**
- * Seal a buffer
- */
+   * Seal a buffer
+   */
   async sealBuffer(input: Buffer): Promise<Envelope> {
     return this.seal(input);
   }
 
   /**
- * Unseal to buffer
- */
+   * Unseal to buffer
+   */
   async unsealBuffer(envelope: Envelope): Promise<Buffer> {
     const result = await this.unseal(envelope);
     return Buffer.isBuffer(result) ? result : Buffer.from(result);

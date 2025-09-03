@@ -8,7 +8,7 @@ export interface Argon2HashResult {
 }
 
 export async function hashWithPepper(
-  plaintext: string
+  plaintext: string,
 ): Promise<Argon2HashResult> {
   const pepperManager = PepperManager.getInstance();
   const pepper = await pepperManager.getPepper();
@@ -30,7 +30,7 @@ export async function hashWithPepper(
 export async function verifyHash(
   plaintext: string,
   storedHash: string,
-  pepperVersion?: string
+  pepperVersion?: string,
 ): Promise<boolean> {
   // Gracefully handle missing or invalid stored hash
   if (typeof storedHash !== "string" || storedHash.length === 0) {

@@ -46,7 +46,7 @@ const schema = new Schema(
       default: null,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // Pre-save middleware to trigger cipher generation in User model

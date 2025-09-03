@@ -135,14 +135,20 @@ export interface ConnectivityStatus {
  * Error types
  */
 export class EncryptionError extends Error {
-  constructor(message: string, public code: string) {
+  constructor(
+    message: string,
+    public code: string,
+  ) {
     super(message);
     this.name = "EncryptionError";
   }
 }
 
 export class KeyManagementError extends Error {
-  constructor(message: string, public code: string) {
+  constructor(
+    message: string,
+    public code: string,
+  ) {
     super(message);
     this.name = "KeyManagementError";
   }

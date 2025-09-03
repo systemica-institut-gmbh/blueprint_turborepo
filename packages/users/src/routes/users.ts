@@ -39,17 +39,22 @@ export const registerUsersRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
-  app.get("/:id", describeRoute({ summary: "Get user by id" }), zValidator("json", userIdSchema), async (c) => {
-    const payload = c.req.valid("json");
+  app.get(
+    "/:id",
+    describeRoute({ summary: "Get user by id" }),
+    zValidator("json", userIdSchema),
+    async (c) => {
+      const payload = c.req.valid("json");
 
-    const { status, ...rest } = await getByIdService(payload);
+      const { status, ...rest } = await getByIdService(payload);
 
-    c.status(status);
-    return c.json(rest);
-  });
+      c.status(status);
+      return c.json(rest);
+    },
+  );
 
   app.patch(
     "/details",
@@ -62,11 +67,15 @@ export const registerUsersRoutes = (app: App) => {
       const { avatar, ...payload } = c.req.valid("form");
       const user = c.get("user");
 
-      const { status, ...rest } = await updateUserDetailsServices(payload as any, avatar, user);
+      const { status, ...rest } = await updateUserDetailsServices(
+        payload as any,
+        avatar,
+        user,
+      );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.patch(
@@ -80,11 +89,15 @@ export const registerUsersRoutes = (app: App) => {
       const payload = c.req.valid("json");
       const user = c.get("user");
 
-      const { status, ...rest } = await updateUserDetailsServices(payload, undefined, user);
+      const { status, ...rest } = await updateUserDetailsServices(
+        payload,
+        undefined,
+        user,
+      );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.delete(
@@ -98,11 +111,14 @@ export const registerUsersRoutes = (app: App) => {
       const payload = c.req.valid("json");
       const user = c.get("user");
 
-      const { status, ...rest } = await handleUserSoftDeleteService(payload, user);
+      const { status, ...rest } = await handleUserSoftDeleteService(
+        payload,
+        user,
+      );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.patch(
@@ -119,7 +135,7 @@ export const registerUsersRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.post(
@@ -136,6 +152,6 @@ export const registerUsersRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 };

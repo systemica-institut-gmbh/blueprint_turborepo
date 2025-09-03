@@ -36,7 +36,7 @@ export const mergePdfProcessor = async ({
   // Validate outputFilePath
   if (outputType === "file" && !outputFilePath) {
     throw new Error(
-      "outputFilePath must be a provided when outputType is 'file'."
+      "outputFilePath must be a provided when outputType is 'file'.",
     );
   }
 
@@ -76,7 +76,7 @@ export const mergePdfProcessor = async ({
     // Validate inputPath
     if (typeof inputPath !== "string") {
       throw new Error(
-        `Invalid inputFilePath: ${inputPath}. It must be a string.`
+        `Invalid inputFilePath: ${inputPath}. It must be a string.`,
       );
     }
 
@@ -105,7 +105,7 @@ export const mergePdfProcessor = async ({
     // Copy pages from the loaded PDF into the merged PDF
     const copiedPages = await mergedPdf.copyPages(
       pdfDoc,
-      pdfDoc.getPageIndices()
+      pdfDoc.getPageIndices(),
     );
 
     copiedPages.forEach((page) => {

@@ -10,7 +10,7 @@ import { OPConnect, FullItem } from "@1password/connect";
 export async function createItem(
   client: OPConnect,
   vaultId: string,
-  item: FullItem
+  item: FullItem,
 ) {
   const createdItem = await client.createItem(vaultId, item);
   return createdItem;

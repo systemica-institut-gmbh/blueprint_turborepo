@@ -10,7 +10,7 @@ export const registerContactRoutes = (app: App) => {
   app.use(
     describeRoute({
       tags: ["Contacts"],
-    })
+    }),
   );
 
   app.post(
@@ -24,6 +24,6 @@ export const registerContactRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 };

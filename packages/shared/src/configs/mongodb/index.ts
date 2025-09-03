@@ -12,7 +12,7 @@ import mongoose, { type ConnectOptions } from "mongoose";
  * @returns {Promise<void>} A promise that resolves when the connection is established.
  */
 export async function connectToMongoDB(
-  afterConnectCallback?: () => void
+  afterConnectCallback?: () => void,
 ): Promise<void> {
   try {
     let dbUrl;

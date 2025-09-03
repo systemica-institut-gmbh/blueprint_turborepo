@@ -27,7 +27,7 @@ import type { ValidatePasskeySignupOptionPayload } from "../schemas";
 
 export const generateRegistrationOptionService = async (
   payload: ValidatePasskeySignupOptionPayload,
-  session: Session<ExtendedSession>
+  session: Session<ExtendedSession>,
 ): Promise<ServiceResponse> => {
   try {
     const challenge = crypto.randomUUID();
@@ -56,7 +56,7 @@ export const generateRegistrationOptionService = async (
 };
 
 export const generateSigninOptionService = async (
-  session: Session<ExtendedSession>
+  session: Session<ExtendedSession>,
 ): Promise<ServiceResponse> => {
   try {
     const email = session.get("email");

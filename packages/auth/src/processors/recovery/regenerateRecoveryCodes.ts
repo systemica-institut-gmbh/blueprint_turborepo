@@ -5,7 +5,7 @@ import { type AuthDetail } from "../../models";
 
 export const regenerateRecoveryCodesProcessor = async (
   authDetail: AuthDetail & Document,
-  length: number
+  length: number,
 ) => {
   try {
     if (!authDetail) {
@@ -13,7 +13,7 @@ export const regenerateRecoveryCodesProcessor = async (
     }
     const newRecoveryCodes = Array.from(
       { length: length },
-      () => crypto.randomBytes(2).toString("hex").toUpperCase() // 4-character hex code
+      () => crypto.randomBytes(2).toString("hex").toUpperCase(), // 4-character hex code
     );
     const hyphenatedRecoveryCodes = newRecoveryCodes.join("-");
 

@@ -13,8 +13,12 @@ import { bunnyApi } from "../configs";
  * @throws {Error} - If the file URL is missing or if there is an error downloading
  *   the file.
  */
-export const downloadFileProcessor = async (fileUrl: string, targetDir?: string): Promise<string> => {
-  const defaultLocalStoragePath = process.env.LOCAL_FILE_STORAGE_DIR || "/frontend/public/components";
+export const downloadFileProcessor = async (
+  fileUrl: string,
+  targetDir?: string,
+): Promise<string> => {
+  const defaultLocalStoragePath =
+    process.env.LOCAL_FILE_STORAGE_DIR || "/frontend/public/components";
   const downloadedDirectory = targetDir || defaultLocalStoragePath;
 
   if (!fileUrl) {
@@ -32,7 +36,9 @@ export const downloadFileProcessor = async (fileUrl: string, targetDir?: string)
     }
 
     const writer = fs.createWriteStream(filePath);
-    const storagePath = fileUrl.replace(/^https?:\/\/[^/]+\/?/i, "").replace(/^\/+/, "");
+    const storagePath = fileUrl
+      .replace(/^https?:\/\/[^/]+\/?/i, "")
+      .replace(/^\/+/, "");
     const api = bunnyApi();
     const res = await api.get(storagePath, { responseType: "stream" });
     if (res.status !== 200) {

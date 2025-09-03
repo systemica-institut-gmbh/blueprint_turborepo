@@ -16,7 +16,7 @@ export const registerCookieRoutes = (app: App) => {
   app.use(
     describeRoute({
       tags: ["Cookie"],
-    })
+    }),
   );
 
   app.get(
@@ -27,7 +27,7 @@ export const registerCookieRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.delete(
@@ -38,7 +38,7 @@ export const registerCookieRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.post(
@@ -52,7 +52,7 @@ export const registerCookieRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.get(
@@ -63,7 +63,7 @@ export const registerCookieRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.delete(
@@ -77,6 +77,6 @@ export const registerCookieRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 };
