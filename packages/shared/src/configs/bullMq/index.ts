@@ -1,2 +1,2 @@
-export * from "./bullMQ";
-export * from "./bullBoard";
+export * from "./bullMQ.js";
+export * from "./bullBoard.js";
