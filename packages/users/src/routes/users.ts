@@ -7,7 +7,8 @@ import { RoleEnum } from "@repo/shared/enums/roles";
 import {
   getAllUsersSchema,
   userIdSchema,
-  updateUserSchema,
+  updateUserJsonSchema,
+  updateUserFormSchema,
   handleUserAccountLockSchema,
   handleUserSendEmailSchema,
 } from "../schemas/user";
@@ -41,24 +42,19 @@ export const registerUsersRoutes = (app: App) => {
     }
   );
 
-  app.get(
-    "/:id",
-    describeRoute({ summary: "Get user by id" }),
-    zValidator("json", userIdSchema),
-    async (c) => {
-      const payload = c.req.valid("json");
+  app.get("/:id", describeRoute({ summary: "Get user by id" }), zValidator("json", userIdSchema), async (c) => {
+    const payload = c.req.valid("json");
 
-      const { status, ...rest } = await getByIdService(payload);
+    const { status, ...rest } = await getByIdService(payload);
 
-      c.status(status);
-      return c.json(rest);
-    }
-  );
+    c.status(status);
+    return c.json(rest);
+  });
 
   app.patch(
     "/details",
-    describeRoute({ summary: "Update user details" }),
-    zValidator("form", updateUserSchema),
+    describeRoute({ summary: "Update user details (with avatar)" }),
+    zValidator("form", updateUserFormSchema),
     authenticateUser({
       roles: [-1],
     }),
@@ -66,11 +62,25 @@ export const registerUsersRoutes = (app: App) => {
       const { avatar, ...payload } = c.req.valid("form");
       const user = c.get("user");
 
-      const { status, ...rest } = await updateUserDetailsServices(
-        payload,
-        avatar,
-        user
-      );
+      const { status, ...rest } = await updateUserDetailsServices(payload as any, avatar, user);
+
+      c.status(status);
+      return c.json(rest);
+    }
+  );
+
+  app.patch(
+    "/details/json",
+    describeRoute({ summary: "Update user details (JSON, no avatar)" }),
+    zValidator("json", updateUserJsonSchema),
+    authenticateUser({
+      roles: [-1],
+    }),
+    async (c) => {
+      const payload = c.req.valid("json");
+      const user = c.get("user");
+
+      const { status, ...rest } = await updateUserDetailsServices(payload, undefined, user);
 
       c.status(status);
       return c.json(rest);
@@ -88,10 +98,7 @@ export const registerUsersRoutes = (app: App) => {
       const payload = c.req.valid("json");
       const user = c.get("user");
 
-      const { status, ...rest } = await handleUserSoftDeleteService(
-        payload,
-        user
-      );
+      const { status, ...rest } = await handleUserSoftDeleteService(payload, user);
 
       c.status(status);
       return c.json(rest);
