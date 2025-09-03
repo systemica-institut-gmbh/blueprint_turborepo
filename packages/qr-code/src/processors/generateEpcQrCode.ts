@@ -1,11 +1,9 @@
-import * as QRCode from "qrcode";
-import {
-  validateEpcQrCode,
-  type ValidateEpcQrCodePayload,
-} from "../../schemas/qrcode";
-import { getUtf8ByteLength } from "../../utils/bytes/getUtf8ByteLength";
-import type { GenerateQrCodeOptions } from "../../interfaces/qrcode";
-import { defaultQrCodeOptions } from "../../constants/qrcode";
+// Use require to avoid naming conflicts with local package
+import { toDataURL } from "qrcode";
+import { validateEpcQrCode, type ValidateEpcQrCodePayload } from "../schemas";
+import { getUtf8ByteLength } from "@repo/shared/utils/bytes/getUtf8ByteLength";
+import type { GenerateQrCodeOptions } from "../interfaces";
+import { defaultQrCodeOptions } from "../constants";
 
 const EPC_VERSION = "002";
 const MAX_PAYLOAD_SIZE = 331; // in byte
@@ -64,7 +62,7 @@ export const generateEpcQrCodeProcessor = async (
     };
 
     // Generate the QR Code as a data URL
-    const qr = await QRCode.toDataURL(qrData, {
+    const qr = await toDataURL(qrData, {
       ...rest,
       color: {
         dark: dotColor,
