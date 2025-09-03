@@ -2,6 +2,7 @@ import { loadConfig } from "@repo/shared/utils/env/loadConfig";
 
 loadConfig(__dirname, "../.."); // Load the shared .env
 loadConfig(__dirname, ".."); // Load api/.env last
+console.log(process.env.NODE_ENV);
 
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
@@ -57,7 +58,6 @@ app.use(
 );
 
 app.onError((error, c) => {
-  console.log(error);
   if (error instanceof HTTPException) {
     return c.json({ message: error.message }, error.status);
   } else if (error instanceof MongooseError) {
@@ -65,10 +65,7 @@ app.onError((error, c) => {
   } else if (error instanceof ZodError) {
     return c.json({ message: error.message, error }, 400);
   } else {
-    return c.json(
-      { message: error?.message || "Internal server error", error },
-      500
-    );
+    return c.json({ message: error?.message || "Internal server error", error }, 500);
   }
 });
 

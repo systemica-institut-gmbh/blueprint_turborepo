@@ -406,7 +406,6 @@ async function decryptDocument(
   encryptionField: string
 ): Promise<void> {
   const envelopeEncryption = new EnvelopeEncryption();
-  logger.info("decryptDocument", { doc });
   const encFieldVal: any = doc.get(encryptionField);
   const rawMetaBuffer: Buffer | undefined = Buffer.isBuffer(encFieldVal)
     ? encFieldVal

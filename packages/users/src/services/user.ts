@@ -119,7 +119,7 @@ export const updateUserDetailsServices = async (
     if (image) {
       const arrayBuffer = await image.arrayBuffer();
       const buffer = Buffer.from(arrayBuffer);
-      const pathname = `users/avatars/${decodedUser?.userId}`;
+      const pathname = `users/avatars/${decodedUser?.userId}-${uuidv4()}`;
       const path = await uploadFileBufferProcessor(buffer, pathname);
       file = (
         await FileModel.create([
@@ -150,7 +150,7 @@ export const updateUserDetailsServices = async (
     if (file) userDetailsData.avatar = file._id as unknown as Types.ObjectId;
 
     // Fetch existing details to possibly delete previous avatar
-    const existingDetails = image
+    const previousUserDetails = image
       ? await UserDetails.findOne({ user: user._id }).populate<{ avatar: FileModel }>({ path: "avatar" })
       : null;
 
@@ -163,9 +163,9 @@ export const updateUserDetailsServices = async (
     ]);
 
     // Clean up previous avatar if a new one was uploaded
-    if (image && existingDetails?.avatar) {
-      await deleteFileProcessor(`users/avatars/${decodedUser?.userId}`);
-      await FileModel.findByIdAndDelete(existingDetails.avatar._id);
+    if (image && previousUserDetails?.avatar) {
+      await deleteFileProcessor(previousUserDetails.avatar.path);
+      await FileModel.findByIdAndDelete(previousUserDetails.avatar._id);
     }
 
     return {

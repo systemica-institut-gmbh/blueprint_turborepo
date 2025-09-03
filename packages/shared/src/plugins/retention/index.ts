@@ -40,10 +40,7 @@ const getRecipientInfo = async (id: string) => {
   };
 };
 
-export function applyDataRetentionPlugin(
-  schema: Schema,
-  options: PluginOptions
-) {
+export function applyDataRetentionPlugin(schema: Schema, options: PluginOptions) {
   const retentionDays = options.retentionDays ?? 30;
 
   schema.post("find", async function (docs, next) {
@@ -51,9 +48,7 @@ export function applyDataRetentionPlugin(
     const { withArchive } = options as { withArchive?: boolean };
 
     if (!withArchive) {
-      const filteredDocs = docs?.filter(
-        (doc: Document & { isArchived: boolean }) => !doc?.isArchived
-      );
+      const filteredDocs = docs?.filter((doc: Document & { isArchived: boolean }) => !doc?.isArchived);
 
       docs = filteredDocs;
     }
@@ -69,8 +64,7 @@ export function applyDataRetentionPlugin(
   });
 
   // attach cascadeDelete as static method
-  if (options.cascadeDelete)
-    schema.statics.cascadeDeleteCallback = options.cascadeDelete;
+  if (options.cascadeDelete) schema.statics.cascadeDeleteCallback = options.cascadeDelete;
 
   // soft deletion method call from api level
   schema.methods.softDelete = async function () {
@@ -96,8 +90,7 @@ export function applyDataRetentionPlugin(
       return `${this._id?.toString()}-${schedule.day}`;
     });
     jobIds.push(`${this._id?.toString()}-delete`);
-    if (options.cascadeDelete)
-      jobIds.push(`${this._id?.toString()}-cascadeDelete`);
+    if (options.cascadeDelete) jobIds.push(`${this._id?.toString()}-cascadeDelete`);
 
     for (const jobId of jobIds) {
       const job = await queue.getJob(jobId);
@@ -115,9 +108,7 @@ export function applyDataRetentionPlugin(
   schema.methods.initiateDataRetentionProcess = async function () {
     const currentDate = new Date();
     this.archivedAt = currentDate;
-    this.deleteAt = new Date(
-      currentDate.getTime() + retentionDays * 24 * 60 * 60 * 1000
-    );
+    this.deleteAt = new Date(currentDate.getTime() + retentionDays * 24 * 60 * 60 * 1000);
 
     if (!this.isArchived || !this.archivedAt) return;
 
@@ -182,11 +173,7 @@ export function applyDataRetentionPlugin(
       },
       {
         delay: this.deleteAt.getTime() - currentDate.getTime(),
-        jobId: generateJobId(
-          dataRetention.name,
-          dataRetention.jobs.delete,
-          `${this._id?.toString()}-delete`
-        ),
+        jobId: generateJobId(dataRetention.name, dataRetention.jobs.delete, `${this._id?.toString()}-delete`),
       }
     );
 

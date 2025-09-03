@@ -7,6 +7,10 @@
     "jsx": "react-jsx",
     "jsxImportSource": "hono/jsx",
     "outDir": "./dist",
+    "module": "Preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
     "paths": {
       "@repo/shared/*": ["../../../packages/shared/src/*"],
       "@repo/users/*": ["../../../packages/users/src/*"],

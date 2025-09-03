@@ -20,14 +20,28 @@ export const deleteFileProcessor = async (pathname: string) => {
     const api = bunnyApi();
     const zone = getBunnyStorageZone();
     let apiPath = pathname.trim();
-    // Strip protocol + host OR bare host (pull zone or otherwise)
-    apiPath = apiPath.replace(/^(?:https?:\/\/)?[^/]+\//i, "");
+    // If input is a full URL, strip protocol + host; otherwise only strip a host-like first segment
+    if (/^https?:\/\//i.test(apiPath)) {
+      apiPath = apiPath.replace(/^https?:\/\/[^\/]+\//i, "");
+    } else {
+      const slashIndex = apiPath.indexOf("/");
+      const firstSegment = slashIndex === -1 ? apiPath : apiPath.slice(0, slashIndex);
+      const looksLikeHost = firstSegment.includes(".") || firstSegment.includes(":");
+      if (looksLikeHost) {
+        apiPath = apiPath.slice(firstSegment.length + 1);
+      }
+    }
     // Remove leading slashes
     apiPath = apiPath.replace(/^\/+/, "");
     // If path still contains zone prefix (from full storage URL), drop it
-    if (zone && apiPath.toLowerCase().startsWith(`${zone.toLowerCase()}/`)) {
-      apiPath = apiPath.slice(zone.length + 1);
+    if (zone) {
+      const zoneLower = zone.toLowerCase();
+      const pathLower = apiPath.toLowerCase();
+      if (pathLower.startsWith(`${zoneLower}/`)) {
+        apiPath = apiPath.slice(zone.length + 1);
+      }
     }
+
     const res = await api.delete(apiPath);
     if (res.status !== 200) {
       throw new Error(`Failed to delete file. Status: ${res.status}`);

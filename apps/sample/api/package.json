@@ -1,5 +1,6 @@
 {
   "name": "api",
+  "type": "module",
   "scripts": {
     "dev": "nodemon --watch src --watch ../../packages --exec bun run src/index.ts",
     "start": "bun run src/index.ts"
