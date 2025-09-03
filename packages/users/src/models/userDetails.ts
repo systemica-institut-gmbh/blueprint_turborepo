@@ -71,7 +71,10 @@ schema.pre("save", async function (next) {
   // next();
 });
 
-schema.plugin(applyEncryption);
+schema.plugin(applyEncryption, {
+  // Do not encrypt reference fields or identifiers
+  excludeFields: ["user", "avatar"],
+});
 
 export type UserDetails = InferSchemaType<typeof schema>;
 export const UserDetails = model("UserDetails", schema);

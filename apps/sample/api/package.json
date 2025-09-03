@@ -6,18 +6,18 @@
   },
   "dependencies": {
     "@hono/zod-validator": "^0.7.2",
-    "@scalar/hono-api-reference": "^0.9.13",
-    "hono": "^4.9.2",
+    "@scalar/hono-api-reference": "^0.9.16",
+    "hono": "^4.9.5",
     "hono-openapi": "^0.4.8",
     "hono-rate-limiter": "^0.4.2",
     "hono-sessions-redis": "^1.1.1",
-    "mongoose": "^8.17.1",
-    "zod": "^4.0.17",
-    "zod-openapi": "^5.3.1"
+    "mongoose": "^8.18.0",
+    "zod": "^4.1.5",
+    "zod-openapi": "^5.4.0"
   },
   "devDependencies": {
     "@types/bun": "^1.2.21",
-    "tsx": "^4.7.1",
-    "typescript": "^5.8.3"
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2"
   }
 }
