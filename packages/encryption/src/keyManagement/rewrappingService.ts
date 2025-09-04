@@ -62,10 +62,7 @@ export class RewrappingService {
       let metadata: any = doc.get("_encryption");
       if (!metadata || typeof metadata !== "object") {
         const snapshot = (doc as any).__encSnapshot;
-        const raw =
-          snapshot?.__encryptionRaw ||
-          snapshot?._encryptionRaw ||
-          snapshot?.encryptionRaw;
+        const raw = snapshot?.__encryptionRaw || snapshot?._encryptionRaw || snapshot?.encryptionRaw;
         if (raw) {
           try {
             if (Buffer.isBuffer(raw)) {
@@ -82,9 +79,7 @@ export class RewrappingService {
       }
 
       if (!metadata || typeof metadata !== "object") {
-        logger.debug(
-          `Document ${doc._id} has no encryption metadata, skipping`,
-        );
+        logger.debug(`Document ${doc._id} has no encryption metadata, skipping`);
         return true; // Not an error, just no encrypted fields
       }
 
@@ -94,9 +89,7 @@ export class RewrappingService {
       // Process each encrypted field
       for (const [fieldName, envelopeData] of Object.entries(metadata)) {
         if (!envelopeData || typeof envelopeData !== "object") {
-          logger.warn(
-            `Invalid envelope for field ${fieldName} in document ${doc._id}`,
-          );
+          logger.warn(`Invalid envelope for field ${fieldName} in document ${doc._id}`);
           continue;
         }
 
@@ -104,14 +97,11 @@ export class RewrappingService {
         const envelope = envelopeData as any;
 
         // Determine which wrapped DEK to rotate
-        const wrappedDEKKey =
-          kekToRotate === "KEK1" ? "wrappedDEK1" : "wrappedDEK2";
+        const wrappedDEKKey = kekToRotate === "KEK1" ? "wrappedDEK1" : "wrappedDEK2";
         const currentWrappedDEK = envelope[wrappedDEKKey];
 
         if (!currentWrappedDEK) {
-          logger.warn(
-            `No ${wrappedDEKKey} found for field ${fieldName} in document ${doc._id}`,
-          );
+          logger.warn(`No ${wrappedDEKKey} found for field ${fieldName} in document ${doc._id}`);
           continue;
         }
 
@@ -147,14 +137,9 @@ export class RewrappingService {
           // Clear DEK from memory immediately
           sodium.memzero(dek);
 
-          logger.debug(
-            `Re-wrapped ${fieldName} in document ${doc._id}: ${fromVersion} → ${toVersion}`,
-          );
+          logger.debug(`Re-wrapped ${fieldName} in document ${doc._id}: ${fromVersion} → ${toVersion}`);
         } catch (error) {
-          logger.error(
-            `Failed to re-wrap field ${fieldName} in document ${doc._id}`,
-            error,
-          );
+          logger.error(`Failed to re-wrap field ${fieldName} in document ${doc._id}`, error);
           throw error; // Re-throw to mark document as failed
         }
       }
@@ -165,9 +150,7 @@ export class RewrappingService {
         await doc.save();
         logger.debug(`Updated encryption metadata for document ${doc._id}`);
       } else if (hasChanges && dryRun) {
-        logger.info(
-          `[DRY RUN] Would update encryption metadata for document ${doc._id}`,
-        );
+        logger.info(`[DRY RUN] Would update encryption metadata for document ${doc._id}`);
       }
 
       return true;
@@ -180,23 +163,14 @@ export class RewrappingService {
   /**
    * Unwrap a key using a KEK (copied from EnvelopeEncryption for consistency)
    */
-  private async unwrapKey(
-    wrappedKey: WrappedKey,
-    kek: KEK,
-  ): Promise<Uint8Array> {
-    const wrapped = sodium.from_base64(
-      wrappedKey.data,
-      sodium.base64_variants.ORIGINAL,
-    );
-    const nonce = sodium.from_base64(
-      wrappedKey.nonce,
-      sodium.base64_variants.ORIGINAL,
-    );
-
+  private async unwrapKey(wrappedKey: WrappedKey, kek: KEK): Promise<Uint8Array> {
+    const wrapped = sodium.from_base64(wrappedKey.data, sodium.base64_variants.ORIGINAL);
+    const nonce = sodium.from_base64(wrappedKey.nonce, sodium.base64_variants.ORIGINAL);
+    const aad = sodium.from_string(`kid=${kek.id};kver=${kek.version}`);
     return sodium.crypto_aead_xchacha20poly1305_ietf_decrypt(
       null, // No secret nonce
       wrapped,
-      null, // No additional data
+      aad, // AAD must be identical to wrapping time
       nonce,
       kek.key,
     );
@@ -207,14 +181,13 @@ export class RewrappingService {
    */
   private async wrapKey(key: Uint8Array, kek: KEK): Promise<WrappedKey> {
     // Generate random nonce for key wrapping
-    const nonce = sodium.randombytes_buf(
-      sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES,
-    );
+    const nonce = sodium.randombytes_buf(sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES);
 
     // Wrap the key
+    const aad = sodium.from_string(`kid=${kek.id};kver=${kek.version}`);
     const wrapped = sodium.crypto_aead_xchacha20poly1305_ietf_encrypt(
       key,
-      null, // No additional data
+      aad, // Bind KEK id/version as AAD
       null, // No secret nonce
       nonce,
       kek.key,
@@ -230,10 +203,7 @@ export class RewrappingService {
   /**
    * Validate that the new KEK version exists and is accessible
    */
-  async validateKEKVersion(
-    kekId: "KEK1" | "KEK2",
-    version: string,
-  ): Promise<boolean> {
+  async validateKEKVersion(kekId: "KEK1" | "KEK2", version: string): Promise<boolean> {
     try {
       await this.keyManager.getKEK(kekId, version);
       return true;
@@ -314,8 +284,7 @@ export class RewrappingService {
       let docNeedsRewrap = false;
       for (const [, envelopeData] of Object.entries(metadata)) {
         const envelope = envelopeData as any;
-        const wrappedDEKKey =
-          kekToRotate === "KEK1" ? "wrappedDEK1" : "wrappedDEK2";
+        const wrappedDEKKey = kekToRotate === "KEK1" ? "wrappedDEK1" : "wrappedDEK2";
         const wrappedDEK = envelope?.[wrappedDEKKey];
         if (wrappedDEK && wrappedDEK.kekVersion === fromVersion) {
           fieldsToRewrap++;
