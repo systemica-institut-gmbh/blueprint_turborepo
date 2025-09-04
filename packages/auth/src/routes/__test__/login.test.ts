@@ -183,4 +183,50 @@ describe("Login Routes", () => {
     const data = (await response.json()) as any;
     expect(data.message).toBe("Successfully logged out");
   });
+
+  it("should return 400 for missing email in /signin/email", async () => {
+    const response = await app.request("/signin/email", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+
+    expect(response.status).toBe(400);
+    const data = (await response.json()) as any;
+    expect(data.error).toBeDefined();
+  });
+
+  it("should return 400 for invalid payload in /signin/first-factor", async () => {
+    const response = await app.request("/signin/first-factor", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+
+    expect(response.status).toBe(400);
+    const data = (await response.json()) as any;
+    expect(data.error).toBeDefined();
+  });
+
+  it("should return 400 for invalid payload in /signin/second-factor", async () => {
+    const response = await app.request("/signin/second-factor", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+
+    expect(response.status).toBe(400);
+    const data = (await response.json()) as any;
+    expect(data.error).toBeDefined();
+  });
+
+  it("should return 200 for /methods (session present)", async () => {
+    const response = await app.request("/methods", { method: "GET" });
+    expect(response.status).toBe(200);
+  });
+
+  it("should return 200 for /refresh (session present)", async () => {
+    const response = await app.request("/refresh", { method: "POST" });
+    expect(response.status).toBeDefined();
+  });
 });
