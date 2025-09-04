@@ -116,8 +116,9 @@ export class RewrappingService {
 
         try {
           // Get old and new KEKs
-          const oldKEK = await this.keyManager.getKEK(kekToRotate, fromVersion);
-          const newKEK = await this.keyManager.getKEK(kekToRotate, toVersion);
+          const kid = currentWrappedDEK.kid || kekToRotate;
+          const oldKEK = await this.keyManager.getKEK(kid, fromVersion);
+          const newKEK = await this.keyManager.getKEK(kid, toVersion);
 
           // Unwrap DEK with old KEK
           const dek = await this.unwrapKey(currentWrappedDEK, oldKEK);
@@ -197,6 +198,7 @@ export class RewrappingService {
       data: sodium.to_base64(wrapped, sodium.base64_variants.ORIGINAL),
       kekVersion: kek.version,
       nonce: sodium.to_base64(nonce, sodium.base64_variants.ORIGINAL),
+      kid: kek.id,
     };
   }
 

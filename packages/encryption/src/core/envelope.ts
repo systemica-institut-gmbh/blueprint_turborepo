@@ -95,17 +95,19 @@ export class EnvelopeEncryption {
       let usedKEK: string | null = null;
 
       try {
-        const kek1 = await this.keyManager.getKEK("KEK1", envelope.wrappedDEK1.kekVersion);
+        const kid1 = envelope.wrappedDEK1.kid || "KEK1";
+        const kek1 = await this.keyManager.getKEK(kid1, envelope.wrappedDEK1.kekVersion);
         dek = await this.unwrapKey(envelope.wrappedDEK1, kek1);
-        usedKEK = "KEK1";
+        usedKEK = kid1;
       } catch (error) {
         logger.warn("Failed to unwrap with KEK1, trying KEK2", error);
 
         // Try KEK2
         try {
-          const kek2 = await this.keyManager.getKEK("KEK2", envelope.wrappedDEK2.kekVersion);
+          const kid2 = envelope.wrappedDEK2.kid || "KEK2";
+          const kek2 = await this.keyManager.getKEK(kid2, envelope.wrappedDEK2.kekVersion);
           dek = await this.unwrapKey(envelope.wrappedDEK2, kek2);
-          usedKEK = "KEK2";
+          usedKEK = kid2;
         } catch (error2) {
           logger.error("Failed to unwrap with both KEKs", error2);
           throw new EncryptionError("Failed to unwrap DEK with either KEK", "UNWRAP_ERROR");
@@ -163,6 +165,7 @@ export class EnvelopeEncryption {
       data: sodium.to_base64(wrapped, sodium.base64_variants.ORIGINAL),
       kekVersion: kek.version,
       nonce: sodium.to_base64(nonce, sodium.base64_variants.ORIGINAL),
+      kid: kek.id,
     };
   }
 

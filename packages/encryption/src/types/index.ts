@@ -30,6 +30,8 @@ export interface WrappedKey {
   kekVersion: string;
   /** Nonce used for wrapping */
   nonce: string;
+  /** Key ID of the KEK used for wrapping (e.g., 'KEK1' or 'KEK2') */
+  kid?: string;
 }
 
 /**
