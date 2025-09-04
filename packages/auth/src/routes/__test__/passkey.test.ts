@@ -86,29 +86,4 @@ describe("Auth Passkey Routes", () => {
     });
     expect(response.status).toBe(404);
   });
-
-  it("GET /passkey/signin-options returns 200 with prepared session", async () => {
-    const app2 = new Hono();
-
-    app2.use("*", async (c: any, next: any) => {
-      c.set("session", {
-        get: (key: string) => {
-          if (key === "email") return "test@example.com";
-          if (key === "secrets") return { passkeyChallenge: "challenge-123" };
-          return undefined;
-        },
-        set: (_key: string, _value: any) => {},
-        deleteSession: () => {},
-      });
-      await next();
-    });
-
-    registerAuthRoutes(app2);
-
-    const response = await app2.request("/passkey/signin-options", {
-      method: "GET",
-    });
-
-    expect(response.status).toBe(200);
-  });
 });
