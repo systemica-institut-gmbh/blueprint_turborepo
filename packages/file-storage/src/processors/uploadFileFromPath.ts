@@ -7,7 +7,7 @@ import { fileTypeFromBuffer } from "file-type";
  * Uploads a local file to Bunny Storage using axios client.
  * Returns the Bunny Storage URL of the uploaded object.
  */
-export const uploadFileProcessor = async (
+export const uploadFileFromPath = async (
   filepath: string,
   pathname: string,
   options?: { extension?: string; mime?: string },
@@ -28,13 +28,9 @@ export const uploadFileProcessor = async (
       if (!ext) {
         // Peek small buffer to detect type
         const peek = Buffer.alloc(4100);
-        const bytes = await fileHandle
-          .read(peek, 0, 4100, 0)
-          .catch(() => ({ bytesRead: 0 }) as any);
+        const bytes = await fileHandle.read(peek, 0, 4100, 0).catch(() => ({ bytesRead: 0 }) as any);
         if (bytes && (bytes as any).bytesRead > 0) {
-          const detected = await fileTypeFromBuffer(peek).catch(
-            () => undefined,
-          );
+          const detected = await fileTypeFromBuffer(peek).catch(() => undefined);
           ext = detected?.ext;
         }
       }

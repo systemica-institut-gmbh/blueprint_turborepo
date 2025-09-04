@@ -13,12 +13,8 @@ import { bunnyApi } from "../configs";
  * @throws {Error} - If the file URL is missing or if there is an error downloading
  *   the file.
  */
-export const downloadFileProcessor = async (
-  fileUrl: string,
-  targetDir?: string,
-): Promise<string> => {
-  const defaultLocalStoragePath =
-    process.env.LOCAL_FILE_STORAGE_DIR || "/frontend/public/components";
+export const downloadFile = async (fileUrl: string, targetDir?: string): Promise<string> => {
+  const defaultLocalStoragePath = process.env.LOCAL_FILE_STORAGE_DIR || "/frontend/public/components";
   const downloadedDirectory = targetDir || defaultLocalStoragePath;
 
   if (!fileUrl) {
@@ -36,31 +32,26 @@ export const downloadFileProcessor = async (
     }
 
     const writer = fs.createWriteStream(filePath);
-    const storagePath = fileUrl
-      .replace(/^https?:\/\/[^/]+\/?/i, "")
-      .replace(/^\/+/, "");
+    const storagePath = fileUrl.replace(/^https?:\/\/[^/]+\/?/i, "").replace(/^\/+/, "");
     const api = bunnyApi();
     const res = await api.get(storagePath, { responseType: "stream" });
-    if (res.status !== 200) {
+    if (res.status !== 200 || !res.data) {
       throw new Error(`Failed to download file. Status: ${res.status}`);
     }
     res.data.pipe(writer);
     await new Promise<void>((resolve, reject) => {
       writer.on("finish", resolve);
-      writer.on("error", reject);
-    });
-
-    return new Promise<string>((resolve, reject) => {
-      writer.on("finish", () => {
-        // file written successfully
-        resolve(filePath);
-      });
-
       writer.on("error", (error) => {
-        fs.unlink(filePath, () => {}); // Delete corrupted file
+        // ensure we don't leave a partially written file on disk
+        try {
+          if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+        } catch {}
         reject(new Error(`Failed to write file: ${error.message}`));
       });
     });
+
+    // file written successfully
+    return filePath;
   } catch (error) {
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);

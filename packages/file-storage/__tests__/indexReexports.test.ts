@@ -4,10 +4,11 @@ import "./testSetup";
 describe("processors index re-exports", () => {
   it("exposes all processor functions", async () => {
     const processors = await import("../src/processors");
-    expect(typeof processors.uploadFileProcessor).toBe("function");
-    expect(typeof processors.uploadFileBufferProcessor).toBe("function");
-    expect(typeof processors.downloadFileProcessor).toBe("function");
-    expect(typeof processors.downloadFileStreamProcessor).toBe("function");
-    expect(typeof processors.deleteFileProcessor).toBe("function");
+    expect(typeof processors.uploadFileFromPath).toBe("function");
+    expect(typeof processors.uploadFileFromBuffer).toBe("function");
+    expect(typeof processors.downloadFile).toBe("function");
+    expect(typeof processors.downloadFileStream).toBe("function");
+    expect(typeof processors.deleteFile).toBe("function");
+    expect(typeof processors.deleteFolder).toBe("function");
   });
 });

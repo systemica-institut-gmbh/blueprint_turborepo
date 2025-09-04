@@ -19,23 +19,19 @@ beforeAll(async () => {
   }
 });
 
-beforeEach(() => {
-  // no-op
-});
-
 describe("uploadFileBufferProcessor (buffer)", () => {
   it("uploads buffer and appends detected extension when missing", async () => {
     const buffer = await fsp.readFile(samplePdfPath);
-    const { uploadFileBufferProcessor } = await import("../src/processors/uploadFileFromBuffer");
-    const url = await uploadFileBufferProcessor(buffer, "/foo/bar");
-    expect(/\.(pdf)$/i.test(url)).toBe(true);
+    const { uploadFileFromBuffer } = await import("../src/processors/uploadFileFromBuffer");
+    const url = await uploadFileFromBuffer(buffer, "/__test__/foo/bar");
+    expect(/\/__test__\/foo\/bar\.(pdf)$/i.test(url)).toBe(true);
   });
 
   it("respects provided extension option over detection", async () => {
     const buffer = await fsp.readFile(samplePdfPath);
-    const { uploadFileBufferProcessor } = await import("../src/processors/uploadFileFromBuffer");
-    const url = await uploadFileBufferProcessor(buffer, "foo/bar", { extension: "dat" });
-    expect(/foo\/bar\.dat$/i.test(url)).toBe(true);
+    const { uploadFileFromBuffer } = await import("../src/processors/uploadFileFromBuffer");
+    const url = await uploadFileFromBuffer(buffer, "__test__/foo/bar", { extension: "dat" });
+    expect(/__test__\/foo\/bar\.dat$/i.test(url)).toBe(true);
   });
 
   it("throws when Bunny returns non-201", async () => {

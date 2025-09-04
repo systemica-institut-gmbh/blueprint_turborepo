@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeAll, beforeEach } from "bun:test";
 import path from "path";
-import fs from "fs";
 import fsp from "fs/promises";
 import { fileURLToPath } from "url";
 import "./testSetup";
@@ -22,19 +21,19 @@ beforeEach(async () => {
   }
 });
 
-describe("downloadFileProcessor (to file)", () => {
+describe("downloadFile (to file)", () => {
   it("uploads first, then downloads to target directory, returning local path", async () => {
-    const { uploadFileBufferProcessor } = await import("../src/processors/uploadFileFromBuffer");
-    const { downloadFileProcessor } = await import("../src/processors/downloadFile");
+    const { uploadFileFromBuffer } = await import("../src/processors/uploadFileFromBuffer");
+    const { downloadFile } = await import("../src/processors/downloadFile");
 
     // Use the provided sample PDF under __tests__
     const samplePath = path.join(testDir, "sample-local-pdf.pdf");
     const buffer = await fsp.readFile(samplePath);
 
     // Upload without extension in pathname to test auto-ext logic
-    const uploadUrl = await uploadFileBufferProcessor(buffer, "/folder/file");
+    const uploadUrl = await uploadFileFromBuffer(buffer, "/__test__/folder/file");
 
-    const localPath = await downloadFileProcessor(uploadUrl, tmpDir);
+    const localPath = await downloadFile(uploadUrl, tmpDir);
     expect(localPath).toBe(path.join(tmpDir, "file.pdf"));
 
     // File contents should match uploaded content
@@ -43,16 +42,16 @@ describe("downloadFileProcessor (to file)", () => {
   });
 
   it("throws on missing fileUrl", async () => {
-    const { downloadFileProcessor } = await import("../src/processors/downloadFile");
+    const { downloadFile } = await import("../src/processors/downloadFile");
     // @ts-expect-error testing runtime error
-    await expect(downloadFileProcessor(undefined, tmpDir)).rejects.toThrow(/File URL is required/);
+    await expect(downloadFile(undefined, tmpDir)).rejects.toThrow(/File URL is required/);
   });
 
   it("throws on non-200 response and cleans up partial file", async () => {
-    const { downloadFileProcessor } = await import("../src/processors/downloadFile");
+    const { downloadFile } = await import("../src/processors/downloadFile");
     const pullBase = (process.env.BUNNY_PULL_ZONE_URL || "").replace(/\/+$/, "");
     const bogusUrl = `${pullBase}/__does_not_exist__/file-${crypto.randomUUID()}.bin`;
-    await expect(downloadFileProcessor(bogusUrl, tmpDir)).rejects.toThrow(/Failed to download/);
+    await expect(downloadFile(bogusUrl, tmpDir)).rejects.toThrow(/Failed to download/);
     const target = path.join(tmpDir, `file-${bogusUrl.split("/").pop()}`);
     // We don't know exact name mapping here; ensure directory remains empty
     const entries = await fsp.readdir(tmpDir).catch(() => [] as string[]);

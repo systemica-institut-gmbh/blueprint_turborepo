@@ -6,10 +6,10 @@ import { fileTypeFromBuffer } from "file-type";
  * Uploads a buffer to Bunny Storage using axios client.
  * Returns the Bunny Storage URL of the uploaded object.
  */
-export const uploadFileBufferProcessor = async (
+export const uploadFileFromBuffer = async (
   buffer: Buffer,
   pathname: string,
-  options?: { extension?: string; mime?: string }
+  options?: { extension?: string; mime?: string },
 ): Promise<string> => {
   const normalizedPath = pathname.replace(/^\/+/, "");
   // Determine extension if missing
