@@ -9,7 +9,7 @@ import { fileTypeFromBuffer } from "file-type";
 export const uploadFileBufferProcessor = async (
   buffer: Buffer,
   pathname: string,
-  options?: { extension?: string; mime?: string },
+  options?: { extension?: string; mime?: string }
 ): Promise<string> => {
   const normalizedPath = pathname.replace(/^\/+/, "");
   // Determine extension if missing
@@ -19,11 +19,13 @@ export const uploadFileBufferProcessor = async (
     finalExt = detected?.ext;
   }
   const needsExt = path.extname(normalizedPath) === "" && finalExt;
-  const pathWithExt = needsExt
-    ? `${normalizedPath}.${finalExt}`
-    : normalizedPath;
+  const pathWithExt = needsExt ? `${normalizedPath}.${finalExt}` : normalizedPath;
+
+  console.log("pathWithExt", pathWithExt);
 
   const api = bunnyApi();
+
+  console.log("api.defaults.baseURL", api.defaults.baseURL);
   const response = await api.put(pathWithExt, buffer, {
     headers: { "Content-Type": "application/octet-stream" },
     maxBodyLength: Infinity,

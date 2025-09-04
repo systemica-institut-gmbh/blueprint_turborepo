@@ -9,7 +9,8 @@
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "@types/node": "^20.11.30"
+    "@types/node": "^20.11.30",
+    "dotenv": "^16.4.5"
   },
   "peerDependencies": {
     "typescript": "^5"
