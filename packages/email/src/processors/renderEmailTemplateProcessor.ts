@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
-import { getConfig } from "../../configs/email";
-import { type SmtpTemplate } from "../../interfaces/email/smtpInterface";
+import { getConfig } from "../configs";
+import { type SmtpTemplate } from "../interfaces/smtpInterface";
 
 // Module‑level cache for static email template files
 const staticEmailCache: Map<string, string> = new Map();
@@ -135,8 +135,7 @@ export const renderEmailTemplateProcessor = async (
       __dirname,
       "..",
       "..",
-      "templates",
-      "email"
+      "templates"
     );
     let templateFolder = fallbackTemplateFolder;
 

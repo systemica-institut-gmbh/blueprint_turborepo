@@ -1,4 +1,4 @@
-import { addConfig, setConfig, updateConfig } from "@repo/shared/configs/email";
+import { addConfig, setConfig, updateConfig } from "@repo/email/configs";
 
 addConfig("backend");
 

@@ -2,10 +2,10 @@
 
 import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
 
-import { createTransporter } from "@repo/shared/processors/email/createTransporter";
+import { createTransporter } from "@repo/email/processors/createTransporter";
 
-import { renderEmailTemplateProcessor } from "@repo/shared/processors/email/renderEmailTemplateProcessor";
-import { sendEmailProcessor } from "@repo/shared/processors/email/sendEmailProcessor";
+import { renderEmailTemplateProcessor } from "@repo/email/processors/renderEmailTemplateProcessor";
+import { sendEmailProcessor } from "@repo/email/processors/sendEmailProcessor";
 import type { CreateContactPayload } from "../schemas";
 
 /**

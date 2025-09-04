@@ -1,3 +1,9 @@
+// export interface SmtpTemplate {
+//   contentFileName: string;
+//   baseData?: Record<string, any>;
+//   greetingsData?: Record<string, any>;
+//   contentData?: Record<string, any>;
+// }
 export interface EmailMessage {
   [key: string]: string;
 }

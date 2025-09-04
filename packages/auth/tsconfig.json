@@ -27,7 +27,8 @@
     "paths": {
       "@repo/shared/*": ["../shared/src/*"],
       "@repo/users/*": ["../users/src/*"],
-      "@repo/file-storage/*": ["../file-storage/src/*"]
+      "@repo/file-storage/*": ["../file-storage/src/*"],
+      "@repo/email/*": ["../email/src/*"]
     }
   }
 }

@@ -56,16 +56,16 @@ beforeEach(async () => {
   }));
 
   // Mock email processors
-  mock.module("@repo/shared/processors/email/createTransporter", () => ({
+  mock.module("@repo/email/processors/createTransporter", () => ({
     createTransporter: mockCreateTransporter,
   }));
   mock.module(
-    "@repo/shared/processors/email/renderEmailTemplateProcessor",
+    "@repo/email/processors/renderEmailTemplateProcessor",
     () => ({
       renderEmailTemplateProcessor: mockRenderEmailTemplate,
     })
   );
-  mock.module("@repo/shared/processors/email/sendEmailProcessor", () => ({
+  mock.module("@repo/email/processors/sendEmailProcessor", () => ({
     sendEmailProcessor: mockSendEmail,
   }));
 });

@@ -17,7 +17,9 @@
       "@repo/contact-form/*": ["../../../packages/contact-form/src/*"],
       "@repo/file-storage/*": ["../../../packages/file-storage/src/*"],
       "@repo/clients/*": ["../../../packages/clients/src/*"],
-      "@repo/seeders/*": ["../../../packages/seeders/src/*"]
+      "@repo/seeders/*": ["../../../packages/seeders/src/*"],
+      "@repo/email": ["../../../packages/email/src/index.ts"],
+      "@repo/email/*": ["../../../packages/email/src/*"]
     }
   },
   "exclude": ["node_modules"]
