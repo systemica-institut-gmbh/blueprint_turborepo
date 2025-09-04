@@ -95,7 +95,10 @@ export class EnvelopeEncryption {
       let usedKEK: string | null = null;
 
       try {
-        const kid1 = envelope.wrappedDEK1.kid || "KEK1";
+        const kid1 = envelope.wrappedDEK1.kid;
+        if (!kid1) {
+          throw new EncryptionError("Missing KEK id in wrappedDEK1", "MISSING_KID");
+        }
         const kek1 = await this.keyManager.getKEK(kid1, envelope.wrappedDEK1.kekVersion);
         dek = await this.unwrapKey(envelope.wrappedDEK1, kek1);
         usedKEK = kid1;
@@ -104,7 +107,10 @@ export class EnvelopeEncryption {
 
         // Try KEK2
         try {
-          const kid2 = envelope.wrappedDEK2.kid || "KEK2";
+          const kid2 = envelope.wrappedDEK2.kid;
+          if (!kid2) {
+            throw new EncryptionError("Missing KEK id in wrappedDEK2", "MISSING_KID");
+          }
           const kek2 = await this.keyManager.getKEK(kid2, envelope.wrappedDEK2.kekVersion);
           dek = await this.unwrapKey(envelope.wrappedDEK2, kek2);
           usedKEK = kid2;
@@ -175,11 +181,30 @@ export class EnvelopeEncryption {
   private async unwrapKey(wrappedKey: WrappedKey, kek: KEK): Promise<Uint8Array> {
     const wrapped = sodium.from_base64(wrappedKey.data, sodium.base64_variants.ORIGINAL);
     const nonce = sodium.from_base64(wrappedKey.nonce, sodium.base64_variants.ORIGINAL);
-    const aad = sodium.from_string(`kid=${kek.id};kver=${kek.version}`);
+    const expectedKid = wrappedKey.kid;
+    const expectedVersion = wrappedKey.kekVersion;
+
+    // Explicit verification: KEK must match header before decrypt
+    if (!expectedKid) {
+      throw new EncryptionError("Missing KEK id in wrapped key", "MISSING_KID");
+    }
+    if (kek.id !== expectedKid) {
+      throw new EncryptionError(`KEK id mismatch: expected ${expectedKid}, got ${kek.id}`, "KEK_ID_MISMATCH");
+    }
+    if (kek.version !== expectedVersion) {
+      throw new EncryptionError(
+        `KEK version mismatch: expected ${expectedVersion}, got ${kek.version}`,
+        "KEK_VERSION_MISMATCH",
+      );
+    }
+
+    // Derive AAD from header (kid,kver)
+    const aadFromHeader = sodium.from_string(`kid=${expectedKid};kver=${expectedVersion}`);
+
     return sodium.crypto_aead_xchacha20poly1305_ietf_decrypt(
       null, // No secret nonce
       wrapped,
-      aad, // AAD must match what was used during wrapping
+      aadFromHeader, // AAD bound at wrap-time
       nonce,
       kek.key,
     );

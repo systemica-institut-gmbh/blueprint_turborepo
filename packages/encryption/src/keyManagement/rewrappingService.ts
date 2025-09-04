@@ -116,7 +116,10 @@ export class RewrappingService {
 
         try {
           // Get old and new KEKs
-          const kid = currentWrappedDEK.kid || kekToRotate;
+          const kid = currentWrappedDEK.kid;
+          if (!kid) {
+            throw new Error(`Missing KEK id in ${wrappedDEKKey} for field ${fieldName}`);
+          }
           const oldKEK = await this.keyManager.getKEK(kid, fromVersion);
           const newKEK = await this.keyManager.getKEK(kid, toVersion);
 
@@ -167,11 +170,25 @@ export class RewrappingService {
   private async unwrapKey(wrappedKey: WrappedKey, kek: KEK): Promise<Uint8Array> {
     const wrapped = sodium.from_base64(wrappedKey.data, sodium.base64_variants.ORIGINAL);
     const nonce = sodium.from_base64(wrappedKey.nonce, sodium.base64_variants.ORIGINAL);
-    const aad = sodium.from_string(`kid=${kek.id};kver=${kek.version}`);
+    const expectedKid = wrappedKey.kid;
+    const expectedVersion = wrappedKey.kekVersion;
+
+    // Explicit verification
+    if (!expectedKid) {
+      throw new Error("Missing KEK id in wrapped key");
+    }
+    if (kek.id !== expectedKid) {
+      throw new Error(`KEK id mismatch: expected ${expectedKid}, got ${kek.id}`);
+    }
+    if (kek.version !== expectedVersion) {
+      throw new Error(`KEK version mismatch: expected ${expectedVersion}, got ${kek.version}`);
+    }
+
+    const aadFromHeader = sodium.from_string(`kid=${expectedKid};kver=${expectedVersion}`);
     return sodium.crypto_aead_xchacha20poly1305_ietf_decrypt(
       null, // No secret nonce
       wrapped,
-      aad, // AAD must be identical to wrapping time
+      aadFromHeader,
       nonce,
       kek.key,
     );
