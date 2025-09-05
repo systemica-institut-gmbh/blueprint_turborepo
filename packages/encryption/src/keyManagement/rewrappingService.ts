@@ -174,9 +174,7 @@ export class RewrappingService {
     const expectedVersion = wrappedKey.kekVersion;
 
     // Explicit verification
-    if (!expectedKid) {
-      throw new Error("Missing KEK id in wrapped key");
-    }
+    if (!expectedKid) throw new Error("Missing KEK id in wrapped key");
     if (kek.id !== expectedKid) {
       throw new Error(`KEK id mismatch: expected ${expectedKid}, got ${kek.id}`);
     }
@@ -184,39 +182,106 @@ export class RewrappingService {
       throw new Error(`KEK version mismatch: expected ${expectedVersion}, got ${kek.version}`);
     }
 
-    const aadFromHeader = sodium.from_string(`kid=${expectedKid};kver=${expectedVersion}`);
-    return sodium.crypto_aead_xchacha20poly1305_ietf_decrypt(
-      null, // No secret nonce
-      wrapped,
-      aadFromHeader,
-      nonce,
-      kek.key,
-    );
+    // Verify self-describing header fields
+    const expectedAlg = "XChaCha20-Poly1305";
+    const expectedWrapVersion = "v1";
+    const expectedContext = "KWv1AEAD";
+    if (wrappedKey.alg !== expectedAlg) throw new Error("Algorithm mismatch in wrapped key");
+    if (wrappedKey.wrapVersion !== expectedWrapVersion) throw new Error("Wrap version mismatch in wrapped key");
+    if (wrappedKey.context && wrappedKey.context !== expectedContext) throw new Error("Context mismatch in wrapped key");
+
+    // Derive per-purpose subkey and canonical AAD
+    const derivedKey = this.deriveAeadKey(kek);
+    const aadFromHeader = this.encodeAAD({
+      kid: expectedKid,
+      kver: expectedVersion,
+      alg: expectedAlg,
+      wrapVersion: expectedWrapVersion,
+      context: expectedContext,
+    });
+
+    const plaintext = sodium.crypto_aead_xchacha20poly1305_ietf_decrypt(null, wrapped, aadFromHeader, nonce, derivedKey);
+
+    sodium.memzero(derivedKey);
+    sodium.memzero(aadFromHeader);
+    return plaintext;
   }
 
   /**
    * Wrap a key using a KEK (copied from EnvelopeEncryption for consistency)
    */
   private async wrapKey(key: Uint8Array, kek: KEK): Promise<WrappedKey> {
-    // Generate random nonce for key wrapping
-    const nonce = sodium.randombytes_buf(sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES);
+    // Derive per-purpose subkey for AEAD
+    const derivedKey = this.deriveAeadKey(kek);
 
-    // Wrap the key
-    const aad = sodium.from_string(`kid=${kek.id};kver=${kek.version}`);
-    const wrapped = sodium.crypto_aead_xchacha20poly1305_ietf_encrypt(
-      key,
-      aad, // Bind KEK id/version as AAD
-      null, // No secret nonce
-      nonce,
-      kek.key,
-    );
+    // Generate random nonce
+    const nonce = this.generateUniqueNonce(kek.id, kek.version);
+
+    // Build canonical AAD from header
+    const header = this.buildWrapHeader(kek.id, kek.version);
+    const aad = this.encodeAAD(header);
+
+    const wrapped = sodium.crypto_aead_xchacha20poly1305_ietf_encrypt(key, aad, null, nonce, derivedKey);
+
+    sodium.memzero(derivedKey);
+    sodium.memzero(aad);
 
     return {
       data: sodium.to_base64(wrapped, sodium.base64_variants.ORIGINAL),
       kekVersion: kek.version,
       nonce: sodium.to_base64(nonce, sodium.base64_variants.ORIGINAL),
-      kid: kek.id,
+      kid: header.kid,
+      alg: header.alg,
+      wrapVersion: header.wrapVersion,
+      context: header.context,
     };
+  }
+
+  // --- Internal helpers (duplicated for consistency with core) ---
+  private buildWrapHeader(kid: string, kver: string) {
+    return { kid, kver, alg: "XChaCha20-Poly1305", wrapVersion: "v1", context: "KWv1AEAD" };
+  }
+  private encodeAAD(header: { kid: string; kver: string; alg: string; wrapVersion: string; context: string }): Uint8Array {
+    const fields: Array<[number, Uint8Array]> = [
+      [0x01, sodium.from_string(header.kid)],
+      [0x02, sodium.from_string(header.kver)],
+      [0x03, sodium.from_string(header.alg)],
+      [0x04, sodium.from_string(header.wrapVersion)],
+      [0x05, sodium.from_string(header.context)],
+    ];
+    const totalLen = fields.reduce((acc, [, v]) => acc + 1 + 2 + v.length, 0);
+    const out = new Uint8Array(totalLen);
+    let off = 0;
+    for (const [tag, val] of fields) {
+      out[off++] = tag & 0xff;
+      out[off++] = (val.length >>> 8) & 0xff;
+      out[off++] = val.length & 0xff;
+      out.set(val, off);
+      off += val.length;
+    }
+    return out;
+  }
+  private deriveAeadKey(kek: KEK): Uint8Array {
+    const subkeyLen = 32;
+    const subkeyId = this.parseVersionToId(kek.version);
+    return sodium.crypto_kdf_derive_from_key(subkeyLen, subkeyId, "KWv1AEAD", kek.key);
+  }
+  private parseVersionToId(version: string): number {
+    const m = version.match(/\d+/);
+    const n = m ? parseInt(m[0], 10) : 0;
+    return Number.isFinite(n) && n >= 0 ? n : 0;
+  }
+  private static usedNonces: Set<string> = new Set();
+  private generateUniqueNonce(kid: string, kver: string): Uint8Array {
+    for (let i = 0; i < 10; i++) {
+      const nonce = sodium.randombytes_buf(sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES);
+      const key = `${kid}:${kver}:${sodium.to_base64(nonce, sodium.base64_variants.ORIGINAL)}`;
+      if (!RewrappingService.usedNonces.has(key)) {
+        RewrappingService.usedNonces.add(key);
+        return nonce;
+      }
+    }
+    return sodium.randombytes_buf(sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES);
   }
 
   /**

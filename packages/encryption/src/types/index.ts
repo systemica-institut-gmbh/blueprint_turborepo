@@ -31,7 +31,13 @@ export interface WrappedKey {
   /** Nonce used for wrapping */
   nonce: string;
   /** Key ID of the KEK used for wrapping (e.g., 'KEK1' or 'KEK2') */
-  kid?: string;
+  kid: string;
+  /** Algorithm identifier for the wrapping AEAD */
+  alg: string;
+  /** Wrapping format/version identifier */
+  wrapVersion: string;
+  /** Optional context label for domain separation */
+  context?: string;
 }
 
 /**
