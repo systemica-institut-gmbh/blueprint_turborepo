@@ -1,9 +1,6 @@
 import { chromium, type Browser, type Page } from "playwright-chromium";
 import crypto from "crypto";
-import type {
-  RenderPdfProcessorParams,
-  RenderPdfResult,
-} from "../interfaces";
+import type { RenderPdfProcessorParams, RenderPdfResult } from "../interfaces";
 import { getConfig } from "../configs";
 
 const pdfConfig = getConfig();
@@ -138,7 +135,12 @@ export const generatePdfProcessor = async ({
       pdfRenderCache.set(cacheKey, renderResult);
     }
 
-    const { htmlContent: html, footer } = renderResult;
+    const {
+      htmlContent: html,
+      footer,
+      header,
+      footerWithoutFirstPageComponents,
+    } = renderResult;
 
     // Get a page from the pool.
     page = await getPage();
@@ -153,22 +155,71 @@ export const generatePdfProcessor = async ({
     // ensure fonts are loaded
     await page.evaluateHandle("document.fonts.ready");
     const defaultMargin = {
-      top: "100px",
+      top: "120px",
       bottom: pdfFormat === "landscape" ? "200px" : "300px",
     };
-    // Define PDF options.
-    const pdfOptions: Parameters<Page["pdf"]>[0] = {
+
+    // Define PDF options for first page (with all components)
+    const pdfOptionsWithAllComponents: Parameters<Page["pdf"]>[0] = {
       format: "A4",
       landscape: pdfFormat === "landscape",
       displayHeaderFooter: true,
       footerTemplate: footer || "<div></div>",
-      headerTemplate: "<div></div>",
+      headerTemplate: header || "<div></div>",
       margin: margin ? margin : defaultMargin,
     };
 
-    // Generate the PDF.
-    const pdfBuffer = await page.pdf(pdfOptions);
-    return Buffer.from(pdfBuffer);
+    // Generate PDF with all components (first page)
+    const firstPagePdfBuffer = await page.pdf(pdfOptionsWithAllComponents);
+
+    // Check if this is a single page document by generating without first-page-only components and comparing sizes
+    const pdfOptionsWithoutFirstPageComponents: Parameters<Page["pdf"]>[0] = {
+      format: "A4",
+      landscape: pdfFormat === "landscape",
+      displayHeaderFooter: true,
+      footerTemplate:
+        footerWithoutFirstPageComponents || footer || "<div></div>",
+      headerTemplate: header || "<div></div>",
+      margin: margin ? margin : defaultMargin,
+    };
+
+    const allPagesPdfBuffer = await page.pdf(
+      pdfOptionsWithoutFirstPageComponents
+    );
+
+    // If it's a single page, return the first page PDF (with all components)
+    if (Math.abs(firstPagePdfBuffer.length - allPagesPdfBuffer.length) < 1000) {
+      return Buffer.from(firstPagePdfBuffer);
+    }
+
+    // For multi-page documents, combine first page (with all components) + remaining pages (without first-page-only components)
+    const { PDFDocument } = await import("pdf-lib");
+
+    const firstPdf = await PDFDocument.load(firstPagePdfBuffer);
+    const allPagesPdf = await PDFDocument.load(allPagesPdfBuffer);
+
+    const finalPdf = await PDFDocument.create();
+
+    // Add first page with all components
+    const [firstPage] = await finalPdf.copyPages(firstPdf, [0]);
+    finalPdf.addPage(firstPage);
+
+    // Add remaining pages without first-page-only components
+    const totalPages = allPagesPdf.getPageCount();
+    if (totalPages > 1) {
+      const remainingPageIndices = Array.from(
+        { length: totalPages - 1 },
+        (_, i) => i + 1
+      );
+      const remainingPages = await finalPdf.copyPages(
+        allPagesPdf,
+        remainingPageIndices
+      );
+      remainingPages.forEach((page) => finalPdf.addPage(page));
+    }
+
+    const finalPdfBytes = await finalPdf.save();
+    return Buffer.from(finalPdfBytes);
   } catch (error) {
     console.error(
       `Failed to generate PDF: ${error instanceof Error ? error.message : "Unknown error"}`

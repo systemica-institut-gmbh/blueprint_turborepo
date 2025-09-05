@@ -90,6 +90,7 @@ export interface RenderPdfResult {
   htmlContent: string;
   footer: string;
   header: string;
+  footerWithoutFirstPageComponents?: string;
 }
 
 export interface FilenameAnnotationStyle {

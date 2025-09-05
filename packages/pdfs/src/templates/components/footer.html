@@ -34,10 +34,10 @@
       padding: 56px;
     "
   >
-    <div>
+    <div style="width: 88.89%; flex: 0 0 88.89%">
       {% if formData.showPaymentDetails %} {% if formData.total or
       formData.invoiceId %}
-      <article>
+      <div class="payment-details">
         <p style="margin-bottom: 4px">
           Wir bitten um Überweisung des Rechnungsbetrags von {% if
           formData.total %}<span style="color: #0e0e0e; font-weight: bold"
@@ -70,7 +70,7 @@
           {% endif %}
         </ul>
         {% endif %}
-      </article>
+      </div>
       {% endif %} {% endif %} {% if formData.senderCompanyNameOfficial or
       formData.senderStreetAddress or formData.senderPostCode or
       formData.senderPlace or formData.senderVATorTaxID or formData.phone %}
@@ -113,11 +113,11 @@
     </div>
 
     {% if formData.qrCode %}
-    <div style="max-width: 100px; width: 100%">
+    <div style="width: 11.11%; flex: 0 0 11.11%" class="qr-container">
       <img
         src="{{ formData.qrCode }}"
         alt="QR Code"
-        style="width: 100%; height: 100%"
+        style="width: 100%; height: auto"
       />
     </div>
     {% endif %}

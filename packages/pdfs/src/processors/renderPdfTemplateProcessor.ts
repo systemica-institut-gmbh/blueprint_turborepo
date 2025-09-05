@@ -48,7 +48,7 @@ export const renderNunjucksTemplate = async (
 
   // Render the template with the provided variables using the global nunjucks configuration
   const html = nunjucks.renderString(content, variables);
-  
+
   return { html };
 };
 
@@ -91,8 +91,6 @@ export const prewarmTemplateCache = async (
 
   console.info(`Prewarming template cache from folder: ${templateFolder}`);
   try {
-    const pdfConfig = getConfig();
-
     // Load base HTML and logo
     templateCache.baseHtml = await loadTemplateFile(
       path.join(
@@ -167,6 +165,50 @@ export const prewarmTemplateCache = async (
 };
 
 /**
+ * Creates footer variations based on formData conditions
+ * @param footerTemplate - The original footer template
+ * @param formData - The form data containing conditions
+ * @returns Object with full footer and footer without first-page-only components
+ */
+const createFooterVariations = (
+  footerTemplate: string,
+  formData: any
+): { fullFooter: string; footerWithoutFirstPageComponents: string } => {
+  let fullFooter = footerTemplate;
+  let footerWithoutFirstPageComponents = footerTemplate;
+
+  // Define first-page-only components based on formData conditions
+  const firstPageOnlyComponents = [];
+
+  // Add QR code if qrCode exists in formData
+  if (formData.qrCode) {
+    firstPageOnlyComponents.push({
+      pattern: /<div[^>]*class="qr-container"[^>]*>[\s\S]*?<\/div>/gi,
+    });
+  }
+
+  // Add payment details if showPaymentDetails is true
+  if (formData.showPaymentDetails) {
+    firstPageOnlyComponents.push({
+      pattern: /<div[^>]*class="payment-details"[^>]*>[\s\S]*?<\/div>/gi,
+    });
+  }
+
+  // Apply replacements to create footer without first-page-only components
+  firstPageOnlyComponents.forEach(({ pattern }) => {
+    footerWithoutFirstPageComponents = footerWithoutFirstPageComponents.replace(
+      pattern,
+      ""
+    );
+  });
+
+  return {
+    fullFooter,
+    footerWithoutFirstPageComponents,
+  };
+};
+
+/**
  * Generates the HTML content and file paths required for creating a PDF.
  * Uses cached final output when available.
  *
@@ -181,11 +223,7 @@ export const renderPdfTemplateProcessor = async ({
   const pdfConfig = getConfig();
 
   // Resolve the path to the templates directory
-  const fallbackTemplateFolder = path.resolve(
-    __dirname,
-    "..",
-    "templates",
-  );
+  const fallbackTemplateFolder = path.resolve(__dirname, "..", "templates");
   let templateFolder = fallbackTemplateFolder;
 
   if (pdfConfig.templateFolderPath) {
@@ -316,7 +354,11 @@ export const renderPdfTemplateProcessor = async ({
     throw err;
   }
 
-  const footerHtml = templateCache.compiledFooterHtml;
+  // Create footer variations based on formData conditions
+  const footerVariations = createFooterVariations(
+    templateCache.compiledFooterHtml,
+    template.footerVariables?.formData || {}
+  );
 
   // Render the content template dynamically (no caching here).
   let contextHtml: string;
@@ -338,9 +380,8 @@ export const renderPdfTemplateProcessor = async ({
 
   // Assemble the final HTML using placeholders.
   const html = templateCache.baseHtml
-    .replace(/{{logo}}/g, templateCache.logoHtml)
     .replace(/{{header}}/g, headerHtml)
-    .replace(/{{context}}/g, contextHtml)
+    .replace(/{{context}}/g, contextHtml);
 
   const styleCss = await fs.readFile(
     path.join(
@@ -374,8 +415,10 @@ export const renderPdfTemplateProcessor = async ({
 
   const result: RenderPdfResult = {
     htmlContent: htmlWithStyle,
-    footer: footerHtml,
-    header: headerHtml,
+    footer: footerVariations.fullFooter,
+    header: templateCache.logoHtml,
+    footerWithoutFirstPageComponents:
+      footerVariations.footerWithoutFirstPageComponents,
   };
 
   // Cache the final output for future calls.

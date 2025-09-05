@@ -1,8 +1,8 @@
 {% if formData.logoUrl %}
-<div style="padding: 0px 56px 20px 56px;">
+<div style="padding-left: 56px; padding-top: 40px;">
   <img
     src="{{ formData.logoUrl }}"
-    alt="{{ formData.companyName }}"
+    alt="{{ formData.companyName or 'Logo' }}" 
     style="width: 100px; height: auto"
   />
 </div>
