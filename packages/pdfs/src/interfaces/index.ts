@@ -22,7 +22,7 @@ type HeaderFormData = {
     postalCode?: string;
     city?: string;
   };
-  documentType: string;
+  documentType?: string;
   recipientDetails?: {
     companyName?: string;
     firstName?: string;
@@ -46,9 +46,9 @@ type HeaderFormData = {
     vatId?: string;
     phone?: string;
   };
-  headerDetails: {
-    headerVariable: string;
-    headerValue: string;
+  headerDetails?: {
+    label: string;
+    value: string;
   }[];
 };
 
@@ -58,7 +58,7 @@ interface HeaderVariables {
 
 export interface FooterVariables {
   formData: {
-    [key: string]: string | number;
+    [key: string]: string | number | boolean;
   };
 }
 

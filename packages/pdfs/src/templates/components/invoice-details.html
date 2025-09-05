@@ -1,12 +1,19 @@
-<div style="text-align: right; margin-bottom: 15px;">
-    <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px; color: #d32f2f;">RECHNUNG {{formData.invoiceDetails.invoiceNumber}}</div>
-    <div style="margin-bottom: 5px;">
-        <span style="font-weight: bold;">Rechnungsnummer:</span> {{formData.invoiceDetails.invoiceNumber}}
+<div style="display: flex; flex-direction: column; align-items: flex-start">
+  <div class="header-primary">
+    RECHNUNG {{formData.invoiceDetails.invoiceNumber}}
+  </div>
+  <div style="margin-bottom: 16px">
+    <div class="text-primary">
+      <span style="width: 150px; display: inline-block;">Rechnungsnummer</span>
+      <span>{{formData.invoiceDetails.invoiceNumber}}</span>
     </div>
-    <div style="margin-bottom: 5px;">
-        <span style="font-weight: bold;">Rechnungsdatum:</span> {{formData.invoiceDetails.invoiceDate}}
+    <div class="text-primary">
+      <span style="width: 150px; display: inline-block;">Rechnungsdatum</span>
+      <span>{{formData.invoiceDetails.invoiceDate}}</span>
     </div>
-    <div style="margin-bottom: 5px;">
-        <span style="font-weight: bold;">Bei Fragen:</span> {{formData.invoiceDetails.phone}}
-    </div>
+  </div>
+  <div class="text-primary">
+    <span style="width: 150px; display: inline-block;">Bei Fragen</span>
+    <span>{{formData.invoiceDetails.phone}}</span>
+  </div>
 </div>

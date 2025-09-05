@@ -89,9 +89,6 @@ export const prewarmTemplateCache = async (
     return;
   }
 
-  console.log('variables=====>', variables);
-  
-
   console.info(`Prewarming template cache from folder: ${templateFolder}`);
   try {
     const pdfConfig = getConfig();
@@ -114,7 +111,6 @@ export const prewarmTemplateCache = async (
     );
     const defaultLogoVariables = {
       formData: {
-        ...(pdfConfig.logoVariables?.formData ?? {}),
         ...(variables.logoVariables?.formData ?? {}),
       },
     };
@@ -139,7 +135,6 @@ export const prewarmTemplateCache = async (
     );
     const defaultFooterVariables = {
       formData: {
-        ...(pdfConfig.footerVariables?.formData ?? {}),
         ...(variables.footerVariables?.formData ?? {}),
       },
     };
@@ -299,7 +294,6 @@ export const renderPdfTemplateProcessor = async ({
   // Merge header variables with defaults.
   const headerVariables = {
     formData: {
-      ...(pdfConfig.headerVariables?.formData ?? {}),
       ...(template.headerVariables?.formData ?? {}),
     },
   };
@@ -347,7 +341,6 @@ export const renderPdfTemplateProcessor = async ({
     .replace(/{{logo}}/g, templateCache.logoHtml)
     .replace(/{{header}}/g, headerHtml)
     .replace(/{{context}}/g, contextHtml)
-    .replace(/{{footer}}/g, footerHtml);
 
   const styleCss = await fs.readFile(
     path.join(
@@ -384,8 +377,6 @@ export const renderPdfTemplateProcessor = async ({
     footer: footerHtml,
     header: headerHtml,
   };
-
-  // fs.writeFile('output.html', result.htmlContent)
 
   // Cache the final output for future calls.
   finalOutputCache.set(cacheKey, result);

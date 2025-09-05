@@ -43,237 +43,50 @@
   box-sizing: border-box;
 }
 
-html {
-  font-size: 14px;
-}
-
 body {
   font-family: "Inter Tight", sans-serif;
-  font-size: var(--font-size);
+  font-size: var(--font-size-14);
   line-height: 1.6;
-  color: var(--text-color);
-  background-color: var(--background-color);
+  color: var(--text-primary);
+  background-color: var(--color-white);
   height: 100vh;
   overflow: auto;
   display: flex;
   flex-direction: column;
   -webkit-print-color-adjust: exact !important;
   print-color-adjust: exact !important;
-  padding-left: 90px;
-  padding-right: 90px;
-  main {
-    flex: 1;
-  }
+}
+
+.header-section {
+  padding: 20px 56px 20px 56px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
 }
 
 .text-primary {
-  color: var(--primary-color);
+  color: var(--text-primary);
+  margin-bottom: 4px;
+  line-height: 1.4;
 }
 
-h6 {
-  font-size: 1rem;
+.header-primary {
+  color: var(--color-dark-gray);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-600);
+  margin-bottom: 8px;
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.table {
-  margin-bottom: 2rem;
-  thead {
-    background-color: #f3f3f3;
-    color: #0e0e0e;
-    position: relative;
-    &::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -90px;
-      height: 100%;
-      background-color: #f3f3f3;
-      z-index: -1;
-      width: 800px;
-    }
-    th {
-      padding: 0.5rem 0;
-      text-align: left;
-    }
-  }
-  thead.landscape::before {
-    width: 1125px;
-  }
-  tbody,
-  tfoot {
-    font-size: 0.85rem;
-    td {
-      padding: 0.5rem 0;
-    }
-  }
+.content-header {
+  color: var(--color-dark-gray);
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-600);
+  padding: 16px 56px;
+  background-color: var(--color-smoky);
 }
 
-.pl-statement {
-  width: 100%;
-  margin: 2rem auto;
-  font-size: 0.85rem;
-  thead {
-    background-color: #f3f3f3;
-    color: #0e0e0e;
-    position: relative;
-    &::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -90px;
-      height: 100%;
-      background-color: #f3f3f3;
-      z-index: -1;
-      width: 800px;
-    }
-    th {
-      padding: 0.5rem 0;
-      text-align: left;
-    }
-  }
-  thead.landscape::before {
-    width: 1125px;
-  }
-  tbody,
-  tfoot {
-    td {
-      padding: 0.5rem 0;
-    }
-  }
-  .summary-row {
-    color: #0e0e0e;
-    border-top: 1px solid #0e0e0e;
-  }
-  .line-left {
-    border-left: 1px solid #0e0e0e;
-  }
-  .line-right {
-    border-right: 1px solid #0e0e0e;
-  }
-  .line-bottom {
-    border-bottom: 1px solid #0e0e0e;
-  }
-  .currency {
-    text-align: right;
-  }
-  .gap {
-    padding-left: 2rem;
-  }
-}
-.grey-bar {
-  position: relative;
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -90px;
-    width: calc(100% + 180px);
-    height: 100%;
-    background-color: #f3f3f3;
-    z-index: -1;
-  }
-}
-.heading {
-  color: #0e0e0e;
-  padding: 0.5rem 0;
-  margin-bottom: 0.75rem;
-}
-
-.article {
-  margin-bottom: 1rem;
-  .article-header {
-    margin-bottom: 2.5rem;
-    p {
-      margin-bottom: 0.5rem;
-      &:last-child {
-        margin-bottom: 0;
-      }
-      span {
-        color: #0e0e0e;
-        display: inline-block;
-        width: 12rem;
-      }
-    }
-  }
-  h5 {
-    font-size: 1rem;
-    color: #0e0e0e;
-    margin-bottom: 0.5rem;
-  }
-
-  h6 {
-    font-size: 0.85rem;
-    color: #0e0e0e;
-    margin-bottom: 0.5rem;
-  }
-
-  p {
-    font-size: 0.85rem;
-    color: #707070;
-    margin-bottom: 0.75rem;
-    span {
-      color: #0e0e0e;
-    }
-  }
-
-  img {
-    max-width: 100%;
-    height: auto;
-    margin: 1rem 0;
-  }
-
-  figcaption {
-    font-size: 0.75rem;
-    text-align: center;
-    margin-top: 0.25rem;
-  }
-
-  ul {
-    list-style-type: none;
-    margin: 0 0 1rem;
-  }
-
-  ol {
-    list-style-type: decimal;
-    margin: 0 0 1rem 1rem;
-  }
-
-  ul,
-  ol {
-    font-size: 0.85rem;
-    color: #707070;
-    span {
-      display: inline-block;
-      width: 8rem;
-    }
-  }
-
-  li {
-    &::marker {
-      color: #0e0e0e;
-    }
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-
-  a {
-    text-decoration: underline;
-  }
-
-  hr {
-    border: none;
-    border-top: 1px solid #3c3c3c;
-    margin: 0.5rem 0;
-  }
-}
-
-.qrcode {
-  width: 100px;
-  height: 100px;
+.content-body {
+  padding: 20px 56px 0px 56px;
 }
 
 @media print {

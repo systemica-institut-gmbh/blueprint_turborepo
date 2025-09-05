@@ -2,31 +2,28 @@ import path from "path";
 
 export const configs: Record<string, any> = {
   default: {
-    templateFolderPath: path.resolve(__dirname, "..", "..", "templates", "pdf"),
-    headerVariables: {
-      formData: {
-        senderCompanyNameOfficial: "Systemica Institut",
-        documentType: "Document Type",
-        documentReference: "Document Reference",
-      },
-    },
-    footerVariables: {
-      formData: {
-        senderCompanyNameOfficial: "Systemica Institut ",
-        senderStreetAddress: "Systemica Institut GmbH",
-        senderPlace: "Einsteinstraße 35",
-        senderPostCode: "89077 Ulm",
-        senderVATorTaxID: "DE328932264",
-      },
-    },
+    templateFolderPath: path.resolve(__dirname, "..", "templates"),
     cssVariables: {
       "--font-family": "Inter",
-      "--font-size": "16px",
-      "--letter-spacing": "0",
-      "--text-align": "left",
-      "--text-color": "#707070",
-      "--background-color": "#FFFFFF",
-      "--primary-color": "#ea4343",
+      // font sizes
+      "--font-size-12": "12px",
+      "--font-size-14": "14px",
+      "--font-size-16": "16px",
+      "--font-size-18": "18px",
+      "--font-size-20": "20px",
+      "--font-size-24": "24px",
+
+      // font weights
+      "--font-weight-500": "500",
+      "--font-weight-600": "600",
+      "--font-weight-700": "700",
+
+      // colors
+      "--text-primary": "#707070",
+      "--color-white": "#FFFFFF",
+      "--color-primary": "#ea4343",
+      "--color-dark-gray": "#0E0E0E",
+      "--color-smoky": "#F3F3F3",
     },
     MAX_BROWSER_AGE_MS: 60 * 60 * 1000, // 1 hour
     MAX_BROWSER_USAGE: 1000, // e.g., recycle after 1000 PDFs

@@ -1,20 +1,22 @@
-<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px;">
-    <!-- Left Side - Logo and Addresses -->
-    <div style="flex: 1; margin-right: 20px;">
-    
-        <!-- Recipient Details -->
-        {% include "components/recipient.html" %}
-        
-        <!-- Shipping Address (conditional) -->
-        {% if formData.shippingAddress %}
-        {% include "components/shipping-address.html" %}
-        {% endif %}
-    </div>
-    
-    <!-- Invoice Details -->
-    <div style="flex: 1; text-align: right;">
-        {% if formData.invoiceDetails %}
-        {% include "components/invoice-details.html" %}
-        {% endif %}
-    </div>
+<div class="header-section">
+  <!-- Left Side - Logo and Addresses -->
+  <div style="flex: 1; margin-right: 20px">
+    <!-- Recipient Details -->
+    {% include "components/recipient.html" %}
+
+    <!-- Shipping Address (conditional) -->
+    {% if formData.shippingAddress %} {% include
+    "components/shipping-address.html" %} {% endif %}
+  </div>
+
+  <div>
+    {% if formData.invoiceDetails %} {% include
+    "components/invoice-details.html" %} {% endif %}
+  </div>
+
+  <div>
+    {% if formData.documentType or formData.referenceNumber or
+    formData.headerDetails %} {% include "components/documentInfo.html" %} {%
+    endif %}
+  </div>
 </div>
