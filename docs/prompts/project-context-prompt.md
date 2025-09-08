@@ -51,7 +51,7 @@ Use the `authenticateUser` middleware from `@repo/auth` for protected routes:
 
 ```typescript
 import { authenticateUser } from "@repo/auth/middlewares";
-import { RoleEnum } from "@repo/shared/enums/roles";
+import { RoleEnum } from "@repo/auth/constants";
 
 // Specific roles
 app.get(
