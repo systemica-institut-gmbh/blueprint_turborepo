@@ -1,6 +1,15 @@
 import sodium from "libsodium-wrappers";
 import { Envelope, WrappedKey, KEK, EncryptionError } from "../types/index";
 import { KeyManager } from "../keyManagement/keyManager";
+import {
+  buildWrapHeader,
+  encodeAAD,
+  deriveAeadKey,
+  generateUniqueNonce,
+  DEFAULT_ALG,
+  DEFAULT_WRAP_VERSION,
+  DEFAULT_CONTEXT,
+} from "./aad";
 import { logger } from "../utils/logger";
 
 /**
@@ -154,14 +163,14 @@ export class EnvelopeEncryption {
    */
   private async wrapKey(key: Uint8Array, kek: KEK): Promise<WrappedKey> {
     // Derive per-purpose subkey for AEAD (domain separation)
-    const derivedKey = this.deriveAeadKey(kek);
+    const derivedKey = deriveAeadKey(kek);
 
     // Generate random nonce for key wrapping with reuse guard
-    const nonce = this.generateUniqueNonce(kek.id, kek.version);
+    const nonce = generateUniqueNonce(kek.id, kek.version);
 
     // Build canonical AAD from self-describing header
-    const header = this.buildWrapHeader(kek.id, kek.version);
-    const aad = this.encodeAAD(header);
+    const header = buildWrapHeader(kek.id, kek.version);
+    const aad = encodeAAD(header);
 
     // Wrap the key using derived subkey
     const wrapped = sodium.crypto_aead_xchacha20poly1305_ietf_encrypt(key, aad, null, nonce, derivedKey);
@@ -203,9 +212,9 @@ export class EnvelopeEncryption {
     }
 
     // Verify self-describing header fields
-    const expectedAlg = "XChaCha20-Poly1305";
-    const expectedWrapVersion = "v1";
-    const expectedContext = "KWv1AEAD";
+    const expectedAlg = DEFAULT_ALG;
+    const expectedWrapVersion = DEFAULT_WRAP_VERSION;
+    const expectedContext = DEFAULT_CONTEXT;
     if (wrappedKey.alg !== expectedAlg) {
       throw new EncryptionError(`Algorithm mismatch: expected ${expectedAlg}, got ${wrappedKey.alg}`, "WRAP_ALG_MISMATCH");
     }
@@ -223,8 +232,8 @@ export class EnvelopeEncryption {
     }
 
     // Derive subkey and canonical AAD from header
-    const derivedKey = this.deriveAeadKey(kek);
-    const aadFromHeader = this.encodeAAD({
+    const derivedKey = deriveAeadKey(kek);
+    const aadFromHeader = encodeAAD({
       kid: expectedKid,
       kver: expectedVersion,
       alg: expectedAlg,
@@ -247,81 +256,7 @@ export class EnvelopeEncryption {
     return plaintext;
   }
 
-  // --- Internal helpers ---
-
-  private buildWrapHeader(
-    kid: string,
-    kver: string,
-  ): {
-    kid: string;
-    kver: string;
-    alg: string;
-    wrapVersion: string;
-    context: string;
-  } {
-    return {
-      kid,
-      kver,
-      alg: "XChaCha20-Poly1305",
-      wrapVersion: "v1",
-      context: "KWv1AEAD",
-    };
-  }
-
-  private encodeAAD(header: { kid: string; kver: string; alg: string; wrapVersion: string; context: string }): Uint8Array {
-    // Simple canonical TLV: [tag:1][len:2 big-endian][value]
-    const fields: Array<[number, Uint8Array]> = [
-      [0x01, sodium.from_string(header.kid)],
-      [0x02, sodium.from_string(header.kver)],
-      [0x03, sodium.from_string(header.alg)],
-      [0x04, sodium.from_string(header.wrapVersion)],
-      [0x05, sodium.from_string(header.context)],
-    ];
-    const totalLen = fields.reduce((acc, [, v]) => acc + 1 + 2 + v.length, 0);
-    const out = new Uint8Array(totalLen);
-    let off = 0;
-    for (const [tag, val] of fields) {
-      out[off++] = tag & 0xff;
-      out[off++] = (val.length >>> 8) & 0xff;
-      out[off++] = val.length & 0xff;
-      out.set(val, off);
-      off += val.length;
-    }
-    return out;
-  }
-
-  private deriveAeadKey(kek: KEK): Uint8Array {
-    const subkeyLen = 32;
-    const subkeyId = this.parseVersionToId(kek.version);
-    return sodium.crypto_kdf_derive_from_key(
-      subkeyLen,
-      subkeyId,
-      "KWv1AEAD", // 8-byte context
-      kek.key,
-    );
-  }
-
-  private parseVersionToId(version: string): number {
-    const m = version.match(/\d+/);
-    const n = m ? parseInt(m[0], 10) : 0;
-    return Number.isFinite(n) && n >= 0 ? n : 0;
-  }
-
-  private static usedNonces: Set<string> = new Set();
-
-  private generateUniqueNonce(kid: string, kver: string): Uint8Array {
-    for (let i = 0; i < 10; i++) {
-      const nonce = sodium.randombytes_buf(sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES);
-      const key = `${kid}:${kver}:${sodium.to_base64(nonce, sodium.base64_variants.ORIGINAL)}`;
-      if (!EnvelopeEncryption.usedNonces.has(key)) {
-        EnvelopeEncryption.usedNonces.add(key);
-        return nonce;
-      }
-    }
-    // Extremely unlikely fallback
-    logger.warn("Potential nonce reuse detected, regenerating");
-    return sodium.randombytes_buf(sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES);
-  }
+  // helpers moved to ./aad for single source of truth
 
   /**
    * Convert input to buffer
