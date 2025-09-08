@@ -3,7 +3,7 @@ import { UserDetails } from "@repo/users/models/userDetails";
 import { AuthDetail } from "@repo/auth/models/authDetail";
 import { Password } from "@repo/auth/models/password";
 import { Role } from "@repo/auth/models/role";
-import { baseRoleTypes } from "@repo/shared/constants/roles";
+import { baseRoleTypes } from "@repo/auth/constants";
 
 /**
  * Seeds admin and superadmin users into the database if they don't already exist.

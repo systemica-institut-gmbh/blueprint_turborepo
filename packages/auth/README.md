@@ -77,7 +77,7 @@ src/
 
 ```typescript
 import { authenticateUser } from "@repo/auth/middlewares";
-import { RoleEnum } from "@repo/shared/enums/roles";
+import { RoleEnum } from "@repo/auth/constants";
 
 // Allow unauthenticated access (optional authentication)
 app.get(

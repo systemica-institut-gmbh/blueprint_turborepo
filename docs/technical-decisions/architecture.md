@@ -40,7 +40,7 @@ import { describeRoute } from "hono-openapi";
 import { validator as zValidator } from "hono-openapi/zod";
 import type { App } from "@repo/shared/hono/app";
 import { authenticateUser } from "@repo/auth/middlewares";
-import { RoleEnum } from "@repo/shared/enums/roles";
+import { RoleEnum } from "@repo/auth/constants";
 import { createUserSchema } from "../schemas/user";
 import { createUserService } from "../services/user";
 
