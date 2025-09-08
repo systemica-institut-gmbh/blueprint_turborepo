@@ -78,6 +78,41 @@ describe("Envelope Encryption", () => {
 
       expect(envelope1.ciphertext).not.toBe(envelope2.ciphertext);
     });
+
+    test("should handle encrypting nothing (empty string and empty buffer)", async () => {
+      const emptyStr = "";
+      const envStr = await seal(emptyStr);
+      const outStr = await unseal(envStr);
+      expect(outStr.toString()).toBe(emptyStr);
+
+      const emptyBuf = Buffer.alloc(0);
+      const envBuf = await sealBuffer(emptyBuf);
+      const outBuf = await unsealBuffer(envBuf);
+      expect(Buffer.compare(outBuf, emptyBuf)).toBe(0);
+    });
+
+    test("should encrypt and decrypt very large payloads (8MB)", async () => {
+      const size = 8 * 1024 * 1024; // 8MB
+      const large = Buffer.alloc(size, 0x61); // 'a'
+      const env = await sealBuffer(large);
+      const out = await unsealBuffer(env);
+      expect(out.length).toBe(size);
+      expect(Buffer.compare(out, large)).toBe(0);
+    });
+
+    test("attempting to encrypt already encrypted-looking data still works and remains distinct each time", async () => {
+      const plaintext = "double-encrypt-test";
+      const first = await seal(plaintext);
+      // "Encrypt again" by sealing the base64 ciphertext string
+      const second = await seal(first.ciphertext);
+      expect(second.ciphertext).not.toBe(first.ciphertext);
+
+      // Unseal in reverse: second -> original ciphertext string. Then, decrypt that to original plaintext
+      const innerCiphertext = await unseal(second);
+      expect(innerCiphertext.toString()).toBe(first.ciphertext);
+      const recovered = await unseal({ ...first });
+      expect(recovered.toString()).toBe(plaintext);
+    });
   });
 
   describe("error handling", () => {
