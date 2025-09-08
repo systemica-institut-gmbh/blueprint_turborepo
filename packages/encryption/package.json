@@ -4,6 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "test": "bun test",
     "format": "prettier -w .",
     "format:check": "prettier -c ."
   },

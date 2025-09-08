@@ -468,6 +468,9 @@ async function decryptDocument(
               ? metadataTyped.wrappedDEK1.nonce.trim()
               : metadataTyped.wrappedDEK1.nonce,
           kid: metadataTyped.wrappedDEK1.kid,
+          alg: metadataTyped.wrappedDEK1.alg,
+          wrapVersion: metadataTyped.wrappedDEK1.wrapVersion,
+          context: metadataTyped.wrappedDEK1.context,
         };
 
         const cleanWrappedDEK2 = {
@@ -481,6 +484,9 @@ async function decryptDocument(
               ? metadataTyped.wrappedDEK2.nonce.trim()
               : metadataTyped.wrappedDEK2.nonce,
           kid: metadataTyped.wrappedDEK2.kid,
+          alg: metadataTyped.wrappedDEK2.alg,
+          wrapVersion: metadataTyped.wrappedDEK2.wrapVersion,
+          context: metadataTyped.wrappedDEK2.context,
         };
 
         const envelope: Envelope = {
