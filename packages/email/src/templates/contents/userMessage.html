@@ -1,0 +1,42 @@
+<!-- Simple generic content template to display user-provided data -->
+<!-- Supported placeholders in contentData:
+  - title: string
+  - message: string (HTML-safe via replacePlaceholders escaping)
+  - ctaText: string
+  - ctaUrl: string
+  - additionalNote: string
+  - senderName: string
+  - senderEmail: string
+-->
+
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+  <tr>
+    <td style="padding: 16px 0 12px;">
+      <h2 style="margin: 0; font-size: 20px; color: var(--heading-color);">{{title}}</h2>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding: 8px 0 12px; color: var(--text-color); line-height: 1.5;">
+      <div style="color: var(--text-color); line-height: 1.5;">
+        <p>{{message}}</p>
+      </div>
+    </td>
+  </tr>
+
+  <tr>
+    <td style="padding-top: 12px; color: var(--muted-text-color); font-size: 12px;">
+      <!-- Sender Info (Optional) -->
+      <div style="padding-top: 20px; margin-top: 20px; border-top: 1px solid #eee;">
+        <p style="font-size: 14px; color: var(--muted-text-color); margin: 0;">
+          <em>This message was sent from:</em><br />
+          <strong>{{senderName}}</strong><br />
+          <a href="mailto:{{senderEmail}}" style="color: var(--link-color);">{{senderEmail}}</a>
+        </p>
+      </div>
+      <!-- Additional Note (Optional) -->
+      <div style="padding-top: 20px; font-size: 12px; color: var(--muted-text-color);">
+        <p>{{additionalNote}}</p>
+      </div>
+    </td>
+  </tr>
+</table>

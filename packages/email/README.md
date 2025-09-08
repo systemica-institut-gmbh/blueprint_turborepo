@@ -1,67 +1,160 @@
 # Email Package
 
-Provides email utilities:
-- createTransporter
-- renderEmailTemplateProcessor
-- sendEmailProcessor
+Modern email utilities with templating, branding, and a REST API route.
 
-Templates live in `src/templates/email/` and can be overridden via config.
+## Features
 
-## Usage
+- Templating system with base and components: `base.html`, `header.html`, `greeting.html`, `closing.html`, `footer.html`.
+- Content templates under `src/templates/contents/` (e.g., `forgotPassword.html`, `userMessage.html`).
+- Per-user branding overrides (logo, footer fields, closing name).
+- Safe placeholder replacement and optional html-to-text conversion.
+- Nodemailer transporter with sane defaults, TLS/SNI, pooling, and optional verification.
 
-The package exposes low-level processors so you can tailor email sending to your needs.
+## REST API
+
+Route registration: `src/routes/index.ts`
+
+- POST `/api/email/send`
+  - Authenticated route (uses `authenticateUser`).
+  - Accepts either a `template` payload or raw `html`/`text`.
+  - Loads the current user's branding (if any), renders the template with branding, creates a transporter with branding, then sends the email.
+
+
+```
+Request schema (see `src/schemas/sendTemplate.ts`):Alternate payload
+
+
+```json
+{
+  "to": "recipient@example.com",
+  "subject": "A Message from a User",
+  "template": {
+    "contentFileName": "userMessage",
+    "greetingsData": {
+      "greeting": "Hello, Recipient!"
+    },
+    "contentData": {
+      "title": "You've Received a Message",
+      "message": "This is a test message to demonstrate the updated user message template. You can include any details you need here.",
+      "senderName": "John Doe",
+      "senderEmail": "john.doe@example.com",
+      "additionalNote": "This is an automated message. Please do not reply directly to this email."
+    }
+  }
+}
+```
+
+### Example: Send using `userMessage.html`
+
+`userMessage.html` expects your main message and optional sender details. The greeting is handled by `components/greeting.html` and uses `greetingsData.recipientGreetingName`.
+
+Request body:
+
+```json
+{
+  "to": "recipient@example.com",
+  "subject": "A Message from a User",
+  "template": {
+    "contentFileName": "userMessage",
+    "baseData": { "emailSubject": "A Message from a User" },
+    "greetingsData": { "recipientGreetingName": "Max Mustermann" },
+    "contentData": {
+      "title": "You've Received a Message",
+      "message": "This is a test message to demonstrate the user message template.",
+      "senderName": "John Doe",
+      "senderEmail": "john.doe@example.com",
+      "additionalNote": "Automated message — please do not reply."
+    }
+  }
+}
+```
+
+
+## Branding
+
+Branding model (persisted separately) extends the flat `BrandingData` type:
 
 ```ts
-import { createTransporter, renderEmailTemplateProcessor, sendEmailProcessor } from "@repo/email";
+export interface BrandingData {
+  logoSrc?: string;
+  logoHref?: string;
+  logoAlt?: string;
+  senderFooterName?: string;
+  senderStreetAddress?: string;
+  senderPlace?: string;
+  senderPostCode?: string;
+  senderVATorTaxID?: string;
+  senderTelephone?: string;
+  senderEmailAddress?: string;
+  senderWebAddress?: string;
+  senderClosingName?: string;
+}
+```
 
-// 1) Create transporter (reads SMTP config from env via your app's config)
-const transporter = createTransporter();
+- Route loads current user's branding and passes it to:
+  - `renderEmailTemplate(..., { brandingOverrides })`
+  - `createTransporter(brandingOverrides)`
+- If no branding is found, defaults from config are used (`src/configs/index.ts`).
 
-// 2) Render an HTML template (from src/templates/email/contents)
-const html = await renderEmailTemplateProcessor({
-  contentFileName: "paymentReminderFormal",
-  baseData: { emailSubject: "Payment reminder" },
-  greetingsData: { recipientGreetingName: "Jane" },
-  contentData: {
-    invoiceId: "INV-1001",
-    amount: "$120.00",
-    dueDate: "2025-09-30",
-    company: "Blueprint",
+Utility to compute merged values without side effects: `resolveBranding(branding)` returns `{ headerData, footerData, closingData }`.
+
+## Programmatic Usage
+
+Low-level processors (see `src/processors/`):
+
+```ts
+import { createTransporter } from "../processors/createTransporter";
+import { renderEmailTemplate } from "../processors/renderEmailTemplateProcessor";
+import { sendEmailProcessor } from "../processors/sendEmailProcessor";
+
+// Create branding-aware transporter (branding is optional)
+const transporter = createTransporter(/* branding? */);
+
+// Render a template
+const { html, text } = await renderEmailTemplate(
+  {
+    contentFileName: "userMessage",
+    baseData: { emailSubject: "Subject" },
+    greetingsData: { recipientGreetingName: "Alex" },
+    contentData: { message: "Hello!" }
   },
-});
+  { brandingOverrides: {/* ...branding */} }
+);
 
-// 3) Send the email
-await sendEmailProcessor(transporter, {
+// Send
+const messageId = await sendEmailProcessor(transporter, {
   to: "user@example.com",
-  subject: "Payment reminder",
+  subject: "Subject",
   html,
-  // Optional: cc, bcc, replyTo, attachments
+  text
 });
 ```
 
-### Available templates
+## Templates
 
-Place your content templates under `src/templates/email/contents/`. Examples included:
+- Base/layout: `src/templates/base.html`
+- Components: `src/templates/components/{header,greeting,closing,footer}.html`
+- Contents: `src/templates/contents/*.html`
 
-- contactCreated, emailConfirmation, forgotPassword, passwordReset
-- paymentReminder, paymentReminderFormal, invoice, invoiceReminderDue, invoiceReminderFriendly
-- trialPeriodStart, trialPeriodEnd, subscription-renew
-- eventBookingConfirmation, eventBookingUpdate, eventBookingCancel
-- ticketConfirmation, ticketDuplicate, ticketMultipleOpened, ticketReply
-- paidCycleStart, paidCycleEnd, lockedProfile, keyRotationFailed, keyRotationNotWorking, welcomeUser
+New template added: `userMessage.html` with placeholders:
+- `title`
+- `message`
+- `senderName` (optional)
+- `senderEmail` (optional)
+- `additionalNote` (optional)
 
-### Overriding templates and styles
+## Environment Variables
 
-You can override the default template folder and CSS variables via config:
+SMTP and defaults are read from env via `src/configs/index.ts`:
 
-```ts
-import { getConfig } from "@repo/email/configs/email";
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`
+- TLS options: `SMTP_SECURE`, `SMTP_REQUIRE_TLS`, `SMTP_TLS_MIN_VERSION`, `SMTP_REJECT_UNAUTHORIZED`
+- Pooling: `SMTP_POOL`, `SMTP_MAX_CONNECTIONS`, `SMTP_MAX_MESSAGES`, `SMTP_RATE_DELTA`, `SMTP_RATE_LIMIT`
+- Timeouts: `SMTP_CONNECTION_TIMEOUT`, `SMTP_GREETING_TIMEOUT`, `SMTP_SOCKET_TIMEOUT`
+- Branding defaults: `EMAIL_LOGO_SRC`, `EMAIL_LOGO_HREF`, `EMAIL_LOGO_ALT`, `EMAIL_SENDER_*`
+- Optional: `SMTP_MESSAGE_ID_DOMAIN`, `SMTP_DEBUG`, `SMTP_VERIFY_ON_SEND`
 
-const cfg = getConfig();
-// cfg.templateFolderPath: set via env or programmatically to point to a different template directory
-// cfg.cssVariables: provide custom CSS variable values (e.g., --text-color)
-```
+## Notes
 
-Base/components used by all templates live under:
-- `src/templates/email/base.html`
-- `src/templates/email/components/{header,greeting,closing,footer}.html`
+- The visible From header may include a display name, but the SMTP envelope MAIL FROM uses the authenticated identity to avoid rejections.
+- Images: only the logo in `components/header.html` is used by default; content templates avoid inline images.

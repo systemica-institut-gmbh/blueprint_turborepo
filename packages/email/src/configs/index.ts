@@ -1,8 +1,10 @@
+// import path from "path";
+import type { BrandingData } from "../interfaces/branding";
 import path from "path";
 
 export const configs: Record<string, any> = {
   default: {
-    templateFolderPath: path.resolve(__dirname, "..", "..", "templates"),
+    templateFolderPath: path.resolve(__dirname, "..", "templates"),
     cssVariables: {
       "--primary-color": "#ea4343",
       "--link-color": "#2B86FC",
@@ -21,32 +23,55 @@ export const configs: Record<string, any> = {
       "--background-color": "#FFFFFF"
     },
     headerData: {
-      logoSrc: "https://example.com/logo.png",
-      logoHref: "https://example.com",
-      logoAlt: "logo"
+      logoSrc: process.env.EMAIL_LOGO_SRC || "https://example.com/logo.png",
+      logoHref: process.env.EMAIL_LOGO_HREF || "https://example.com",
+      logoAlt: process.env.EMAIL_LOGO_ALT || "logo"
     },
     footerData: {
-      senderFooterName: "Systemica - Systemisch Erleben",
-      senderStreetAddress: "Systemica Institut GmbH",
-      senderPlace: "Einsteinstraße 35",
-      senderPostCode: "89077 Ulm",
-      senderVATorTaxID: "DE328932264",
-      senderTelephone: "0731 718 862 40",
-      senderEmailAddress: "kontakt@systemica-institut.de",
-      senderWebAddress: "www.systemica-institut.de"
+      senderFooterName: process.env.EMAIL_SENDER_FOOTER_NAME || "Systemica - Systemisch Erleben",
+      senderStreetAddress: process.env.EMAIL_SENDER_STREET_ADDRESS || "Systemica Institut GmbH",
+      senderPlace: process.env.EMAIL_SENDER_PLACE || "Einsteinstraße 35",
+      senderPostCode: process.env.EMAIL_SENDER_POST_CODE || "89077 Ulm",
+      senderVATorTaxID: process.env.EMAIL_SENDER_VAT_OR_TAX_ID || "DE328932264",
+      senderTelephone: process.env.EMAIL_SENDER_TELEPHONE || "0731 718 862 40",
+      senderEmailAddress: process.env.EMAIL_SENDER_EMAIL_ADDRESS || "kontakt@systemica-institut.de",
+      senderWebAddress: process.env.EMAIL_SENDER_WEB_ADDRESS || "www.systemica-institut.de"
     },
     closingData: {
-      senderClosingName: "Ihr Systemica Team"
+      senderClosingName: process.env.EMAIL_SENDER_CLOSING_NAME || "Ihr Systemica Team"
     },
-    emailFrom: `Blueprint Support Desk <${process.env.SMTP_USER}>`,
+    emailFrom: `"Psyscreen" <${process.env.SMTP_USER}>`,
+    defaultFrom: `"Psyscreen" <${process.env.SMTP_USER}>`,
     emailHost: process.env.SMTP_HOST,
     emailPort: process.env.SMTP_PORT,
     emailUser: process.env.SMTP_USER,
-    emailPassword: process.env.SMTP_PASSWORD
+    emailPassword: process.env.SMTP_PASSWORD,
+    pool: true,
+    maxConnections: 5,
+    maxMessages: 100,
+    rateDelta: 2000,
+    rateLimit: 5,
+    connectionTimeout: 20_000,
+    greetingTimeout: 20_000,
+    socketTimeout: 20_000,
+    tlsMinVersion: "TLSv1.2",
+    rejectUnauthorized: true,
+    servername: process.env.SMTP_HOST,
+    secure: true,
+    requireTLS: false,
+    messageIdDomain: process.env.SMTP_MESSAGE_ID_DOMAIN || undefined,
+    htmlToTextOptions: {
+      wordwrap: 120,
+      preserveNewlines: true,
+      selectors: [
+        { selector: "img", format: "skip" }
+      ]
+    }
   }
 };
 
 let currentConfig = configs.default;
+let customBranding: Record<string, any> | null = null;
 
 export function setConfig(configKey: keyof typeof configs): void {
   if (configs[configKey]) {
@@ -56,15 +81,115 @@ export function setConfig(configKey: keyof typeof configs): void {
   }
 }
 
+export function setCustomBranding(brandingData: Record<string, any>): void {
+  customBranding = brandingData;
+}
+
+export function clearCustomBranding(): void {
+  customBranding = null;
+}
+
 export function getConfig() {
-  return {
+  const baseConfig = {
     ...currentConfig,
-    emailFrom: `Blueprint Support Desk <${process.env.SMTP_USER}>`,
-    emailHost: process.env.SMTP_HOST,
-    emailPort: process.env.SMTP_PORT,
-    emailUser: process.env.SMTP_USER,
-    emailPassword: process.env.SMTP_PASSWORD
+    emailFrom: `"Psyscreen" <${process.env.SMTP_USER}>`,
+    defaultFrom: `"Psyscreen" <${process.env.SMTP_USER}>`,
+    emailHost: process.env.SMTP_HOST ?? currentConfig.emailHost,
+    emailPort: process.env.SMTP_PORT ?? currentConfig.emailPort,
+    emailUser: process.env.SMTP_USER ?? currentConfig.emailUser,
+    emailPassword: process.env.SMTP_PASSWORD ?? currentConfig.emailPassword,
+    pool: exists(process.env.SMTP_POOL)
+      ? ["true", "1", "yes"].includes(String(process.env.SMTP_POOL).toLowerCase())
+      : currentConfig.pool,
+    maxConnections: num(process.env.SMTP_MAX_CONNECTIONS, currentConfig.maxConnections),
+    maxMessages: num(process.env.SMTP_MAX_MESSAGES, currentConfig.maxMessages),
+    rateDelta: num(process.env.SMTP_RATE_DELTA, currentConfig.rateDelta),
+    rateLimit: num(process.env.SMTP_RATE_LIMIT, currentConfig.rateLimit),
+    connectionTimeout: num(process.env.SMTP_CONNECTION_TIMEOUT, currentConfig.connectionTimeout),
+    greetingTimeout: num(process.env.SMTP_GREETING_TIMEOUT, currentConfig.greetingTimeout),
+    socketTimeout: num(process.env.SMTP_SOCKET_TIMEOUT, currentConfig.socketTimeout),
+    tlsMinVersion: process.env.SMTP_TLS_MIN_VERSION || currentConfig.tlsMinVersion,
+    rejectUnauthorized: exists(process.env.SMTP_REJECT_UNAUTHORIZED)
+      ? ["true", "1", "yes"].includes(String(process.env.SMTP_REJECT_UNAUTHORIZED).toLowerCase())
+      : currentConfig.rejectUnauthorized,
+    servername: process.env.SMTP_HOST ?? currentConfig.servername,
+    secure: exists(process.env.SMTP_SECURE)
+      ? ["true", "1", "yes"].includes(String(process.env.SMTP_SECURE).toLowerCase())
+      : currentConfig.secure,
+    requireTLS: exists(process.env.SMTP_REQUIRE_TLS)
+      ? ["true", "1", "yes"].includes(String(process.env.SMTP_REQUIRE_TLS).toLowerCase())
+      : currentConfig.requireTLS,
+    messageIdDomain: process.env.SMTP_MESSAGE_ID_DOMAIN || currentConfig.messageIdDomain,
+    htmlToTextOptions: currentConfig.htmlToTextOptions
   };
+
+  // Apply custom branding if available
+  if (customBranding) {
+    return {
+      ...baseConfig,
+      headerData: {
+        ...baseConfig.headerData,
+        logoSrc: customBranding.logoSrc || baseConfig.headerData.logoSrc,
+        logoHref: customBranding.logoHref || baseConfig.headerData.logoHref,
+        logoAlt: customBranding.logoAlt || baseConfig.headerData.logoAlt
+      },
+      footerData: {
+        ...baseConfig.footerData,
+        senderFooterName: customBranding.senderFooterName || baseConfig.footerData.senderFooterName,
+        senderStreetAddress: customBranding.senderStreetAddress || baseConfig.footerData.senderStreetAddress,
+        senderPlace: customBranding.senderPlace || baseConfig.footerData.senderPlace,
+        senderPostCode: customBranding.senderPostCode || baseConfig.footerData.senderPostCode,
+        senderVATorTaxID: customBranding.senderVATorTaxID || baseConfig.footerData.senderVATorTaxID,
+        senderTelephone: customBranding.senderTelephone || baseConfig.footerData.senderTelephone,
+        senderEmailAddress: customBranding.senderEmailAddress || baseConfig.footerData.senderEmailAddress,
+        senderWebAddress: customBranding.senderWebAddress || baseConfig.footerData.senderWebAddress
+      },
+      closingData: {
+        ...baseConfig.closingData,
+        senderClosingName: customBranding.senderClosingName || baseConfig.closingData.senderClosingName
+      }
+    };
+  }
+
+  return baseConfig;
+}
+
+/**
+ * Resolve branding data by merging provided branding overrides with the base config.
+ * This function does NOT mutate global branding state.
+ */
+export function resolveBranding(
+  branding?: Partial<BrandingData> | null,
+  base?: any
+): { headerData: any; footerData: any; closingData: any } {
+  const baseConfig = base ?? getConfig();
+  const b = branding ?? {};
+
+  const headerData = {
+    ...baseConfig.headerData,
+    ...(b.logoSrc !== undefined ? { logoSrc: b.logoSrc } : {}),
+    ...(b.logoHref !== undefined ? { logoHref: b.logoHref } : {}),
+    ...(b.logoAlt !== undefined ? { logoAlt: b.logoAlt } : {}),
+  };
+
+  const footerData = {
+    ...baseConfig.footerData,
+    ...(b.senderFooterName !== undefined ? { senderFooterName: b.senderFooterName } : {}),
+    ...(b.senderStreetAddress !== undefined ? { senderStreetAddress: b.senderStreetAddress } : {}),
+    ...(b.senderPlace !== undefined ? { senderPlace: b.senderPlace } : {}),
+    ...(b.senderPostCode !== undefined ? { senderPostCode: b.senderPostCode } : {}),
+    ...(b.senderVATorTaxID !== undefined ? { senderVATorTaxID: b.senderVATorTaxID } : {}),
+    ...(b.senderTelephone !== undefined ? { senderTelephone: b.senderTelephone } : {}),
+    ...(b.senderEmailAddress !== undefined ? { senderEmailAddress: b.senderEmailAddress } : {}),
+    ...(b.senderWebAddress !== undefined ? { senderWebAddress: b.senderWebAddress } : {}),
+  };
+
+  const closingData = {
+    ...baseConfig.closingData,
+    ...(b.senderClosingName !== undefined ? { senderClosingName: b.senderClosingName } : {}),
+  };
+
+  return { headerData, footerData, closingData };
 }
 
 export function addConfig(configKey: string): void {
@@ -115,4 +240,14 @@ export function updateConfig(configKey: string, config: Record<string, any>): vo
   } else {
     throw new Error(`Config "${configKey}" not found. Use addConfig first.`);
   }
+}
+
+function exists(v: unknown): boolean {
+  return !(v === undefined || v === null || v === "");
+}
+
+function num(v: any, fallback: number): number {
+  if (!exists(v)) return fallback;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
 }

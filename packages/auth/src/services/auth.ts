@@ -1311,10 +1311,11 @@ export const forgotPasswordService = async (
 
     // Call the email processors to send the email
     const transporter = createTransporter();
-    const html = await renderEmailTemplateProcessor(template);
+    const { html, text } = await renderEmailTemplateProcessor(template);
     const msgId = await sendEmailProcessor(transporter, {
       ...emailParams,
       html,
+      text,
     });
 
     if (session) {

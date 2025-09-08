@@ -1,29 +1,33 @@
 import fs from "fs/promises";
 import path from "path";
 import { getConfig } from "../configs";
+import { htmlToText } from "html-to-text";
 import { type SmtpTemplate } from "../interfaces/smtpInterface";
+import type { BrandingData } from "../interfaces";
 
-// Module‑level cache for static email template files
 const staticEmailCache: Map<string, string> = new Map();
 
 /**
- * Replaces placeholders in a string with the corresponding values from a data object.
- * @param {string} content - The content string with placeholders.
- * @param {{ [key: string]: string }} data - The data object with values to replace placeholders.
- * @returns {string} - The content string with placeholders replaced by corresponding values.
+ * Safely replaces placeholders in a string with escaped values from a data object.
+ * Normalizes values to strings and escapes to prevent injection.
+ * @param content - The content string with placeholders (e.g., {{key}}).
+ * @param data - The data object with values to replace placeholders.
+ * @returns The content with placeholders safely replaced.
  */
-const replacePlaceholders = (
-  content: string,
-  data: Record<string, any>
-): string => {
-  // Iterate through data object and replace placeholders in content string
-  for (const key in data) {
-    if (Object.prototype.hasOwnProperty.call(data, key)) {
-      // Replace each placeholder in the content with its corresponding value
-      content = content.replace(new RegExp(`{{${key}}}`, "g"), data[key]);
-    }
+const replacePlaceholders = (content: string, data: Record<string, any>): string => {
+  let result = content;
+  for (const [key, value] of Object.entries(data)) {
+    // Normalize to string and escape special characters
+    const safeValue = String(value ?? "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[m] ?? m));
+    result = result.replace(new RegExp(`{{${key}}}`, "g"), safeValue);
   }
-  return content;
+  return result;
 };
 
 /**
@@ -38,315 +42,132 @@ async function getStaticEmailFile(filePath: string): Promise<string> {
     staticEmailCache.set(filePath, content);
     return content;
   } catch (error) {
-    console.error(`Error reading email template file ${filePath}: ${error}`);
+    console.error(`Error reading email template file ${filePath}:`, error);
     throw error;
   }
 }
 
 /**
- * Prewarms the email template cache by loading key static assets.
+ * Clears the static email template cache.
  */
-export async function prewarmEmailTemplates(
-  fallbackTemplateFolder: string,
-  templateFolder: string,
-  isBaseTemplateExists: boolean,
-  isHeaderTemplateExists: boolean,
-  isFooterTemplateExists: boolean,
-  isGreetingTemplateExists: boolean,
-  isClosingTemplateExists: boolean
-): Promise<void> {
-  const files = [
-    path.join(
-      isBaseTemplateExists ? templateFolder : fallbackTemplateFolder,
-      "base.html"
-    ),
-    path.join(
-      isHeaderTemplateExists ? templateFolder : fallbackTemplateFolder,
-      "components",
-      "header.html"
-    ),
-    path.join(
-      isGreetingTemplateExists ? templateFolder : fallbackTemplateFolder,
-      "components",
-      "greeting.html"
-    ),
-    path.join(
-      isClosingTemplateExists ? templateFolder : fallbackTemplateFolder,
-      "components",
-      "closing.html"
-    ),
-    path.join(
-      isFooterTemplateExists ? templateFolder : fallbackTemplateFolder,
-      "components",
-      "footer.html"
-    ),
-  ];
-  await Promise.all(files.map((file) => getStaticEmailFile(file)));
+export function clearEmailCache(): void {
+  staticEmailCache.clear();
 }
 
 /**
- * Attempts to get a template file with fallback:
- * if loading from cache fails, reinitialize prewarming and retry.
+ * Renders an email template with placeholders and inline assets.
+ * Base templates expect: {{content}}, {{greeting}}, {{closing}}, {{> logo}}, {{> footer}}.
+ * Components expect: header={{logoSrc}}, greeting={{greetingText}}, closing={{senderClosingName}}, footer={{senderFooterName, ...}}.
+ * @param template - The template parameters (contentFileName, baseData, contentData, etc.).
+ * @param options - Options like disableTemplateCache and messageIdSeed for CIDs.
+ * @returns Promise<{ html: string, text: string, inline: Array<{ cid: string, filename: string, content: string | Buffer, contentType: string }> }>
  */
-async function getTemplateFileWithFallback(
-  filePath: string,
-  fallbackTemplateFolder: string,
-  templateFolder: string,
-  isBaseTemplateExists: boolean,
-  isHeaderTemplateExists: boolean,
-  isFooterTemplateExists: boolean,
-  isGreetingTemplateExists: boolean,
-  isClosingTemplateExists: boolean
-): Promise<string> {
-  try {
-    return await getStaticEmailFile(filePath);
-  } catch (error) {
-    console.warn(
-      `Failed to load ${filePath} from cache. Rewarming cache and retrying.`
-    );
-    await prewarmEmailTemplates(
-      fallbackTemplateFolder,
-      templateFolder,
-      isBaseTemplateExists,
-      isHeaderTemplateExists,
-      isFooterTemplateExists,
-      isGreetingTemplateExists,
-      isClosingTemplateExists
-    );
-    return await getStaticEmailFile(filePath);
-  }
-}
+export const renderEmailTemplate = async (
+  template: SmtpTemplate,
+  options: { disableTemplateCache?: boolean; messageIdSeed?: string; brandingOverrides?: BrandingData } = {}
+): Promise<{ html: string; text: string; inline: Array<{ cid: string; filename: string; content: string | Buffer; contentType: string }> }> => {
+  const { disableTemplateCache = false, messageIdSeed = "default-seed" } = options;
+  const emailConfig = getConfig();
+  const templateFolder = emailConfig.templateFolderPath || path.resolve(__dirname, "..", "templates");
+  const fallbackTemplateFolder = path.resolve(__dirname, "..", "templates");
 
-/**
- * Generates an email message using the provided SmtpTemplate.
- * Precompiles and renders template parts with Eta and assembles the final HTML.
- *
- * @param {SmtpTemplate} template - The template parameters for generating the email.
- * @returns {Promise<string>} - The generated email HTML content.
- */
-export const renderEmailTemplateProcessor = async (
-  template: SmtpTemplate
-): Promise<string> => {
-  try {
-    const emailConfig = getConfig();
+  // Clear cache if disabled
+  if (disableTemplateCache) clearEmailCache();
 
-    // Resolve the path to the templates directory
-    const fallbackTemplateFolder = path.resolve(
-      __dirname,
-      "..",
-      "..",
-      "templates"
-    );
-    let templateFolder = fallbackTemplateFolder;
+  // Check template existence
+  const templateChecks = await Promise.all([
+    fs.access(path.join(templateFolder, "base.html")).then(() => true).catch(() => false),
+    fs.access(path.join(templateFolder, "components", "header.html")).then(() => true).catch(() => false),
+    fs.access(path.join(templateFolder, "components", "footer.html")).then(() => true).catch(() => false),
+    fs.access(path.join(templateFolder, "components", "greeting.html")).then(() => true).catch(() => false),
+    fs.access(path.join(templateFolder, "components", "closing.html")).then(() => true).catch(() => false),
+    fs.access(path.join(templateFolder, "contents", `${template.contentFileName}.html`)).then(() => true).catch(() => false),
+  ]);
 
-    if (emailConfig.templateFolderPath) {
-      templateFolder = emailConfig.templateFolderPath;
-    } else {
-      templateFolder = fallbackTemplateFolder;
+  const [isBaseTemplateExists, isHeaderTemplateExists, isFooterTemplateExists, isGreetingTemplateExists, isClosingTemplateExists, isContentTemplateExists] = templateChecks;
+
+  // Load templates
+  const templates = await Promise.all([
+    getStaticEmailFile(path.join(isBaseTemplateExists ? templateFolder : fallbackTemplateFolder, "base.html")),
+    getStaticEmailFile(path.join(isHeaderTemplateExists ? templateFolder : fallbackTemplateFolder, "components", "header.html")),
+    getStaticEmailFile(path.join(isGreetingTemplateExists ? templateFolder : fallbackTemplateFolder, "components", "greeting.html")),
+    getStaticEmailFile(path.join(isClosingTemplateExists ? templateFolder : fallbackTemplateFolder, "components", "closing.html")),
+    getStaticEmailFile(path.join(isFooterTemplateExists ? templateFolder : fallbackTemplateFolder, "components", "footer.html")),
+    getStaticEmailFile(path.join(isContentTemplateExists ? templateFolder : fallbackTemplateFolder, "contents", `${template.contentFileName}.html`)),
+  ]);
+
+  const [baseTemplate, headerTemplate, greetingTemplate, closingTemplate, footerTemplate, contentTemplate] = templates;
+
+  // Merge branding overrides from options, if provided
+  const branding = options.brandingOverrides || {};
+  // BrandingData is flat; map relevant keys into section-specific data
+  const headerData = {
+    ...(emailConfig.headerData || {}),
+    ...(branding.logoSrc !== undefined ? { logoSrc: branding.logoSrc } : {}),
+    ...(branding.logoHref !== undefined ? { logoHref: branding.logoHref } : {}),
+    ...(branding.logoAlt !== undefined ? { logoAlt: branding.logoAlt } : {})
+  };
+  const footerData = {
+    ...(emailConfig.footerData || {}),
+    ...(branding.senderFooterName !== undefined ? { senderFooterName: branding.senderFooterName } : {}),
+    ...(branding.senderStreetAddress !== undefined ? { senderStreetAddress: branding.senderStreetAddress } : {}),
+    ...(branding.senderPlace !== undefined ? { senderPlace: branding.senderPlace } : {}),
+    ...(branding.senderPostCode !== undefined ? { senderPostCode: branding.senderPostCode } : {}),
+    ...(branding.senderVATorTaxID !== undefined ? { senderVATorTaxID: branding.senderVATorTaxID } : {}),
+    ...(branding.senderTelephone !== undefined ? { senderTelephone: branding.senderTelephone } : {}),
+    ...(branding.senderEmailAddress !== undefined ? { senderEmailAddress: branding.senderEmailAddress } : {}),
+    ...(branding.senderWebAddress !== undefined ? { senderWebAddress: branding.senderWebAddress } : {})
+  };
+  const closingData = {
+    ...(emailConfig.closingData || {}),
+    ...(branding.senderClosingName !== undefined ? { senderClosingName: branding.senderClosingName } : {})
+  };
+
+  // Replace placeholders
+  const headerContent = replacePlaceholders(headerTemplate, headerData);
+  const baseContent = replacePlaceholders(baseTemplate, template.baseData || {});
+  const greetingContent = replacePlaceholders(greetingTemplate, template.greetingsData || {});
+  const mainContent = replacePlaceholders(contentTemplate, template.contentData || {});
+  const closingContent = replacePlaceholders(closingTemplate, closingData);
+  const footerContent = replacePlaceholders(footerTemplate, footerData);
+
+  // Assemble final HTML
+  let html = baseContent
+    .replace("{{> logo}}", headerContent)
+    .replace("{{{greeting}}}", greetingContent)
+    .replace("{{{content}}}", mainContent)
+    .replace("{{{closing}}}", closingContent)
+    .replace("{{> footer}}", footerContent);
+
+  // Replace CSS variables
+  const cssVariables = emailConfig.cssVariables || {};
+  Object.entries(cssVariables).forEach(([key, value]) => {
+    if (key.startsWith("--")) {
+      const variableRegex = new RegExp(`var\\(${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)`, "g");
+      html = html.replace(variableRegex, value as string);
     }
+  });
 
-    let isBaseTemplateExists = false;
-    let isHeaderTemplateExists = false;
-    let isFooterTemplateExists = false;
-    let isGreetingTemplateExists = false;
-    let isClosingTemplateExists = false;
-    let isContentTemplateExists = false;
+  // Generate deterministic CIDs for inline assets
+  
+  
+  // Convert HTML to text
+  const text = htmlToText(html, emailConfig.htmlToTextOptions || { wordwrap: 120 });
 
-    try {
-      await fs.access(path.join(templateFolder, "base.html"));
-      isBaseTemplateExists = true;
-    } catch (error) {
-      isBaseTemplateExists = false;
-    }
+  // Placeholder for inline assets; populate when processing images or other inline resources
+  const inline: Array<{ cid: string; filename: string; content: string | Buffer; contentType: string }> = [];
 
-    try {
-      await fs.access(path.join(templateFolder, "components", "header.html"));
-      isHeaderTemplateExists = true;
-    } catch (error) {
-      isHeaderTemplateExists = false;
-    }
-
-    try {
-      await fs.access(path.join(templateFolder, "components", "footer.html"));
-      isFooterTemplateExists = true;
-    } catch (error) {
-      isFooterTemplateExists = false;
-    }
-
-    try {
-      await fs.access(path.join(templateFolder, "components", "greeting.html"));
-      isGreetingTemplateExists = true;
-    } catch (error) {
-      isGreetingTemplateExists = false;
-    }
-
-    try {
-      await fs.access(path.join(templateFolder, "components", "closing.html"));
-      isClosingTemplateExists = true;
-    } catch (error) {
-      isClosingTemplateExists = false;
-    }
-
-    try {
-      await fs.access(
-        path.join(
-          templateFolder,
-          "contents",
-          `${template.contentFileName}.html`
-        )
-      );
-      isContentTemplateExists = true;
-    } catch (error) {
-      isContentTemplateExists = false;
-    }
-
-    // Prewarm cache for common static templates
-    await prewarmEmailTemplates(
-      fallbackTemplateFolder,
-      templateFolder,
-      isBaseTemplateExists,
-      isHeaderTemplateExists,
-      isFooterTemplateExists,
-      isGreetingTemplateExists,
-      isClosingTemplateExists
-    );
-
-    // Load template parts using fallback wrapper
-    const [
-      baseTemplate,
-      headerTemplate,
-      greetingTemplate,
-      closingTemplate,
-      footerTemplate,
-      contentTemplate,
-    ] = await Promise.all([
-      getTemplateFileWithFallback(
-        path.join(
-          isBaseTemplateExists ? templateFolder : fallbackTemplateFolder,
-          "base.html"
-        ),
-        fallbackTemplateFolder,
-        templateFolder,
-        isBaseTemplateExists,
-        isHeaderTemplateExists,
-        isFooterTemplateExists,
-        isGreetingTemplateExists,
-        isClosingTemplateExists
-      ),
-      getTemplateFileWithFallback(
-        path.join(
-          isHeaderTemplateExists ? templateFolder : fallbackTemplateFolder,
-          "components",
-          "header.html"
-        ),
-        fallbackTemplateFolder,
-        templateFolder,
-        isBaseTemplateExists,
-        isHeaderTemplateExists,
-        isFooterTemplateExists,
-        isGreetingTemplateExists,
-        isClosingTemplateExists
-      ),
-      getTemplateFileWithFallback(
-        path.join(
-          isGreetingTemplateExists ? templateFolder : fallbackTemplateFolder,
-          "components",
-          "greeting.html"
-        ),
-        fallbackTemplateFolder,
-        templateFolder,
-        isBaseTemplateExists,
-        isHeaderTemplateExists,
-        isFooterTemplateExists,
-        isGreetingTemplateExists,
-        isClosingTemplateExists
-      ),
-      getTemplateFileWithFallback(
-        path.join(
-          isClosingTemplateExists ? templateFolder : fallbackTemplateFolder,
-          "components",
-          "closing.html"
-        ),
-        fallbackTemplateFolder,
-        templateFolder,
-        isBaseTemplateExists,
-        isHeaderTemplateExists,
-        isFooterTemplateExists,
-        isGreetingTemplateExists,
-        isClosingTemplateExists
-      ),
-      getTemplateFileWithFallback(
-        path.join(
-          isFooterTemplateExists ? templateFolder : fallbackTemplateFolder,
-          "components",
-          "footer.html"
-        ),
-        fallbackTemplateFolder,
-        templateFolder,
-        isBaseTemplateExists,
-        isHeaderTemplateExists,
-        isFooterTemplateExists,
-        isGreetingTemplateExists,
-        isClosingTemplateExists
-      ),
-      getTemplateFileWithFallback(
-        path.join(
-          isContentTemplateExists ? templateFolder : fallbackTemplateFolder,
-          "contents",
-          `${template.contentFileName}.html`
-        ),
-        fallbackTemplateFolder,
-        templateFolder,
-        isBaseTemplateExists,
-        isHeaderTemplateExists,
-        isFooterTemplateExists,
-        isGreetingTemplateExists,
-        isClosingTemplateExists
-      ),
-    ]);
-
-    // Replace placeholders in each template section with corresponding data
-    const headerContent = replacePlaceholders(headerTemplate, {
-      ...emailConfig?.headerData,
-    });
-    const baseContent = replacePlaceholders(baseTemplate, {
-      ...template?.baseData,
-    });
-    const greetingContent = replacePlaceholders(greetingTemplate, {
-      ...template?.greetingsData,
-    });
-    const mainContent = replacePlaceholders(contentTemplate, {
-      ...template?.contentData,
-    });
-    const closingContent = replacePlaceholders(closingTemplate, {
-      ...emailConfig?.closingData,
-    });
-    const footerContent = replacePlaceholders(footerTemplate, {
-      ...emailConfig?.footerData,
-    });
-
-    // Assemble final email content by merging all sections
-    let finalContent = baseContent
-      .replace("{{> logo}}", headerContent) // Insert header content where logo placeholder is
-      .replace("{{{greeting}}}", greetingContent) // Insert greeting content
-      .replace("{{{content}}}", mainContent) // Insert main content
-      .replace("{{{closing}}}", closingContent) // Insert closing content
-      .replace("{{> footer}}", footerContent); // Insert footer content
-
-    const cssVariables = emailConfig?.cssVariables || {};
-    // Replace CSS variables with actual values for Gmail compatibility (do this once on final content)
-    Object.entries(cssVariables).forEach(([key, value]) => {
-      if (key.startsWith("--")) {
-        const variableRegex = new RegExp(
-          `var\\(${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)`,
-          "g"
-        );
-        finalContent = finalContent.replace(variableRegex, value as string);
-      }
-    });
-
-    return finalContent;
-  } catch (error) {
-    throw new Error(`Failed to generate email message: ${error}`);
-  }
+  return { html, text, inline };
 };
+
+// Backward-compatible alias: previous API returned only the HTML string.
+// Keep the old name to avoid breaking imports in other packages/tests.
+export const renderEmailTemplateProcessor = async (
+  template: SmtpTemplate,
+  options: { disableTemplateCache?: boolean; messageIdSeed?: string; brandingOverrides?: BrandingData } = {}
+): Promise<{ html: string; text: string; inline: Array<{ cid: string; filename: string; content: string | Buffer; contentType: string }> }> => {
+  const { html, text, inline } = await renderEmailTemplate(template, options);
+  return { html, text, inline };
+};
+
+

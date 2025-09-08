@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { createTransporter } from "../createTransporter";
 import { renderEmailTemplateProcessor } from "../renderEmailTemplateProcessor";
 import { sendEmailProcessor } from "../sendEmailProcessor";
@@ -23,7 +23,9 @@ describe("sendEmailProcessor", () => {
 
       const result = await sendEmailProcessor(transporter, {
         to: "msayem089@gmail.com",
-        html: message,
+        subject: "Test Email",
+        html: message.html,
+        text: message.text,
       });
 
       expect(result).toBeDefined();

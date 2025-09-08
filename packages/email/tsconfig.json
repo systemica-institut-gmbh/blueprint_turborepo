@@ -15,7 +15,8 @@
     "noImplicitOverride": true,
     "paths": {
       "@repo/shared/*": ["../shared/src/*"],
-      "@repo/users/*": ["../users/src/*"]
+      "@repo/users/*": ["../users/src/*"],
+      "@repo/auth/*": ["../auth/src/*"]
     }
   }
 }

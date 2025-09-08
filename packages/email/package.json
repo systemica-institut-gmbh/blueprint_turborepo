@@ -10,7 +10,8 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "nodemailer": "^6.9.13"
+    "nodemailer": "^6.9.13",
+    "html-to-text": "^9.0.5"
   },
   "devDependencies": {
     "@types/nodemailer": "^6.4.15",
