@@ -11,13 +11,37 @@ export const sendTemplateEmailSchema = z.object({
 
 export type SendTemplateEmailBody = z.infer<typeof sendTemplateEmailSchema>;
 
+const attachmentSchema = z.object({
+  filename: z.string().min(1).optional(),
+  content: z.any().optional(), // when sending raw content (Buffer/base64/string)
+  path: z.string().min(1).optional(), // when referencing a file path or URL
+  contentType: z.string().optional(),
+  encoding: z.string().optional(),
+  cid: z.string().optional(),
+  contentDisposition: z.enum(["inline", "attachment"]).optional(),
+});
+
+const addressObjectSchema = z.object({
+  address: z.string().email().min(3),
+  name: z.string().optional(),
+});
+
+const addressLikeSchema: z.ZodType<any> = z.union([
+  z.string().email().min(3),
+  addressObjectSchema,
+  z.array(z.union([z.string().email().min(3), addressObjectSchema])).min(1),
+]);
+
 // Schema used by the routes to support either template rendering or raw html/text payloads
 export const sendEmailSchema = z
   .object({
-    to: z.union([z.string().email().min(3), z.array(z.string().email().min(3)).min(1)]),
+    to: addressLikeSchema,
     from: z
       .preprocess((v) => (v === "" ? undefined : v), z.string().email().min(3))
       .optional(),
+    cc: addressLikeSchema.optional(),
+    bcc: addressLikeSchema.optional(),
+    replyTo: addressLikeSchema.optional(),
     subject: z.string().min(1),
     template: z
       .object({
@@ -30,6 +54,8 @@ export const sendEmailSchema = z
     html: z.string().optional(),
     text: z.string().optional(),
     headers: z.record(z.string(), z.string()).optional(),
+    attachments: z.array(attachmentSchema).optional(),
+    ics: z.string().optional(),
     messageIdSeed: z.string().optional(),
   })
   .refine((v) => Boolean(v.template) || Boolean(v.html) || Boolean(v.text), {

@@ -9,6 +9,7 @@ import { upsertBrandingSchema } from "../schemas/branding";
 import { authenticateUser } from "@repo/auth/middlewares";
 import { createTransporter } from "../processors/createTransporter";
 import type { App } from "@repo/shared/hono/app";
+import { sendMailWithAttachments } from "../services/sendMailService";
 
 export const registerEmailRoutes = (app: App) => {
   app.use(describeRoute({ tags: ["email"] }));
@@ -70,6 +71,52 @@ export const registerEmailRoutes = (app: App) => {
       });
 
       return c.json({ messageId });
+    }
+  );
+
+  app.post(
+    "/send-with-attachments",
+    describeRoute({
+      summary: "Send an email (supports attachments with preflight validation)",
+      description: "Sends an email with optional template rendering and attachments. Attachment URLs are preflight-checked.",
+    }),
+    authenticateUser({ roles: [-1] }),
+    zValidator("json", sendEmailSchema),
+    async (c) => {
+      const body = c.req.valid("json");
+      const currentUser = c.get("user") as any;
+      const userId = currentUser?.userId as string | undefined;
+
+      const debug = String(process.env.SMTP_DEBUG || "").toLowerCase() === "true";
+      if (debug) {
+        const atts = (body as any)?.attachments;
+        console.info("[Email]/send-with-attachments body.attachments:", Array.isArray(atts) ? atts.length : 0, Array.isArray(atts) ? atts.slice(0, 2) : []);
+      }
+
+      // Fallback: if validated body has no attachments but raw JSON does, merge them
+      try {
+        const raw = await c.req.json();
+        const rawAtts = (raw as any)?.attachments;
+        if (!Array.isArray((body as any).attachments) && Array.isArray(rawAtts)) {
+          (body as any).attachments = rawAtts;
+          if (debug) {
+            console.info("[Email]/send-with-attachments merged raw attachments:", rawAtts.length);
+          }
+        }
+      } catch (_) {
+        // ignore if not JSON or already consumed by validator
+      }
+
+      try {
+        const messageId = await sendMailWithAttachments({ userId, body });
+        return c.json({ messageId });
+      } catch (err: any) {
+        const msg = String(err?.message || err);
+        if (msg.includes("Unreachable attachment URL")) {
+          return c.json({ error: msg }, 400);
+        }
+        throw err;
+      }
     }
   );
 

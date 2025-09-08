@@ -19,6 +19,11 @@ Route registration: `src/routes/index.ts`
   - Accepts either a `template` payload or raw `html`/`text`.
   - Loads the current user's branding (if any), renders the template with branding, creates a transporter with branding, then sends the email.
 
+- POST `/api/email/send-with-attachments`
+  - Authenticated route.
+  - Same as `/send`, but also supports `attachments`, `ics`, and addressing passthrough (`cc`, `bcc`, `replyTo`).
+  - Use this endpoint whenever you need to include files.
+
 
 ```
 Request schema (see `src/schemas/sendTemplate.ts`):Alternate payload
@@ -69,6 +74,133 @@ Request body:
 }
 ```
 
+### Example: Send with attachment (PDF)
+
+Use the `POST /api/email/send-with-attachments` endpoint to include attachments. The body below sends the `userMessage` template with a single PDF attachment fetched from a public URL.
+
+```json
+{
+  "to": "adminuser@gmail.com",
+  "subject": "Testing with PDF Attachment",
+  "template": {
+    "contentFileName": "userMessage",
+    "baseData": { "emailSubject": "PDF Test" },
+    "greetingsData": { "recipientGreetingName": "Max Mustermann" },
+    "contentData": {
+      "title": "Testing PDF Attachment",
+      "message": "This email should contain a PDF file.",
+      "senderName": "Test System",
+      "senderEmail": "test@example.com"
+    }
+  },
+  "attachments": [
+    {
+      "filename": "Public Information.pdf",
+      "path": "https://civicus.org/documents/toolkits/Public%20Information.pdf",
+      "contentType": "application/pdf",
+      "contentDisposition": "attachment"
+    }
+  ]
+}
+```
+
+### Addressing passthrough (cc, bcc, replyTo)
+
+The API supports flexible addressing for `to`, `cc`, `bcc`, and `replyTo`:
+
+- String: `"user@example.com"`
+- Object: `{ "address": "user@example.com", "name": "User Name" }`
+- Array of either shape
+
+Examples:
+
+Minimal strings
+
+```json
+{
+  "to": "to@example.com",
+  "cc": "cc@example.com",
+  "bcc": "bcc@example.com",
+  "replyTo": "noreply@example.com",
+  "subject": "Simple addressing",
+  "template": {
+    "contentFileName": "userMessage",
+    "baseData": { "emailSubject": "Simple addressing" },
+    "greetingsData": { "recipientGreetingName": "Alex" },
+    "contentData": {
+      "title": "Hello",
+      "message": "Testing cc/bcc/replyTo as strings.",
+      "senderName": "System",
+      "senderEmail": "system@example.com"
+    }
+  }
+}
+```
+
+Named objects with custom From
+
+```json
+{
+  "to": { "address": "to@example.com", "name": "Primary Recipient" },
+  "from": "Support Team <support@example.com>",
+  "cc": { "address": "cc@example.com", "name": "CC User" },
+  "bcc": { "address": "auditor@example.com", "name": "Auditor" },
+  "replyTo": { "address": "helpdesk@example.com", "name": "Helpdesk" },
+  "subject": "Named addressing + custom From",
+  "template": {
+    "contentFileName": "userMessage",
+    "baseData": { "emailSubject": "Named addressing + custom From" },
+    "greetingsData": { "recipientGreetingName": "Sam" },
+    "contentData": {
+      "title": "Hello",
+      "message": "Testing address objects and custom From header.",
+      "senderName": "Support",
+      "senderEmail": "support@example.com"
+    }
+  }
+}
+```
+
+Arrays and an attachment
+
+```json
+{
+  "to": [
+    "alice@example.com",
+    { "address": "bob@example.com", "name": "Bob B." }
+  ],
+  "cc": [
+    "team@example.com",
+    { "address": "manager@example.com", "name": "Manager" }
+  ],
+  "bcc": ["audit@example.com"],
+  "replyTo": [
+    "noreply@example.com",
+    { "address": "helpdesk@example.com", "name": "Helpdesk" }
+  ],
+  "subject": "Arrays + attachment",
+  "template": {
+    "contentFileName": "userMessage",
+    "baseData": { "emailSubject": "Arrays + attachment" },
+    "greetingsData": { "recipientGreetingName": "Team" },
+    "contentData": {
+      "title": "Hello",
+      "message": "Testing arrays in addressing and a PDF attachment.",
+      "senderName": "System",
+      "senderEmail": "system@example.com"
+    }
+  },
+  "attachments": [
+    {
+      "filename": "Public Information.pdf",
+      "path": "https://civicus.org/documents/toolkits/Public%20Information.pdf",
+      "contentType": "application/pdf",
+      "contentDisposition": "attachment"
+    }
+  ],
+  "messageIdSeed": "arrays-att-001"
+}
+```
 
 ## Branding
 

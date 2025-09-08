@@ -50,10 +50,9 @@ export const sendEmailWithTransport = async (
 
     const defaultFromParsed = parseAddress(emailConfig.defaultFrom);
     const requestedFromParsed = parseAddress(typeof params.from === "string" ? params.from : (params.from as any)?.address);
+    const fromAddress = defaultFromParsed.address!;
     const displayName = requestedFromParsed.name || defaultFromParsed.name;
-    const normalizedFrom = displayName
-      ? `<${defaultFromParsed.address}>`
-      : `${defaultFromParsed.address}`;
+    const normalizedFrom = displayName ? `"${displayName}" <${fromAddress}>` : fromAddress;
 
     // Build attachments (real files and inline)
     const attachments: Attachment[] = [
@@ -104,9 +103,15 @@ export const sendEmailWithTransport = async (
       ...addressToArray(bcc as any),
     ].filter(Boolean);
 
+
+    console.log("............................................." );
+
+    console.log("attachments", attachments);
+    
+
     // MIME structure: multipart/mixed > multipart/alternative (text, html, ics) > multipart/related (inline)
     const mailOptions: SendMailOptions = {
-      from: normalizedFrom,
+      from: (params as any).from ?? normalizedFrom,
       to: envelopeTo,
       cc,
       bcc,
