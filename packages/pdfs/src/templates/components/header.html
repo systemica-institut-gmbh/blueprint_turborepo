@@ -14,10 +14,8 @@
 
   <!-- Right Side - Either Invoice Details OR Header Details -->
   <div style="flex: 0 0 70%">
-    {% if formData.invoiceDetails %} {% include
-    "components/invoice-details.html" %} {% elif formData.documentType or
-    formData.referenceNumber or formData.headerDetails %} {% include
-    "components/documentInfo.html" %} {% elif formData.reminderDetails %} {% include
-    "components/reminder-details.html" %} {% endif %}
+    {% if formData.documentType or formData.referenceNumber or formData.headerDetails %} {% include
+    "components/documentInfo.html" %} {% elif formData.invoiceDetails %} {% include
+    "components/invoiceDetails.html" %} {% endif %}
   </div>
 </div>

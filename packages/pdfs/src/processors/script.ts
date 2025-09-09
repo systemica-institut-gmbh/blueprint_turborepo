@@ -1,10 +1,9 @@
 import { generatePdfProcessor } from "./generatePdfProcessor";
 import { renderPdfTemplateProcessor } from "./renderPdfTemplateProcessor";
 import fs from "fs";
-import axios from "axios";
 
 const formData = {
-  contentType: "standard",
+  contentFileName: "standard",
   contextHead: "Rechnung INV-2025-001 – Zahlung innerhalb von 14 Tagen",
   contextBody:
     "Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Rechnung mit der Rechnungsnummer INV-2025-001 über den Betrag von 595,00 €.\n\nWir bitten Sie, den offenen Betrag innerhalb von 14 Tagen auf das unten stehende Konto zu überweisen. Für Ihre Bequemlichkeit können Sie auch den QR-Code am Ende der Rechnung verwenden.\n\nVielen Dank für Ihr Vertrauen.\n\nMit freundlichen Grüßen\nTechSolutions GmbH.\n\n\n\nSehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Rechnung mit der Rechnungsnummer INV-2025-001 über den Betrag von 595,00 €.\n\nWir bitten Sie, den offenen Betrag innerhalb von 14 Tagen auf das unten stehende Konto zu überweisen. Für Ihre Bequemlichkeit können Sie auch den QR-Code am Ende der Rechnung verwenden.\n\nVielen Dank für Ihr Vertrauen.\n\nMit freundlichen Grüßen\nTechSolutions GmbH. Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Rechnung mit der Rechnungsnummer INV-2025-001 über den Betrag von 595,00 €.\n\nWir bitten Sie, den offenen Betrag innerhalb von 14 Tagen auf das unten stehende Konto zu überweisen. Für Ihre Bequemlichkeit können Sie auch den QR-Code am Ende der Rechnung verwenden.\n\nVielen Dank für Ihr Vertrauen.\n\nMit freundlichen Grüßen\nTechSolutions GmbH.\n\n\n\nSehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Rechnung mit der Rechnungsnummer INV-2025-001 über den Betrag von 595,00 €.\n\nWir bitten Sie, den offenen Betrag innerhalb von 14 Tagen auf das unten stehende Konto zu überweisen. Für Ihre Bequemlichkeit können Sie auch den QR-Code am Ende der Rechnung verwenden.\n\nVielen Dank für Ihr Vertrauen.\n\nMit freundlichen Grüßen\nTechSolutions GmbH. Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Rechnung mit der Rechnungsnummer INV-2025-001 über den Betrag von 595,00 €.\n\nWir bitten Sie, den offenen Betrag innerhalb von 14 Tagen auf das unten stehende Konto zu überweisen. Für Ihre Bequemlichkeit können Sie auch den QR-Code am Ende der Rechnung verwenden.\n\nVielen Dank für Ihr Vertrauen.\n\nMit freundlichen Grüßen\nTechSolutions GmbH.\n\n\n\nSehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Rechnung mit der Rechnungsnummer INV-2025-001 über den Betrag von 595,00 €.\n\nWir bitten Sie, den offenen Betrag innerhalb von 14 Tagen auf das unten stehende Konto zu überweisen. Für Ihre Bequemlichkeit können Sie auch den QR-Code am Ende der Rechnung verwenden.\n\nVielen Dank für Ihr Vertrauen.\n\nMit freundlichen Grüßen\nTechSolutions GmbH. Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Rechnung mit der Rechnungsnummer INV-2025-001 über den Betrag von 595,00 €.\n\nWir bitten Sie, den offenen Betrag innerhalb von 14 Tagen auf das unten stehende Konto zu überweisen. Für Ihre Bequemlichkeit können Sie auch den QR-Code am Ende der Rechnung verwenden.\n\nVielen Dank für Ihr Vertrauen.\n\nMit freundlichen Grüßen\nTechSolutions GmbH.\n\n\n\nSehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Rechnung mit der Rechnungsnummer INV-2025-001 über den Betrag von 595,00 €.\n\nWir bitten Sie, den offenen Betrag innerhalb von 14 Tagen auf das unten stehende Konto zu überweisen. Für Ihre Bequemlichkeit können Sie auch den QR-Code am Ende der Rechnung verwenden.\n\nVielen Dank für Ihr Vertrauen.\n\nMit freundlichen Grüßen\nTechSolutions GmbH. Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Rechnung mit der Rechnungsnummer INV-2025-001 über den Betrag von 595,00 €.\n\nWir bitten Sie, den offenen Betrag innerhalb von 14 Tagen auf das unten stehende Konto zu überweisen. Für Ihre Bequemlichkeit können Sie auch den QR-Code am Ende der Rechnung verwenden.\n\nVielen Dank für Ihr Vertrauen.\n\nMit freundlichen Grüßen\nTechSolutions GmbH.\n\n\n\nSehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Rechnung mit der Rechnungsnummer INV-2025-001 über den Betrag von 595,00 €.\n\nWir bitten Sie, den offenen Betrag innerhalb von 14 Tagen auf das unten stehende Konto zu überweisen. Für Ihre Bequemlichkeit können Sie auch den QR-Code am Ende der Rechnung verwenden.\n\nVielen Dank für Ihr Vertrauen.\n\nMit freundlichen Grüßen\nTechSolutions GmbH. Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Rechnung mit der Rechnungsnummer INV-2025-001 über den Betrag von 595,00 €.\n\nWir bitten Sie, den offenen Betrag innerhalb von 14 Tagen auf das unten stehende Konto zu überweisen. Für Ihre Bequemlichkeit können Sie auch den QR-Code am Ende der Rechnung verwenden.\n\nVielen Dank für Ihr Vertrauen.\n\nMit freundlichen Grüßen\nTechSolutions GmbH.\n\n\n\nSehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Rechnung mit der Rechnungsnummer INV-2025-001 über den Betrag von 595,00 €.\n\nWir bitten Sie, den offenen Betrag innerhalb von 14 Tagen auf das unten stehende Konto zu überweisen. Für Ihre Bequemlichkeit können Sie auch den QR-Code am Ende der Rechnung verwenden.\n\nVielen Dank für Ihr Vertrauen.\n\nMit freundlichen Grüßen\nTechSolutions GmbH",
@@ -37,19 +36,9 @@ const formData = {
   ],
 };
 
-async function renderLogo(logoUrl: string) {
-  if (logoUrl) {
-    const response = await axios.get(logoUrl, { responseType: "arraybuffer" });
-    const base64 = Buffer.from(response.data, "binary").toString("base64");
-    console.log(`data:image/png;base64,${base64}`);
-    return `data:image/png;base64,${base64}`;
-  }
-  return ""; // Return empty string instead of undefined
-}
-
 const handler = async () => {
   const template = {
-    contentFileName: formData.contentType,
+    contentFileName: formData.contentFileName,
     contentVariables: formData,
   };
   const result = await renderPdfTemplateProcessor({
