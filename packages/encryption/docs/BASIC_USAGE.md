@@ -1,55 +1,49 @@
 ## Basic Usage Guide
 
-This guide shows how to get started quickly with `@rrfo/encryption` for:
+Quick start with `@rrfo/encryption`:
 
 - Core encryption (seal/unseal)
 - File encryption
-- Mongoose integration with transparent field encryption and searchable fields
+- Mongoose plugin (transparent field encryption + equality search)
 
 ### Install
 
 ```bash
-npm install @rrfo/encryption
+bun add @rrfo/encryption
 ```
 
-### Environment Setup
-
-For local development, you can use environment variables for keys and pepper:
+### Environment setup
 
 ```env
-# Development mode: use env keys instead of 1Password
 USE_ENV_KEYS=true
 KEK1_ENV=base64-encoded-32-byte-key
 KEK1_VERSION_ENV=v1
 KEK2_ENV=base64-encoded-32-byte-key
 KEK2_VERSION_ENV=v1
 
-# Optional: Argon2id pepper from env (if not using 1Password)
+# Optional: Argon2id pepper
 USE_ENV_PEPPER=true
 PEPPER_ENV=base64-encoded-pepper
 PEPPER_VERSION_ENV=v1
 
-# Logging
 LOG_LEVEL=info
 ```
 
-In production, configure 1Password Connect Server or a Service Account (see README for details). The library uses the official 1Password SDKs.
+### Core encryption (strings, buffers, objects)
 
-### Core Encryption (Strings, Buffers, Objects)
-
-```typescript
+```ts
 import { seal, unseal, sealBuffer, unsealBuffer } from "@rrfo/encryption";
 
-// Encrypt and decrypt a string
+// String
 const envelope = await seal("Hello, world!");
-const plaintext = await unseal(envelope); // Buffer | string
+const plaintext = await unseal(envelope);
 
-// Encrypt and decrypt a Buffer
+// Buffer
 const input = Buffer.from("Binary data");
 const sealed = await sealBuffer(input);
-const output = await unsealBuffer(sealed); // Buffer
+const output = await unsealBuffer(sealed);
 
-// Encrypt and decrypt an object
+// Object
 const user = { name: "Alice", email: "alice@example.com" };
 const userEnvelope = await seal(user);
 const decryptedUser = JSON.parse((await unseal(userEnvelope)).toString());
@@ -57,7 +51,7 @@ const decryptedUser = JSON.parse((await unseal(userEnvelope)).toString());
 
 #### Error handling
 
-```typescript
+```ts
 import { EncryptionError, KeyManagementError } from "@rrfo/encryption";
 
 try {
@@ -74,40 +68,37 @@ try {
 }
 ```
 
-### File Encryption
+### File encryption
 
-```typescript
+```ts
 import { sealFile, unsealFile } from "@rrfo/encryption";
 
 await sealFile("report.pdf", "report.pdf.enc");
 await unsealFile("report.pdf.enc", "report-decrypted.pdf");
 ```
 
-- Small files are processed in-memory.
-- Large files are automatically chunked and stored as a JSON container.
+- Small files are processed in-memory
+- Large files automatically chunked into a JSON container
 
-### Mongoose Integration (Transparent Encryption)
+### Mongoose integration (transparent encryption)
 
-```typescript
+```ts
 import mongoose from "mongoose";
 import { applyEncryption } from "@rrfo/encryption";
 
 const userSchema = new mongoose.Schema({
-  firstName: String, // Encrypted by default
+  firstName: String, // encrypted by default
   lastName: { type: String, personal: true } as any,
-  email: { type: String, lookup: true } as any, // Encrypted + searchable
-  phone: { type: String, lookup: true } as any, // Encrypted + searchable
-  bio: { type: String, encrypt: false }, // Not encrypted
+  email: { type: String, lookup: true } as any, // encrypted + searchable
+  phone: { type: String, lookup: true } as any, // encrypted + searchable
+  bio: { type: String, secret: false }, // not encrypted
 });
 
-// Plug-in transparent encryption
 userSchema.plugin(applyEncryption);
-
 const User = mongoose.model("User", userSchema);
 
 await mongoose.connect("mongodb://localhost:27017/encryption-demo");
 
-// Create - encrypted automatically
 await User.create({
   firstName: "Alice",
   lastName: "Johnson",
@@ -116,24 +107,26 @@ await User.create({
   bio: "Public profile",
 });
 
-// Search on encrypted fields works transparently (via blind index)
+// Equality search via blind index
 const user = await User.findOne({ email: "alice@example.com" });
-console.log(user?.email, user?.phone); // Decrypted values
+console.log(user?.email, user?.phone);
 ```
 
 Notes:
 
-- String and Buffer fields are encrypted by default unless you set `encrypt: false` (or `secret: false`).
-- Fields with `lookup: true` get a blind index for equality searches and `$in`. Regex searches on encrypted fields are not supported.
-- In tests/dev you can set `USE_ENV_KEYS=true` to avoid requiring 1Password credentials.
+- String and Buffer fields are encrypted by default unless `secret: false`
+- `lookup: true` enables equality search (`$eq`, `$in`)
+- Regex on encrypted fields is not supported
+- In dev/tests set `USE_ENV_KEYS=true` to avoid 1Password
 
 ### Troubleshooting
 
-- Ensure `USE_ENV_KEYS=true` and valid base64 keys for local development.
-- For 1Password usage, set `OP_SERVICE_ACCOUNT_TOKEN` or `OP_CONNECT_HOST` and `OP_CONNECT_TOKEN`, plus `OP_VAULT`.
-- Set `LOG_LEVEL=debug` to get detailed logs.
+- Ensure valid base64 KEKs with `USE_ENV_KEYS=true`
+- For 1Password, set `OP_SERVICE_ACCOUNT_TOKEN` or `OP_CONNECT_HOST`/`OP_CONNECT_TOKEN` and `OP_VAULT`
+- Set `LOG_LEVEL=debug` for verbose logs
 
-### Next Steps
+### See also
 
-- See `README.md` for configuration details and the full API.
-- See `docs/KEY_REWRAPPING.md` for rotating KEKs via re-wrapping.
+- docs/KEY_REWRAPPING.md for rotating KEKs via re-wrapping
+- docs/SECURITY.md for security design
+- docs/MONGOOSE.md for plugin details
