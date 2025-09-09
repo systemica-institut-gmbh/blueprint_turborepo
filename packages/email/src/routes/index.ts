@@ -1,15 +1,13 @@
 import { describeRoute } from "hono-openapi";
 import { validator as zValidator } from "hono-openapi/zod";
-import { renderEmailTemplate } from "../processors/renderEmailTemplateProcessor";
-import { sendEmailProcessor } from "../processors/sendEmailProcessor";
 import { sendEmailSchema } from "../schemas/sendTemplate";
-import { getBrandingForUser } from "../services/branding";
 import { upsertBrandingForUser, getBrandingDocument, deleteBrandingForUser } from "../services/branding";
 import { upsertBrandingSchema } from "../schemas/branding";
 import { authenticateUser } from "@repo/auth/middlewares";
-import { createTransporter } from "../processors/createTransporter";
 import type { App } from "@repo/shared/hono/app";
 import { sendMailWithAttachments } from "../services/sendMailService";
+import { verifyTransporter } from "../processors/transporter";
+import { clearEmailCache, clearEmailRedisCache, getEmailTemplateCacheSnapshot } from "../processors/renderEmailTemplate";
 
 export const registerEmailRoutes = (app: App) => {
   app.use(describeRoute({ tags: ["email"] }));
@@ -18,66 +16,25 @@ export const registerEmailRoutes = (app: App) => {
     c.json({ status: "ok" })
   );
 
-  app.post(
-    "/send",
-    describeRoute({
-      summary: "Send an email",
-      description: "Send an email using either a predefined template with data or raw HTML/text.",
-    }),
+  // SMTP connectivity health check (verifies transporter)
+  app.get(
+    "/smtp-health",
+    describeRoute({ summary: "SMTP connectivity health check" }),
     authenticateUser({ roles: [-1] }),
-    zValidator("json", sendEmailSchema),
     async (c) => {
-      const body = c.req.valid("json");
-      const currentUser = c.get("user") as any;
-      const userId = currentUser?.userId as string | undefined;
-      
-      // Get user branding
-      const userBranding = await getBrandingForUser(userId);
-
-      let html: string | undefined = body.html;
-      let text: string | undefined = body.text;
-
-      // Render template if provided (with user branding overrides)
-      if (body.template) {
-        const rendered = await renderEmailTemplate(
-          {
-            contentFileName: body.template.contentFileName,
-            baseData: body.template.baseData,
-            contentData: body.template.contentData,
-            greetingsData: body.template.greetingsData,
-          } as any,
-          { brandingOverrides: userBranding || undefined }
-        );
-        html = rendered.html;
-        text = rendered.text;
+      try {
+        await verifyTransporter();
+        return c.json({ ok: true });
+      } catch (err: any) {
+        return c.json({ ok: false, error: String(err?.message || err) }, 503);
       }
-
-      // Determine From header using branding
-      const brandingFrom = userBranding?.senderEmailAddress
-        ? `${userBranding?.senderFooterName || userBranding?.senderClosingName || ""} <${userBranding.senderEmailAddress}>`
-        : undefined;
-
-      // Create transporter with user branding
-      const transporter = createTransporter(userBranding || undefined);
-
-      // Send email with the created transporter
-      const messageId = await sendEmailProcessor(transporter, {
-        to: body.to as any,
-        from: (brandingFrom || body.from) as any,
-        subject: body.subject,
-        text,
-        html,
-        headers: body.headers,
-      });
-
-      return c.json({ messageId });
     }
   );
 
   app.post(
     "/send-with-attachments",
     describeRoute({
-      summary: "Send an email (supports attachments with preflight validation)",
+      summary: "Send an email ",
       description: "Sends an email with optional template rendering and attachments. Attachment URLs are preflight-checked.",
     }),
     authenticateUser({ roles: [-1] }),
@@ -108,7 +65,8 @@ export const registerEmailRoutes = (app: App) => {
       }
 
       try {
-        const messageId = await sendMailWithAttachments({ userId, body });
+        const senderName = (body as any).senderName; // Extract senderName from request body
+        const messageId = await sendMailWithAttachments({ userId, body, senderName });
         return c.json({ messageId });
       } catch (err: any) {
         const msg = String(err?.message || err);
@@ -149,4 +107,38 @@ export const registerEmailRoutes = (app: App) => {
       return c.json({ success: true });
     }
   );
+
+    // Snapshot template cache (memory and Redis) for verification
+    app.get(
+      "/templates/cache/snapshot",
+      describeRoute({ summary: "Snapshot template cache (memory/Redis)" }),
+      authenticateUser({ roles: [-1] }),
+      async (c) => {
+        try {
+          const snap = await getEmailTemplateCacheSnapshot();
+          // Also log to console for visibility during manual verification
+          console.info("[Email]/templates/cache/snapshot", snap);
+          return c.json({ success: true, ...snap });
+        } catch (err: any) {
+          return c.json({ success: false, error: String(err?.message || err) }, 500);
+        }
+      }
+    );
+
+    // Clear template cache (memory and Redis)
+    app.delete(
+      "/templates/cache",
+      describeRoute({ summary: "Clear template cache (memory and Redis)" }),
+      authenticateUser({ roles: [-1] }),
+      async (c) => {
+        try {
+          clearEmailCache(); // Clear in-memory cache
+          await clearEmailRedisCache(); // Clear Redis cache
+          console.info("[Email]/templates/cache cleared successfully");
+          return c.json({ success: true, message: "Template cache cleared" });
+        } catch (err: any) {
+          return c.json({ success: false, error: String(err?.message || err) }, 500);
+        }
+      }
+    );
 };

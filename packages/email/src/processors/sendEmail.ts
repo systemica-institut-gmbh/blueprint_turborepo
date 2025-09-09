@@ -1,27 +1,31 @@
 import type { SendMailOptions, Transporter } from "nodemailer";
 import type { Attachment } from "nodemailer/lib/mailer";
 import { getConfig } from "../configs";
-import { createTransporter } from "./createTransporter";
+import { createTransporter } from "./transporter";
 import { v4 as uuidv4 } from "uuid"; // npm install uuid
+import { htmlToText } from "html-to-text";
 
 /**
  * Sends an email with proper MIME structure, headers, and attachments.
  * @param params - Email options (to, subject, html, text, attachments, inline, ics, cc, bcc, replyTo, headers).
+ * @param options - Additional options including dynamic defaultFrom.
  * @returns Promise<string> - The message ID of the sent email.
  * @throws Error - If sending fails, with details on recipients, SMTP host, and Message-ID.
  */
 export const sendEmailWithTransport = async (
   transporter: Transporter,
-  params: SendMailOptions & { ics?: string | Buffer; headers?: Record<string, string> }
+  params: SendMailOptions & { ics?: string | Buffer; headers?: Record<string, string> },
+  options?: { defaultFrom?: string }
 ): Promise<string> => {
 
   const emailConfig = getConfig();
   const messageIdDomain = emailConfig.messageIdDomain || "psyscreen.de";
-  
+  let finalMessageId: string | undefined;
 
   try {
     // Generate stable Message-ID (idempotent on retries)
     const messageId = params.messageId || `<${uuidv4()}@${messageIdDomain}>`;
+    finalMessageId = messageId;
 
     // Set headers
     const headers = {
@@ -48,7 +52,9 @@ export const sendEmailWithTransport = async (
       return { address: val.trim() };
     };
 
-    const defaultFromParsed = parseAddress(emailConfig.defaultFrom);
+    // Use dynamic defaultFrom if provided, otherwise fall back to config
+    const dynamicDefaultFrom = options?.defaultFrom || emailConfig.defaultFrom;
+    const defaultFromParsed = parseAddress(dynamicDefaultFrom);
     const requestedFromParsed = parseAddress(typeof params.from === "string" ? params.from : (params.from as any)?.address);
     const fromAddress = defaultFromParsed.address!;
     const displayName = requestedFromParsed.name || defaultFromParsed.name;
@@ -66,15 +72,9 @@ export const sendEmailWithTransport = async (
       })),
     ];
 
-    // .ics support
+    // .ics support: include as a single text/calendar alternative so clients render invite UI.
+    // We intentionally do NOT attach a separate invite.ics file to avoid duplicates.
     if (params.ics) {
-      attachments.push({
-        filename: "invite.ics",
-        content: params.ics,
-        contentType: "text/calendar",
-        encoding: "utf-8",
-      });
-      // Add to alternatives for calendar invites
       params.alternatives = params.alternatives || [];
       params.alternatives.push({
         contentType: "text/calendar; method=REQUEST; charset=UTF-8",
@@ -96,18 +96,16 @@ export const sendEmailWithTransport = async (
     };
 
     // SMTP MAIL FROM must use authenticated identity to avoid rejections
-    const envelopeFrom = addressToString(emailConfig.defaultFrom);
+    const envelopeFrom = addressToString(dynamicDefaultFrom);
     const envelopeTo = [
       ...addressToArray(to),
       ...addressToArray(cc as any),
       ...addressToArray(bcc as any),
     ].filter(Boolean);
 
-
-    console.log("............................................." );
-
-    console.log("attachments", attachments);
-    
+    // Prefer transport compile plugin to create text from HTML, but guarantee a high-quality text fallback here.
+    // Never regex-strip HTML.
+    const textPart = params.text ?? (params.html ? htmlToText(params.html, (emailConfig as any).htmlToTextOptions || { wordwrap: 120 }) : undefined);
 
     // MIME structure: multipart/mixed > multipart/alternative (text, html, ics) > multipart/related (inline)
     const mailOptions: SendMailOptions = {
@@ -117,7 +115,7 @@ export const sendEmailWithTransport = async (
       bcc,
       replyTo,
       subject: params.subject,
-      text: params.text, 
+      text: textPart, 
       html: params.html,
       attachments,
       alternatives: params.alternatives,
@@ -151,25 +149,40 @@ export const sendEmailWithTransport = async (
 
     return info.messageId;
   } catch (error) {
-    const errorMsg = `Failed to send email to ${params.to}, SMTP host: ${emailConfig.emailHost}, Message-ID: ${params.messageId || "none"}: ${error}`;
+    // Normalize recipients for clear error logs
+    const norm = (v: any): string[] => {
+      if (!v) return [];
+      const mapOne = (x: any) => (typeof x === "string" ? x : x?.address).trim?.() || String(x);
+      return Array.isArray(v) ? v.map(mapOne).filter(Boolean) : [mapOne(v)];
+    };
+    const toList = norm(params.to);
+    const ccList = norm((params as any).cc);
+    const bccList = norm((params as any).bcc);
+
+    const host = emailConfig.emailHost || "unknown-host";
+    const msgId = finalMessageId || params.messageId || "none";
+
+    const errorMsg = `Failed to send email. SMTP host=${host}, Message-ID=${msgId}, to=${toList.join(",")}, cc=${ccList.join(",")}, bcc=${bccList.join(",")}. Error: ${String((error as any)?.message || error)}`;
     console.error(errorMsg);
     throw new Error(errorMsg);
   }
 };
 
 export const sendEmail = async (
-  params: SendMailOptions & { ics?: string | Buffer; headers?: Record<string, string> }
+  params: SendMailOptions & { ics?: string | Buffer; headers?: Record<string, string> },
+  options?: { defaultFrom?: string }
 ): Promise<string> => {
   const transporter = createTransporter();
-  return sendEmailWithTransport(transporter, params);
+  return sendEmailWithTransport(transporter, params, options);
 };
 
 export const sendEmailProcessor = async (
   arg1: Transporter | (SendMailOptions & { ics?: string | Buffer; headers?: Record<string, string> }),
-  arg2?: SendMailOptions & { ics?: string | Buffer; headers?: Record<string, string> }
+  arg2?: SendMailOptions & { ics?: string | Buffer; headers?: Record<string, string> },
+  options?: { defaultFrom?: string }
 ): Promise<string> => {
   if (arg2) {
-    return sendEmailWithTransport(arg1 as Transporter, arg2);
+    return sendEmailWithTransport(arg1 as Transporter, arg2, options);
   }
-  return sendEmail(arg1 as any);
+  return sendEmail(arg1 as any, options);
 };

@@ -19,8 +19,8 @@ import {
 } from "../models";
 
 import { validateTotpProcessor } from "../processors/totp/validateTotp";
-import { renderEmailTemplateProcessor } from "@repo/email/processors/renderEmailTemplateProcessor";
-import { sendEmailProcessor } from "@repo/email/processors/sendEmailProcessor";
+import { renderEmailTemplateProcessor } from "@repo/email/processors/renderEmailTemplate";
+import { sendEmailProcessor } from "@repo/email/processors/sendEmail";
 import { verifyPasskeyResponseProcessor } from "../processors/passkey/verifyPasskeyResponse";
 import { validateRecoveryPhraseProcessor } from "../processors/recovery/validateRecoveryPhrase";
 import { regenerateRecoveryCodesProcessor } from "../processors/recovery/regenerateRecoveryCodes";
@@ -30,7 +30,7 @@ import {
   getGoogleAuthClientProcessor,
 } from "../processors/google";
 
-import { createTransporter } from "@repo/email/processors/createTransporter";
+import { createTransporter } from "@repo/email/processors/transporter";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import { baseRoleTypes } from "@repo/shared/constants/roles";
 // import { bullMQ } from "@repo/shared/configs/bullMQ/bullMQ";

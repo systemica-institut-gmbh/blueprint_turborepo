@@ -14,15 +14,23 @@ Modern email utilities with templating, branding, and a REST API route.
 
 Route registration: `src/routes/index.ts`
 
-- POST `/api/email/send`
-  - Authenticated route (uses `authenticateUser`).
-  - Accepts either a `template` payload or raw `html`/`text`.
-  - Loads the current user's branding (if any), renders the template with branding, creates a transporter with branding, then sends the email.
-
 - POST `/api/email/send-with-attachments`
   - Authenticated route.
-  - Same as `/send`, but also supports `attachments`, `ics`, and addressing passthrough (`cc`, `bcc`, `replyTo`).
-  - Use this endpoint whenever you need to include files.
+  - Supports either a `template` payload or raw `html`/`text`.
+  - Supports real file `attachments`, iCalendar `ics`, and addressing passthrough (`cc`, `bcc`, `replyTo`).
+  - Attachment URLs are preflight-checked (HTTP(S) HEAD/GET) before sending.
+
+- GET `/api/email/smtp-health`
+  - Authenticated route.
+  - Verifies SMTP connectivity using `verifyTransporter()` and returns `{ ok: true }` or `{ ok: false, error }`.
+
+- POST `/api/email/templates/cache/clear`
+  - Authenticated route.
+  - Clears template caches. Body: `{ paths?: string[], memory?: boolean (default true), redis?: boolean (default true) }`.
+
+- GET `/api/email/templates/cache/snapshot`
+  - Authenticated route.
+  - Returns current cache keys: `{ memoryKeys: string[], redisKeys?: string[] }` (if Redis available).
 
 
 ```
@@ -112,6 +120,10 @@ The API supports flexible addressing for `to`, `cc`, `bcc`, and `replyTo`:
 - Object: `{ "address": "user@example.com", "name": "User Name" }`
 - Array of either shape
 
+Constraint for `from`:
+
+- `from` must be a plain email string (e.g., `"support@example.com"`) or be omitted to use the transport default. Display-name format (e.g., `"Support <support@example.com>"`) is not accepted by the request schema. Visible display name is derived from branding or can be provided via the transport default.
+
 Examples:
 
 Minimal strings
@@ -121,7 +133,6 @@ Minimal strings
   "to": "to@example.com",
   "cc": "cc@example.com",
   "bcc": "bcc@example.com",
-  "replyTo": "noreply@example.com",
   "subject": "Simple addressing",
   "template": {
     "contentFileName": "userMessage",
@@ -137,58 +148,33 @@ Minimal strings
 }
 ```
 
-Named objects with custom From
+
+
+### Example: Send with PDF attachment and ICS invite
+
+Use `POST /api/email/send-with-attachments` with `Content-Type: application/json`.
 
 ```json
 {
-  "to": { "address": "to@example.com", "name": "Primary Recipient" },
-  "from": "Support Team <support@example.com>",
-  "cc": { "address": "cc@example.com", "name": "CC User" },
-  "bcc": { "address": "auditor@example.com", "name": "Auditor" },
-  "replyTo": { "address": "helpdesk@example.com", "name": "Helpdesk" },
-  "subject": "Named addressing + custom From",
+  "to": "eng.asadsiddique@gmail.com",
+  "cc": "team@example.com",
+  "bcc": "audit@example.com",
+  "subject": "Project Sync + Attachment + Invite",
   "template": {
     "contentFileName": "userMessage",
-    "baseData": { "emailSubject": "Named addressing + custom From" },
-    "greetingsData": { "recipientGreetingName": "Sam" },
+    "baseData": { "emailSubject": "Project Sync" },
     "contentData": {
-      "title": "Hello",
-      "message": "Testing address objects and custom From header.",
-      "senderName": "Support",
-      "senderEmail": "support@example.com"
-    }
-  }
-}
-```
-
-Arrays and an attachment
-
-```json
-{
-  "to": [
-    "alice@example.com",
-    { "address": "bob@example.com", "name": "Bob B." }
-  ],
-  "cc": [
-    "team@example.com",
-    { "address": "manager@example.com", "name": "Manager" }
-  ],
-  "bcc": ["audit@example.com"],
-  "replyTo": [
-    "noreply@example.com",
-    { "address": "helpdesk@example.com", "name": "Helpdesk" }
-  ],
-  "subject": "Arrays + attachment",
-  "template": {
-    "contentFileName": "userMessage",
-    "baseData": { "emailSubject": "Arrays + attachment" },
-    "greetingsData": { "recipientGreetingName": "Team" },
-    "contentData": {
-      "title": "Hello",
-      "message": "Testing arrays in addressing and a PDF attachment.",
-      "senderName": "System",
-      "senderEmail": "system@example.com"
-    }
+      "title": "Meeting Details",
+      "message": "Please find the attached PDF and the calendar invite.",
+      "senderName": "Support Team",
+      "senderEmail": "support@example.com",
+      "additionalNote": "additionalt testing note"
+    },
+    "greetingsData": { "recipientGreetingName": "Alex" }
+  },
+  "headers": {
+    "X-Campaign": "spring-launch",
+    "X-Thread": "project-sync-2025-09"
   },
   "attachments": [
     {
@@ -198,7 +184,7 @@ Arrays and an attachment
       "contentDisposition": "attachment"
     }
   ],
-  "messageIdSeed": "arrays-att-001"
+  "ics": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//yourapp//EN\nMETHOD:REQUEST\nBEGIN:VEVENT\nUID:sync-20250908@example.com\nDTSTAMP:20250908T080000Z\nDTSTART:20250908T090000Z\nDTEND:20250908T093000Z\nSUMMARY:Project Sync\nDESCRIPTION:Quick sync on project status\nLOCATION:Video Call\nORGANIZER;CN=Support Team:mailto:support@example.com\nATTENDEE;CN=Alex Example;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:alex@example.com\nEND:VEVENT\nEND:VCALENDAR"
 }
 ```
 
@@ -285,6 +271,34 @@ SMTP and defaults are read from env via `src/configs/index.ts`:
 - Timeouts: `SMTP_CONNECTION_TIMEOUT`, `SMTP_GREETING_TIMEOUT`, `SMTP_SOCKET_TIMEOUT`
 - Branding defaults: `EMAIL_LOGO_SRC`, `EMAIL_LOGO_HREF`, `EMAIL_LOGO_ALT`, `EMAIL_SENDER_*`
 - Optional: `SMTP_MESSAGE_ID_DOMAIN`, `SMTP_DEBUG`, `SMTP_VERIFY_ON_SEND`
+
+### Template caching (memory + Redis)
+
+Raw template files are cached to memory and (optionally) Redis to minimize disk reads.
+
+- In-memory cache: a Map keyed by absolute template file path.
+- Redis cache (optional): keys prefixed with `email:tpl:<absolute-path>`; populated on first miss.
+- TTL: `EMAIL_TEMPLATE_CACHE_TTL` (seconds). If `> 0`, Redis entries use EX TTL; if `0`/unset, entries are persistent.
+- Debug logs: set `EMAIL_TEMPLATE_CACHE_DEBUG=true` to get `[TplCache]` HIT/MISS/BYPASS/SET logs.
+- Bypass per-call: pass `{ disableTemplateCache: true }` to `renderEmailTemplate(...)` to read from disk only (no cache writes for that call).
+- Clear caches:
+  - Code: `clearEmailCache()` (memory), `await clearEmailRedisCache(paths?)` (Redis).
+  - API: `POST /api/email/templates/cache/clear`.
+  - Snapshot: `GET /api/email/templates/cache/snapshot`.
+
+## Operational guidance
+
+- SMTP pacing (to avoid 452 rate limits): configure pooling and rate options in env via `src/configs/index.ts`:
+  - `SMTP_POOL=true`
+  - `SMTP_MAX_CONNECTIONS=1`
+  - `SMTP_MAX_MESSAGES=10`
+  - `SMTP_RATE_LIMIT=1`
+  - `SMTP_RATE_DELTA=5000`
+- Retries on transient throttling: server employs exponential backoff (15s, 30s, 60s) for 452 errors in `sendMailService.ts`.
+- Debugging:
+  - `SMTP_DEBUG=true` to log send results and selected internals.
+  - `SMTP_VERIFY_ON_SEND=true` to verify the transporter before sending.
+  - Use `/api/email/smtp-health` to validate connectivity.
 
 ## Notes
 
