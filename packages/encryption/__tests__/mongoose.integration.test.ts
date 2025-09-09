@@ -149,4 +149,77 @@ describe("Mongoose plugin - simplified integration", () => {
     expect(afterTamper!.get("firstName")).toBe("tampered first name");
     expect(afterTamper!.get("phone")).toBe("tampered");
   });
+
+  test("updateOne preserves ciphertext/envelope when setting same value; re-encrypts on change", async () => {
+    const role = await Role.create({ name: "user" });
+    const user = await User.create({
+      firstName: "Bob",
+      lastName: "Smith",
+      email: "bob@example.com",
+      role: role._id,
+    });
+
+    const coll = mongoose.connection.db!.collection("users");
+    const before = await coll.findOne({ _id: user._id as any });
+    const beforeCipher = (before as any).firstName;
+    expect(typeof beforeCipher).toBe("string");
+
+    // Set the same firstName via updateOne
+    await User.updateOne({ _id: user._id as any }, { $set: { firstName: "Bob" } });
+    const afterSame = await coll.findOne({ _id: user._id as any });
+    const afterSameCipher = (afterSame as any).firstName;
+    // Should remain unchanged
+    expect(afterSameCipher).toBe(beforeCipher);
+
+    // Change the firstName value; should produce a different ciphertext
+    await User.updateOne({ _id: user._id as any }, { $set: { firstName: "Bobby" } });
+    const afterChange = await coll.findOne({ _id: user._id as any });
+    const afterChangeCipher = (afterChange as any).firstName;
+    expect(afterChangeCipher).not.toBe(beforeCipher);
+
+    // Model loads decrypted value
+    const reloaded = await User.findById(user._id as any);
+    expect(reloaded!.firstName).toBe("Bobby");
+  });
+
+  test("updateMany preserves ciphertext for docs with same value; re-encrypts only changed ones", async () => {
+    const role = await Role.create({ name: "user" });
+
+    const u1 = await User.create({ firstName: "Carol", lastName: "S", email: "c1@example.com", role: role._id });
+    const u2 = await User.create({ firstName: "Carol", lastName: "S", email: "c2@example.com", role: role._id });
+    const u3 = await User.create({ firstName: "Caroline", lastName: "S", email: "c3@example.com", role: role._id });
+
+    const coll = mongoose.connection.db!.collection("users");
+    const b1 = await coll.findOne({ _id: u1._id as any });
+    const b2 = await coll.findOne({ _id: u2._id as any });
+    const b3 = await coll.findOne({ _id: u3._id as any });
+    const c1 = (b1 as any).firstName as string;
+    const c2 = (b2 as any).firstName as string;
+    const c3 = (b3 as any).firstName as string;
+
+    // updateMany to set firstName to "Carol" for all three documents
+    await User.updateMany({}, { $set: { firstName: "Carol" } });
+
+    const a1 = await coll.findOne({ _id: u1._id as any });
+    const a2 = await coll.findOne({ _id: u2._id as any });
+    const a3 = await coll.findOne({ _id: u3._id as any });
+    const c1After = (a1 as any).firstName as string;
+    const c2After = (a2 as any).firstName as string;
+    const c3After = (a3 as any).firstName as string;
+
+    // u1/u2 already had plaintext "Carol" => ciphertext should be preserved due to query NE optimization
+    expect(c1After).toBe(c1);
+    expect(c2After).toBe(c2);
+
+    // u3 changes from "Caroline" -> "Carol" => ciphertext should change
+    expect(c3After).not.toBe(c3);
+
+    // Decrypted values correct
+    const re1 = await User.findById(u1._id as any);
+    const re2 = await User.findById(u2._id as any);
+    const re3 = await User.findById(u3._id as any);
+    expect(re1!.firstName).toBe("Carol");
+    expect(re2!.firstName).toBe("Carol");
+    expect(re3!.firstName).toBe("Carol");
+  });
 });

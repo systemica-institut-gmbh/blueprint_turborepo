@@ -344,13 +344,62 @@ export function applyEncryption(schema: Schema, options?: SchemaEncryptionOption
 
       // Transform query conditions for lookup fields
       if (query) {
-        const transformedQuery = await transformQueryForEncryptedFields(query, lookupFields);
+        let transformedQuery = await transformQueryForEncryptedFields(query, lookupFields);
+
+        // Idempotent optimization for updateMany on lookup fields:
+        // add $ne filters on blind indexes so docs with same plaintext are skipped
+        if (update && method === "updateMany" && update.$set && typeof update.$set === "object") {
+          const neFilters: any[] = [];
+          for (const [key, value] of Object.entries(update.$set)) {
+            if (lookupFields.has(key) && value !== null && value !== undefined) {
+              const indexValue = await createBlindIndex(String(value));
+              neFilters.push({ [`${key}_idx`]: { $ne: indexValue } });
+            }
+          }
+          if (neFilters.length > 0) {
+            transformedQuery = { $and: [transformedQuery, ...neFilters] };
+          }
+        }
+
+        // For updateMany on encrypted fields, further restrict to only docs whose current plaintext differs
+        if (update && method === "updateMany" && update.$set && typeof update.$set === "object") {
+          const encryptedKeys = Object.keys(update.$set).filter(
+            (k) => encryptedFields.has(k) && !(encryptedFields.get(k) as any).hash,
+          );
+          if (encryptedKeys.length > 0 && this?.model) {
+            try {
+              const idsToUpdate = await computeIdsNeedingUpdate(
+                this.model.collection,
+                transformedQuery,
+                update.$set as any,
+                encryptedKeys,
+              );
+              if (Array.isArray(idsToUpdate)) {
+                if (idsToUpdate.length === 0) {
+                  // Force no-op
+                  transformedQuery = { $and: [transformedQuery, { _id: { $in: [] } }] };
+                } else {
+                  transformedQuery = { $and: [transformedQuery, { _id: { $in: idsToUpdate } }] };
+                }
+              }
+            } catch {
+              // On error, fall back to transformedQuery as-is
+            }
+          }
+        }
+
         this.setQuery(transformedQuery);
       }
 
       // Transform update operations for encrypted fields
       if (update && (method.includes("update") || method.includes("replace"))) {
-        const transformedUpdate = await transformUpdateForEncryptedFields(update, encryptedFields, lookupFields, schema);
+        const transformedUpdate = await transformUpdateForEncryptedFields(
+          update,
+          encryptedFields,
+          lookupFields,
+          schema,
+          this,
+        );
         this.setUpdate(transformedUpdate);
       }
     });
@@ -700,6 +749,7 @@ async function transformUpdateForEncryptedFields(
   encryptedFields: Map<string, FieldEncryptionOptions>,
   lookupFields: Set<string>,
   schema: Schema,
+  ctx?: any,
 ): Promise<any> {
   const envelopeEncryption = new EnvelopeEncryption();
   if (!update || typeof update !== "object") {
@@ -707,6 +757,19 @@ async function transformUpdateForEncryptedFields(
   }
 
   const transformed = { ...update };
+
+  // Attempt to fetch the current document for idempotent single-document updates
+  let currentDoc: any | null = null;
+  try {
+    const op: string | undefined = ctx?.op;
+    const isSingle = op === "findOneAndUpdate" || op === "updateOne" || op === "findOneAndReplace";
+    if (isSingle && ctx?.model && typeof ctx.getFilter === "function") {
+      const filter = ctx.getFilter();
+      currentDoc = await ctx.model.collection.findOne(filter);
+    }
+  } catch {
+    currentDoc = null;
+  }
 
   // Handle $set operations
   if (transformed.$set) {
@@ -736,22 +799,60 @@ async function transformUpdateForEncryptedFields(
           }
           // No blind index for hashed fields
         } else {
-          // Encrypt the value
-          const envelope = await envelopeEncryption.seal(value as any);
-          newSet[key] = envelope.ciphertext;
-          meta[key] = {
-            algorithm: envelope.algorithm,
-            wrappedDEK1: envelope.wrappedDEK1,
-            wrappedDEK2: envelope.wrappedDEK2,
-            timestamp: envelope.timestamp,
-            fieldType: "String",
-            originalType: typeof value,
-          };
+          // If we have the current document, try to decrypt existing plaintext and compare
+          let shouldReencrypt = true;
+          if (currentDoc && typeof currentDoc[key] === "string" && currentDoc._encryption) {
+            try {
+              const parsedMeta = parseEncryptionMetaForUpdate(currentDoc._encryption);
+              const fieldMeta = parsedMeta?.[key];
+              if (fieldMeta && fieldMeta.wrappedDEK1 && fieldMeta.wrappedDEK2 && typeof fieldMeta.algorithm === "string") {
+                const envelope: Envelope = {
+                  ciphertext: currentDoc[key].trim(),
+                  algorithm: fieldMeta.algorithm,
+                  wrappedDEK1: fieldMeta.wrappedDEK1,
+                  wrappedDEK2: fieldMeta.wrappedDEK2,
+                  timestamp: fieldMeta.timestamp,
+                };
+                const plaintext = await envelopeEncryption.unseal(envelope);
+                const plaintextStr = Buffer.isBuffer(plaintext) ? plaintext.toString("utf8") : plaintext;
 
-          // Create blind index if needed
-          if (lookupFields.has(key) && value !== null && value !== undefined) {
-            const indexValue = await createBlindIndex(String(value));
-            newSet[`${key}_idx`] = indexValue;
+                // Normalize the new value same as pre-save path
+                let normalized = value as any;
+                if (typeof normalized !== "string") {
+                  if (Buffer.isBuffer(normalized)) normalized = normalized.toString("base64");
+                  else if (normalized instanceof Date) normalized = normalized.toISOString();
+                  else if (typeof normalized === "object") normalized = JSON.stringify(normalized);
+                  else normalized = String(normalized);
+                }
+
+                if (normalized === plaintextStr) {
+                  // Unchanged - skip re-encryption and index update
+                  shouldReencrypt = false;
+                }
+              }
+            } catch {
+              // On any failure, fall back to re-encrypting
+              shouldReencrypt = true;
+            }
+          }
+
+          if (shouldReencrypt) {
+            const envelope = await envelopeEncryption.seal(value as any);
+            newSet[key] = envelope.ciphertext;
+            meta[key] = {
+              algorithm: envelope.algorithm,
+              wrappedDEK1: envelope.wrappedDEK1,
+              wrappedDEK2: envelope.wrappedDEK2,
+              timestamp: envelope.timestamp,
+              fieldType: "String",
+              originalType: typeof value,
+            };
+
+            // Create blind index if needed
+            if (lookupFields.has(key) && value !== null && value !== undefined) {
+              const indexValue = await createBlindIndex(String(value));
+              newSet[`${key}_idx`] = indexValue;
+            }
           }
         }
         // Note: Encryption metadata for encrypt path is handled by pre-save
@@ -797,19 +898,53 @@ async function transformUpdateForEncryptedFields(
               newSet[key] = hash;
             }
           } else {
-            const envelope = await envelopeEncryption.seal(value as any);
-            newSet[key] = envelope.ciphertext;
-            meta[key] = {
-              algorithm: envelope.algorithm,
-              wrappedDEK1: envelope.wrappedDEK1,
-              wrappedDEK2: envelope.wrappedDEK2,
-              timestamp: envelope.timestamp,
-              fieldType: "String",
-              originalType: typeof value,
-            };
-            if (lookupFields.has(key) && value !== null && value !== undefined) {
-              const indexValue = await createBlindIndex(String(value));
-              newSet[`${key}_idx`] = indexValue;
+            // Idempotent check for single-document updates
+            let shouldReencrypt = true;
+            if (currentDoc && typeof currentDoc[key] === "string" && currentDoc._encryption) {
+              try {
+                const parsedMeta = parseEncryptionMetaForUpdate(currentDoc._encryption);
+                const fieldMeta = parsedMeta?.[key];
+                if (fieldMeta && fieldMeta.wrappedDEK1 && fieldMeta.wrappedDEK2 && typeof fieldMeta.algorithm === "string") {
+                  const envelope: Envelope = {
+                    ciphertext: currentDoc[key].trim(),
+                    algorithm: fieldMeta.algorithm,
+                    wrappedDEK1: fieldMeta.wrappedDEK1,
+                    wrappedDEK2: fieldMeta.wrappedDEK2,
+                    timestamp: fieldMeta.timestamp,
+                  };
+                  const plaintext = await envelopeEncryption.unseal(envelope);
+                  const plaintextStr = Buffer.isBuffer(plaintext) ? plaintext.toString("utf8") : plaintext;
+
+                  let normalized = value as any;
+                  if (typeof normalized !== "string") {
+                    if (Buffer.isBuffer(normalized)) normalized = normalized.toString("base64");
+                    else if (normalized instanceof Date) normalized = normalized.toISOString();
+                    else if (typeof normalized === "object") normalized = JSON.stringify(normalized);
+                    else normalized = String(normalized);
+                  }
+
+                  if (normalized === plaintextStr) shouldReencrypt = false;
+                }
+              } catch {
+                shouldReencrypt = true;
+              }
+            }
+
+            if (shouldReencrypt) {
+              const envelope = await envelopeEncryption.seal(value as any);
+              newSet[key] = envelope.ciphertext;
+              meta[key] = {
+                algorithm: envelope.algorithm,
+                wrappedDEK1: envelope.wrappedDEK1,
+                wrappedDEK2: envelope.wrappedDEK2,
+                timestamp: envelope.timestamp,
+                fieldType: "String",
+                originalType: typeof value,
+              };
+              if (lookupFields.has(key) && value !== null && value !== undefined) {
+                const indexValue = await createBlindIndex(String(value));
+                newSet[`${key}_idx`] = indexValue;
+              }
             }
           }
         } else {
@@ -827,6 +962,22 @@ async function transformUpdateForEncryptedFields(
   return transformed;
 }
 
+// Helper to parse _encryption metadata for update flows
+function parseEncryptionMetaForUpdate(meta: any): any | undefined {
+  try {
+    if (!meta) return undefined;
+    if (Buffer.isBuffer(meta)) return JSON.parse(meta.toString("utf8"));
+    if (typeof meta === "string") return JSON.parse(meta);
+    if ((meta as any)?.buffer && Buffer.isBuffer((meta as any).buffer)) {
+      return JSON.parse((meta as any).buffer.toString("utf8"));
+    }
+    if (typeof meta === "object") return meta;
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
 /**
  * Create a blind index for searchable encrypted fields
  */
@@ -841,4 +992,70 @@ export async function createBlindIndex(value: string): Promise<string> {
 
   // Return base64 encoded HMAC
   return sodium.to_base64(hmac, sodium.base64_variants.ORIGINAL);
+}
+
+// Compute subset of _id values that genuinely need update under updateMany
+async function computeIdsNeedingUpdate(
+  collection: any,
+  baseQuery: any,
+  setPayload: Record<string, any>,
+  encryptedKeys: string[],
+): Promise<any[] | null> {
+  try {
+    const cursor = collection.find(baseQuery, {
+      projection: { _id: 1, _encryption: 1, ...Object.fromEntries(encryptedKeys.map((k) => [k, 1])) },
+    });
+    const docs = await cursor.toArray();
+    if (!Array.isArray(docs) || docs.length === 0) return [];
+
+    const ids: any[] = [];
+    for (const d of docs) {
+      const meta = parseEncryptionMetaForUpdate((d as any)._encryption);
+      if (!meta) {
+        ids.push(d._id);
+        continue;
+      }
+      let needs = false;
+      for (const key of encryptedKeys) {
+        const fieldMeta = (meta as any)[key];
+        const currentCipher = (d as any)[key];
+        const newVal = setPayload[key];
+        if (!fieldMeta || typeof currentCipher !== "string") {
+          needs = true;
+          break;
+        }
+        try {
+          const envEnc = new EnvelopeEncryption();
+          const env: Envelope = {
+            ciphertext: currentCipher.trim(),
+            algorithm: fieldMeta.algorithm,
+            wrappedDEK1: fieldMeta.wrappedDEK1,
+            wrappedDEK2: fieldMeta.wrappedDEK2,
+            timestamp: fieldMeta.timestamp,
+          };
+          const pt = await envEnc.unseal(env);
+          const ptStr = Buffer.isBuffer(pt) ? pt.toString("utf8") : pt;
+
+          let normalized = newVal as any;
+          if (typeof normalized !== "string") {
+            if (Buffer.isBuffer(normalized)) normalized = normalized.toString("base64");
+            else if (normalized instanceof Date) normalized = normalized.toISOString();
+            else if (typeof normalized === "object") normalized = JSON.stringify(normalized);
+            else normalized = String(normalized);
+          }
+          if (normalized !== ptStr) {
+            needs = true;
+            break;
+          }
+        } catch {
+          needs = true;
+          break;
+        }
+      }
+      if (needs) ids.push(d._id);
+    }
+    return ids;
+  } catch {
+    return null;
+  }
 }
