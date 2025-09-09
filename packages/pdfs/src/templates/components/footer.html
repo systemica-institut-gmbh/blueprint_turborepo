@@ -35,45 +35,45 @@
     "
   >
     <div style="flex: 1; max-width: calc(100% - 11.11% - 20px)">
-      {% if formData.showPaymentDetails %} {% if formData.total or
-      formData.invoiceId %}
+      {% if formData.invoiceDetails.showPaymentDetails %} {% if formData.invoiceDetails.invoiceTotal or
+      formData.invoiceDetails.invoiceNumber %}
       <div class="payment-details">
         <p style="margin-bottom: 4px">
           Wir bitten um Überweisung des Rechnungsbetrags von {% if
-          formData.total %}<span style="color: #0e0e0e; font-weight: bold"
-            >{{ formData.total }} €</span
-          >{% endif %} {% if formData.invoiceId %} unter Angabe der
+          formData.invoiceDetails.invoiceTotal %}<span style="color: #0e0e0e; font-weight: bold"
+            >{{ formData.invoiceDetails.invoiceTotal }} €</span
+          >{% endif %} {% if formData.invoiceDetails.invoiceNumber %} unter Angabe der
           Rechnungsnummer
           <span style="color: #0e0e0e; font-weight: bold"
-            >{{ formData.invoiceId }}</span
-          >{% endif %} {% if formData.dueDays %} innerhalb von
-          <span>{{ formData.dueDays }} Tagen</span>{% endif %}. Zur Überweisung
+            >{{ formData.invoiceDetails.invoiceNumber }}</span
+          >{% endif %} {% if formData.invoiceDetails.dueDays %} innerhalb von
+          <span>{{ formData.invoiceDetails.dueDays }} Tagen</span>{% endif %}. Zur Überweisung
           können Sie den QR-Code verwenden.
         </p>
-        {% if formData.bank or formData.iban or formData.bic %}
+        {% if formData.senderDetails.bank or formData.senderDetails.iban or formData.senderDetails.bic %}
         <ul style="list-style: none; margin: 4px 0 16px; padding: 0">
-          {% if formData.bank %}
+          {% if formData.senderDetails.bank %}
           <li style="margin-bottom: 2px">
             <span style="width: 128px; display: inline-block">Bank</span>{{
-            formData.bank }}
+            formData.senderDetails.bank }}
           </li>
-          {% endif %} {% if formData.iban %}
+          {% endif %} {% if formData.senderDetails.iban %}
           <li style="margin-bottom: 2px">
             <span style="width: 128px; display: inline-block">IBAN</span>{{
-            formData.iban }}
+            formData.senderDetails.iban }}
           </li>
-          {% endif %} {% if formData.bic %}
+          {% endif %} {% if formData.senderDetails.bic %}
           <li style="margin-bottom: 2px">
             <span style="width: 128px; display: inline-block">BIC</span>{{
-            formData.bic }}
+            formData.senderDetails.bic }}
           </li>
           {% endif %}
         </ul>
         {% endif %}
       </div>
-      {% endif %} {% endif %} {% if formData.senderCompanyNameOfficial or
-      formData.senderStreetAddress or formData.senderPostCode or
-      formData.senderPlace or formData.senderVATorTaxID or formData.phone %}
+      {% endif %} {% endif %} {% if formData.senderDetails.companyName or
+      formData.senderDetails.streetAddress or formData.senderDetails.postalCode or
+      formData.senderDetails.city or formData.senderDetails.vatId or formData.senderDetails.phone %}
       <p
         style="
           margin-bottom: 4px;
@@ -82,40 +82,40 @@
           align-items: center;
         "
       >
-        {% set hasPrevious = false %} {% if formData.senderCompanyNameOfficial
+        {% set hasPrevious = false %} {% if formData.senderDetails.companyName
         %}
         <span style="color: #0e0e0e; font-weight: bold"
-          >{{ formData.senderCompanyNameOfficial }}</span
+          >{{ formData.senderDetails.companyName }}</span
         >
         {% set hasPrevious = true %} {% endif %} {% if
-        formData.senderStreetAddress %} {% if hasPrevious %}<span
+        formData.senderDetails.streetAddress %} {% if hasPrevious %}<span
           style="margin: 0 4px; font-size: 9px; font-weight: bold"
           >•</span
-        >{% endif %}{{ formData.senderStreetAddress }} {% set hasPrevious = true
-        %} {% endif %} {% if formData.senderPostCode %} {% if hasPrevious
+        >{% endif %}{{ formData.senderDetails.streetAddress }} {% set hasPrevious = true
+        %} {% endif %} {% if formData.senderDetails.postalCode %} {% if hasPrevious
         %}<span style="margin: 0px 4px; font-size: 9px; font-weight: bold"
           >•</span
-        >{% endif %}{{ formData.senderPostCode }} {% set hasPrevious = true %}
-        {% endif %} {% if formData.senderPlace %} {% if hasPrevious %}<span
+        >{% endif %}{{ formData.senderDetails.postalCode }} {% set hasPrevious = true %}
+        {% endif %} {% if formData.senderDetails.city %} {% if hasPrevious %}<span
           style="margin: 0 4px; font-size: 9px; font-weight: bold"
           >•</span
-        >{% endif %}{{ formData.senderPlace }} {% set hasPrevious = true %} {%
-        endif %} {% if formData.senderVATorTaxID %} {% if hasPrevious %}<span
+        >{% endif %}{{ formData.senderDetails.city }} {% set hasPrevious = true %} {%
+        endif %} {% if formData.senderDetails.vatId %} {% if hasPrevious %}<span
           style="margin: 0 4px; font-size: 9px; font-weight: bold"
           >•</span
-        >{% endif %}{{ formData.senderVATorTaxID }} {% set hasPrevious = true %}
-        {% endif %} {% if formData.phone %} {% if hasPrevious %}<span
+        >{% endif %}{{ formData.senderDetails.vatId }} {% set hasPrevious = true %}
+        {% endif %} {% if formData.senderDetails.phone %} {% if hasPrevious %}<span
           style="margin: 0 4px; font-size: 9px; font-weight: bold"
           >•</span
-        >{% endif %}{{ formData.phone }} {% endif %}
+        >{% endif %}{{ formData.senderDetails.phone }} {% endif %}
       </p>
       {% endif %}
     </div>
 
-    {% if formData.qrCode %}
+    {% if formData.senderDetails.qrCode %}
     <div style="width: 11.11%; flex: 0 0 11.11%" class="qr-container">
       <img
-        src="{{ formData.qrCode }}"
+        src="{{ formData.senderDetails.qrCode }}"
         alt="QR Code"
         style="width: 100%; height: auto"
       />

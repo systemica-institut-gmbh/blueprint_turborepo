@@ -109,7 +109,7 @@ export const prewarmTemplateCache = async (
     );
     const defaultLogoVariables = {
       formData: {
-        ...(variables.logoVariables?.formData ?? {}),
+        ...(variables?.contentVariables ?? {}),
       },
     };
     const logoRenderResult = await renderNunjucksTemplate(
@@ -133,7 +133,7 @@ export const prewarmTemplateCache = async (
     );
     const defaultFooterVariables = {
       formData: {
-        ...(variables.footerVariables?.formData ?? {}),
+        ...(variables.contentVariables ?? {}),
       },
     };
 
@@ -181,14 +181,14 @@ const createFooterVariations = (
   const firstPageOnlyComponents = [];
 
   // Add QR code if qrCode exists in formData
-  if (formData.qrCode) {
+  if (formData?.senderDetails?.qrCode) {
     firstPageOnlyComponents.push({
       pattern: /<div[^>]*class="qr-container"[^>]*>[\s\S]*?<\/div>/gi,
     });
   }
 
   // Add payment details if showPaymentDetails is true
-  if (formData.showPaymentDetails) {
+  if (formData?.invoiceDetails?.showPaymentDetails) {
     firstPageOnlyComponents.push({
       pattern: /<div[^>]*class="payment-details"[^>]*>[\s\S]*?<\/div>/gi,
     });
@@ -332,7 +332,7 @@ export const renderPdfTemplateProcessor = async ({
   // Merge header variables with defaults.
   const headerVariables = {
     formData: {
-      ...(template.headerVariables?.formData ?? {}),
+      ...(template.contentVariables ?? {}),
     },
   };
 
@@ -357,7 +357,7 @@ export const renderPdfTemplateProcessor = async ({
   // Create footer variations based on formData conditions
   const footerVariations = createFooterVariations(
     templateCache.compiledFooterHtml,
-    template.footerVariables?.formData || {}
+    template.contentVariables || {}
   );
 
   // Render the content template dynamically (no caching here).

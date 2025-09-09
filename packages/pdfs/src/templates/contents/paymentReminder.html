@@ -1,18 +1,18 @@
 <main>
   <h1 class="content-header">
-    Zahlungserinnerung zu Rechnung {{formData.invoiceNumber}}
+    Zahlungserinnerung zu Rechnung {{invoiceDetails.invoiceNumber}}
   </h1>
   <div class="content-body">
     <p style="margin-bottom: 4px">
       Leider konnten wir bisher keinen Zahlungseingang des vollständigen
       Rechnungsbetrags zu Rechnung
-      <span style="font-weight: 600"> {{formData.invoiceNumber}}</span>
+      <span style="font-weight: 600"> {{invoiceDetails.invoiceNumber}}</span>
       feststellen. Falls Sie die Rechnung bereits beglichen haben, bitten wir
       Sie die Zahlung nochmals zu prüfen. Beachten Sie unbedingt auch, dass aus
       buchhalterischen Gründen keine Teilzahlungen (§ 266 BGB) akzeptieren und
       Zahlungen ohne Zahlungsreferenz automatisch rückvergüten.
     </p>
-    {% if formData.isInvokePaymentReminder %}
+    {% if invoiceDetails.paymentReminderCostApplicable %}
     <p style="margin-bottom: 4px">
       Da unsere bisherigen Zahlungserinnerungen wirklos verstrichen sind,
       erheben wir eine zusätzliche Bearbeitungsgebühr (§ 288 BGB) in Höhe von 40
@@ -23,44 +23,44 @@
     <div style="margin-bottom: 4px">
       <div class="text-primary">
         <span style="font-weight: 600; width: 180px; display: inline-block"
-          >Rechnung {{formData.invoiceId}}</span
+          >Rechnung {{invoiceDetails.invoiceNumber}}</span
         >
-        <span>{{formData.invoiceTotal}}</span>
+        <span>{{invoiceDetails.invoiceTotal}}</span>
       </div>
-      {% if formData.isInvokePaymentReminder %}
+      {% if invoiceDetails.paymentReminderCostApplicable %}
       <div class="text-primary">
         <span style="font-weight: 600; width: 180px; display: inline-block"
-          >Mahnung {{formData.mahnungId}}</span
+          >Mahnung {{invoiceDetails.paymenentReminderId}}</span
         >
-        <span>{{formData.paymentReminderTotal}}</span>
+        <span>{{invoiceDetails.paymentReminderTotal}}</span>
       </div>
       {% endif %}
     </div>
     <p style="margin-bottom: 4px">
       Wir bitten um den vollständigen Zahlungseingang unter Angabe der korrekten
-      Zahlungsreferenz bis zum {% if formData.dueDate %}
-      <span style="font-weight: 600">{{formData.dueDate}}</span> {% endif %}.
+      Zahlungsreferenz bis zum {% if invoiceDetails.dueDays %}
+      <span style="font-weight: 600">{{invoiceDetails.dueDays}}</span> {% endif %}.
       Bitte verwenden Sie die folgenden Bankdaten.
     </p>
-    {% if formData.bank or formData.iban or formData.bic %}
+    {% if senderDetails.bank or senderDetails.iban or senderDetails.bic %}
     <ul style="list-style: none; margin-bottom: 6px; padding: 0">
-      {% if formData.bank %}
+      {% if senderDetails.bank %}
       <li style="margin-bottom: 2px">
         <span style="font-weight: 600; width: 128px; display: inline-block"
           >Bank</span
-        >{{ formData.bank }}
+        >{{ senderDetails.bank }}
       </li>
-      {% endif %} {% if formData.iban %}
+      {% endif %} {% if senderDetails.iban %}
       <li style="margin-bottom: 2px">
         <span style="font-weight: 600; width: 128px; display: inline-block"
           >IBAN</span
-        >{{ formData.iban }}
+        >{{ senderDetails.iban }}
       </li>
-      {% endif %} {% if formData.bic %}
+      {% endif %} {% if senderDetails.bic %}
       <li style="margin-bottom: 2px">
         <span style="font-weight: 600; width: 128px; display: inline-block"
           >BIC</span
-        >{{ formData.bic }}
+        >{{ senderDetails.bic }}
       </li>
       {% endif %}
     </ul>
@@ -84,18 +84,18 @@
         justify-content: flex-start;
       "
     >
-      {% if formData.qrCode1 %}
+      {% if senderDetails.qrCodeWithoutFee %}
       <div style="width: 11.11%; flex: 0 0 11.11%" class="qr-container">
         <img
-          src="{{ formData.qrCode1 }}"
+          src="{{ senderDetails.qrCodeWithoutFee }}"
           alt="QR Code"
           style="width: 100%; height: auto"
         />
       </div>
-      {% endif %} {% if formData.qrCode2 and formData.isInvokePaymentReminder %}
+      {% endif %} {% if senderDetails.qrCodeWithFee and invoiceDetails.paymentReminderCostApplicable %}
       <div style="width: 11.11%; flex: 0 0 11.11%" class="qr-container">
         <img
-          src="{{ formData.qrCode2 }}"
+          src="{{ senderDetails.qrCodeWithFee }}"
           alt="QR Code"
           style="width: 100%; height: auto"
         />
