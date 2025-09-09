@@ -188,7 +188,7 @@ const createFooterVariations = (
   }
 
   // Add payment details if showPaymentDetails is true
-  if (formData?.invoiceDetails?.showPaymentDetails) {
+  if (formData?.senderDetails?.showPaymentDetails) {
     firstPageOnlyComponents.push({
       pattern: /<div[^>]*class="payment-details"[^>]*>[\s\S]*?<\/div>/gi,
     });

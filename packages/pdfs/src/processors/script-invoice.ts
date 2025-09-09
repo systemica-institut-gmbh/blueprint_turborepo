@@ -16,6 +16,7 @@ const formData = {
     bank: "Deutsche Bank",
     iban: "DE89370400440532013000",
     bic: "DEUTDEBBXXX",
+    showPaymentDetails: true,
     qrCode:
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACWAQMAAAAGz+OhAAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAA3klEQVRIic2VMRLEIAhFcSxS7hFyFI9mjuZRcoSUKTKyfDDZTSa1SKM+mj/wEaKXyIwoFJi3We+7H4OguWQ+pm0ucp8cmQpr+jTlznKlaRRGQ7DWN4o7PXvZnZmfc4CH7h7vzs6oL/Pem0EfhEmtPmtaqpTMjREfhAdSlBbyZHAwugU/C6tWKydWI/OaGCMmz3A4Mwx4sL/YeunELgsLk4Pib7a6s2vOkU+L1cqLQZ3+xSoz/P3F/dm5KLVudngz2Jqxo2gAZvuyVcyJWd+QQtx2aHfW/Kyz9fD4COwlvmu5dxjHHTGKAAAAAElFTkSuQmCC",
   },
@@ -33,8 +34,7 @@ const formData = {
     invoiceDate: "2025-09-03",
     dueDays: "14",
     phone: "+49 123 456789",
-    invoiceTotal: "3,456.49",
-    showPaymentDetails: true,
+    invoiceTotal: "3,456.49"
   },
   invoiceLineItems: [
     {

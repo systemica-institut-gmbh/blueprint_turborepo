@@ -39,7 +39,6 @@ const formData = {
     paymentReminderTotal: "40.00",
     paymenentReminderId: "MAHN-2025-001",
     referenceNumber: "REF-2025-001",
-    showPaymentDetails: false,
     paymentReminderCostApplicable: true,
   },
 }

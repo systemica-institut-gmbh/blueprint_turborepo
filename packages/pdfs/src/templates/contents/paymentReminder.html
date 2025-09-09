@@ -3,75 +3,100 @@
     Zahlungserinnerung zu Rechnung {{invoiceDetails.invoiceNumber}}
   </h1>
   <div class="content-body">
-    <p style="margin-bottom: 4px">
+    <p style="margin-bottom: 6px">
       Leider konnten wir bisher keinen Zahlungseingang des vollständigen
       Rechnungsbetrags zu Rechnung
-      <span style="font-weight: 600"> {{invoiceDetails.invoiceNumber}}</span>
+      <span style="color: var(--color-dark-gray);"> {{invoiceDetails.invoiceNumber}}</span>
       feststellen. Falls Sie die Rechnung bereits beglichen haben, bitten wir
       Sie die Zahlung nochmals zu prüfen. Beachten Sie unbedingt auch, dass aus
       buchhalterischen Gründen keine Teilzahlungen (§ 266 BGB) akzeptieren und
       Zahlungen ohne Zahlungsreferenz automatisch rückvergüten.
     </p>
     {% if invoiceDetails.paymentReminderCostApplicable %}
-    <p style="margin-bottom: 4px">
+    <p style="margin-bottom: 6px">
       Da unsere bisherigen Zahlungserinnerungen wirklos verstrichen sind,
       erheben wir eine zusätzliche Bearbeitungsgebühr (§ 288 BGB) in Höhe von 40
       EUR. Bitte begleichen Sie diese Forderung separat mit der jeweiligen
       Zahlungsreferenz.
     </p>
     {% endif %}
-    <div style="margin-bottom: 4px">
-      <div class="text-primary">
-        <span style="font-weight: 600; width: 180px; display: inline-block"
+    <div style="margin-bottom: 6px">
+      <div>
+        <span
+          style="
+            width: 180px;
+            display: inline-block;
+            color: var(--color-dark-gray);
+          "
           >Rechnung {{invoiceDetails.invoiceNumber}}</span
         >
         <span>{{invoiceDetails.invoiceTotal}}</span>
       </div>
       {% if invoiceDetails.paymentReminderCostApplicable %}
-      <div class="text-primary">
-        <span style="font-weight: 600; width: 180px; display: inline-block"
+      <div>
+        <span
+          style="
+            width: 180px;
+            display: inline-block;
+            color: var(--color-dark-gray);
+          "
           >Mahnung {{invoiceDetails.paymenentReminderId}}</span
         >
         <span>{{invoiceDetails.paymentReminderTotal}}</span>
       </div>
       {% endif %}
     </div>
-    <p style="margin-bottom: 4px">
+    <p style="margin-bottom: 6px">
       Wir bitten um den vollständigen Zahlungseingang unter Angabe der korrekten
       Zahlungsreferenz bis zum {% if invoiceDetails.dueDays %}
-      <span style="font-weight: 600">{{invoiceDetails.dueDays}}</span> {% endif %}.
-      Bitte verwenden Sie die folgenden Bankdaten.
+      <span>{{invoiceDetails.dueDays}}</span>
+      {% endif %}. Bitte verwenden Sie die folgenden Bankdaten.
     </p>
     {% if senderDetails.bank or senderDetails.iban or senderDetails.bic %}
     <ul style="list-style: none; margin-bottom: 6px; padding: 0">
       {% if senderDetails.bank %}
       <li style="margin-bottom: 2px">
-        <span style="font-weight: 600; width: 128px; display: inline-block"
+        <span
+          style="
+            width: 128px;
+            display: inline-block;
+            color: var(--color-dark-gray);
+          "
           >Bank</span
         >{{ senderDetails.bank }}
       </li>
       {% endif %} {% if senderDetails.iban %}
       <li style="margin-bottom: 2px">
-        <span style="font-weight: 600; width: 128px; display: inline-block"
+        <span
+          style="
+            width: 128px;
+            display: inline-block;
+            color: var(--color-dark-gray);
+          "
           >IBAN</span
         >{{ senderDetails.iban }}
       </li>
       {% endif %} {% if senderDetails.bic %}
       <li style="margin-bottom: 2px">
-        <span style="font-weight: 600; width: 128px; display: inline-block"
+        <span
+          style="
+            width: 128px;
+            display: inline-block;
+            color: var(--color-dark-gray);
+          "
           >BIC</span
         >{{ senderDetails.bic }}
       </li>
       {% endif %}
     </ul>
     {% endif %}
-    <p style="margin-bottom: 4px">
+    <p style="margin-bottom: 6px">
       Sollte die ausstehende Zahlung nicht innerhalb der genannten Frist
       eingegangen sein, können weitere Kosten enstehen. Wurde die ausstehende
       Rechnung zwischenzeitlich bereits vollständig beglichen, betrachten Sie
       dieses Schreiben bitte als gegenstandslos.
     </p>
-    <p style="margin-bottom: 4px">
+    <p style="margin-bottom: 6px">
       Dieses Dokument wurde elektronisch erstellt und bedarf keiner Unterschrift
       oder Signatur.
     </p>
@@ -85,15 +110,16 @@
       "
     >
       {% if senderDetails.qrCodeWithoutFee %}
-      <div style="width: 11.11%; flex: 0 0 11.11%" class="qr-container">
+      <div style="width: 11.11%; flex: 0 0 11.11%">
         <img
           src="{{ senderDetails.qrCodeWithoutFee }}"
           alt="QR Code"
           style="width: 100%; height: auto"
         />
       </div>
-      {% endif %} {% if senderDetails.qrCodeWithFee and invoiceDetails.paymentReminderCostApplicable %}
-      <div style="width: 11.11%; flex: 0 0 11.11%" class="qr-container">
+      {% endif %} {% if senderDetails.qrCodeWithFee and
+      invoiceDetails.paymentReminderCostApplicable %}
+      <div style="width: 11.11%; flex: 0 0 11.11%">
         <img
           src="{{ senderDetails.qrCodeWithFee }}"
           alt="QR Code"
