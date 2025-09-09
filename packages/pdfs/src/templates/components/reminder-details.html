@@ -1,0 +1,19 @@
+<div style="display: flex; flex-direction: column; align-items: flex-start">
+  <div class="header-primary">
+    ZAHLUNGSERINNERUNG {{formData.reminderDetails.referenceNumber}}
+  </div>
+  <div style="margin-bottom: 16px">
+    <div class="text-primary">
+      <span style="width: 150px; display: inline-block">Mahnungsdatum</span>
+      <span>{{formData.reminderDetails.creationDate}}</span>
+    </div>
+    <div class="text-primary">
+      <span style="width: 150px; display: inline-block">Rechnungsdatum</span>
+      <span>{{formData.reminderDetails.invoiceDate}}</span>
+    </div>
+  </div>
+  <div class="text-primary">
+    <span style="width: 150px; display: inline-block">Bei Fragen</span>
+    <span>{{formData.reminderDetails.phone}}</span>
+  </div>
+</div>

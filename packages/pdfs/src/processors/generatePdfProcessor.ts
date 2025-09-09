@@ -156,7 +156,7 @@ export const generatePdfProcessor = async ({
     await page.evaluateHandle("document.fonts.ready");
     const defaultMargin = {
       top: "120px",
-      bottom: pdfFormat === "landscape" ? "200px" : "300px",
+      bottom: pdfFormat === "landscape" ? "200px" : "150px",
     };
 
     // Define PDF options for last page (with all components)

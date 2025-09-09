@@ -17,6 +17,7 @@
     {% if formData.invoiceDetails %} {% include
     "components/invoice-details.html" %} {% elif formData.documentType or
     formData.referenceNumber or formData.headerDetails %} {% include
-    "components/documentInfo.html" %} {% endif %}
+    "components/documentInfo.html" %} {% elif formData.reminderDetails %} {% include
+    "components/reminder-details.html" %} {% endif %}
   </div>
 </div>
