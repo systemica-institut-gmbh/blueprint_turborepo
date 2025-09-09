@@ -6,6 +6,7 @@ export const configs: Record<string, any> = {
     cssVariables: {
       "--font-family": "Inter",
       // font sizes
+      "--font-size-10": "10px",
       "--font-size-12": "12px",
       "--font-size-14": "14px",
       "--font-size-16": "16px",

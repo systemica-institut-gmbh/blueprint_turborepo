@@ -31,10 +31,10 @@
       justify-content: space-between;
       align-items: end;
       gap: 20px;
-      padding: 56px;
+      padding: 56px 56px 56px 56px;
     "
   >
-    <div style="width: 88.89%; flex: 0 0 88.89%">
+    <div style="flex: 1; max-width: calc(100% - 11.11% - 20px)">
       {% if formData.showPaymentDetails %} {% if formData.total or
       formData.invoiceId %}
       <div class="payment-details">
@@ -46,24 +46,24 @@
           Rechnungsnummer
           <span style="color: #0e0e0e; font-weight: bold"
             >{{ formData.invoiceId }}</span
-          >{% endif %} {% if formData.dueDays %}, innerhalb von
+          >{% endif %} {% if formData.dueDays %} innerhalb von
           <span>{{ formData.dueDays }} Tagen</span>{% endif %}. Zur Überweisung
           können Sie den QR-Code verwenden.
         </p>
         {% if formData.bank or formData.iban or formData.bic %}
         <ul style="list-style: none; margin: 4px 0 16px; padding: 0">
           {% if formData.bank %}
-          <li style="margin-bottom: 4px">
+          <li style="margin-bottom: 2px">
             <span style="width: 128px; display: inline-block">Bank</span>{{
             formData.bank }}
           </li>
           {% endif %} {% if formData.iban %}
-          <li style="margin-bottom: 4px">
+          <li style="margin-bottom: 2px">
             <span style="width: 128px; display: inline-block">IBAN</span>{{
             formData.iban }}
           </li>
           {% endif %} {% if formData.bic %}
-          <li style="margin-bottom: 4px">
+          <li style="margin-bottom: 2px">
             <span style="width: 128px; display: inline-block">BIC</span>{{
             formData.bic }}
           </li>

@@ -1,0 +1,210 @@
+<style>
+  .invoice-table th {
+    padding: 16px 8px 7px 8px;
+    white-space: nowrap;
+  }
+
+  .invoice-table {
+    page-break-inside: auto;
+  }
+
+  .invoice-table thead {
+    display: table-header-group;
+  }
+
+  .invoice-table thead th {
+    background-color: var(--color-smoky);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-600);
+    color: var(--color-dark-gray);
+    line-height: 1.2;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    position: sticky;
+    top: 0;
+  }
+
+  .invoice-table tbody tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .repeated-header {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  .repeated-header th {
+    background-color: var(--color-smoky);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-600);
+    color: var(--color-dark-gray);
+    line-height: 1.2;
+    padding: 12px 8px;
+    white-space: nowrap;
+  }
+
+  .repeated-header th:first-child {
+    padding-left: 56px;
+  }
+
+  .repeated-header th:last-child {
+    padding-right: 56px;
+  }
+
+  @media print {
+    .invoice-table thead {
+      display: table-header-group;
+    }
+
+    .invoice-table thead th {
+      page-break-after: avoid;
+      page-break-inside: avoid;
+      position: static;
+    }
+
+    .invoice-table {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+
+  .invoice-table th:first-child {
+    padding-left: 56px;
+  }
+
+  .invoice-table th:last-child {
+    padding-right: 56px;
+  }
+
+  .text-left {
+    text-align: left;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .text-right {
+    text-align: right;
+  }
+
+  .width-80 {
+    width: 80px;
+  }
+
+  .width-100 {
+    width: 100px;
+  }
+
+  .no-spacing {
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+  }
+
+  .total-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+    padding: 0 56px;
+  }
+
+  .total-box {
+    width: 312px;
+    border-top: 1px solid #3c3c3c;
+    padding-top: 10px;
+  }
+
+  .total-content {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .invoice-table tbody tr:first-child td {
+    padding-top: 14px !important;
+  }
+
+  .invoice-table tbody tr:not(:first-child) td {
+    padding-top: 6px !important;
+  }
+</style>
+
+<div class="invoice-content">
+  <div class="line-items-table">
+    <table
+      class="invoice-table"
+      style="width: 100%; border-collapse: collapse; margin-bottom: 20px"
+    >
+      <!-- Table Header -->
+      <thead>
+        <tr style="vertical-align: top">
+          <th class="content-header text-left">BESCHREIBUNG</th>
+          <th class="content-header text-center width-80">MENGE</th>
+          <th class="content-header text-right width-100" style="line-height: 0.9">
+            PREIS €<br class="no-spacing" />
+            <small
+              class="no-spacing"
+              style="font-weight: var(--font-weight-500); font-size: 8px"
+              >INKL. MWST</small
+            >
+          </th>
+          <th class="content-header text-center width-80">RABATT</th>
+          <th class="content-header text-center width-80">MWST</th>
+          <th class="content-header text-right width-100" style="line-height: 0.9">
+            SUMME €<br class="no-spacing" />
+            <small
+              class="no-spacing"
+              style="font-weight: var(--font-weight-500); font-size: 8px"
+              >INKL. MWST</small
+            >
+          </th>
+        </tr>
+      </thead>
+
+      <!-- Table Body -->
+      <tbody>
+        {% for item in lineItems %}
+        <tr style="vertical-align: top">
+          <td style="padding: 0 8px 0 56px">
+            {{ item.description }}{% if item.tier %} {{ item.tier }}{% endif
+            %}{% if item.cycleStartDate and item.cycleEndDate %} {{
+            item.cycleStartDate | formatDate }} - {{ item.cycleEndDate |
+            formatDate }}{% endif %}
+          </td>
+          <td style="padding: 0 8px; text-align: center">
+            {{ item.quantity }}
+          </td>
+          <td style="padding: 0 8px; text-align: right">
+            {{ item.unitPrice }}
+          </td>
+          <td style="padding: 0 8px; text-align: center">
+            {{ item.discount }}
+          </td>
+          <td style="padding: 0 8px; text-align: center">{{ item.vat }}</td>
+          <td style="padding: 0 56px 0 8px; text-align: right">
+            {{ item.lineTotal }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Total Line -->
+    <div class="total-container">
+      <div class="total-box">
+        <div class="total-content">
+          <span
+            class="text-primary"
+            style="
+              color: var(--color-dark-gray);
+              font-weight: var(--font-weight-600);
+            "
+            >{{ formData.total }} €</span
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

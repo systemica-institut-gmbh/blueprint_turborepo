@@ -82,6 +82,7 @@ body {
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-600);
   padding: 16px 56px;
+  line-height: 1.2;
   background-color: var(--color-smoky);
 }
 

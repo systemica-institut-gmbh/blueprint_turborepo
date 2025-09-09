@@ -1,6 +1,9 @@
-<div class="header-section">
-  <!-- Left Side - Logo and Addresses -->
-  <div style="flex: 1; margin-right: 20px">
+<div
+  class="header-section"
+  style="display: flex; align-items: flex-start; gap: 40px"
+>
+  <!-- Left Side - Recipient and Shipping Address -->
+  <div style="flex: 0 0 30%">
     <!-- Recipient Details -->
     {% include "components/recipient.html" %}
 
@@ -9,14 +12,11 @@
     "components/shipping-address.html" %} {% endif %}
   </div>
 
-  <div>
+  <!-- Right Side - Either Invoice Details OR Header Details -->
+  <div style="flex: 0 0 70%">
     {% if formData.invoiceDetails %} {% include
-    "components/invoice-details.html" %} {% endif %}
-  </div>
-
-  <div>
-    {% if formData.documentType or formData.referenceNumber or
-    formData.headerDetails %} {% include "components/documentInfo.html" %} {%
-    endif %}
+    "components/invoice-details.html" %} {% elif formData.documentType or
+    formData.referenceNumber or formData.headerDetails %} {% include
+    "components/documentInfo.html" %} {% endif %}
   </div>
 </div>

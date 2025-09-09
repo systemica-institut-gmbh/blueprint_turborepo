@@ -159,7 +159,7 @@ export const generatePdfProcessor = async ({
       bottom: pdfFormat === "landscape" ? "200px" : "300px",
     };
 
-    // Define PDF options for first page (with all components)
+    // Define PDF options for last page (with all components)
     const pdfOptionsWithAllComponents: Parameters<Page["pdf"]>[0] = {
       format: "A4",
       landscape: pdfFormat === "landscape",
@@ -169,8 +169,8 @@ export const generatePdfProcessor = async ({
       margin: margin ? margin : defaultMargin,
     };
 
-    // Generate PDF with all components (first page)
-    const firstPagePdfBuffer = await page.pdf(pdfOptionsWithAllComponents);
+    // Generate PDF with all components (last page)
+    const lastPagePdfBuffer = await page.pdf(pdfOptionsWithAllComponents);
 
     // Check if this is a single page document by generating without first-page-only components and comparing sizes
     const pdfOptionsWithoutFirstPageComponents: Parameters<Page["pdf"]>[0] = {
@@ -187,36 +187,36 @@ export const generatePdfProcessor = async ({
       pdfOptionsWithoutFirstPageComponents
     );
 
-    // If it's a single page, return the first page PDF (with all components)
-    if (Math.abs(firstPagePdfBuffer.length - allPagesPdfBuffer.length) < 1000) {
-      return Buffer.from(firstPagePdfBuffer);
+    // If it's a single page, return the single page PDF (with all components)
+    if (Math.abs(lastPagePdfBuffer.length - allPagesPdfBuffer.length) < 1000) {
+      return Buffer.from(lastPagePdfBuffer);
     }
 
-    // For multi-page documents, combine first page (with all components) + remaining pages (without first-page-only components)
+    // For multi-page documents, combine all pages (without first-page-only components) + last page (with all components)
     const { PDFDocument } = await import("pdf-lib");
 
-    const firstPdf = await PDFDocument.load(firstPagePdfBuffer);
+    const lastPdf = await PDFDocument.load(lastPagePdfBuffer);
     const allPagesPdf = await PDFDocument.load(allPagesPdfBuffer);
 
     const finalPdf = await PDFDocument.create();
 
-    // Add first page with all components
-    const [firstPage] = await finalPdf.copyPages(firstPdf, [0]);
-    finalPdf.addPage(firstPage);
-
-    // Add remaining pages without first-page-only components
+    // Add all pages without first-page-only components
     const totalPages = allPagesPdf.getPageCount();
     if (totalPages > 1) {
-      const remainingPageIndices = Array.from(
+      const allPageIndices = Array.from(
         { length: totalPages - 1 },
-        (_, i) => i + 1
+        (_, i) => i
       );
-      const remainingPages = await finalPdf.copyPages(
+      const allPages = await finalPdf.copyPages(
         allPagesPdf,
-        remainingPageIndices
+        allPageIndices
       );
-      remainingPages.forEach((page) => finalPdf.addPage(page));
+      allPages.forEach((page) => finalPdf.addPage(page));
     }
+
+    // Add last page with all components
+    const [lastPage] = await finalPdf.copyPages(lastPdf, [totalPages - 1]);
+    finalPdf.addPage(lastPage);
 
     const finalPdfBytes = await finalPdf.save();
     return Buffer.from(finalPdfBytes);
