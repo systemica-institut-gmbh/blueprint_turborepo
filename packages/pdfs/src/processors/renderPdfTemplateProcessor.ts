@@ -8,7 +8,7 @@ import type {
 } from "../interfaces";
 import { getConfig } from "../configs";
 import nunjucks from "nunjucks";
-import { formatDate, addDays } from "../utils";
+import { formatDate, addDays, calculateInvoiceTotal } from "../utils";
 
 const templateFolder = path.resolve(__dirname, "..", "templates");
 
@@ -19,6 +19,7 @@ const env = nunjucks.configure(templateFolder, {
 // Add custom filters
 env.addFilter('formatDate', formatDate);
 env.addFilter('addDays', addDays);
+env.addFilter('calculateInvoiceTotal', calculateInvoiceTotal);
 
 // Cache for static templates (populated at startup or on forced refresh)
 const templateCache: Partial<TemplateCache> = {};

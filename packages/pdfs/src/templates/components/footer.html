@@ -45,13 +45,11 @@
       {% elif formData.sellerDetails.paymentMethod == "SEPA" %}
       <div class="payment-details">
         <p style="margin-bottom: 4px">
-          Wir bitten um Überweisung des Rechnungsbetrags von {% if
-          contentDetails.invoiceTotal %}
+          Wir bitten um Überweisung des Rechnungsbetrags von
           <span style="color: #0e0e0e; font-weight: bold">
-            {{ contentDetails.invoiceTotal }} €
+            {{ formData.invoiceLineItems | calculateInvoiceTotal }} €
           </span>
-          {% endif %} {% if contentDetails.invoiceNumber %} unter Angabe der
-          Rechnungsnummer
+          {% if contentDetails.invoiceNumber %} unter Angabe der Rechnungsnummer
           <span style="color: #0e0e0e; font-weight: bold">
             {{ contentDetails.invoiceNumber }}
           </span>
