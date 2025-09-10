@@ -1,10 +1,9 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
-// import { applyEncryption } from "@rrfo/encryption";
-import { applyDataRetentionPlugin } from "@repo/shared/plugins/retention";
+import { applyDataRetentionPlugin } from "@repo/plugins/data-retention";
 import {
   generateCipher,
   getNextCipherChar,
-} from "@repo/shared/utils/security/generateCipher";
+} from "@repo/utils/security/generateCipher";
 import { UserDetails } from "./userDetails";
 import { AuthDetail, ResetPassword } from "@repo/auth/models";
 // import { InvoiceStatusEnum } from "@blueprint/shared/interfaces/invoice/invoiceInterface";

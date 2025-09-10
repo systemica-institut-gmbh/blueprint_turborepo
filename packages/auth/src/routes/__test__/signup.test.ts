@@ -26,9 +26,9 @@ import {
   afterAll,
 } from "bun:test";
 import { Hono } from "hono";
-import type { App } from "@repo/shared/hono/app";
+import type { App } from "@repo/configs/hono/app";
 import { registerAuthRoutes } from "..";
-import { connectToMongoDB } from "@repo/shared/configs/mongodb";
+import { connectToMongoDB } from "@repo/configs/mongodb";
 import mongoose from "mongoose";
 import { Role } from "../../models";
 

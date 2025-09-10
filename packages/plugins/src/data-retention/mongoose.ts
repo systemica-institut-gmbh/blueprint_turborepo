@@ -1,34 +1,12 @@
 import mongoose, { Schema } from "mongoose";
-import { workerNames } from "../../constants/worker";
-import { bullMQ } from "../../configs/bullMQ";
-import type { PluginOptions } from "../../interfaces/retention";
-import type { User } from "@repo/users/models";
-import { generateJobId } from "../../utils/worker";
+import { workerNames } from "@repo/shared/constants/worker";
+import { bullMQ } from "@repo/configs/bullMq";
+import { generateJobId } from "@repo/utils/worker";
+import type { PluginOptions } from "./interface";
+import type { User } from "@repo/users/models/user";
+import { DEFAULT_EMAIL_SCHEDULES } from "./constants";
 
 const { dataRetention } = workerNames;
-
-const emailSchedules: {
-  day: number;
-  subject: string;
-  templateName: string;
-  contentVariables?: Record<string, any>;
-}[] = [
-  {
-    day: 0,
-    subject: "Your data will be deleted within 30 days",
-    templateName: "deletionDay0",
-  },
-  {
-    day: 7,
-    subject: "Your data will be deleted within 23 days",
-    templateName: "deletionDay7",
-  },
-  {
-    day: 29,
-    subject: "Your data will be deleted within 1 day",
-    templateName: "deletionDay29",
-  },
-];
 
 const getRecipientInfo = async (id: string) => {
   const user = await mongoose.model<User>("User").findById(id).lean();
@@ -88,9 +66,9 @@ export function applyDataRetentionPlugin(
     const queue = bullMQ.getQueue(dataRetention.name);
 
     // Filter and sort email schedule (we will send email if the notification day is less than retention day)
-    const validSchedules = (options.emailSchedules || emailSchedules)
-      .filter((s: { day: number }) => s.day < retentionDays)
-      .sort((a: { day: number }, b: { day: number }) => a.day - b.day);
+    const validSchedules = (options.emailSchedules || DEFAULT_EMAIL_SCHEDULES)
+      .filter((s) => s.day < retentionDays)
+      .sort((a, b) => a.day - b.day);
 
     const jobIds = validSchedules.map((schedule) => {
       return `${this._id?.toString()}-${schedule.day}`;
@@ -130,9 +108,9 @@ export function applyDataRetentionPlugin(
     if (!recipient?.email) return;
 
     // Filter and sort email schedule (we will send email if the notification day is less than retention day)
-    const validSchedules = (options.emailSchedules || emailSchedules)
-      .filter((s: { day: number }) => s.day < retentionDays)
-      .sort((a: { day: number }, b: { day: number }) => a.day - b.day);
+    const validSchedules = (options.emailSchedules || DEFAULT_EMAIL_SCHEDULES)
+      .filter((s) => s.day < retentionDays)
+      .sort((a, b) => a.day - b.day);
 
     for (const schedule of validSchedules) {
       const notifyDate = new Date(this.archivedAt);

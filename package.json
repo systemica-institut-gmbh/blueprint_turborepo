@@ -25,6 +25,6 @@
     "packages/*"
   ],
   "dependencies": {
-    "@rrfo/encryption": "link:@rrfo/encryption"
+  
   }
 }
