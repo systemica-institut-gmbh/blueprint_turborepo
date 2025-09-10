@@ -1,19 +1,27 @@
 <div style="display: flex; flex-direction: column; align-items: flex-start">
   {% if formData.contentFileName == "paymentReminder" %} {% set contentDetails =
-  formData.paymentReminderDetails %} {% else %} {% set contentDetails =
-  formData.invoiceDetails %} {% endif %}
+  formData.paymentReminderDetails %} {% elseif formData.contentFileName ==
+  "creditNote" %} {% set contentDetails = formData.creditNoteDetails %} {% else
+  %} {% set contentDetails = formData.invoiceDetails %} {% endif %}
 
   <div class="header-primary">
     {% if formData.contentFileName == "paymentReminder" %} ZAHLUNGSERINNERUNG {{
-    contentDetails.paymentReminderReferenceNumber }} {% else %} RECHNUNG {{
+    contentDetails.paymentReminderReferenceNumber }} {% elseif
+    formData.contentFileName == "creditNote" %} RECHNUNGSKORREKTUR zu {{
+    contentDetails.invoiceNumber }} {% else %} RECHNUNG {{
     contentDetails.invoiceNumber }} {% endif %}
   </div>
 
   <div style="margin-bottom: 16px">
-    {% if formData.contentFileName == "invoice" %}
+    {% if formData.contentFileName == "invoice" or formData.contentFileName ==
+    "creditNote" %}
     <div class="text-primary">
       <span style="width: 150px; display: inline-block">Rechnungsnummer</span>
-      <span>{{ contentDetails.invoiceNumber }}</span>
+      <span>
+        {% if formData.contentFileName == "creditNote" %} {{
+        contentDetails.creditNoteNumber }} {% else %} {{
+        contentDetails.invoiceNumber }} {% endif %}
+      </span>
     </div>
     {% elif formData.contentFileName == "paymentReminder" %}
     <div class="text-primary">
@@ -40,7 +48,7 @@
   {% if contentDetails.contact %}
   <div class="text-primary" style="display: flex; align-items: flex-start">
     <span style="width: 150px; display: inline-block">Bei Fragen</span>
-    <div style="display: flex; flex-direction: column; margin-left: 4px;">
+    <div style="display: flex; flex-direction: column; margin-left: 4px">
       {% if contentDetails.contact is iterable and contentDetails.contact is not
       string %} {% for contact in contentDetails.contact %}
       <span>{{ contact }}</span>

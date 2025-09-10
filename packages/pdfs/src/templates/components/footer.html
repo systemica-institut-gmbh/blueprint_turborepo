@@ -35,12 +35,25 @@
     "
   >
     {% if formData.contentFileName == "paymentReminder" %} {% set contentDetails
-    = formData.paymentReminderDetails %} {% else %} {% set contentDetails =
-    formData.invoiceDetails %} {% endif %}
+    = formData.paymentReminderDetails %} {% elseif formData.contentFileName ==
+    "creditNote" %} {% set contentDetails = formData.creditNoteDetails %} {%
+    else %} {% set contentDetails = formData.invoiceDetails %} {% endif %}
     <div style="flex: 1; max-width: calc(100% - 11.11% - 20px)">
       {% if formData.sellerDetails.paymentMethod == "invoiceSettled" %}
       <div style="margin-bottom: 20px" class="payment-details">
         Your invoice has already been paid.
+      </div>
+      {% elif formData.contentFileName == "creditNote" %}
+      <div style="margin-bottom: 20px" class="payment-details">
+        Wir erstatten Ihnen den Rechnungsbetrag von
+        <span style="color: #0e0e0e; font-weight: bold">
+          {{ formData.invoiceLineItems | calculateInvoiceTotal }} €
+        </span>
+        {% if contentDetails.dueDays %} innerhalb von
+        <span style="color: #0e0e0e; font-weight: bold">
+          {{ contentDetails.dueDays }}
+        </span>
+        Tagen {% endif %} auf das ursprüngliche Zahlungsmittel.
       </div>
       {% elif formData.sellerDetails.paymentMethod == "SEPA" %}
       <div class="payment-details">

@@ -41,3 +41,20 @@ export const calculateInvoiceTotal = (
 
   return total.toFixed(2);
 };
+
+/**
+ * Template name mapping/override configuration
+ * Maps contentFileName to actual template file names
+ */
+const templateNameMapping: Record<string, string> = {
+  creditNote: "invoice", // creditNote uses invoice.html template
+};
+
+/**
+ * Gets the actual template file name to use, considering any overrides
+ * @param contentFileName - The requested content file name
+ * @returns The actual template file name to use
+ */
+export const getTemplateName = (contentFileName: string): string => {
+  return templateNameMapping[contentFileName] || contentFileName;
+};

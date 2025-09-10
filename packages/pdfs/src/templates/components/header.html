@@ -3,8 +3,9 @@
   style="display: flex; align-items: flex-start; gap: 40px"
 >
   {% if formData.contentFileName == "paymentReminder" %} {% set contentDetails =
-  formData.paymentReminderDetails %} {% else %} {% set contentDetails =
-  formData.invoiceDetails %} {% endif %}
+  formData.paymentReminderDetails %} {% elseif formData.contentFileName ==
+  "creditNote" %} {% set contentDetails = formData.creditNoteDetails %} {% else
+  %} {% set contentDetails = formData.invoiceDetails %} {% endif %}
   <!-- Left Side - Recipient and Shipping Address -->
   <div style="flex: 0 0 30%">
     <!-- Recipient Details -->

@@ -1,5 +1,5 @@
 import { chromium, type Browser, type Page } from "playwright-chromium";
-import crypto from "crypto";
+import sodium from "libsodium-wrappers";
 import type { RenderPdfProcessorParams, RenderPdfResult } from "../interfaces";
 import { getConfig } from "../configs";
 
@@ -97,11 +97,16 @@ async function releasePage(page: Page): Promise<void> {
 const pdfRenderCache: Map<string, RenderPdfResult> = new Map();
 
 /**
- * Generates a SHA‑256 hash based on the template and pdfFormat.
+ * Generates a SHA‑256 hash based on the template and pdfFormat using libsodium.
  */
 function generateCacheKey(template: any, pdfFormat: string): string {
   const data = JSON.stringify({ template, pdfFormat });
-  return crypto.createHash("sha256").update(data).digest("hex");
+  if (!sodium.ready) {
+    throw new Error("libsodium is not ready");
+  }
+  const dataBytes = sodium.from_string(data);
+  const hashBytes = sodium.crypto_generichash(32, dataBytes);
+  return sodium.to_hex(hashBytes);
 }
 
 /**
