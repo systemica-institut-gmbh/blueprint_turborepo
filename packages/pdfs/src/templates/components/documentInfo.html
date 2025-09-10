@@ -1,7 +1,7 @@
 <div style="display: flex; flex-direction: column; align-items: flex-start">
-  {% if formData.documentType and formData.referenceNumber %}
+  {% if formData.documentType and formData.documentReferenceNumber %}
   <div class="header-primary">
-    {{ formData.documentType }} {{ formData.referenceNumber }}
+    {{ formData.documentType }} {{ formData.documentReferenceNumber }}
   </div>
   {% endif %} {% if formData.headerDetails and formData.headerDetails.length > 0
   %}

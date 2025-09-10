@@ -2,6 +2,9 @@
   class="header-section"
   style="display: flex; align-items: flex-start; gap: 40px"
 >
+  {% if formData.contentFileName == "paymentReminder" %} {% set contentDetails =
+  formData.paymentReminderDetails %} {% else %} {% set contentDetails =
+  formData.invoiceDetails %} {% endif %}
   <!-- Left Side - Recipient and Shipping Address -->
   <div style="flex: 0 0 30%">
     <!-- Recipient Details -->
@@ -14,8 +17,9 @@
 
   <!-- Right Side - Either Invoice Details OR Header Details -->
   <div style="flex: 0 0 70%">
-    {% if formData.documentType or formData.referenceNumber or formData.headerDetails %} {% include
-    "components/documentInfo.html" %} {% elif formData.invoiceDetails %} {% include
-    "components/invoiceDetails.html" %} {% endif %}
+    {% if formData.documentType or formData.documentReferenceNumber or
+    formData.headerDetails %} {% include "components/documentInfo.html" %} {%
+    elif contentDetails %} {% include "components/invoiceDetails.html" %} {%
+    endif %}
   </div>
 </div>

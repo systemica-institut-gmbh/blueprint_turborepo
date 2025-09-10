@@ -1,30 +1,38 @@
 <div style="display: flex; flex-direction: column; align-items: flex-start">
+  {% if formData.contentFileName == "paymentReminder" %}
+    {% set contentDetails = formData.paymentReminderDetails %}
+  {% else %}
+    {% set contentDetails = formData.invoiceDetails %}
+  {% endif %}
+
   <div class="header-primary">
     {% if formData.contentFileName == "paymentReminder" %}
-      ZAHLUNGSERINNERUNG {{formData.invoiceDetails.referenceNumber}}
+      ZAHLUNGSERINNERUNG {{ contentDetails.paymentReminderReferenceNumber }}
     {% else %}
-      RECHNUNG {{formData.invoiceDetails.invoiceNumber}}
+      RECHNUNG {{ contentDetails.invoiceNumber }}
     {% endif %}
   </div>
+
   <div style="margin-bottom: 16px">
     {% if formData.contentFileName == "invoice" %}
       <div class="text-primary">
-        <span style="width: 150px; display: inline-block;">Rechnungsnummer</span>
-        <span>{{formData.invoiceDetails.invoiceNumber}}</span>
+        <span style="width: 150px; display: inline-block">Rechnungsnummer</span>
+        <span>{{ contentDetails.invoiceNumber }}</span>
       </div>
     {% elif formData.contentFileName == "paymentReminder" %}
       <div class="text-primary">
         <span style="width: 150px; display: inline-block">Mahnungsdatum</span>
-        <span>{{formData.invoiceDetails.creationDate}}</span>
+        <span>{{ contentDetails.paymentReminderDate | formatDate }}</span>
       </div>
     {% endif %}
     <div class="text-primary">
-      <span style="width: 150px; display: inline-block;">Rechnungsdatum</span>
-      <span>{{formData.invoiceDetails.invoiceDate}}</span>
+      <span style="width: 150px; display: inline-block">Rechnungsdatum</span>
+      <span>{{ contentDetails.invoiceDate | formatDate }}</span>
     </div>
   </div>
+
   <div class="text-primary">
-    <span style="width: 150px; display: inline-block;">Bei Fragen</span>
-    <span>{{formData.invoiceDetails.phone}}</span>
+    <span style="width: 150px; display: inline-block">Bei Fragen</span>
+    <span>{{ contentDetails.phone }}</span>
   </div>
 </div>

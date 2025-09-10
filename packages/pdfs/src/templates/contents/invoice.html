@@ -30,29 +30,6 @@
     break-inside: avoid;
   }
 
-  .repeated-header {
-    page-break-before: always;
-    break-before: page;
-  }
-
-  .repeated-header th {
-    background-color: var(--color-smoky);
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-600);
-    color: var(--color-dark-gray);
-    line-height: 1.2;
-    padding: 12px 8px;
-    white-space: nowrap;
-  }
-
-  .repeated-header th:first-child {
-    padding-left: 56px;
-  }
-
-  .repeated-header th:last-child {
-    padding-right: 56px;
-  }
-
   @media print {
     .invoice-table thead {
       display: table-header-group;
@@ -141,23 +118,23 @@
       <!-- Table Header -->
       <thead>
         <tr style="vertical-align: top">
-          <th class="content-header text-left">BESCHREIBUNG</th>
-          <th class="content-header text-center width-80">MENGE</th>
+          <th class="content-header text-left" style="line-height: 0.9">BESCHREIBUNG</th>
+          <th class="content-header text-right width-80" style="line-height: 0.9">MENGE</th>
           <th class="content-header text-right width-100" style="line-height: 0.9">
             PREIS €<br class="no-spacing" />
             <small
               class="no-spacing"
-              style="font-weight: var(--font-weight-500); font-size: 8px"
+              style="font-weight: var(--font-weight-500); font-size: 7px"
               >INKL. MWST</small
             >
           </th>
-          <th class="content-header text-center width-80">RABATT</th>
-          <th class="content-header text-center width-80">MWST</th>
+          <th class="content-header text-right width-80" style="line-height: 0.9">RABATT</th>
+          <th class="content-header text-right width-80" style="line-height: 0.9">MWST</th>
           <th class="content-header text-right width-100" style="line-height: 0.9">
             SUMME €<br class="no-spacing" />
             <small
               class="no-spacing"
-              style="font-weight: var(--font-weight-500); font-size: 8px"
+              style="font-weight: var(--font-weight-500); font-size: 7px"
               >INKL. MWST</small
             >
           </th>
@@ -171,16 +148,16 @@
           <td style="padding: 0 8px 0 56px">
             {{ item.description }}
           </td>
-          <td style="padding: 0 8px; text-align: center">
+          <td style="padding: 0 8px; text-align: right">
             {{ item.quantity }}
           </td>
           <td style="padding: 0 8px; text-align: right">
             {{ item.unitPrice }}
           </td>
-          <td style="padding: 0 8px; text-align: center">
+          <td style="padding: 0 8px; text-align: right">
             {{ item.discount }}
           </td>
-          <td style="padding: 0 8px; text-align: center">{{ item.vat }}</td>
+          <td style="padding: 0 8px; text-align: right">{{ item.vat }}</td>
           <td style="padding: 0 56px 0 8px; text-align: right">
             {{ item.lineTotal }}
           </td>

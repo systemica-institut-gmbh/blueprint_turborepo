@@ -1,18 +1,20 @@
 <main>
   <h1 class="content-header">
-    Zahlungserinnerung zu Rechnung {{invoiceDetails.invoiceNumber}}
+    Zahlungserinnerung zu Rechnung {{paymentReminderDetails.invoiceNumber}}
   </h1>
   <div class="content-body">
     <p style="margin-bottom: 6px">
       Leider konnten wir bisher keinen Zahlungseingang des vollständigen
       Rechnungsbetrags zu Rechnung
-      <span style="color: var(--color-dark-gray);"> {{invoiceDetails.invoiceNumber}}</span>
+      <span style="color: var(--color-dark-gray)">
+        {{paymentReminderDetails.invoiceNumber}}</span
+      >
       feststellen. Falls Sie die Rechnung bereits beglichen haben, bitten wir
       Sie die Zahlung nochmals zu prüfen. Beachten Sie unbedingt auch, dass aus
       buchhalterischen Gründen keine Teilzahlungen (§ 266 BGB) akzeptieren und
       Zahlungen ohne Zahlungsreferenz automatisch rückvergüten.
     </p>
-    {% if invoiceDetails.paymentReminderCostApplicable %}
+    {% if paymentReminderDetails.addPaymentReminderCost %}
     <p style="margin-bottom: 6px">
       Da unsere bisherigen Zahlungserinnerungen wirklos verstrichen sind,
       erheben wir eine zusätzliche Bearbeitungsgebühr (§ 288 BGB) in Höhe von 40
@@ -28,11 +30,11 @@
             display: inline-block;
             color: var(--color-dark-gray);
           "
-          >Rechnung {{invoiceDetails.invoiceNumber}}</span
+          >Rechnung {{paymentReminderDetails.invoiceNumber}}</span
         >
-        <span>{{invoiceDetails.invoiceTotal}}</span>
+        <span>{{paymentReminderDetails.invoiceTotal}}</span>
       </div>
-      {% if invoiceDetails.paymentReminderCostApplicable %}
+      {% if paymentReminderDetails.addPaymentReminderCost %}
       <div>
         <span
           style="
@@ -40,21 +42,24 @@
             display: inline-block;
             color: var(--color-dark-gray);
           "
-          >Mahnung {{invoiceDetails.paymenentReminderId}}</span
+          >Mahnung {{paymentReminderDetails.paymenentReminderId}}</span
         >
-        <span>{{invoiceDetails.paymentReminderTotal}}</span>
+        <span>{{paymentReminderDetails.paymentReminderTotal}}</span>
       </div>
       {% endif %}
     </div>
     <p style="margin-bottom: 6px">
       Wir bitten um den vollständigen Zahlungseingang unter Angabe der korrekten
-      Zahlungsreferenz bis zum {% if invoiceDetails.dueDays %}
-      <span>{{invoiceDetails.dueDays}}</span>
+      Zahlungsreferenz bis zum {% if paymentReminderDetails.dueDays %}
+      <span style="color: var(--color-dark-gray)"
+        >{{ paymentReminderDetails.paymentReminderDate |
+        addDays(paymentReminderDetails.dueDays | int) | formatDate }}</span
+      >
       {% endif %}. Bitte verwenden Sie die folgenden Bankdaten.
     </p>
-    {% if senderDetails.bank or senderDetails.iban or senderDetails.bic %}
+    {% if sellerDetails.bank or sellerDetails.iban or sellerDetails.bic %}
     <ul style="list-style: none; margin-bottom: 6px; padding: 0">
-      {% if senderDetails.bank %}
+      {% if sellerDetails.bank %}
       <li style="margin-bottom: 2px">
         <span
           style="
@@ -63,9 +68,9 @@
             color: var(--color-dark-gray);
           "
           >Bank</span
-        >{{ senderDetails.bank }}
+        >{{ sellerDetails.bank }}
       </li>
-      {% endif %} {% if senderDetails.iban %}
+      {% endif %} {% if sellerDetails.iban %}
       <li style="margin-bottom: 2px">
         <span
           style="
@@ -74,9 +79,9 @@
             color: var(--color-dark-gray);
           "
           >IBAN</span
-        >{{ senderDetails.iban }}
+        >{{ sellerDetails.iban }}
       </li>
-      {% endif %} {% if senderDetails.bic %}
+      {% endif %} {% if sellerDetails.bic %}
       <li style="margin-bottom: 2px">
         <span
           style="
@@ -85,7 +90,7 @@
             color: var(--color-dark-gray);
           "
           >BIC</span
-        >{{ senderDetails.bic }}
+        >{{ sellerDetails.bic }}
       </li>
       {% endif %}
     </ul>
@@ -109,19 +114,19 @@
         justify-content: flex-start;
       "
     >
-      {% if senderDetails.qrCodeWithoutFee %}
+      {% if sellerDetails.invoiceQrCode %}
       <div style="width: 11.11%; flex: 0 0 11.11%">
         <img
-          src="{{ senderDetails.qrCodeWithoutFee }}"
+          src="{{ sellerDetails.invoiceQrCode }}"
           alt="QR Code"
           style="width: 100%; height: auto"
         />
       </div>
-      {% endif %} {% if senderDetails.qrCodeWithFee and
-      invoiceDetails.paymentReminderCostApplicable %}
+      {% endif %} {% if sellerDetails.paymentReminderQrCode and
+      paymentReminderDetails.addPaymentReminderCost %}
       <div style="width: 11.11%; flex: 0 0 11.11%">
         <img
-          src="{{ senderDetails.qrCodeWithFee }}"
+          src="{{ sellerDetails.paymentReminderQrCode }}"
           alt="QR Code"
           style="width: 100%; height: auto"
         />

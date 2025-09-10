@@ -8,12 +8,17 @@ import type {
 } from "../interfaces";
 import { getConfig } from "../configs";
 import nunjucks from "nunjucks";
+import { formatDate, addDays } from "../utils";
 
 const templateFolder = path.resolve(__dirname, "..", "templates");
 
-nunjucks.configure(templateFolder, {
+const env = nunjucks.configure(templateFolder, {
   autoescape: true,
 });
+
+// Add custom filters
+env.addFilter('formatDate', formatDate);
+env.addFilter('addDays', addDays);
 
 // Cache for static templates (populated at startup or on forced refresh)
 const templateCache: Partial<TemplateCache> = {};
@@ -180,15 +185,15 @@ const createFooterVariations = (
   // Define first-page-only components based on formData conditions
   const firstPageOnlyComponents = [];
 
-  // Add QR code if qrCode exists in formData
-  if (formData?.senderDetails?.qrCode) {
+  // Add QR code if invoiceQrCode exists in formData
+  if (formData?.sellerDetails?.invoiceQrCode) {
     firstPageOnlyComponents.push({
       pattern: /<div[^>]*class="qr-container"[^>]*>[\s\S]*?<\/div>/gi,
     });
   }
 
   // Add payment details if showPaymentDetails is true
-  if (formData?.senderDetails?.showPaymentDetails) {
+  if (formData?.sellerDetails?.showPaymentDetails) {
     firstPageOnlyComponents.push({
       pattern: /<div[^>]*class="payment-details"[^>]*>[\s\S]*?<\/div>/gi,
     });
