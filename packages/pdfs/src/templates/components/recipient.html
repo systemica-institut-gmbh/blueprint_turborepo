@@ -21,6 +21,15 @@
       {{formData.buyerDetails.postalCode}}
       {{formData.buyerDetails.city}}
     </div>
+    {% endif %} {% if formData.buyerDetails.country %}
+    <div class="text-primary">
+      {{formData.buyerDetails.country}}
+    </div>
+    {% endif %}
+    {% if formData.buyerDetails.vatId %}
+    <div class="text-primary">
+      {{formData.buyerDetails.vatId}}
+    </div>
     {% endif %}
   </div>
 </div>

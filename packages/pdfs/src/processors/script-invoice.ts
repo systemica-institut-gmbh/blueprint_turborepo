@@ -12,11 +12,12 @@ const formData = {
     postalCode: "50667",
     city: "Köln",
     phone: "+49 30 1234567",
+    country: "Germany",
     vatId: "DE123456789",
     bank: "Deutsche Bank",
     iban: "DE89370400440532013000",
     bic: "DEUTDEBBXXX",
-    showPaymentDetails: true,
+    paymentMethod: "invoiceSettled",
     invoiceQrCode:
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACWAQMAAAAGz+OhAAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAA3klEQVRIic2VMRLEIAhFcSxS7hFyFI9mjuZRcoSUKTKyfDDZTSa1SKM+mj/wEaKXyIwoFJi3We+7H4OguWQ+pm0ucp8cmQpr+jTlznKlaRRGQ7DWN4o7PXvZnZmfc4CH7h7vzs6oL/Pem0EfhEmtPmtaqpTMjREfhAdSlBbyZHAwugU/C6tWKydWI/OaGCMmz3A4Mwx4sL/YeunELgsLk4Pib7a6s2vOkU+L1cqLQZ3+xSoz/P3F/dm5KLVudngz2Jqxo2gAZvuyVcyJWd+QQtx2aHfW/Kyz9fD4COwlvmu5dxjHHTGKAAAAAElFTkSuQmCC",
   },
@@ -28,6 +29,18 @@ const formData = {
     houseNumber: "42A",
     postalCode: "10115",
     city: "Berlin",
+    country: "India",
+    vatId: "DE123456789"
+  },
+  shippingAddress: {
+    companyName: "Musterfirma AG",
+    firstName: "Max",
+    surName: "Mustermann",
+    streetAddress: "Hauptstrasse",
+    houseNumber: "42A",
+    postalCode: "10115",
+    city: "Berlin",
+    country: "India",
   },
   invoiceDetails: {
     invoiceNumber: "INV-2025-001",

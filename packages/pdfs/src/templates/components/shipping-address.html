@@ -21,5 +21,10 @@
       {{formData.shippingAddress.postalCode}} {{formData.shippingAddress.city}}
     </div>
     {% endif %}
+    {% if formData.shippingAddress.country %}
+    <div class="text-primary">
+      {{formData.shippingAddress.country}}
+    </div>
+    {% endif %}
   </div>
 </div>

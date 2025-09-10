@@ -118,6 +118,7 @@
       <!-- Table Header -->
       <thead>
         <tr style="vertical-align: top">
+          <th lass="content-header text-right width-80" style="line-height: 0.9">POS</th>
           <th class="content-header text-left" style="line-height: 0.9">BESCHREIBUNG</th>
           <th class="content-header text-right width-80" style="line-height: 0.9">MENGE</th>
           <th class="content-header text-right width-100" style="line-height: 0.9">
@@ -145,7 +146,8 @@
       <tbody>
         {% for item in invoiceLineItems %}
         <tr style="vertical-align: top">
-          <td style="padding: 0 8px 0 56px">
+          <td style="padding: 0 8px 0 56px; text-align: left">{{ loop.index }}</td>
+          <td style="padding: 0 8px;">
             {{ item.description }}
           </td>
           <td style="padding: 0 8px; text-align: right">

@@ -192,8 +192,8 @@ const createFooterVariations = (
     });
   }
 
-  // Add payment details if showPaymentDetails is true
-  if (formData?.sellerDetails?.showPaymentDetails) {
+  // Add payment details if paymentMethod is present
+  if (formData?.sellerDetails?.paymentMethod) {
     firstPageOnlyComponents.push({
       pattern: /<div[^>]*class="payment-details"[^>]*>[\s\S]*?<\/div>/gi,
     });
