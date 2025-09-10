@@ -46,7 +46,9 @@ const formData = {
     invoiceNumber: "INV-2025-001",
     invoiceDate: "2025-09-03",
     dueDays: "14",
-    phone: "+49 123 456789",
+    contact: ["+49123456789", "test@gmail.com"],
+    clientNumber: "1234567890",
+    orderNumber: "1234567890",
   },
   invoiceLineItems: [
     {

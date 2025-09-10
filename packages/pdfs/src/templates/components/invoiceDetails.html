@@ -1,38 +1,53 @@
 <div style="display: flex; flex-direction: column; align-items: flex-start">
-  {% if formData.contentFileName == "paymentReminder" %}
-    {% set contentDetails = formData.paymentReminderDetails %}
-  {% else %}
-    {% set contentDetails = formData.invoiceDetails %}
-  {% endif %}
+  {% if formData.contentFileName == "paymentReminder" %} {% set contentDetails =
+  formData.paymentReminderDetails %} {% else %} {% set contentDetails =
+  formData.invoiceDetails %} {% endif %}
 
   <div class="header-primary">
-    {% if formData.contentFileName == "paymentReminder" %}
-      ZAHLUNGSERINNERUNG {{ contentDetails.paymentReminderReferenceNumber }}
-    {% else %}
-      RECHNUNG {{ contentDetails.invoiceNumber }}
-    {% endif %}
+    {% if formData.contentFileName == "paymentReminder" %} ZAHLUNGSERINNERUNG {{
+    contentDetails.paymentReminderReferenceNumber }} {% else %} RECHNUNG {{
+    contentDetails.invoiceNumber }} {% endif %}
   </div>
 
   <div style="margin-bottom: 16px">
     {% if formData.contentFileName == "invoice" %}
-      <div class="text-primary">
-        <span style="width: 150px; display: inline-block">Rechnungsnummer</span>
-        <span>{{ contentDetails.invoiceNumber }}</span>
-      </div>
+    <div class="text-primary">
+      <span style="width: 150px; display: inline-block">Rechnungsnummer</span>
+      <span>{{ contentDetails.invoiceNumber }}</span>
+    </div>
     {% elif formData.contentFileName == "paymentReminder" %}
-      <div class="text-primary">
-        <span style="width: 150px; display: inline-block">Mahnungsdatum</span>
-        <span>{{ contentDetails.paymentReminderDate | formatDate }}</span>
-      </div>
+    <div class="text-primary">
+      <span style="width: 150px; display: inline-block">Mahnungsdatum</span>
+      <span>{{ contentDetails.paymentReminderDate | formatDate }}</span>
+    </div>
     {% endif %}
     <div class="text-primary">
       <span style="width: 150px; display: inline-block">Rechnungsdatum</span>
       <span>{{ contentDetails.invoiceDate | formatDate }}</span>
     </div>
+    {% if contentDetails.clientNumber %}
+    <div class="text-primary">
+      <span style="width: 150px; display: inline-block">Kundennummer</span>
+      <span>{{ contentDetails.clientNumber }}</span>
+    </div>
+    {% endif %} {% if contentDetails.orderNumber %}
+    <div class="text-primary">
+      <span style="width: 150px; display: inline-block">Bestellungsnummer</span>
+      <span>{{ contentDetails.orderNumber }}</span>
+    </div>
+    {% endif %}
   </div>
-
-  <div class="text-primary">
+  {% if contentDetails.contact %}
+  <div class="text-primary" style="display: flex; align-items: flex-start">
     <span style="width: 150px; display: inline-block">Bei Fragen</span>
-    <span>{{ contentDetails.phone }}</span>
+    <div style="display: flex; flex-direction: column; margin-left: 4px;">
+      {% if contentDetails.contact is iterable and contentDetails.contact is not
+      string %} {% for contact in contentDetails.contact %}
+      <span>{{ contact }}</span>
+      {% endfor %} {% else %}
+      <span>{{ contentDetails.contact }}</span>
+      {% endif %}
+    </div>
   </div>
+  {% endif %}
 </div>

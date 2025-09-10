@@ -35,7 +35,7 @@ const formData = {
     invoiceNumber: "INV-2025-001",
     invoiceDate: "2025-09-03",
     dueDays: "14",
-    phone: "+49 123 456789",
+    contact: "+49 123 456789",
     invoiceTotal: "100.00",
     paymentReminderTotal: "40.00",
     paymenentReminderId: "MAHN-2025-001",
