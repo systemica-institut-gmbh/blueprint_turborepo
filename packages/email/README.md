@@ -24,13 +24,6 @@ Route registration: `src/routes/index.ts`
   - Authenticated route.
   - Verifies SMTP connectivity using `verifyTransporter()` and returns `{ ok: true }` or `{ ok: false, error }`.
 
-- POST `/api/email/templates/cache/clear`
-  - Authenticated route.
-  - Clears template caches. Body: `{ paths?: string[], memory?: boolean (default true), redis?: boolean (default true) }`.
-
-- GET `/api/email/templates/cache/snapshot`
-  - Authenticated route.
-  - Returns current cache keys: `{ memoryKeys: string[], redisKeys?: string[] }` (if Redis available).
 
 
 ```
@@ -41,6 +34,7 @@ Request schema (see `src/schemas/sendTemplate.ts`):Alternate payload
 {
   "to": "recipient@example.com",
   "subject": "A Message from a User",
+  "senderName":"jon",
   "template": {
     "contentFileName": "userMessage",
     "greetingsData": {
@@ -49,9 +43,6 @@ Request schema (see `src/schemas/sendTemplate.ts`):Alternate payload
     "contentData": {
       "title": "You've Received a Message",
       "message": "This is a test message to demonstrate the updated user message template. You can include any details you need here.",
-      "senderName": "John Doe",
-      "senderEmail": "john.doe@example.com",
-      "additionalNote": "This is an automated message. Please do not reply directly to this email."
     }
   }
 }
@@ -67,6 +58,7 @@ Request body:
 {
   "to": "recipient@example.com",
   "subject": "A Message from a User",
+  "senderName":"jon",
   "template": {
     "contentFileName": "userMessage",
     "baseData": { "emailSubject": "A Message from a User" },
@@ -74,9 +66,6 @@ Request body:
     "contentData": {
       "title": "You've Received a Message",
       "message": "This is a test message to demonstrate the user message template.",
-      "senderName": "John Doe",
-      "senderEmail": "john.doe@example.com",
-      "additionalNote": "Automated message — please do not reply."
     }
   }
 }
@@ -90,6 +79,7 @@ Use the `POST /api/email/send-with-attachments` endpoint to include attachments.
 {
   "to": "adminuser@gmail.com",
   "subject": "Testing with PDF Attachment",
+  "senderName": "Test System",
   "template": {
     "contentFileName": "userMessage",
     "baseData": { "emailSubject": "PDF Test" },
@@ -97,8 +87,6 @@ Use the `POST /api/email/send-with-attachments` endpoint to include attachments.
     "contentData": {
       "title": "Testing PDF Attachment",
       "message": "This email should contain a PDF file.",
-      "senderName": "Test System",
-      "senderEmail": "test@example.com"
     }
   },
   "attachments": [
@@ -117,12 +105,8 @@ Use the `POST /api/email/send-with-attachments` endpoint to include attachments.
 The API supports flexible addressing for `to`, `cc`, `bcc`, and `replyTo`:
 
 - String: `"user@example.com"`
-- Object: `{ "address": "user@example.com", "name": "User Name" }`
 - Array of either shape
 
-Constraint for `from`:
-
-- `from` must be a plain email string (e.g., `"support@example.com"`) or be omitted to use the transport default. Display-name format (e.g., `"Support <support@example.com>"`) is not accepted by the request schema. Visible display name is derived from branding or can be provided via the transport default.
 
 Examples:
 
@@ -134,15 +118,14 @@ Minimal strings
   "cc": "cc@example.com",
   "bcc": "bcc@example.com",
   "subject": "Simple addressing",
+  "senderName": "Test System",
   "template": {
     "contentFileName": "userMessage",
     "baseData": { "emailSubject": "Simple addressing" },
     "greetingsData": { "recipientGreetingName": "Alex" },
     "contentData": {
       "title": "Hello",
-      "message": "Testing cc/bcc/replyTo as strings.",
-      "senderName": "System",
-      "senderEmail": "system@example.com"
+      "message": "Testing cc/bcc/replyTo as strings."
     }
   }
 }
@@ -159,16 +142,14 @@ Use `POST /api/email/send-with-attachments` with `Content-Type: application/json
   "to": "eng.asadsiddique@gmail.com",
   "cc": "team@example.com",
   "bcc": "audit@example.com",
+  "senderName": "Test System",
   "subject": "Project Sync + Attachment + Invite",
   "template": {
     "contentFileName": "userMessage",
     "baseData": { "emailSubject": "Project Sync" },
     "contentData": {
       "title": "Meeting Details",
-      "message": "Please find the attached PDF and the calendar invite.",
-      "senderName": "Support Team",
-      "senderEmail": "support@example.com",
-      "additionalNote": "additionalt testing note"
+      "message": "Please find the attached PDF and the calendar invite."     
     },
     "greetingsData": { "recipientGreetingName": "Alex" }
   },
@@ -283,8 +264,6 @@ Raw template files are cached to memory and (optionally) Redis to minimize disk 
 - Bypass per-call: pass `{ disableTemplateCache: true }` to `renderEmailTemplate(...)` to read from disk only (no cache writes for that call).
 - Clear caches:
   - Code: `clearEmailCache()` (memory), `await clearEmailRedisCache(paths?)` (Redis).
-  - API: `POST /api/email/templates/cache/clear`.
-  - Snapshot: `GET /api/email/templates/cache/snapshot`.
 
 ## Operational guidance
 

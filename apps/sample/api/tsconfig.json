@@ -19,7 +19,7 @@
       "@repo/clients/*": ["../../../packages/clients/src/*"],
       "@repo/seeders/*": ["../../../packages/seeders/src/*"],
       "@repo/email": ["../../../packages/email/src/index.ts"],
-      "@repo/email/*": ["../../../packages/email/src/*"]
+      "@repo/email/*": ["../../../packages/email/src/*"],
     }
   },
   "exclude": ["node_modules"]

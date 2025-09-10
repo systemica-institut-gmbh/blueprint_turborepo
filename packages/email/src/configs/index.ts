@@ -23,25 +23,24 @@ export const configs: Record<string, any> = {
       "--background-color": "#FFFFFF"
     },
     headerData: {
-      logoSrc: process.env.EMAIL_LOGO_SRC || "https://example.com/logo.png",
-      logoHref: process.env.EMAIL_LOGO_HREF || "https://example.com",
-      logoAlt: process.env.EMAIL_LOGO_ALT || "logo"
+      logoSrc: process.env.EMAIL_LOGO_SRC ,
+      logoHref: process.env.EMAIL_LOGO_HREF ,
+      logoAlt: process.env.EMAIL_LOGO_ALT 
     },
     footerData: {
-      senderFooterName: process.env.EMAIL_SENDER_FOOTER_NAME || "Systemica - Systemisch Erleben",
-      senderStreetAddress: process.env.EMAIL_SENDER_STREET_ADDRESS || "Systemica Institut GmbH",
-      senderPlace: process.env.EMAIL_SENDER_PLACE || "Einsteinstraße 35",
-      senderPostCode: process.env.EMAIL_SENDER_POST_CODE || "89077 Ulm",
-      senderVATorTaxID: process.env.EMAIL_SENDER_VAT_OR_TAX_ID || "DE328932264",
-      senderTelephone: process.env.EMAIL_SENDER_TELEPHONE || "0731 718 862 40",
-      senderEmailAddress: process.env.EMAIL_SENDER_EMAIL_ADDRESS || "kontakt@systemica-institut.de",
-      senderWebAddress: process.env.EMAIL_SENDER_WEB_ADDRESS || "www.systemica-institut.de"
+      senderFooterName: process.env.EMAIL_SENDER_FOOTER_NAME ,
+      senderStreetAddress: process.env.EMAIL_SENDER_STREET_ADDRESS ,
+      senderPlace: process.env.EMAIL_SENDER_PLACE ,
+      senderPostCode: process.env.EMAIL_SENDER_POST_CODE ,
+      senderVATorTaxID: process.env.EMAIL_SENDER_VAT_OR_TAX_ID,
+      senderTelephone: process.env.EMAIL_SENDER_TELEPHONE ,
+      senderEmailAddress: process.env.EMAIL_SENDER_EMAIL_ADDRESS ,
+      senderWebAddress: process.env.EMAIL_SENDER_WEB_ADDRESS
     },
     closingData: {
-      senderClosingName: process.env.EMAIL_SENDER_CLOSING_NAME || "Ihr Systemica Team"
+      senderClosingName: process.env.EMAIL_SENDER_CLOSING_NAME 
     },
-    emailFrom: `"${process.env.EMAIL_SENDER_NAME || 'Psyscreen'}" <${process.env.SMTP_USER}>`,
-    defaultFrom: `"${process.env.EMAIL_SENDER_NAME || 'Psyscreen'}" <${process.env.SMTP_USER}>`,
+    emailFrom: `"${process.env.EMAIL_SENDER_NAME }" <${process.env.SMTP_USER}>`,
     emailHost: process.env.SMTP_HOST,
     emailPort: process.env.SMTP_PORT,
     emailUser: process.env.SMTP_USER,
@@ -92,8 +91,25 @@ export function clearCustomBranding(): void {
 export function getConfig() {
   const baseConfig = {
     ...currentConfig,
+    headerData: {
+      logoSrc: process.env.EMAIL_LOGO_SRC ,
+      logoHref: process.env.EMAIL_LOGO_HREF ,
+      logoAlt: process.env.EMAIL_LOGO_ALT 
+    },
+    footerData: {
+      senderFooterName: process.env.EMAIL_SENDER_FOOTER_NAME ,
+      senderStreetAddress: process.env.EMAIL_SENDER_STREET_ADDRESS ,
+      senderPlace: process.env.EMAIL_SENDER_PLACE ,
+      senderPostCode: process.env.EMAIL_SENDER_POST_CODE ,
+      senderVATorTaxID: process.env.EMAIL_SENDER_VAT_OR_TAX_ID,
+      senderTelephone: process.env.EMAIL_SENDER_TELEPHONE ,
+      senderEmailAddress: process.env.EMAIL_SENDER_EMAIL_ADDRESS ,
+      senderWebAddress: process.env.EMAIL_SENDER_WEB_ADDRESS
+    },
+    closingData: {
+      senderClosingName: process.env.EMAIL_SENDER_CLOSING_NAME 
+    },
     emailFrom: `"${process.env.EMAIL_SENDER_NAME || 'Psyscreen'}" <${process.env.SMTP_USER}>`,
-    defaultFrom: `"${process.env.EMAIL_SENDER_NAME || 'vn test'}" <${process.env.SMTP_USER}>`,
     emailHost: process.env.SMTP_HOST ?? currentConfig.emailHost,
     emailPort: process.env.SMTP_PORT ?? currentConfig.emailPort,
     emailUser: process.env.SMTP_USER ?? currentConfig.emailUser,

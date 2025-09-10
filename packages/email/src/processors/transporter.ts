@@ -27,7 +27,7 @@ export const createTransporter = (branding?: BrandingData | null): nodemailer.Tr
     const port = Number(emailConfig.emailPort);
     const user = emailConfig.emailUser;
     const pass = emailConfig.emailPassword;
-    const defaultFrom = emailConfig.defaultFrom;
+    const emailFrom = emailConfig.emailFrom;
 
     if (!host || !port || !user || !pass) {
       throw new Error(
@@ -35,9 +35,9 @@ export const createTransporter = (branding?: BrandingData | null): nodemailer.Tr
       );
     }
 
-    // Validate defaultFrom format (basic regex for email)
-    if (!defaultFrom || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(defaultFrom.replace(/.*</, "").replace(/>.*$/, ""))) {
-      throw new Error("Invalid defaultFrom email address in configuration.");
+    // Validate from format (basic regex for email)
+    if (!emailFrom || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailFrom.replace(/.*</, "").replace(/>.*$/, ""))) {
+      throw new Error("Invalid from email address in configuration.");
     }
 
     const secure = typeof emailConfig.secure === "boolean" ? emailConfig.secure : port === 465;
@@ -70,7 +70,7 @@ export const createTransporter = (branding?: BrandingData | null): nodemailer.Tr
     transporter = nodemailer.createTransport(
       transportOptionsAny as SMTPTransport.Options,
       {
-        from: defaultFrom,
+        from: emailFrom,
       }
     );
 
@@ -109,7 +109,7 @@ export const createTransporter = (branding?: BrandingData | null): nodemailer.Tr
             rejectUnauthorized: emailConfig.rejectUnauthorized !== false,
           },
           messageIdDomain: emailConfig.messageIdDomain,
-          defaultFrom, // Added for clarity
+          emailFrom, // Added for clarity
         };
         console.info("[SMTP] Transporter configured:", safeOptions);
       } catch (_) {}

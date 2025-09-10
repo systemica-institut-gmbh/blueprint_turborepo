@@ -7,7 +7,6 @@ import { authenticateUser } from "@repo/auth/middlewares";
 import type { App } from "@repo/shared/hono/app";
 import { sendMailWithAttachments } from "../services/sendMailService";
 import { verifyTransporter } from "../processors/transporter";
-import { clearEmailCache, clearEmailRedisCache, getEmailTemplateCacheSnapshot } from "../processors/renderEmailTemplate";
 
 export const registerEmailRoutes = (app: App) => {
   app.use(describeRoute({ tags: ["email"] }));
@@ -107,38 +106,5 @@ export const registerEmailRoutes = (app: App) => {
       return c.json({ success: true });
     }
   );
-
-    // Snapshot template cache (memory and Redis) for verification
-    app.get(
-      "/templates/cache/snapshot",
-      describeRoute({ summary: "Snapshot template cache (memory/Redis)" }),
-      authenticateUser({ roles: [-1] }),
-      async (c) => {
-        try {
-          const snap = await getEmailTemplateCacheSnapshot();
-          // Also log to console for visibility during manual verification
-          console.info("[Email]/templates/cache/snapshot", snap);
-          return c.json({ success: true, ...snap });
-        } catch (err: any) {
-          return c.json({ success: false, error: String(err?.message || err) }, 500);
-        }
-      }
-    );
-
-    // Clear template cache (memory and Redis)
-    app.delete(
-      "/templates/cache",
-      describeRoute({ summary: "Clear template cache (memory and Redis)" }),
-      authenticateUser({ roles: [-1] }),
-      async (c) => {
-        try {
-          clearEmailCache(); // Clear in-memory cache
-          await clearEmailRedisCache(); // Clear Redis cache
-          console.info("[Email]/templates/cache cleared successfully");
-          return c.json({ success: true, message: "Template cache cleared" });
-        } catch (err: any) {
-          return c.json({ success: false, error: String(err?.message || err) }, 500);
-        }
-      }
-    );
+   
 };

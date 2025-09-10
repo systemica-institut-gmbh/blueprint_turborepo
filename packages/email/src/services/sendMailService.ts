@@ -85,35 +85,17 @@ export async function sendMailWithAttachments(params: { userId?: string; body: S
     }
   }
 
-
   // Create transporter with user branding
   const transporter = createTransporter(userBranding || undefined);
 
-  // Create dynamic defaultFrom with custom sender name if provided
-  let dynamicDefaultFrom = body.from;
-  if (senderName && body.from) {
-    // Extract email address from defaultFrom (handle both formats: "name <email>" and "email")
-    const emailMatch =  body.from?.match(/<([^>]+)>/) || [null, body.from];
-    const emailAddress = emailMatch[1] || body.from;
-    dynamicDefaultFrom = `"${senderName}" <${emailAddress}>`;
-  }
-  
-  if (debug) {
-    console.info("[Email] Dynamic sender info:", { senderName, dynamicDefaultFrom });
-  }
- 
-  
-
- 
   // Send email
   const mailParams = {
     to: body.to as any,
     // Use dynamic defaultFrom if available, otherwise use body.from or omit for transport default
-    ...(dynamicDefaultFrom ? { from: dynamicDefaultFrom } : body.from ? { from: body.from as any } : {}),
+    // ...(dynamicDefaultFrom ? { from: dynamicDefaultFrom } : body.from ? { from: body.from as any } : {}),
     ...(body.cc ? { cc: (body as any).cc } : {}),
     ...(body.bcc ? { bcc: (body as any).bcc } : {}),
     ...(body.replyTo ? { replyTo: (body as any).replyTo } : {}),
-    ...(body.from ? { from: (body as any).from } : {}),
     ...(body.senderName ? { senderName: (body as any).senderName } : {}),
 
     
@@ -150,7 +132,6 @@ export async function sendMailWithAttachments(params: { userId?: string; body: S
       }
       const delay = baseDelayMs * Math.pow(2, attempt - 1);
       await new Promise((r) => setTimeout(r, delay));
-      // reuse the same params (including messageId) for idempotency
     }
   }
 

@@ -36,13 +36,9 @@ const addressLikeSchema: z.ZodType<any> = z.union([
 export const sendEmailSchema = z
   .object({
     to: addressLikeSchema,
-    from: z
-      .preprocess((v) => (v === "" ? undefined : v), z.string().email().min(3))
-      .optional(),
     cc: addressLikeSchema.optional(),
     bcc: addressLikeSchema.optional(),
     replyTo: addressLikeSchema.optional(),
-    defaultFrom: z.string().email().optional(),
     senderName: z.string().optional(),
     subject: z.string().min(1),
     template: z

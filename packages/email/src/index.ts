@@ -7,3 +7,4 @@ export { sendEmail } from "./processors/sendEmail";
 export * as EmailConfig from "./configs";
 export * from "./interfaces";
 export { registerEmailRoutes } from "./routes";
+export {clearEmailRedisCache } from "./processors/renderEmailTemplate"
