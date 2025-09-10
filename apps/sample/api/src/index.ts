@@ -1,4 +1,4 @@
-import { loadConfig } from "@repo/shared/utils/env/loadConfig";
+import { loadConfig } from "@repo/utils/env/loadConfig";
 
 loadConfig(__dirname, "../.."); // Load the shared .env
 loadConfig(__dirname, ".."); // Load api/.env last
@@ -17,10 +17,10 @@ import "./configs/email";
 
 // @ts-ignore (TODO: fix this)
 import { RedisStoreAdapter } from "hono-sessions-redis";
-import { rateLimiter } from "@repo/shared/middlewares/rateLimiter";
-import { connectToMongoDB } from "@repo/shared/configs/mongodb";
-import { initBullMQ } from "@repo/shared/configs/bullMQ";
-import { initRedisClient } from "@repo/shared/configs/redis";
+import { rateLimiter } from "@repo/middleware/rateLimiter";
+import { connectToMongoDB } from "@repo/configs/mongodb";
+import { initBullMQ } from "../../../../packages/configs/src/bullMQ";
+import { initRedisClient } from "../../../../packages/configs/src/redis";
 import routes from "./routes";
 import { seedInitialDataProcessor } from "@repo/seeders/processors";
 
