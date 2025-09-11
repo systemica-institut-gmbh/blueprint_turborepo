@@ -1,5 +1,5 @@
-import { generatePdfProcessor } from "../processors/generatePdfProcessor";
-import { renderPdfTemplateProcessor } from "../processors/renderPdfTemplateProcessor";
+import { generatePdfProcessor } from "../processors/exportPdf";
+import { renderPdfTemplateProcessor } from "../processors/renderPdfTemplate";
 import fs from "fs";
 
 const formData = {
