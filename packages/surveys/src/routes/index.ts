@@ -17,12 +17,13 @@ import {
   createModuleSchema,
   deleteModuleSchema,
   updateModuleSchema,
-  getAllModulesSchema,
   updateSurveyPageParamsSchema,
   getAllAreasQuerySchema,
   getAllAreasParamsSchema,
   areaParamsSchema,
   updateSurveyPageBodySchema,
+  getAllModulesQuerySchema,
+  getAllModulesParamsSchema,
 } from "../schemas";
 
 import {
@@ -283,12 +284,16 @@ export const registerSurveysRoutes = (app: App) => {
   app.get(
     "/modules",
     authenticateUser({ roles: [-1] }),
-    zValidator("query", getAllModulesSchema),
+    zValidator("query", getAllModulesQuerySchema),
+    zValidator("param", getAllModulesParamsSchema),
     async (c) => {
       const query = c.req.valid("query");
-      const user = c.get("user");
-
-      const { status, ...rest } = await getAllModulesService(query, user);
+      const { pageId, areaId } = c.req.valid("param");
+      const { status, ...rest } = await getAllModulesService(
+        query,
+        pageId,
+        areaId
+      );
 
       c.status(status);
       return c.json(rest);

@@ -1,37 +1,56 @@
 import { z } from "zod";
 
 export const createModuleSchema = z.object({
-  body: z.object({
-    items: z.array(z.string()),
-    pageId: z.string().optional(),
-    areaId: z.string().optional(),
-  }),
+  items: z.array(z.string()),
+  pageId: z.string().optional(),
+  areaId: z.string().optional(),
 });
 
-export const deleteModuleSchema = z.object({
-  params: z.object({
-    moduleId: z.string().min(1),
-  }),
+export type ValidatedCreateModuleSchemaType = z.infer<
+  typeof createModuleSchema
+>;
+
+export const moduleIdSchema = z.object({
+  moduleId: z.string().min(1),
 });
+
+export type ValidatedModuleIdSchemaType = z.infer<typeof moduleIdSchema>;
 
 export const updateModuleSchema = z.object({
-  params: z.object({
-    moduleId: z.string().min(1),
-  }),
-  body: z.object({
-    pageId: z.string().optional(),
-    areaId: z.string().optional(),
-    items: z.array(z.string()).optional(),
-  }),
+  moduleId: z.string().min(1),
+  pageId: z.string().optional(),
+  areaId: z.string().optional(),
+  items: z.array(z.string()).optional(),
 });
 
-export const getAllModulesSchema = z.object({
-  query: z.object({
-    page: z.string().regex(/^\d+$/, "Page must be a valid number").optional(),
-    limit: z.string().regex(/^\d+$/, "Limit must be a valid number").optional(),
-  }),
-  params: z.object({
-    pageId: z.string().min(1),
-    areaId: z.string().min(1),
-  }),
+export type ValidatedUpdateModuleSchemaType = z.infer<
+  typeof updateModuleSchema
+>;
+
+export const getAllModulesQuerySchema = z.object({
+  page: z.string().regex(/^\d+$/, "Page must be a valid number").optional(),
+  limit: z.string().regex(/^\d+$/, "Limit must be a valid number").optional(),
 });
+
+export type ValidatedGetAllModulesQuerySchemaType = z.infer<
+  typeof getAllModulesQuerySchema
+>;
+
+export const getAllModulesParamsSchema = z.object({
+  pageId: z.string().min(1),
+  areaId: z.string().min(1),
+});
+
+export type ValidatedGetAllModulesParamsSchemaType = z.infer<
+  typeof getAllModulesParamsSchema
+>;
+
+export const deleteModuleSchema = z.object({
+  moduleId: z.string().min(1),
+  pageId: z.string().optional(),
+  areaId: z.string().optional(),
+});
+
+export type ValidatedDeleteModuleSchemaType = z.infer<
+  typeof deleteModuleSchema
+>;
