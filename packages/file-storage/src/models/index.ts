@@ -17,6 +17,10 @@ const schema = new Schema(
     path: { type: String, required: true },
     filename: { type: String, required: true },
     alt: { type: String },
+    cdnUrl: { type: String, required: true, lookup: true } as any,
+    isEncrypted: { type: Boolean, required: true },
+    // Store envelope only when encrypted; mark as secret:false so plugin does not re-encrypt metadata
+    envelope: { type: Schema.Types.Mixed, required: false, secret: false } as any,
   },
   { timestamps: true },
 );
@@ -44,7 +48,22 @@ schema.pre("validate", async function (next) {
   }
 });
 
-applyEncryption(schema);
+applyEncryption(schema, {
+  excludeFields: [
+    "uploader",
+    "uploaderModel",
+    "provider",
+    "type",
+    "mimetype",
+    "size",
+    "path",
+    "filename",
+    "alt",
+    "cdnUrl",
+    "isEncrypted",
+    "envelope",
+  ],
+});
 
 export type File = Omit<InferSchemaType<typeof schema>, "uploaderModel"> & {
   _id: Schema.Types.ObjectId;

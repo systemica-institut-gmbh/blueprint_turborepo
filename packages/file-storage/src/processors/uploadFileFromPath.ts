@@ -2,6 +2,9 @@ import fs from "fs/promises";
 import { bunnyApi, getBunnyPullBaseUrl } from "../configs";
 import path from "path";
 import { fileTypeFromBuffer } from "file-type";
+import { seal } from "@repo/encryption";
+import { File as FileModel, FileProvider } from "../models";
+import type { File as FileDoc } from "../models";
 
 /**
  * Uploads a local file to Bunny Storage using axios client.
@@ -10,8 +13,8 @@ import { fileTypeFromBuffer } from "file-type";
 export const uploadFileFromPath = async (
   filepath: string,
   pathname: string,
-  options?: { extension?: string; mime?: string },
-): Promise<string> => {
+  options?: { extension?: string; mime?: string; encrypt?: boolean; uploader?: { id: any; model: "User" | "Client" } },
+): Promise<FileDoc> => {
   if (!(await fs.exists(filepath))) {
     throw new Error(`File does not exist: ${filepath}`);
   }
@@ -37,14 +40,42 @@ export const uploadFileFromPath = async (
       if (ext) pathWithExt = `${normalizedPath}.${ext}`;
     }
 
+    // Read full file to Buffer to optionally encrypt
+    const fileBuf = await fs.readFile(filepath);
+    let payload = fileBuf;
+    let envelope: any | undefined;
+    if (options?.encrypt) {
+      const env = await seal(fileBuf);
+      envelope = env;
+      payload = Buffer.from(env.ciphertext, "base64");
+    }
+
     const api = bunnyApi();
-    const response = await api.put(pathWithExt, fileStream, {
+    const response = await api.put(pathWithExt, payload, {
       headers: { "Content-Type": "application/octet-stream" },
       maxBodyLength: Infinity,
     });
     if (response.status === 201) {
       const pullBase = getBunnyPullBaseUrl();
-      return `${pullBase}/${pathWithExt}`;
+      const cdnUrl = `${pullBase}/${pathWithExt}`;
+      const stat = await fs.stat(filepath);
+      const ext = path.extname(pathWithExt).replace(/^\./, "");
+      const uploader = options?.uploader;
+      const created = await FileModel.create({
+        uploader: uploader?.id,
+        uploaderModel: uploader?.model,
+        provider: FileProvider.BUNNY,
+        type: ext || options?.mime || "",
+        mimetype: options?.mime || "application/octet-stream",
+        size: stat.size,
+        path: pathWithExt,
+        filename: path.basename(pathWithExt),
+        alt: undefined,
+        cdnUrl,
+        isEncrypted: !!options?.encrypt,
+        envelope: envelope || undefined,
+      } as any);
+      return created.toObject() as unknown as FileDoc;
     }
     throw new Error(`Failed to upload. Status: ${response.status}`);
   } finally {

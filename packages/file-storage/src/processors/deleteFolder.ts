@@ -1,29 +1,25 @@
 import { bunnyApi } from "../configs";
 
 /**
- * Recursively deletes all objects under a Bunny Storage directory prefix.
- * The prefix can be with or without leading slash.
+ * Deletes a Bunny Storage directory prefix recursively using a single DELETE call.
+ * Bunny's API deletes directories recursively when a directory path is provided.
  */
 export const deleteFolder = async (prefix: string): Promise<void> => {
   const api = bunnyApi();
   const normalized = prefix.replace(/^\/+/, "");
-
+  // Strategy: DELETE the directory path with a trailing '/'.
+  const path = normalized.endsWith("/") ? normalized : `${normalized}/`;
   try {
-    const res = await api.get(normalized);
-    const entries: Array<any> = Array.isArray(res.data) ? res.data : [];
-    for (const entry of entries) {
-      const name = entry?.ObjectName as string;
-      if (!name) continue;
-      const childPath = `${normalized.replace(/\/+$/, "")}/${name}`.replace(/^\/+/, "");
-      if (entry?.IsDirectory) {
-        await deleteFolder(childPath);
-      } else {
-        try {
-          await api.delete(childPath);
-        } catch {}
-      }
-    }
-  } catch {
-    // If listing fails (e.g., folder doesn't exist), nothing to delete
+    const res = await api.delete(path);
+    // Per docs: 200 success, 400 failed, 404 not found
+    if (res.status === 200) return;
+    if (res.status === 404) return; // treat not found as no-op
+    if (res.status === 400) throw new Error("Object delete failed");
+    throw new Error(`Failed to delete folder. Status: ${res.status}`);
+  } catch (error: any) {
+    const status = error?.response?.status ?? error?.status;
+    if (status === 404) return; // treat not found as no-op
+    if (status === 400) throw new Error("Object delete failed");
+    throw error;
   }
 };

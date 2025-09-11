@@ -2,6 +2,8 @@ import fs from "fs";
 import path from "path";
 import process from "process";
 import { bunnyApi } from "../configs";
+import { File as FileModel } from "../models";
+import { unseal } from "@repo/encryption";
 
 /**
  * Downloads a file from a given URL and saves it locally.
@@ -9,11 +11,12 @@ import { bunnyApi } from "../configs";
  * @param {string} fileUrl - The URL of the file to download.
  * @param {string} [targetDir] - The directory to save the file in. Defaults to
  *   `LOCAL_FILE_STORAGE_DIR` or `frontend/public/components`.
+ * @param {boolean} [autoDecrypt=true] - Whether to auto-decrypt the file. Defaults to true.
  * @returns {Promise<string>} - The local file path of the downloaded file.
  * @throws {Error} - If the file URL is missing or if there is an error downloading
  *   the file.
  */
-export const downloadFile = async (fileUrl: string, targetDir?: string): Promise<string> => {
+export const downloadFile = async (fileUrl: string, targetDir?: string, autoDecrypt: boolean = true): Promise<string> => {
   const defaultLocalStoragePath = process.env.LOCAL_FILE_STORAGE_DIR || "/frontend/public/components";
   const downloadedDirectory = targetDir || defaultLocalStoragePath;
 
@@ -31,26 +34,34 @@ export const downloadFile = async (fileUrl: string, targetDir?: string): Promise
       // created target directory
     }
 
-    const writer = fs.createWriteStream(filePath);
     const storagePath = fileUrl.replace(/^https?:\/\/[^/]+\/?/i, "").replace(/^\/+/, "");
     const api = bunnyApi();
     const res = await api.get(storagePath, { responseType: "stream" });
     if (res.status !== 200 || !res.data) {
       throw new Error(`Failed to download file. Status: ${res.status}`);
     }
-    res.data.pipe(writer);
+    const chunks: Buffer[] = [];
     await new Promise<void>((resolve, reject) => {
-      writer.on("finish", resolve);
-      writer.on("error", (error) => {
-        // ensure we don't leave a partially written file on disk
-        try {
-          if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-        } catch {}
-        reject(new Error(`Failed to write file: ${error.message}`));
-      });
+      res.data.on("data", (c: Buffer) => chunks.push(c));
+      res.data.on("end", resolve);
+      res.data.on("error", (error: any) => reject(error));
     });
+    // Concatenate to buffer
+    const raw = Buffer.concat(chunks);
 
-    // file written successfully
+    // Try to find file record to determine if encrypted
+    const record = await FileModel.findOne({ cdnUrl: fileUrl }).lean();
+    let outputBuffer = raw;
+    if (record?.isEncrypted && record.envelope && autoDecrypt) {
+      const env = record.envelope as any;
+      // Replace ciphertext with downloaded content for unseal
+      const merged = { ...env, ciphertext: raw.toString("base64") };
+      const decrypted = await unseal(merged);
+      const decryptedBuffer = Buffer.isBuffer(decrypted) ? Buffer.from(decrypted) : Buffer.from(decrypted as any);
+      outputBuffer = decryptedBuffer;
+    }
+    // Write decrypted (or raw) data to disk
+    fs.writeFileSync(filePath, outputBuffer);
     return filePath;
   } catch (error) {
     if (fs.existsSync(filePath)) {
