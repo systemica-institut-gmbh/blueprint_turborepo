@@ -2,7 +2,7 @@ import { chromium, type Browser, type Page } from "playwright-chromium";
 import sodium from "libsodium-wrappers";
 import type { RenderPdfProcessorParams, RenderPdfResult } from "../interfaces";
 import { getConfig } from "../configs";
-import { setupRequestInterception } from "../utils";
+import { setupRequestInterception, calculateDynamicMargins } from "../utils";
 
 const pdfConfig = getConfig();
 
@@ -111,6 +111,33 @@ function generateCacheKey(template: any, pdfFormat: string): string {
 }
 
 /**
+ * Creates PDF options with values from constants configuration
+ *
+ * @param pdfFormat - The PDF format (portrait/landscape)
+ * @param header - The header template
+ * @param footer - The footer template
+ * @param margin - The margin configuration
+ * @returns PDF options object
+ */
+function getPdfOptions(
+  pdfFormat: string,
+  header?: string,
+  footer?: string,
+  margin?: any
+): Parameters<Page["pdf"]>[0] {
+  return {
+    format: pdfConfig.FORMAT,
+    landscape: pdfFormat === pdfConfig.ORIENTATION.LANDSCAPE,
+    displayHeaderFooter: pdfConfig.PDF_OPTIONS.displayHeaderFooter,
+    footerTemplate: footer || "<div></div>",
+    headerTemplate: header || "<div></div>",
+    margin: margin || { top: "0px", bottom: "0px" },
+    printBackground: pdfConfig.PDF_OPTIONS.printBackground,
+    preferCSSPageSize: pdfConfig.PDF_OPTIONS.preferCSSPageSize,
+  };
+}
+
+/**
  * Generates a PDF based on provided parameters.
  * Supports:
  * - Directly supplied HTML templates (bypassing the render processor)
@@ -162,30 +189,8 @@ export const generatePdfProcessor = async ({
     // Emulate screen media type for styling.
     await page.emulateMedia({ media: "screen" });
 
-    await page.setContent(`
-      <html>
-        <body>
-        ${header || ""}
-        </body>
-      </html>
-    `);
-
-    const headerHeight = await page.evaluate(() => {
-      const el = document.querySelector("#pdf-logo");
-      return el ? el.getBoundingClientRect().height : 0;
-    });
-
-    await page.setContent(footer);
-
-    const footerHeight = await page.evaluate(() => {
-      const el = document.querySelector("#pdf-footer");
-      return el ? el.getBoundingClientRect().height : 0;
-    });
-
-    const dynamicMargin = {
-      top: `${headerHeight}px`,
-      bottom: `${footerHeight}px`,
-    };
+    // Calculate dynamic margins based on header and footer heights
+    const dynamicMargin = await calculateDynamicMargins(page, header, footer);
 
     // Set the page content.
     await page.setContent(html, { waitUntil: "domcontentloaded" });
@@ -199,35 +204,33 @@ export const generatePdfProcessor = async ({
     };
 
     // Define PDF options for last page (with all components)
-    const pdfOptionsWithAllComponents: Parameters<Page["pdf"]>[0] = {
-      format: "A4",
-      landscape: pdfFormat === "landscape",
-      displayHeaderFooter: true,
-      footerTemplate: footer || "<div></div>",
-      headerTemplate: header || "<div></div>",
-      margin: margin ? margin : defaultMargin,
-    };
+    const pdfOptionsWithAllComponents = getPdfOptions(
+      pdfFormat,
+      header,
+      footer,
+      margin ? margin : defaultMargin
+    );
 
     // Generate PDF with all components (last page)
     const lastPagePdfBuffer = await page.pdf(pdfOptionsWithAllComponents);
 
     // Check if this is a single page document by generating without first-page-only components and comparing sizes
-    const pdfOptionsWithoutFirstPageComponents: Parameters<Page["pdf"]>[0] = {
-      format: "A4",
-      landscape: pdfFormat === "landscape",
-      displayHeaderFooter: true,
-      footerTemplate:
-        footerWithoutFirstPageComponents || footer || "<div></div>",
-      headerTemplate: header || "<div></div>",
-      margin: margin ? margin : defaultMargin,
-    };
+    const pdfOptionsWithoutFirstPageComponents = getPdfOptions(
+      pdfFormat,
+      header,
+      footerWithoutFirstPageComponents || footer,
+      margin ? margin : defaultMargin
+    );
 
     const allPagesPdfBuffer = await page.pdf(
       pdfOptionsWithoutFirstPageComponents
     );
 
     // If it's a single page, return the single page PDF (with all components)
-    if (Math.abs(lastPagePdfBuffer.length - allPagesPdfBuffer.length) < 1000) {
+    if (
+      Math.abs(lastPagePdfBuffer.length - allPagesPdfBuffer.length) <
+      pdfConfig.SINGLE_PAGE_THRESHOLD
+    ) {
       return Buffer.from(lastPagePdfBuffer);
     }
 
