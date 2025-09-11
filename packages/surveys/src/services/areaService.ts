@@ -3,12 +3,14 @@ import { Survey } from "../models/surveyModel";
 import { Page } from "../models/pageModel";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import { Types } from "mongoose";
+import type {
+  ValidatedgetAllAreasQuerySchemaType,
+  ValidatedCreateAreaSchemaType,
+  ValidatedUpdateAreaSchemaType,
+} from "../schemas/areaSchema";
 
 export const createAreaService = async (
-  areaContentPayload: {
-    modules?: Types.ObjectId[];
-    items?: Types.ObjectId[];
-  },
+  areaContentPayload: ValidatedCreateAreaSchemaType,
   pageId?: string
 ): Promise<ServiceResponse> => {
   try {
@@ -56,11 +58,10 @@ export const createAreaService = async (
 
 export const getAllAreasService = async (
   pageId: string,
-  page: number,
-  limit: number
+  query: ValidatedgetAllAreasQuerySchemaType
 ): Promise<ServiceResponse> => {
   try {
-    const skip = (page - 1) * limit;
+    const skip = (Number(query.page) - 1) * Number(query.limit);
 
     const populatedPage = await Page.findById({ _id: pageId }).populate(
       "areas"
@@ -74,23 +75,23 @@ export const getAllAreasService = async (
 
     const totalAreas = populatedPage.areas?.length || 0;
     const paginatedAreas = (
-      populatedPage.areas as Types.DocumentArray<Area>
-    )?.slice(skip, skip + limit);
+      populatedPage.areas as unknown as Types.DocumentArray<Area>
+    )?.slice(skip, skip + Number(query.limit));
 
     return {
       meta: {
         pagination: {
-          page,
-          limit,
+          page: Number(query.page),
+          limit: Number(query.limit),
         },
       },
       message: "Areas retrieved successfully",
       status: 200,
       areas: {
         areas: paginatedAreas,
-        currentPage: page,
+        currentPage: Number(query.page),
         totalAreas,
-        totalPages: Math.ceil(totalAreas / limit),
+        totalPages: Math.ceil(totalAreas / Number(query.limit)),
       },
     };
   } catch (error) {
@@ -101,10 +102,7 @@ export const getAllAreasService = async (
 export const updateAreaService = async (
   pageId: string,
   areaId: string,
-  updatePageAreaPayload: {
-    modules?: Types.ObjectId[];
-    items?: Types.ObjectId[];
-  }
+  updatePageAreaPayload: ValidatedUpdateAreaSchemaType
 ): Promise<ServiceResponse> => {
   try {
     const page = await Page.findById({ _id: pageId }).populate("areas");
@@ -138,12 +136,16 @@ export const updateAreaService = async (
     // Update the area with new modules/items
     if (updatePageAreaPayload.modules) {
       await area.populate("modules");
-      area.modules = updatePageAreaPayload.modules;
+      area.modules = updatePageAreaPayload.modules.map(
+        (module) => new Types.ObjectId(module)
+      );
     }
 
     if (updatePageAreaPayload.items) {
       await area.populate("items");
-      area.items = updatePageAreaPayload.items;
+      area.items = updatePageAreaPayload.items.map(
+        (item) => new Types.ObjectId(item)
+      );
     }
 
     await area.save();

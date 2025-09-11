@@ -1,7 +1,12 @@
 import { Survey } from "../models/surveyModel";
 import { Page } from "../models/pageModel";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
-import { Types } from "mongoose";
+import type {
+  ValidatedgetAllSurveyPagesSchemaType,
+  ValidatedCreateSurveyPageSchemaType,
+  ValidatedSurveyPageIdSchemaType,
+  ValidatedUpdateSurveyPageBodySchemaType,
+} from "../schemas/pageSchema";
 
 /**
  * Creates a new survey page and associates it with a survey.
@@ -15,11 +20,7 @@ import { Types } from "mongoose";
 
 export const createSurveyPageService = async (
   surveyId: string,
-  pageContentPayload: {
-    areas?: Types.ObjectId[];
-    modules?: Types.ObjectId[];
-    items?: Types.ObjectId[];
-  }
+  pageContentPayload: ValidatedCreateSurveyPageSchemaType
 ): Promise<ServiceResponse> => {
   try {
     const survey = await Survey.findById({ _id: surveyId });
@@ -64,11 +65,12 @@ export const createSurveyPageService = async (
  * @returns {Promise<ServiceResponse>} The result of the retrieval operation, including the retrieved page.
  */
 export const getSurveyPageByByIdService = async (
-  surveyId: string,
-  pageId: string
+  payload: ValidatedSurveyPageIdSchemaType
 ): Promise<ServiceResponse> => {
   try {
-    const survey = await Survey.findById({ _id: surveyId }).populate("pages");
+    const survey = await Survey.findById({ _id: payload.surveyId }).populate(
+      "pages"
+    );
 
     if (!survey) {
       return {
@@ -79,7 +81,7 @@ export const getSurveyPageByByIdService = async (
 
     // check if page exists in survey
     const pageExistsInSurvey = survey?.pages?.some(
-      (id) => id.toString() === pageId
+      (id) => id.toString() === payload.pageId
     );
 
     if (!pageExistsInSurvey) {
@@ -89,7 +91,7 @@ export const getSurveyPageByByIdService = async (
       };
     }
 
-    const page = await Page.findById({ _id: pageId })
+    const page = await Page.findById({ _id: payload.pageId })
       .populate("areas")
       .populate("modules")
       .populate("items");
@@ -123,11 +125,10 @@ export const getSurveyPageByByIdService = async (
  */
 export const getAllSurveyPagesService = async (
   surveyId: string,
-  page: number,
-  limit: number
+  query: ValidatedgetAllSurveyPagesSchemaType
 ): Promise<ServiceResponse> => {
   try {
-    const skip = (page - 1) * limit;
+    const skip = (Number(query.page) - 1) * Number(query.limit);
 
     const survey = await Survey.findById({ _id: surveyId }).populate({
       path: "pages",
@@ -142,21 +143,24 @@ export const getAllSurveyPagesService = async (
     }
 
     const totalPages = survey?.pages?.length;
-    const paginatedPages = survey?.pages?.slice(skip, skip + limit);
+    const paginatedPages = survey?.pages?.slice(
+      skip,
+      skip + Number(query.limit)
+    );
 
     return {
       meta: {
         pagination: {
-          page,
-          limit,
+          page: Number(query.page),
+          limit: Number(query.limit),
         },
       },
       message: "Survey Pages Retrieved Successfully!",
       status: 200,
       pages: {
         pages: paginatedPages,
-        currentPage: page,
-        totalPages: Math.ceil((totalPages || 0) / limit),
+        currentPage: Number(query.page),
+        totalPages: Math.ceil((totalPages || 0) / Number(query.limit)),
         totalPageCount: totalPages,
       },
     };
@@ -182,11 +186,7 @@ export const getAllSurveyPagesService = async (
 export const updateSurveyPageService = async (
   surveyId: string,
   pageId: string,
-  updateSurveyPagePayload: {
-    areas?: Types.ObjectId[];
-    modules?: Types.ObjectId[];
-    items?: Types.ObjectId[];
-  }
+  updateSurveyPagePayload: ValidatedUpdateSurveyPageBodySchemaType
 ): Promise<ServiceResponse> => {
   try {
     const survey = await Survey.findById({ _id: surveyId }).populate("pages");
@@ -240,11 +240,12 @@ export const updateSurveyPageService = async (
  * @returns {Promise<ServiceResponse>} The result of the deletion operation.
  */
 export const deleteSurveyPageService = async (
-  surveyId: string,
-  pageId: string
+  payload: ValidatedSurveyPageIdSchemaType
 ): Promise<ServiceResponse> => {
   try {
-    const survey = await Survey.findById({ _id: surveyId }).populate("pages");
+    const survey = await Survey.findById({ _id: payload.surveyId }).populate(
+      "pages"
+    );
 
     if (!survey) {
       return {
@@ -255,7 +256,7 @@ export const deleteSurveyPageService = async (
 
     // check if page exists in survey
     const pageExistsInSurvey = survey?.pages?.some(
-      (id) => id.toString() === pageId
+      (id) => id.toString() === payload.pageId
     );
 
     if (!pageExistsInSurvey) {
@@ -266,14 +267,16 @@ export const deleteSurveyPageService = async (
     }
 
     // Remove page reference from survey
-    survey.pages = survey?.pages?.filter((p) => p.toString() !== pageId);
+    survey.pages = survey?.pages?.filter(
+      (p) => p.toString() !== payload.pageId
+    );
     await survey.save();
 
     // Delete the survey
-    await Survey.findByIdAndDelete({ _id: surveyId });
+    await Survey.findByIdAndDelete({ _id: payload.surveyId });
 
     // delete the page itself
-    await Page.findByIdAndDelete({ _id: pageId });
+    await Page.findByIdAndDelete({ _id: payload.pageId });
 
     return {
       message: "Successfully deleted survey and associated pages!",

@@ -1,6 +1,11 @@
 import { Survey } from "../models/surveyModel";
-import { Page } from "../models/pageModel";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
+import {
+  type ValidatedCreateSurveySchemaType,
+  type ValidatedGetAllSurveysSchemaType,
+  type ValidatedSurveyIdSchemaType,
+  type ValidatedUpdateSurveySchemaType,
+} from "../schemas/surveySchema";
 import { Types } from "mongoose";
 
 /**
@@ -12,13 +17,15 @@ import { Types } from "mongoose";
  * @returns {Promise<ServiceResponse>} A response object containing the created survey
  */
 export const createSurveyService = async (
-  userId: string,
-  title: string,
-  clientIds: Types.ObjectId[],
-  pages: Types.ObjectId[]
+  payload: ValidatedCreateSurveySchemaType
 ): Promise<ServiceResponse> => {
   try {
-    const survey = await Survey.create({ userId, title, clientIds, pages });
+    const survey = await Survey.create({
+      userId: payload.userId,
+      title: payload.title,
+      clientIds: payload.clientIds,
+      pages: payload.pages,
+    });
 
     return {
       message: "Survey Created Successfully!",
@@ -36,10 +43,10 @@ export const createSurveyService = async (
  * @returns {Promise<ServiceResponse>} The result of the retrieval operation, including the retrieved survey.
  */
 export const getSurveyByIdService = async (
-  surveyId: string
+  payload: ValidatedSurveyIdSchemaType
 ): Promise<ServiceResponse> => {
   try {
-    const survey = await Survey.findById({ _id: surveyId });
+    const survey = await Survey.findById({ _id: payload.surveyId });
 
     if (!survey) {
       return {
@@ -65,20 +72,19 @@ export const getSurveyByIdService = async (
  * @returns {Promise<ServiceResponse>} The result of the retrieval operation, including the list of surveys.
  */
 export const getAllSurveysService = async (
-  page: number,
-  limit: number
+  query: ValidatedGetAllSurveysSchemaType
 ): Promise<ServiceResponse> => {
   try {
-    const skip = (page - 1) * limit;
+    const skip = (Number(query.page) - 1) * Number(query.limit);
 
     const totalSurveys = await Survey.countDocuments();
 
-    const surveys = await Survey.find().skip(skip).limit(limit);
+    const surveys = await Survey.find().skip(skip).limit(Number(query.limit));
 
     return {
       meta: {
         pagination: {
-          page,
+          page: Number(query.page),
           limit: totalSurveys,
         },
       },
@@ -86,8 +92,8 @@ export const getAllSurveysService = async (
       status: 200,
       surveys: {
         surveys: surveys,
-        currentPage: page,
-        totalPages: Math.ceil(totalSurveys / limit),
+        currentPage: Number(query.page),
+        totalPages: Math.ceil(totalSurveys / Number(query.limit)),
         totalSurveys: totalSurveys,
       },
     };
@@ -108,17 +114,12 @@ export const getAllSurveysService = async (
  */
 export const updateSurveyService = async (
   surveyId: string,
-  surveyUpdatePayload: {
-    userId?: string;
-    title?: string;
-    clientIds?: Types.ObjectId[];
-    pages?: Types.ObjectId[];
-  }
+  payload: ValidatedUpdateSurveySchemaType
 ): Promise<ServiceResponse> => {
   try {
     const surveyAfterUpdate = await Survey.findByIdAndUpdate(
       { _id: surveyId },
-      { $set: surveyUpdatePayload },
+      { $set: payload },
       { new: true, upsert: true }
     );
 

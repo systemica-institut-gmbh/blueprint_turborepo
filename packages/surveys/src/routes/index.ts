@@ -8,19 +8,21 @@ import {
   createSurveySchema,
   getAllSurveysSchema,
   surveyIdSchema,
-  updateSurveySchema,
+  updateSurveyBodySchema,
   createSurveyPageSchema,
   getAllSurveyPagesSchema,
   surveyPageIdSchema,
-  updateSurveyPageSchema,
   createAreaSchema,
-  getAllAreasSchema,
-  areaIdSchema,
   updateAreaSchema,
   createModuleSchema,
   deleteModuleSchema,
   updateModuleSchema,
   getAllModulesSchema,
+  updateSurveyPageParamsSchema,
+  getAllAreasQuerySchema,
+  getAllAreasParamsSchema,
+  areaParamsSchema,
+  updateSurveyPageBodySchema,
 } from "../schemas";
 
 import {
@@ -53,9 +55,8 @@ export const registerSurveysRoutes = (app: App) => {
     zValidator("query", getAllSurveysSchema),
     async (c) => {
       const query = c.req.valid("query");
-      const user = c.get("user");
 
-      const { status, ...rest } = await getAllSurveysService(query, user);
+      const { status, ...rest } = await getAllSurveysService(query);
 
       c.status(status);
       return c.json(rest);
@@ -93,11 +94,13 @@ export const registerSurveysRoutes = (app: App) => {
   app.patch(
     "/:surveyId",
     authenticateUser({ roles: [-1] }),
-    zValidator("json", updateSurveySchema),
+    zValidator("json", updateSurveyBodySchema),
+    zValidator("param", surveyIdSchema),
     async (c) => {
       const payload = c.req.valid("json");
+      const { surveyId } = c.req.valid("param");
 
-      const { status, ...rest } = await updateSurveyService(payload);
+      const { status, ...rest } = await updateSurveyService(surveyId, payload);
 
       c.status(status);
       return c.json(rest);
@@ -109,9 +112,9 @@ export const registerSurveysRoutes = (app: App) => {
     authenticateUser({ roles: [-1] }),
     zValidator("json", surveyIdSchema),
     async (c) => {
-      const payload = c.req.valid("json");
+      const { surveyId } = c.req.valid("json");
 
-      const { status, ...rest } = await deleteSurveyService(payload);
+      const { status, ...rest } = await deleteSurveyService(surveyId);
 
       c.status(status);
       return c.json(rest);
@@ -124,11 +127,15 @@ export const registerSurveysRoutes = (app: App) => {
     "/:surveyId/pages",
     authenticateUser({ roles: [-1] }),
     zValidator("query", getAllSurveyPagesSchema),
+    zValidator("param", surveyIdSchema),
     async (c) => {
       const query = c.req.valid("query");
-      const user = c.get("user");
+      const { surveyId } = c.req.valid("param");
 
-      const { status, ...rest } = await getAllSurveyPagesService(query, user);
+      const { status, ...rest } = await getAllSurveyPagesService(
+        surveyId,
+        query
+      );
 
       c.status(status);
       return c.json(rest);
@@ -153,10 +160,15 @@ export const registerSurveysRoutes = (app: App) => {
     "/:surveyId/pages",
     authenticateUser({ roles: [-1] }),
     zValidator("json", createSurveyPageSchema),
+    zValidator("param", surveyIdSchema),
     async (c) => {
       const payload = c.req.valid("json");
+      const { surveyId } = c.req.valid("param");
 
-      const { status, ...rest } = await createSurveyPageService(payload);
+      const { status, ...rest } = await createSurveyPageService(
+        surveyId,
+        payload
+      );
 
       c.status(status);
       return c.json(rest);
@@ -166,11 +178,17 @@ export const registerSurveysRoutes = (app: App) => {
   app.patch(
     "/:surveyId/pages/:pageId",
     authenticateUser({ roles: [-1] }),
-    zValidator("json", updateSurveyPageSchema),
+    zValidator("json", updateSurveyPageBodySchema),
+    zValidator("param", updateSurveyPageParamsSchema),
     async (c) => {
       const payload = c.req.valid("json");
+      const { surveyId, pageId } = c.req.valid("param");
 
-      const { status, ...rest } = await updateSurveyPageService(payload);
+      const { status, ...rest } = await updateSurveyPageService(
+        surveyId,
+        pageId,
+        payload
+      );
 
       c.status(status);
       return c.json(rest);
@@ -196,12 +214,13 @@ export const registerSurveysRoutes = (app: App) => {
   app.get(
     "/pages/:pageId/areas",
     authenticateUser({ roles: [-1] }),
-    zValidator("query", getAllAreasSchema),
+    zValidator("query", getAllAreasQuerySchema),
+    zValidator("param", getAllAreasParamsSchema),
     async (c) => {
       const query = c.req.valid("query");
-      const user = c.get("user");
+      const { pageId } = c.req.valid("param");
 
-      const { status, ...rest } = await getAllAreasService(query, user);
+      const { status, ...rest } = await getAllAreasService(pageId, query);
 
       c.status(status);
       return c.json(rest);
@@ -212,10 +231,12 @@ export const registerSurveysRoutes = (app: App) => {
     "/pages/:pageId/areas",
     authenticateUser({ roles: [-1] }),
     zValidator("json", createAreaSchema),
+    zValidator("param", getAllAreasParamsSchema),
     async (c) => {
       const payload = c.req.valid("json");
+      const { pageId } = c.req.valid("param");
 
-      const { status, ...rest } = await createAreaService(payload);
+      const { status, ...rest } = await createAreaService(payload, pageId);
 
       c.status(status);
       return c.json(rest);
@@ -227,10 +248,16 @@ export const registerSurveysRoutes = (app: App) => {
     "/pages/:pageId/areas/:areaId",
     authenticateUser({ roles: [-1] }),
     zValidator("json", updateAreaSchema),
+    zValidator("param", areaParamsSchema),
     async (c) => {
       const payload = c.req.valid("json");
+      const { pageId, areaId } = c.req.valid("param");
 
-      const { status, ...rest } = await updateAreaService(payload);
+      const { status, ...rest } = await updateAreaService(
+        pageId,
+        areaId,
+        payload
+      );
 
       c.status(status);
       return c.json(rest);
@@ -240,11 +267,11 @@ export const registerSurveysRoutes = (app: App) => {
   app.delete(
     "/pages/:pageId/areas/:areaId",
     authenticateUser({ roles: [-1] }),
-    zValidator("json", areaIdSchema),
+    zValidator("param", areaParamsSchema),
     async (c) => {
-      const payload = c.req.valid("json");
+      const { pageId, areaId } = c.req.valid("param");
 
-      const { status, ...rest } = await deleteAreaService(payload);
+      const { status, ...rest } = await deleteAreaService(pageId, areaId);
 
       c.status(status);
       return c.json(rest);
