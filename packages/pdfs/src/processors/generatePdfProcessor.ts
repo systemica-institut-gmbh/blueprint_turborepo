@@ -153,10 +153,39 @@ export const generatePdfProcessor = async ({
     browserUsageCount++;
 
     // Set up request interception to block external HTTP/HTTPS requests
-    await setupRequestInterception(page, { header, footer, footerWithoutFirstPageComponents });
+    await setupRequestInterception(page, {
+      header,
+      footer,
+      footerWithoutFirstPageComponents,
+    });
 
     // Emulate screen media type for styling.
     await page.emulateMedia({ media: "screen" });
+
+    await page.setContent(`
+      <html>
+        <body>
+        ${header || ""}
+        </body>
+      </html>
+    `);
+
+    const headerHeight = await page.evaluate(() => {
+      const el = document.querySelector("#pdf-logo");
+      return el ? el.getBoundingClientRect().height : 0;
+    });
+
+    await page.setContent(footer);
+
+    const footerHeight = await page.evaluate(() => {
+      const el = document.querySelector("#pdf-footer");
+      return el ? el.getBoundingClientRect().height : 0;
+    });
+
+    const dynamicMargin = {
+      top: `${headerHeight}px`,
+      bottom: `${footerHeight}px`,
+    };
 
     // Set the page content.
     await page.setContent(html, { waitUntil: "domcontentloaded" });
@@ -165,10 +194,8 @@ export const generatePdfProcessor = async ({
     await page.evaluateHandle("document.fonts.ready");
 
     const defaultMargin = {
-      top: "120px",
-      bottom: template.contentFileName === "paymentReminder" 
-        ? "100px" 
-        : pdfFormat === "landscape" ? "200px" : "260px",
+      top: dynamicMargin.top,
+      bottom: dynamicMargin.bottom,
     };
 
     // Define PDF options for last page (with all components)
@@ -219,10 +246,7 @@ export const generatePdfProcessor = async ({
         { length: totalPages - 1 },
         (_, i) => i
       );
-      const allPages = await finalPdf.copyPages(
-        allPagesPdf,
-        allPageIndices
-      );
+      const allPages = await finalPdf.copyPages(allPagesPdf, allPageIndices);
       allPages.forEach((page) => finalPdf.addPage(page));
     }
 
