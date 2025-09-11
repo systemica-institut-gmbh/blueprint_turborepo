@@ -454,6 +454,10 @@ async function decryptDocument(
   encryptedFields: Map<string, FieldEncryptionOptions>,
   encryptionField: string,
 ): Promise<void> {
+  // Skip if result is a lean object (no getters/setters)
+  if (!doc || typeof (doc as any).get !== "function" || typeof (doc as any).set !== "function") {
+    return;
+  }
   const envelopeEncryption = new EnvelopeEncryption();
   const encFieldVal: any = doc.get(encryptionField);
   const rawMetaBuffer: Buffer | undefined = Buffer.isBuffer(encFieldVal)
