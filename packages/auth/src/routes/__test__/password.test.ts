@@ -17,7 +17,7 @@ const mockResetPasswordSave = mock(async function (this: any) {
 
 const mockResetPasswordFindOneAndDelete = mock(async () => null);
 
-const mockCreateTransporter = mock(() => ({
+const mockCreateTransport = mock(() => ({
   sendMail: mock(async () => ({ messageId: "test-message-id" })),
 }));
 
@@ -30,7 +30,7 @@ beforeEach(async () => {
   mockUserFindOne.mockClear();
   mockResetPasswordSave.mockClear();
   mockResetPasswordFindOneAndDelete.mockClear();
-  mockCreateTransporter.mockClear();
+  mockCreateTransport.mockClear();
   mockRenderEmailTemplate.mockClear();
   mockSendEmail.mockClear();
 
@@ -56,8 +56,8 @@ beforeEach(async () => {
   }));
 
   // Mock email processors
-  mock.module("@repo/email/processors/createTransporter", () => ({
-    createTransporter: mockCreateTransporter,
+  mock.module("@repo/email/processors/createTransport", () => ({
+    createTransport: mockCreateTransport,
   }));
   mock.module(
     "@repo/email/processors/renderEmailTemplateProcessor",
@@ -75,7 +75,7 @@ afterEach(async () => {
   mockUserFindOne.mockClear();
   mockResetPasswordSave.mockClear();
   mockResetPasswordFindOneAndDelete.mockClear();
-  mockCreateTransporter.mockClear();
+  mockCreateTransport.mockClear();
   mockRenderEmailTemplate.mockClear();
   mockSendEmail.mockClear();
 });

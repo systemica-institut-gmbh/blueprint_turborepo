@@ -1,6 +1,6 @@
 import { renderEmailTemplate } from "../processors/renderEmailTemplate";
 import { sendEmailProcessor } from "../processors/sendEmail";
-import { createTransporter } from "../processors/transporter";
+import { createTransport } from "../processors/transport";
 import { getBrandingForUser } from "./branding";
 import type { SendEmailBody } from "../schemas/sendTemplate";
 
@@ -86,7 +86,7 @@ export async function sendMailWithAttachments(params: { userId?: string; body: S
   }
 
   // Create transporter with user branding
-  const transporter = createTransporter(userBranding || undefined);
+  const transporter = createTransport(userBranding || undefined);
 
   // Send email
   const mailParams = {

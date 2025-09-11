@@ -30,7 +30,7 @@ import {
   getGoogleAuthClientProcessor,
 } from "../processors/google";
 
-import { createTransporter } from "@repo/email/processors/transporter";
+import { createTransport } from "@repo/email/processors/transport";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import { baseRoleTypes } from "@repo/shared/constants/roles";
 // import { bullMQ } from "@repo/shared/configs/bullMQ/bullMQ";
@@ -1310,7 +1310,7 @@ export const forgotPasswordService = async (
     };
 
     // Call the email processors to send the email
-    const transporter = createTransporter();
+    const transporter = createTransport();
     const { html, text } = await renderEmailTemplateProcessor(template);
     const msgId = await sendEmailProcessor(transporter, {
       ...emailParams,
@@ -1433,11 +1433,12 @@ export const resetPasswordService = async (
       };
 
       // Call the email processors to send the email
-      const transporter = createTransporter();
-      const html = await renderEmailTemplateProcessor(template);
+      const transporter = createTransport();
+      const { html, text } = await renderEmailTemplateProcessor(template);
       const msgId = await sendEmailProcessor(transporter, {
         ...emailParams,
         html,
+        text,
       });
 
       return {

@@ -1,7 +1,7 @@
 import type { SendMailOptions, Transporter } from "nodemailer";
 import type { Attachment } from "nodemailer/lib/mailer";
 import { getConfig } from "../configs";
-import { createTransporter } from "./transporter";
+import { createTransport } from "./transport";
 import { v4 as uuidv4 } from "uuid";
 import { htmlToText } from "html-to-text";
 
@@ -158,7 +158,7 @@ export const sendEmail = async (
     senderName?: string;
   }
 ): Promise<string> => {
-  const transporter = createTransporter();
+  const transporter = createTransport();
   return sendEmailWithTransport(transporter, params);
 };
 

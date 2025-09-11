@@ -12,7 +12,7 @@ let transporter: nodemailer.Transporter | null = null;
  * @returns {nodemailer.Transporter} - The nodemailer transporter instance.
  * @throws {Error} - Throws an error if email configuration is not properly set.
  */
-export const createTransporter = (branding?: BrandingData | null): nodemailer.Transporter => {
+export const createTransport = (branding?: BrandingData | null): nodemailer.Transporter => {
   if (!transporter) {
     // Apply branding context if provided; this affects config-derived values
     if (branding && Object.keys(branding).length > 0) {
@@ -129,7 +129,7 @@ export const createTransporter = (branding?: BrandingData | null): nodemailer.Tr
  * Useful for health checks and readiness probes.
  */
 export async function verifyTransporter(): Promise<void> {
-  const t = createTransporter();
+  const t = createTransport();
   await t.verify();
 }
 

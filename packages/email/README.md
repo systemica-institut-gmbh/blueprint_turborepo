@@ -202,12 +202,12 @@ Utility to compute merged values without side effects: `resolveBranding(branding
 Low-level processors (see `src/processors/`):
 
 ```ts
-import { createTransporter } from "../processors/createTransporter";
+import { createTransport } from "../processors/createTransport";
 import { renderEmailTemplate } from "../processors/renderEmailTemplateProcessor";
 import { sendEmailProcessor } from "../processors/sendEmailProcessor";
 
 // Create branding-aware transporter (branding is optional)
-const transporter = createTransporter(/* branding? */);
+const transporter = createTransport(/* branding? */);
 
 // Render a template
 const { html, text } = await renderEmailTemplate(
