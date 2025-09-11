@@ -2,6 +2,7 @@ import { chromium, type Browser, type Page } from "playwright-chromium";
 import sodium from "libsodium-wrappers";
 import type { RenderPdfProcessorParams, RenderPdfResult } from "../interfaces";
 import { getConfig } from "../configs";
+import { setupRequestInterception } from "../utils";
 
 const pdfConfig = getConfig();
 
@@ -151,6 +152,9 @@ export const generatePdfProcessor = async ({
     page = await getPage();
     browserUsageCount++;
 
+    // Set up request interception to block external HTTP/HTTPS requests
+    await setupRequestInterception(page, { header, footer, footerWithoutFirstPageComponents });
+
     // Emulate screen media type for styling.
     await page.emulateMedia({ media: "screen" });
 
@@ -159,6 +163,7 @@ export const generatePdfProcessor = async ({
 
     // ensure fonts are loaded
     await page.evaluateHandle("document.fonts.ready");
+
     const defaultMargin = {
       top: "120px",
       bottom: template.contentFileName === "paymentReminder" 
