@@ -227,7 +227,7 @@ const createFooterVariations = (
  * @returns An object containing the generated HTML content, style path, header, and footer.
  * @throws An error if required template fields are missing or if rendering fails.
  */
-export const renderPdfTemplateProcessor = async ({
+export const renderPdfTemplate = async ({
   template,
   pdfFormat,
 }: RenderPdfProcessorParams): Promise<RenderPdfResult> => {

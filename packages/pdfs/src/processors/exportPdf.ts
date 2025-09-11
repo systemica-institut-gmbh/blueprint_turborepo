@@ -148,7 +148,7 @@ function getPdfOptions(
  * @returns A Promise resolving to the generated PDF as a Buffer.
  * @throws An error if PDF generation fails.
  */
-export const generatePdfProcessor = async ({
+export const exportPdf = async ({
   template,
   pdfFormat = "portrait",
   renderResult,

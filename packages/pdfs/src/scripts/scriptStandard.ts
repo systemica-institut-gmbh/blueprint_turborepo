@@ -1,5 +1,5 @@
-import { generatePdfProcessor } from "../processors/exportPdf";
-import { renderPdfTemplateProcessor } from "../processors/renderPdfTemplate";
+import { exportPdf } from "../processors/exportPdf";
+import { renderPdfTemplate } from "../processors/renderPdfTemplate";
 import fs from "fs";
 
 const formData = {
@@ -43,12 +43,12 @@ const handler = async () => {
     contentFileName: formData.contentFileName,
     contentVariables: formData,
   };
-  const result = await renderPdfTemplateProcessor({
+  const result = await renderPdfTemplate({
     template,
     pdfFormat: "portrait",
   });
-  fs.writeFileSync("output.html", result.htmlContent);
-  const pdf = await generatePdfProcessor({
+  // fs.writeFileSync("output.html", result.htmlContent);
+  const pdf = await exportPdf({
     template,
     pdfFormat: "portrait",
     renderResult: result,

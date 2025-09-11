@@ -18,7 +18,7 @@ import fontkit from "@pdf-lib/fontkit";
  * @returns {Promise<string | Buffer | null>} - A Promise that resolves with the merged PDF data in base64 string, buffer, or the file path.
  * @throws {Error} Throws an error if PDF merging fails or required parameters are missing.
  */
-export const mergePdfProcessor = async ({
+export const mergePdf = async ({
   inputFilePaths,
   outputFilePath,
   outputType = "base64",
