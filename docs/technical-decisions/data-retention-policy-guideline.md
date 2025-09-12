@@ -58,7 +58,7 @@ The Data Retention Policy plugin attaches soft deletion and automated data reten
 ## Example: Configuring Email Schedules and Cascade
 
 ```
-import { applyDataRetentionPlugin } from "@repo/shared/plugins/retention";
+import { applyDataRetentionPlugin } from "@repo/plugins/data-retention";
 
 mongooseSchema.plugin(applyDataRetentionPlugin, {
   retentionDays: 30,

@@ -26,7 +26,8 @@
     "noUnusedParameters": false,
     "noPropertyAccessFromIndexSignature": false,
     "paths": {
-      "@repo/shared/*": ["../shared/src/*"]
+      "@repo/shared/*": ["../shared/src/*"],
+      "@repo/utils/*": ["../utils/src/*"]
     }
   }
 }

@@ -1,0 +1,16 @@
+# Custom Semgrep rules file
+# Add your custom rules here, for example:
+# rules:
+#   - id: custom-rule-1
+#     pattern: dangerous_function($X)
+#     message: Avoid using dangerous_function
+#     languages: [typescript]
+#     severity: WARNING
+#
+# Or include local rule files:
+#   - path/to/local-rules.yml
+#
+# Registry rulesets are configured separately in agents.yaml
+# For rule syntax, see: https://semgrep.dev/docs/writing-rules/rule-syntax/
+
+rules: []

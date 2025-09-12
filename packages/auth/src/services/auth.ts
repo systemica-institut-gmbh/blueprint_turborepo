@@ -33,11 +33,9 @@ import {
 import { createTransporter } from "@repo/shared/processors/email/createTransporter";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import { baseRoleTypes } from "../constants/role";
-// import { bullMQ } from "@repo/shared/configs/bullMQ/bullMQ";
 
 import { getConfig } from "../configs";
 import { File } from "@repo/file-storage/models";
-// import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
 import { type CookieOptions } from "hono/utils/cookie";
 import type {

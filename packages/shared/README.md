@@ -95,7 +95,7 @@ src/
 ### Rate Limiting Middleware
 
 ```typescript
-import { rateLimiter } from "@repo/shared/middlewares/rateLimiter";
+import { rateLimiter } from "@repo/middleware/rateLimiter";
 
 // Apply rate limiting to all routes
 app.use("*", rateLimiter);

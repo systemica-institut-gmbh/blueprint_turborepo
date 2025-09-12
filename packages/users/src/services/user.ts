@@ -12,7 +12,6 @@ import type {
 import { v4 as uuidv4 } from "uuid";
 
 import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
-// import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
 import {
   uploadFileBufferProcessor,
