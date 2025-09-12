@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import crypto from "crypto";
 import type {
   RenderPdfProcessorParams,
   RenderPdfResult,
@@ -26,11 +27,19 @@ env.addFilter("formatDate", formatDate);
 env.addFilter("addDays", addDays);
 env.addFilter("calculateInvoiceTotal", calculateInvoiceTotal);
 
-// Cache for static templates (populated at startup or on forced refresh)
-const templateCache: Partial<TemplateCache> = {};
+// Compiled-assets cache (bounded) keyed by { templateKey, versionHash }
+const compiledAssetsCache: Map<
+  string,
+  {
+    compiledSsr: string;
+    compiledHeader?: string;
+    compiledFooter?: string;
+    combinedCss: string;
+  }
+> = new Map();
 
-// Cache for final output HTML per unique request
-const finalOutputCache: Map<string, RenderPdfResult> = new Map();
+// Maximum cache size (bounded)
+const MAX_CACHE_SIZE = 100;
 
 /**
  * Validates that all required fields in formData are present.
@@ -78,109 +87,97 @@ async function loadTemplateFile(
   }
 }
 
-export const clearRenderPdfTemplateCache = (): void => {
-  finalOutputCache.clear();
-  // Also clear templateCache if needed
-  Object.keys(templateCache).forEach(key => {
-    delete templateCache[key as keyof TemplateCache];
-  });
+/**
+ * Calculates version hash from file content and mtimes
+ * @param filePaths - Array of file paths to include in hash calculation
+ * @returns SHA hash string
+ */
+const calculateVersionHash = async (filePaths: string[]): Promise<string> => {
+  const hash = crypto.createHash("sha256");
+
+  for (const filePath of filePaths) {
+    try {
+      const stats = await fs.stat(filePath);
+      const content = await fs.readFile(filePath, "utf8");
+      // Include both content and mtime in hash
+      hash.update(content);
+      hash.update(stats.mtime.getTime().toString());
+    } catch (error) {
+      // If file doesn't exist, include empty string
+      hash.update("");
+    }
+  }
+
+  return hash.digest("hex");
 };
 
 /**
- * Prewarms (or refreshes) the static template cache.
- * This should be called once during application startup or when a forced refresh is needed.
- *
- * @param templateFolder - The folder containing all template files.
- * @param forceRefresh - If true, forces a cache refresh.
+ * Gets or creates compiled assets for a template key and version hash
+ * @param templateKey - The template identifier
+ * @param versionHash - SHA hash of content + header + footer + CSS
+ * @param templateFolder - The folder containing template files
+ * @param fallbackTemplateFolder - Fallback template folder
+ * @returns Compiled assets object
  */
-export const prewarmTemplateCache = async (
-  fallbackTemplateFolder: string,
-  templateFolder: string,
-  forceRefresh: boolean = false,
-  isBaseTemplateExists: boolean,
-  isLogoTemplateExists: boolean,
-  isFooterTemplateExists: boolean,
-  isStyleCssExists: boolean,
-  variables: Omit<TemplateParams, "contentFileName">
-): Promise<void> => {
-  if (!forceRefresh && templateCache.baseHtml) {
-    console.info("Template cache already prewarmed; skipping refresh.");
-    return;
+const getOrCreateCompiledAssets = async (
+  templateKey: string,
+  versionHash: string,
+  templateFolder: string
+): Promise<{
+  compiledSsr: string;
+  compiledHeader?: string;
+  compiledFooter?: string;
+  combinedCss: string;
+}> => {
+  const cacheKey = `${templateKey}:${versionHash}`;
+
+  if (compiledAssetsCache.has(cacheKey)) {
+    console.info(`Compiled assets already cached for ${cacheKey}`);
+    return compiledAssetsCache.get(cacheKey)!;
   }
 
-  console.info(`Prewarming template cache from folder: ${templateFolder}`);
-  try {
-    // Load base HTML and logo
-    templateCache.baseHtml = await loadTemplateFile(
-      path.join(
-        isBaseTemplateExists ? templateFolder : fallbackTemplateFolder,
-        "base.html"
-      ),
-      "base.html"
-    );
-    templateCache.logoHtml = await loadTemplateFile(
-      path.join(
-        isLogoTemplateExists ? templateFolder : fallbackTemplateFolder,
-        "components",
-        "logo.html"
-      ),
-      "logo.html"
-    );
-    const defaultLogoVariables = {
-      formData: {
-        ...(variables?.contentVariables ?? {}),
-      },
-    };
-    const logoRenderResult = await renderNunjucksTemplate(
-      path.join(
-        isLogoTemplateExists ? templateFolder : fallbackTemplateFolder,
-        "components",
-        "logo.html"
-      ),
-      defaultLogoVariables
-    );
-    templateCache.logoHtml = logoRenderResult.html;
+  console.info(`Compiled assets not cached for ${cacheKey}`);
 
-    // Load footer template and precompile it with default footer variables
-    templateCache.footerTemplate = await loadTemplateFile(
-      path.join(
-        isFooterTemplateExists ? templateFolder : fallbackTemplateFolder,
-        "components",
-        "footer.html"
-      ),
-      "footer.html"
-    );
-    const defaultFooterVariables = {
-      formData: {
-        ...(variables.contentVariables ?? {}),
-      },
-    };
-
-    const footerRenderResult = await renderNunjucksTemplate(
-      path.join(
-        isFooterTemplateExists ? templateFolder : fallbackTemplateFolder,
-        "components",
-        "footer.html"
-      ),
-      defaultFooterVariables
-    );
-    templateCache.compiledFooterHtml = footerRenderResult.html;
-
-    // Load style CSS
-    templateCache.styleCss = await loadTemplateFile(
-      path.join(
-        isStyleCssExists ? templateFolder : fallbackTemplateFolder,
-        "components",
-        "style.css"
-      ),
-      "style.css"
-    );
-
-    console.info("Template cache prewarming complete.");
-  } catch (error) {
-    console.error(error);
-    throw error;
+  // Implement bounded cache - remove oldest entries if at limit
+  if (compiledAssetsCache.size >= MAX_CACHE_SIZE) {
+    const firstKey = compiledAssetsCache.keys().next().value;
+    if (firstKey) {
+      compiledAssetsCache.delete(firstKey);
+    }
   }
+
+  // Load and compile assets
+  const baseHtml = await loadTemplateFile(
+    path.join(templateFolder, "base.html"),
+    "base.html"
+  );
+
+  const headerHtml = await loadTemplateFile(
+    path.join(templateFolder, "components", "header.html"),
+    "header.html"
+  );
+
+  const footerHtml = await loadTemplateFile(
+    path.join(templateFolder, "components", "footer.html"),
+    "footer.html"
+  );
+
+  const styleCss = await loadTemplateFile(
+    path.join(templateFolder, "components", "style.css"),
+    "style.css"
+  );
+
+  const compiledAssets = {
+    compiledSsr: baseHtml,
+    compiledHeader: headerHtml,
+    compiledFooter: footerHtml,
+    combinedCss: styleCss,
+  };
+
+  // Cache the compiled assets
+  compiledAssetsCache.set(cacheKey, compiledAssets);
+
+  return compiledAssets;
 };
 
 /**
@@ -229,7 +226,8 @@ const createFooterVariations = (
 
 /**
  * Generates the HTML content and file paths required for creating a PDF.
- * Uses cached final output when available.
+ * Uses compiled-assets cache (bounded) keyed by { templateKey, versionHash }.
+ * No final HTML caching - renders fresh HTML each time.
  *
  * @param params - Parameters including the template and PDF format.
  * @returns An object containing the generated HTML content, style path, header, and footer.
@@ -250,120 +248,53 @@ export const renderPdfTemplate = async ({
   } else {
     templateFolder = fallbackTemplateFolder;
   }
-
-  // Check if the primary templateFolder exists, otherwise use fallback
-  let isBaseTemplateExists = false;
-  let isHeaderTemplateExists = false;
-  let isFooterTemplateExists = false;
-  let isLogoTemplateExists = false;
-  let isContentTemplateExists = false;
-  let isStyleCssExists = false;
-
-  try {
-    await fs.access(path.join(templateFolder, "base.html"));
-    isBaseTemplateExists = true;
-  } catch (error) {
-    isBaseTemplateExists = false;
-  }
-
-  try {
-    await fs.access(path.join(templateFolder, "components", "header.html"));
-    isHeaderTemplateExists = true;
-  } catch (error) {
-    isHeaderTemplateExists = false;
-  }
-
-  try {
-    await fs.access(path.join(templateFolder, "components", "footer.html"));
-    isFooterTemplateExists = true;
-  } catch (error) {
-    isFooterTemplateExists = false;
-  }
-
-  try {
-    await fs.access(path.join(templateFolder, "components", "logo.html"));
-    isLogoTemplateExists = true;
-  } catch (error) {
-    isLogoTemplateExists = false;
-  }
-
-  try {
-    await fs.access(
-      path.join(templateFolder, "contents", `${template?.contentFileName}.html`)
-    );
-    isContentTemplateExists = true;
-  } catch (error) {
-    isContentTemplateExists = false;
-  }
-
-  try {
-    await fs.access(path.join(templateFolder, "components", "style.css"));
-    isStyleCssExists = true;
-  } catch (error) {
-    isStyleCssExists = false;
-  }
-
   // Validate required fields for the template
   validateTemplateFields(template, ["contentFileName", "contentVariables"]);
 
-  // Use a cache key based on the provided parameters.
-  const cacheKey = JSON.stringify({ template, pdfFormat });
-  if (finalOutputCache.has(cacheKey)) {
-    console.info("Returning cached final output HTML.");
-    return finalOutputCache.get(cacheKey)!;
-  }
+  // Calculate version hash from content + header + footer + CSS
+  const templateKey = template.contentFileName;
+  const filePaths = [
+    path.join(templateFolder, "base.html"),
+    path.join(templateFolder, "components", "header.html"),
+    path.join(templateFolder, "components", "footer.html"),
+    path.join(templateFolder, "components", "style.css"),
+    path.join(templateFolder, "contents", `${template.contentFileName}.html`),
+  ];
 
-  // Check that the static cache is available; if not, attempt to refresh it.
-  if (
-    !templateCache.baseHtml ||
-    !templateCache.logoHtml ||
-    !templateCache.footerTemplate ||
-    !templateCache.compiledFooterHtml ||
-    !templateCache.styleCss
-  ) {
-    console.warn(
-      "Static template cache is missing. Attempting to prewarm cache..."
-    );
-    await prewarmTemplateCache(
-      fallbackTemplateFolder,
-      templateFolder,
-      true,
-      isBaseTemplateExists,
-      isLogoTemplateExists,
-      isFooterTemplateExists,
-      isStyleCssExists,
-      template
-    );
-    if (
-      !templateCache.baseHtml ||
-      !templateCache.logoHtml ||
-      !templateCache.footerTemplate ||
-      !templateCache.compiledFooterHtml ||
-      !templateCache.styleCss
-    ) {
-      const errorMsg =
-        "Template cache is not available even after forced prewarm.";
-      console.error(errorMsg);
-      throw new Error(errorMsg);
-    }
-  }
+  const versionHash = await calculateVersionHash(filePaths);
 
-  // Merge header variables with defaults.
+  // Get or create compiled assets from cache
+  const compiledAssets = await getOrCreateCompiledAssets(
+    templateKey,
+    versionHash,
+    templateFolder
+  );
+
+  // Render header with dynamic variables (no caching)
   const headerVariables = {
     formData: {
       ...(template.contentVariables ?? {}),
     },
   };
 
-  // For the header, if no dynamic variables are provided, use the cached precompiled version.
+  // Render logo with dynamic variables
+  let logoHtml: string;
+  try {
+    const logoRender = await renderNunjucksTemplate(
+      path.join(templateFolder, "components", "logo.html"),
+      headerVariables
+    );
+    logoHtml = logoRender.html;
+  } catch (err) {
+    const errorMsg = `Error rendering logo component: ${err instanceof Error ? err.message : err}`;
+    console.error(errorMsg);
+    throw err;
+  }
+
   let headerHtml: string;
   try {
     const headerRender = await renderNunjucksTemplate(
-      path.join(
-        isHeaderTemplateExists ? templateFolder : fallbackTemplateFolder,
-        "components",
-        "header.html"
-      ),
+      path.join(templateFolder, "components", "header.html"),
       headerVariables
     );
     headerHtml = headerRender.html;
@@ -373,23 +304,39 @@ export const renderPdfTemplate = async ({
     throw err;
   }
 
+  // Render footer with dynamic variables (no caching)
+  const footerVariables = {
+    formData: {
+      ...(template.contentVariables ?? {}),
+    },
+  };
+
+  let footerHtml: string;
+  try {
+    const footerRender = await renderNunjucksTemplate(
+      path.join(templateFolder, "components", "footer.html"),
+      footerVariables
+    );
+    footerHtml = footerRender.html;
+  } catch (err) {
+    const errorMsg = `Error rendering footer component: ${err instanceof Error ? err.message : err}`;
+    console.error(errorMsg);
+    throw err;
+  }
+
   // Create footer variations based on formData conditions
   const footerVariations = createFooterVariations(
-    templateCache.compiledFooterHtml,
+    footerHtml,
     template.contentVariables || {}
   );
 
-  // Render the content template dynamically (no caching here).
+  // Render the content template dynamically (no caching)
   let contextHtml: string;
   try {
     const templateName = getTemplateName(template.contentFileName);
 
     const contentRender = await renderNunjucksTemplate(
-      path.join(
-        isContentTemplateExists ? templateFolder : fallbackTemplateFolder,
-        "contents",
-        `${templateName}.html`
-      ),
+      path.join(templateFolder, "contents", `${templateName}.html`),
       template.contentVariables
     );
     contextHtml = contentRender.html;
@@ -399,19 +346,10 @@ export const renderPdfTemplate = async ({
     throw err;
   }
 
-  // Assemble the final HTML using placeholders.
-  const html = templateCache.baseHtml
+  // Assemble the final HTML using placeholders from compiled SSR
+  const html = compiledAssets.compiledSsr
     .replace(/{{header}}/g, headerHtml)
     .replace(/{{context}}/g, contextHtml);
-
-  const styleCss = await fs.readFile(
-    path.join(
-      isStyleCssExists ? templateFolder : fallbackTemplateFolder,
-      "components",
-      "style.css"
-    ),
-    "utf8"
-  );
 
   // Convert cssVariables to :root CSS custom properties
   function cssVariablesToString(cssVariables: Record<string, string>): string {
@@ -425,25 +363,21 @@ export const renderPdfTemplate = async ({
     cssVariablesString = cssVariablesToString(pdfConfig.cssVariables);
   }
 
-  // Prepend cssVariablesString to the styleCss
-  const combinedCss = cssVariablesString + "\n" + styleCss;
+  // Prepend cssVariablesString to the combinedCss from cache
+  const combinedCss = cssVariablesString + "\n" + compiledAssets.combinedCss;
 
-  // inject style css into html head
+  // Inject style css into html head
   const htmlWithStyle = html.replace(
     /<head>/g,
     `<head><style>${combinedCss}</style>`
   );
 
-  const result: RenderPdfResult = {
+  // Return result - NO final HTML caching as per comments
+  return {
     htmlContent: htmlWithStyle,
     footer: footerVariations.fullFooter,
-    header: templateCache.logoHtml,
+    header: logoHtml,
     footerWithoutFirstPageComponents:
       footerVariations.footerWithoutFirstPageComponents,
   };
-
-  // Cache the final output for future calls.
-  finalOutputCache.set(cacheKey, result);
-
-  return result;
 };

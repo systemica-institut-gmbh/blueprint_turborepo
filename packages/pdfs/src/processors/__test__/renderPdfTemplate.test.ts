@@ -1,15 +1,8 @@
-import { beforeEach, describe, expect, it } from "bun:test";
-import {
-  clearRenderPdfTemplateCache,
-  renderPdfTemplate,
-} from "../renderPdfTemplate";
+import {  describe, expect, it } from "bun:test";
+import { renderPdfTemplate } from "../renderPdfTemplate";
 import { formDataInvoice, formDataStandard } from "./testData";
 
 describe("renderPdfTemplate", () => {
-  beforeEach(() => {
-    clearRenderPdfTemplateCache();
-  });
-
   describe("validateTemplateFields", () => {
     it("should throw error if required fields are missing", async () => {
       const badTemplate = { contentFileName: undefined, contentVariables: {} };
@@ -192,16 +185,6 @@ describe("renderPdfTemplate", () => {
     });
 
     it("should render invoice settled message when paymentMethod is invoiceSettled", async () => {
-      console.log("invoiceSettled", {
-        ...formDataInvoice,
-        contentVariables: {
-          ...formDataInvoice.contentVariables,
-          sellerDetails: {
-            ...formDataInvoice.contentVariables.sellerDetails,
-            paymentMethod: "invoiceSettled",
-          },
-        },
-      });
       const result = await renderPdfTemplate({
         template: {
           ...formDataInvoice,
@@ -269,6 +252,5 @@ describe("renderPdfTemplate", () => {
     });
   });
 
-  describe("Standard Template", () => {
-  })
+  describe("Standard Template", () => {});
 });
