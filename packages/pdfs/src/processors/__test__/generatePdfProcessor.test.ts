@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { renderPdfTemplateProcessor } from "../renderPdfTemplateProcessor";
-import { generatePdfProcessor } from "../generatePdfProcessor";
+import { describe, expect, it } from "bun:test";
+import { renderPdfTemplate } from "../renderPdfTemplate";
+import { exportPdf } from "../exportPdf";
 
 describe("generatePdfProcessor", () => {
   it("should render PDF buffer", async () => {
     try {
-      const renderResult = await renderPdfTemplateProcessor({
+      const renderResult = await renderPdfTemplate({
         template: {
           contentFileName: "test",
           contentVariables: {
@@ -17,7 +17,7 @@ describe("generatePdfProcessor", () => {
         pdfFormat: "portrait",
       });
 
-      const pdf = await generatePdfProcessor({
+      const pdf = await exportPdf({
         template: {
           contentFileName: "test",
           contentVariables: {

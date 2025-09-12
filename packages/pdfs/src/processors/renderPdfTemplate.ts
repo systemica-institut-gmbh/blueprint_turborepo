@@ -78,6 +78,14 @@ async function loadTemplateFile(
   }
 }
 
+export const clearRenderPdfTemplateCache = (): void => {
+  finalOutputCache.clear();
+  // Also clear templateCache if needed
+  Object.keys(templateCache).forEach(key => {
+    delete templateCache[key as keyof TemplateCache];
+  });
+};
+
 /**
  * Prewarms (or refreshes) the static template cache.
  * This should be called once during application startup or when a forced refresh is needed.

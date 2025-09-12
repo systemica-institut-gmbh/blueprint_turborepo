@@ -1,11 +1,10 @@
 <div style="margin-bottom: 24px">
   <div class="header-primary">{{formData.sellerDetails.companyName}}</div>
-  <div>
-    {% if formData.buyerDetails.firstName and
-    formData.buyerDetails.surName %}
+  {% if formData.buyerDetails %}
+  <div id="buyer-details">
+    {% if formData.buyerDetails.firstName and formData.buyerDetails.surName %}
     <div class="text-primary">
-      {{formData.buyerDetails.firstName}}
-      {{formData.buyerDetails.surName}}
+      {{formData.buyerDetails.firstName}} {{formData.buyerDetails.surName}}
     </div>
     {% endif %} {% if formData.buyerDetails.companyName %}
     <div class="text-primary">{{formData.buyerDetails.companyName}}</div>
@@ -18,18 +17,13 @@
     {% endif %} {% if formData.buyerDetails.postalCode and
     formData.buyerDetails.city %}
     <div class="text-primary">
-      {{formData.buyerDetails.postalCode}}
-      {{formData.buyerDetails.city}}
+      {{formData.buyerDetails.postalCode}} {{formData.buyerDetails.city}}
     </div>
     {% endif %} {% if formData.buyerDetails.country %}
-    <div class="text-primary">
-      {{formData.buyerDetails.country}}
-    </div>
-    {% endif %}
-    {% if formData.buyerDetails.vatId %}
-    <div class="text-primary">
-      {{formData.buyerDetails.vatId}}
-    </div>
+    <div class="text-primary">{{formData.buyerDetails.country}}</div>
+    {% endif %} {% if formData.buyerDetails.vatId %}
+    <div class="text-primary">{{formData.buyerDetails.vatId}}</div>
     {% endif %}
   </div>
+  {% endif %}
 </div>
