@@ -3,7 +3,7 @@ import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 
 import { authenticateUser } from "@repo/auth/middlewares/auth";
-import { RoleEnum } from "@repo/shared/enums/roles";
+import { RoleEnum } from "@repo/auth/constants";
 
 import {
   getAllProductsSchema,

@@ -32,7 +32,7 @@ import {
 
 import { createTransporter } from "@repo/shared/processors/email/createTransporter";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
-import { baseRoleTypes } from "@repo/shared/constants/roles";
+import { baseRoleTypes } from "../constants/role";
 // import { bullMQ } from "@repo/shared/configs/bullMQ/bullMQ";
 
 import { getConfig } from "../configs";

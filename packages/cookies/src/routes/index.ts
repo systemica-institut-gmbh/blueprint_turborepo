@@ -1,5 +1,6 @@
 import type { App } from "@repo/shared/hono/app";
-import { validator as zValidator } from "hono-openapi/zod";
+import { zValidator } from "@hono/zod-validator";
+import type { CookiePayload, CookieByNamePayload } from "../schemas";
 import { describeRoute } from "hono-openapi";
 
 import { cookieSchema, cookieByNameSchema } from "../schemas";
@@ -46,7 +47,7 @@ export const registerCookieRoutes = (app: App) => {
     describeRoute({ summary: "Set a cookie" }),
     zValidator("json", cookieSchema),
     async (c) => {
-      const payload = c.req.valid("json");
+      const payload = c.req.valid("json") as CookiePayload;
 
       const { status, ...rest } = await setCookieService(payload, c);
 
@@ -71,7 +72,7 @@ export const registerCookieRoutes = (app: App) => {
     describeRoute({ summary: "Delete a cookie" }),
     zValidator("json", cookieByNameSchema),
     async (c) => {
-      const payload = c.req.valid("json");
+      const payload = c.req.valid("json") as CookieByNamePayload;
 
       const { status, ...rest } = await deleteCookieService(payload, c);
 
