@@ -38,6 +38,17 @@ const compiledAssetsCache: Map<
   }
 > = new Map();
 
+// In-flight dedupe: promise map to avoid double builds
+const inFlightPromises: Map<
+  string,
+  Promise<{
+    compiledSsr: string;
+    compiledHeader?: string;
+    compiledFooter?: string;
+    combinedCss: string;
+  }>
+> = new Map();
+
 // Maximum cache size (bounded)
 const MAX_CACHE_SIZE = 100;
 
@@ -113,16 +124,18 @@ const calculateVersionHash = async (filePaths: string[]): Promise<string> => {
 
 /**
  * Gets or creates compiled assets for a template key and version hash
+ * Implements in-flight dedupe to prevent duplicate work
  * @param templateKey - The template identifier
  * @param versionHash - SHA hash of content + header + footer + CSS
  * @param templateFolder - The folder containing template files
- * @param fallbackTemplateFolder - Fallback template folder
+ * @param cssVariables - CSS custom properties from config
  * @returns Compiled assets object
  */
 const getOrCreateCompiledAssets = async (
   templateKey: string,
   versionHash: string,
-  templateFolder: string
+  templateFolder: string,
+  cssVariables: Record<string, string> = {}
 ): Promise<{
   compiledSsr: string;
   compiledHeader?: string;
@@ -131,13 +144,58 @@ const getOrCreateCompiledAssets = async (
 }> => {
   const cacheKey = `${templateKey}:${versionHash}`;
 
+  // Check if already cached
   if (compiledAssetsCache.has(cacheKey)) {
     console.info(`Compiled assets already cached for ${cacheKey}`);
     return compiledAssetsCache.get(cacheKey)!;
   }
 
-  console.info(`Compiled assets not cached for ${cacheKey}`);
+  // Check if already in-flight (in-flight dedupe)
+  if (inFlightPromises.has(cacheKey)) {
+    console.info(
+      `IN-FLIGHT DEDUPE: ${cacheKey} already building, waiting for existing promise...`
+    );
+    return await inFlightPromises.get(cacheKey)!;
+  }
 
+  console.info(`${cacheKey} not cached, starting new build...`);
+
+  // Create the promise for this build
+  const buildPromise = buildCompiledAssets(
+    cacheKey,
+    templateFolder,
+    cssVariables
+  );
+
+  // Store the promise to prevent duplicate builds
+  inFlightPromises.set(cacheKey, buildPromise);
+
+  try {
+    const result = await buildPromise;
+    return result;
+  } finally {
+    // Clean up the in-flight promise
+    inFlightPromises.delete(cacheKey);
+  }
+};
+
+/**
+ * Builds compiled assets and caches them
+ * @param cacheKey - The cache key for this build
+ * @param templateFolder - The folder containing template files
+ * @param cssVariables - CSS custom properties from config
+ * @returns Compiled assets object
+ */
+const buildCompiledAssets = async (
+  cacheKey: string,
+  templateFolder: string,
+  cssVariables: Record<string, string> = {}
+): Promise<{
+  compiledSsr: string;
+  compiledHeader?: string;
+  compiledFooter?: string;
+  combinedCss: string;
+}> => {
   // Implement bounded cache - remove oldest entries if at limit
   if (compiledAssetsCache.size >= MAX_CACHE_SIZE) {
     const firstKey = compiledAssetsCache.keys().next().value;
@@ -167,16 +225,29 @@ const getOrCreateCompiledAssets = async (
     "style.css"
   );
 
+  // Convert cssVariables to :root CSS custom properties
+  const cssVariablesString =
+    Object.keys(cssVariables).length > 0
+      ? `:root {\n${Object.entries(cssVariables)
+          .map(([key, value]) => `  ${key}: ${value};`)
+          .join("\n")}\n}\n`
+      : "";
+
+  // Combine CSS variables with style CSS
+  const combinedCss = cssVariablesString + styleCss;
+
   const compiledAssets = {
     compiledSsr: baseHtml,
     compiledHeader: headerHtml,
     compiledFooter: footerHtml,
-    combinedCss: styleCss,
+    combinedCss: combinedCss,
   };
 
   // Cache the compiled assets
   compiledAssetsCache.set(cacheKey, compiledAssets);
 
+  console.info(`BUILD COMPLETE: ${cacheKey} built and cached successfully`);
+  
   return compiledAssets;
 };
 
@@ -267,7 +338,8 @@ export const renderPdfTemplate = async ({
   const compiledAssets = await getOrCreateCompiledAssets(
     templateKey,
     versionHash,
-    templateFolder
+    templateFolder,
+    pdfConfig.cssVariables || {}
   );
 
   // Render header with dynamic variables (no caching)
@@ -351,25 +423,10 @@ export const renderPdfTemplate = async ({
     .replace(/{{header}}/g, headerHtml)
     .replace(/{{context}}/g, contextHtml);
 
-  // Convert cssVariables to :root CSS custom properties
-  function cssVariablesToString(cssVariables: Record<string, string>): string {
-    return `:root {\n${Object.entries(cssVariables)
-      .map(([key, value]) => `  ${key}: ${value};`)
-      .join("\n")}\n}`;
-  }
-
-  let cssVariablesString = "";
-  if (pdfConfig.cssVariables && typeof pdfConfig.cssVariables === "object") {
-    cssVariablesString = cssVariablesToString(pdfConfig.cssVariables);
-  }
-
-  // Prepend cssVariablesString to the combinedCss from cache
-  const combinedCss = cssVariablesString + "\n" + compiledAssets.combinedCss;
-
-  // Inject style css into html head
+  // Inject CSS into html head (CSS is already processed and cached)
   const htmlWithStyle = html.replace(
     /<head>/g,
-    `<head><style>${combinedCss}</style>`
+    `<head><style>${compiledAssets.combinedCss}</style>`
   );
 
   // Return result - NO final HTML caching as per comments

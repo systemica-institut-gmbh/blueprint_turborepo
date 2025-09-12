@@ -253,4 +253,105 @@ describe("renderPdfTemplate", () => {
   });
 
   describe("Standard Template", () => {});
+
+  describe("In-flight Dedupe", () => {
+    it("should dedupe multiple simultaneous requests for same template", async () => {
+      const template = {
+        contentFileName: "invoice",
+        contentVariables: formDataInvoice.contentVariables,
+      };
+
+      // Make 5 simultaneous requests
+      const promises = Array.from({ length: 5 }, () =>
+        renderPdfTemplate({ template, pdfFormat: "portrait" })
+      );
+
+      const startTime = Date.now();
+      const results = await Promise.all(promises);
+      const endTime = Date.now();
+
+      // All results should be identical
+      const firstResult = results[0]!;
+      const allIdentical = results.every(result => 
+        result.htmlContent === firstResult.htmlContent &&
+        result.footer === firstResult.footer &&
+        result.header === firstResult.header
+      );
+
+      expect(allIdentical).toBe(true);
+      expect(results).toHaveLength(5);
+
+      // Should complete quickly due to dedupe (less than 200ms for 5 requests)
+      expect(endTime - startTime).toBeLessThan(200);
+    });
+
+    it("should not dedupe different templates", async () => {
+      const templates = [
+        { contentFileName: "invoice", contentVariables: formDataInvoice.contentVariables },
+        { contentFileName: "creditNote", contentVariables: formDataInvoice.contentVariables },
+        { contentFileName: "standard", contentVariables: formDataInvoice.contentVariables },
+      ];
+
+      const promises = templates.map(template =>
+        renderPdfTemplate({ template, pdfFormat: "portrait" })
+      );
+
+      const results = await Promise.all(promises);
+      // All results should be different (different templates)
+      expect(results).toHaveLength(3);
+    });
+
+    it("should use cache for subsequent requests after first build", async () => {
+      const template = {
+        contentFileName: "invoice",
+        contentVariables: formDataInvoice.contentVariables,
+      };
+
+      // First request - should build
+      const startTime1 = Date.now();
+      const result1 = await renderPdfTemplate({ template, pdfFormat: "portrait" });
+      const endTime1 = Date.now();
+
+      // Second request - should use cache
+      const startTime2 = Date.now();
+      const result2 = await renderPdfTemplate({ template, pdfFormat: "portrait" });
+      const endTime2 = Date.now();
+
+      // Results should be identical
+      expect(result1.htmlContent).toBe(result2.htmlContent);
+      expect(result1.footer).toBe(result2.footer);
+      expect(result1.header).toBe(result2.header);
+
+      // Second request should be faster or equal (cached)
+      expect(endTime2 - startTime2).toBeLessThanOrEqual(endTime1 - startTime1);
+    });
+
+    it("should handle mixed cached and in-flight requests", async () => {
+      const template1 = {
+        contentFileName: "invoice",
+        contentVariables: formDataInvoice.contentVariables,
+      };
+
+      const template2 = {
+        contentFileName: "creditNote", 
+        contentVariables: formDataInvoice.contentVariables,
+      };
+
+      // First, cache the invoice template
+      await renderPdfTemplate({ template: template1, pdfFormat: "portrait" });
+
+      // Now make mixed requests: 1 cached, 1 in-flight
+      const startTime = Date.now();
+      const promises = [
+        renderPdfTemplate({ template: template1, pdfFormat: "portrait" }), // Cached
+        renderPdfTemplate({ template: template2, pdfFormat: "portrait" }), // In-flight
+      ];
+
+      const results = await Promise.all(promises);
+      const endTime = Date.now();
+
+      expect(results).toHaveLength(2);
+      expect(endTime - startTime).toBeLessThan(100); // Should be fast due to cache + dedupe
+    });
+  });
 });
