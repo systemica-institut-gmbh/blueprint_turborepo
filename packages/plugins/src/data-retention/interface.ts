@@ -20,14 +20,16 @@ export interface IGetRecipientFn {
   (params: any): Promise<{ email: string; name?: string } | null>;
 }
 
+export interface EmailSchedule {
+  day: number;
+  subject: string;
+  templateName: string;
+  contentVariables?: Record<string, any>;
+}
+
 export interface PluginOptions {
   retentionDays?: number;
-  emailSchedules?: {
-    day: number; // Days after deletion
-    subject: string;
-    templateName: string;
-    contentVariables?: Record<string, any>;
-  }[];
+  emailSchedules?: EmailSchedule[];
   getRecipientInfoParams?: any;
   getRecipientInfo?: IGetRecipientFn;
   cascadeDelete?: (id: string) => Promise<void>;

@@ -38,7 +38,7 @@ mock.module("../services", () => ({
 }));
 
 // Now import after mocking
-import app from "@repo/shared/hono/app";
+import app from "@repo/configs/hono/app";
 import { registerContactRoutes } from "..";
 
 beforeEach(async () => {

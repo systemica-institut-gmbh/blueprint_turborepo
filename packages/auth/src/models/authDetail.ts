@@ -1,7 +1,5 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 
-// import { applyEncryption } from "@rrfo/encryption";
-
 export enum AuthMethod {
   PASSWORD = "password",
   TOTP = "totp",

@@ -1,7 +1,7 @@
 import {
   generateCipher,
   getNextCipherChar,
-} from "@repo/shared/utils/security/generateCipher";
+} from "@repo/utils/security/generateCipher";
 import { Schema, model, type InferSchemaType } from "mongoose";
 import { ClientDetail } from "./clientDetail";
 

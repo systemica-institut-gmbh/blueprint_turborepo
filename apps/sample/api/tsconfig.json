@@ -23,7 +23,10 @@
       "@repo/file-storage/*": ["../../../packages/file-storage/src/*"],
       "@repo/clients/*": ["../../../packages/clients/src/*"],
       "@repo/encryption/*": ["../../../packages/encryption/src/*"],
-      "@repo/seeders/*": ["../../../packages/seeders/src/*"]
+      "@repo/seeders/*": ["../../../packages/seeders/src/*"],
+      "@repo/utils/*": ["../../../packages/utils/src/*"],
+      "@repo/configs/*": ["../../../packages/configs/src/*"],
+      "@repo/middleware/*": ["../../../packages/middleware/src/*"]
     }
   },
   "exclude": ["node_modules"]

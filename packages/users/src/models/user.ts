@@ -1,10 +1,7 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 import { applyEncryption } from "@repo/encryption/mongoose/plugin";
-import { applyDataRetentionPlugin } from "@repo/shared/plugins/retention";
-import {
-  generateCipher,
-  getNextCipherChar,
-} from "@repo/shared/utils/security/generateCipher";
+import { applyDataRetentionPlugin } from "@repo/plugins/data-retention";
+import { generateCipher, getNextCipherChar } from "@repo/utils/security/generateCipher";
 import { UserDetails } from "./userDetails";
 import { AuthDetail, ResetPassword } from "@repo/auth/models";
 // import { InvoiceStatusEnum } from "@blueprint/shared/interfaces/invoice/invoiceInterface";
@@ -100,11 +97,7 @@ schema.methods.generateCipher = async function () {
       throw new Error("Date of birth is required to generate cipher");
     }
     // Generate the base cipher
-    const baseCipher = generateCipher(
-      userDoc.firstName,
-      userDoc.lastName,
-      userDetails.dob.toISOString(),
-    );
+    const baseCipher = generateCipher(userDoc.firstName, userDoc.lastName, userDetails.dob.toISOString());
     // Check for existing ciphers with the same pattern
     const existingCiphers = await User.find({
       cipher: { $regex: new RegExp(`^${baseCipher}`, "i") },
@@ -134,11 +127,7 @@ schema.pre("save", async function (next) {
       if (!userDetails?.dob) {
         return next();
       }
-      const baseCipher = generateCipher(
-        userDoc.firstName,
-        userDoc.lastName,
-        userDetails.dob.toISOString(),
-      );
+      const baseCipher = generateCipher(userDoc.firstName, userDoc.lastName, userDetails.dob.toISOString());
       const existingCiphers = await User.find({
         cipher: { $regex: new RegExp(`^${baseCipher}`, "i") },
       }).select("cipher");
