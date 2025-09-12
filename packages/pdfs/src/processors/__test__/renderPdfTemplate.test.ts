@@ -1,4 +1,4 @@
-import {  describe, expect, it } from "bun:test";
+import { describe, expect, it } from "bun:test";
 import { renderPdfTemplate } from "../renderPdfTemplate";
 import { formDataInvoice, formDataStandard } from "./testData";
 
@@ -254,6 +254,123 @@ describe("renderPdfTemplate", () => {
 
   describe("Standard Template", () => {});
 
+  describe("Security - Path Traversal Prevention", () => {
+    it("should reject absolute paths", async () => {
+      const maliciousTemplate = {
+        contentFileName: "/etc/passwd",
+        contentVariables: formDataInvoice.contentVariables,
+      };
+
+      expect(
+        renderPdfTemplate({
+          template: maliciousTemplate,
+          pdfFormat: "portrait",
+        })
+      ).rejects.toThrow("Invalid template contentFileName");
+    });
+
+    it("should reject paths with parent directory traversal", async () => {
+      const maliciousTemplate = {
+        contentFileName: "../../../etc/passwd",
+        contentVariables: formDataInvoice.contentVariables,
+      };
+
+      expect(
+        renderPdfTemplate({
+          template: maliciousTemplate,
+          pdfFormat: "portrait",
+        })
+      ).rejects.toThrow("Invalid template contentFileName");
+    });
+
+    it("should reject paths with encoded parent directory traversal", async () => {
+      const maliciousTemplate = {
+        contentFileName: "..%2F..%2F..%2Fetc%2Fpasswd",
+        contentVariables: formDataInvoice.contentVariables,
+      };
+
+      expect(
+        renderPdfTemplate({
+          template: maliciousTemplate,
+          pdfFormat: "portrait",
+        })
+      ).rejects.toThrow("Invalid template contentFileName");
+    });
+
+    it("should reject paths with null bytes", async () => {
+      const maliciousTemplate = {
+        contentFileName: "invoice\x00.html",
+        contentVariables: formDataInvoice.contentVariables,
+      };
+
+      expect(
+        renderPdfTemplate({
+          template: maliciousTemplate,
+          pdfFormat: "portrait",
+        })
+      ).rejects.toThrow("Invalid template contentFileName");
+    });
+
+    it("should reject paths with special characters", async () => {
+      const maliciousTemplate = {
+        contentFileName: "invoice<script>alert('xss')</script>",
+        contentVariables: formDataInvoice.contentVariables,
+      };
+
+      expect(
+        renderPdfTemplate({
+          template: maliciousTemplate,
+          pdfFormat: "portrait",
+        })
+      ).rejects.toThrow("Invalid template contentFileName");
+    });
+
+    it("should accept valid template names", async () => {
+      const validTemplates = [
+        {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        {
+          contentFileName: "standard",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+      ];
+
+      for (const template of validTemplates) {
+        expect(
+          renderPdfTemplate({ template, pdfFormat: "portrait" })
+        ).resolves.toBeDefined();
+      }
+    });
+
+    it("should reject empty or null contentFileName", async () => {
+      const invalidTemplates = [
+        {
+          contentFileName: "",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        {
+          contentFileName: null,
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        {
+          contentFileName: undefined,
+          contentVariables: formDataInvoice.contentVariables,
+        },
+      ];
+
+      for (const template of invalidTemplates) {
+        expect(
+          renderPdfTemplate({
+            template: template as any,
+            pdfFormat: "portrait",
+          })
+        ).rejects.toThrow("Invalid template contentFileName");
+      }
+    });
+  });
+
   describe("In-flight Dedupe", () => {
     it("should dedupe multiple simultaneous requests for same template", async () => {
       const template = {
@@ -272,10 +389,11 @@ describe("renderPdfTemplate", () => {
 
       // All results should be identical
       const firstResult = results[0]!;
-      const allIdentical = results.every(result => 
-        result.htmlContent === firstResult.htmlContent &&
-        result.footer === firstResult.footer &&
-        result.header === firstResult.header
+      const allIdentical = results.every(
+        (result) =>
+          result.htmlContent === firstResult.htmlContent &&
+          result.footer === firstResult.footer &&
+          result.header === firstResult.header
       );
 
       expect(allIdentical).toBe(true);
@@ -287,12 +405,21 @@ describe("renderPdfTemplate", () => {
 
     it("should not dedupe different templates", async () => {
       const templates = [
-        { contentFileName: "invoice", contentVariables: formDataInvoice.contentVariables },
-        { contentFileName: "creditNote", contentVariables: formDataInvoice.contentVariables },
-        { contentFileName: "standard", contentVariables: formDataInvoice.contentVariables },
+        {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        {
+          contentFileName: "creditNote",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        {
+          contentFileName: "standard",
+          contentVariables: formDataInvoice.contentVariables,
+        },
       ];
 
-      const promises = templates.map(template =>
+      const promises = templates.map((template) =>
         renderPdfTemplate({ template, pdfFormat: "portrait" })
       );
 
@@ -309,12 +436,18 @@ describe("renderPdfTemplate", () => {
 
       // First request - should build
       const startTime1 = Date.now();
-      const result1 = await renderPdfTemplate({ template, pdfFormat: "portrait" });
+      const result1 = await renderPdfTemplate({
+        template,
+        pdfFormat: "portrait",
+      });
       const endTime1 = Date.now();
 
       // Second request - should use cache
       const startTime2 = Date.now();
-      const result2 = await renderPdfTemplate({ template, pdfFormat: "portrait" });
+      const result2 = await renderPdfTemplate({
+        template,
+        pdfFormat: "portrait",
+      });
       const endTime2 = Date.now();
 
       // Results should be identical
@@ -333,7 +466,7 @@ describe("renderPdfTemplate", () => {
       };
 
       const template2 = {
-        contentFileName: "creditNote", 
+        contentFileName: "creditNote",
         contentVariables: formDataInvoice.contentVariables,
       };
 

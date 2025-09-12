@@ -14,6 +14,8 @@ import {
   addDays,
   calculateInvoiceTotal,
   getTemplateName,
+  validateAndResolvePath,
+  validateTemplateContentFileName,
 } from "../utils";
 
 const templateFolder = path.resolve(__dirname, "..", "templates");
@@ -101,20 +103,27 @@ async function loadTemplateFile(
 /**
  * Calculates version hash from file content and mtimes
  * @param filePaths - Array of file paths to include in hash calculation
+ * @param rootDir - The allowed root directory for path validation
  * @returns SHA hash string
  */
-const calculateVersionHash = async (filePaths: string[]): Promise<string> => {
+const calculateVersionHash = async (
+  filePaths: string[],
+  rootDir: string
+): Promise<string> => {
   const hash = crypto.createHash("sha256");
 
   for (const filePath of filePaths) {
     try {
-      const stats = await fs.stat(filePath);
-      const content = await fs.readFile(filePath, "utf8");
+      // Validate and resolve the path securely
+      const validatedPath = validateAndResolvePath(filePath, rootDir);
+
+      const stats = await fs.stat(validatedPath);
+      const content = await fs.readFile(validatedPath, "utf8");
       // Include both content and mtime in hash
       hash.update(content);
       hash.update(stats.mtime.getTime().toString());
     } catch (error) {
-      // If file doesn't exist, include empty string
+      // If file doesn't exist or path is invalid, include empty string
       hash.update("");
     }
   }
@@ -204,24 +213,24 @@ const buildCompiledAssets = async (
     }
   }
 
-  // Load and compile assets
+  // Load and compile assets with secure path validation
   const baseHtml = await loadTemplateFile(
-    path.join(templateFolder, "base.html"),
+    validateAndResolvePath("base.html", templateFolder),
     "base.html"
   );
 
   const headerHtml = await loadTemplateFile(
-    path.join(templateFolder, "components", "header.html"),
+    validateAndResolvePath("components/header.html", templateFolder),
     "header.html"
   );
 
   const footerHtml = await loadTemplateFile(
-    path.join(templateFolder, "components", "footer.html"),
+    validateAndResolvePath("components/footer.html", templateFolder),
     "footer.html"
   );
 
   const styleCss = await loadTemplateFile(
-    path.join(templateFolder, "components", "style.css"),
+    validateAndResolvePath("components/style.css", templateFolder),
     "style.css"
   );
 
@@ -247,7 +256,7 @@ const buildCompiledAssets = async (
   compiledAssetsCache.set(cacheKey, compiledAssets);
 
   console.info(`BUILD COMPLETE: ${cacheKey} built and cached successfully`);
-  
+
   return compiledAssets;
 };
 
@@ -319,20 +328,25 @@ export const renderPdfTemplate = async ({
   } else {
     templateFolder = fallbackTemplateFolder;
   }
+  
+  // Validate template contentFileName to prevent path traversal (before other validations)
+  validateTemplateContentFileName(template.contentFileName);
+
   // Validate required fields for the template
   validateTemplateFields(template, ["contentFileName", "contentVariables"]);
 
   // Calculate version hash from content + header + footer + CSS
   const templateKey = template.contentFileName;
+
   const filePaths = [
-    path.join(templateFolder, "base.html"),
-    path.join(templateFolder, "components", "header.html"),
-    path.join(templateFolder, "components", "footer.html"),
-    path.join(templateFolder, "components", "style.css"),
-    path.join(templateFolder, "contents", `${template.contentFileName}.html`),
+    "base.html",
+    "components/header.html",
+    "components/footer.html",
+    "components/style.css",
+    `contents/${template.contentFileName}.html`,
   ];
 
-  const versionHash = await calculateVersionHash(filePaths);
+  const versionHash = await calculateVersionHash(filePaths, templateFolder);
 
   // Get or create compiled assets from cache
   const compiledAssets = await getOrCreateCompiledAssets(
@@ -353,7 +367,7 @@ export const renderPdfTemplate = async ({
   let logoHtml: string;
   try {
     const logoRender = await renderNunjucksTemplate(
-      path.join(templateFolder, "components", "logo.html"),
+      validateAndResolvePath("components/logo.html", templateFolder),
       headerVariables
     );
     logoHtml = logoRender.html;
@@ -366,7 +380,7 @@ export const renderPdfTemplate = async ({
   let headerHtml: string;
   try {
     const headerRender = await renderNunjucksTemplate(
-      path.join(templateFolder, "components", "header.html"),
+      validateAndResolvePath("components/header.html", templateFolder),
       headerVariables
     );
     headerHtml = headerRender.html;
@@ -386,7 +400,7 @@ export const renderPdfTemplate = async ({
   let footerHtml: string;
   try {
     const footerRender = await renderNunjucksTemplate(
-      path.join(templateFolder, "components", "footer.html"),
+      validateAndResolvePath("components/footer.html", templateFolder),
       footerVariables
     );
     footerHtml = footerRender.html;
@@ -408,7 +422,7 @@ export const renderPdfTemplate = async ({
     const templateName = getTemplateName(template.contentFileName);
 
     const contentRender = await renderNunjucksTemplate(
-      path.join(templateFolder, "contents", `${templateName}.html`),
+      validateAndResolvePath(`contents/${templateName}.html`, templateFolder),
       template.contentVariables
     );
     contextHtml = contentRender.html;
