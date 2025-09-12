@@ -2,7 +2,7 @@ import path from "path";
 import { afterAll, setDefaultTimeout } from "bun:test";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
-import { loadConfig } from "@repo/shared/utils/env/loadConfig";
+import { loadConfig } from "@repo/utils/env/loadConfig";
 import { deleteFolder } from "../src/processors/deleteFolder";
 import { bunnyApi } from "../src/configs";
 import fs from "fs";
