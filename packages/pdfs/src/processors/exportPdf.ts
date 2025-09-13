@@ -1,5 +1,4 @@
 import { chromium, type Browser, type Page } from "playwright-chromium";
-import sodium from "libsodium-wrappers";
 import type { RenderPdfProcessorParams, RenderPdfResult } from "../interfaces";
 import { getConfig } from "../configs";
 import { setupRequestInterception, calculateDynamicMargins } from "../utils";
@@ -9,8 +8,8 @@ const pdfConfig = getConfig();
 let browserInstance: Browser | null = null;
 let browserLaunchTime = 0;
 let browserUsageCount = 0;
-const MAX_BROWSER_AGE_MS = pdfConfig.MAX_BROWSER_AGE_MS
-const MAX_BROWSER_USAGE = pdfConfig.MAX_BROWSER_USAGE
+const MAX_BROWSER_AGE_MS = pdfConfig.MAX_BROWSER_AGE_MS;
+const MAX_BROWSER_USAGE = pdfConfig.MAX_BROWSER_USAGE;
 
 /**
  * Recycles the browser instance if it exceeds age or usage limits.
@@ -98,21 +97,6 @@ async function releasePage(page: Page): Promise<void> {
   }
 }
 
-const pdfRenderCache: Map<string, RenderPdfResult> = new Map();
-
-/**
- * Generates a SHA‑256 hash based on the template and pdfFormat using libsodium.
- */
-function generateCacheKey(template: any, pdfFormat: string): string {
-  const data = JSON.stringify({ template, pdfFormat });
-  if (!sodium.ready) {
-    throw new Error("libsodium is not ready");
-  }
-  const dataBytes = sodium.from_string(data);
-  const hashBytes = sodium.crypto_generichash(32, dataBytes);
-  return sodium.to_hex(hashBytes);
-}
-
 /**
  * Creates PDF options with values from constants configuration
  *
@@ -161,16 +145,6 @@ export const exportPdf = async ({
 }): Promise<Buffer | null> => {
   let page: Page | null = null;
   try {
-    const cacheKey = generateCacheKey(template, pdfFormat);
-
-    if (pdfRenderCache.has(cacheKey)) {
-      console.info("Using cached rendered HTML template.");
-      renderResult = pdfRenderCache.get(cacheKey)!;
-    } else {
-      console.info("Rendering HTML template via renderPdfProcessor.");
-      pdfRenderCache.set(cacheKey, renderResult);
-    }
-
     const {
       htmlContent: html,
       footer,

@@ -1,12 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
-import crypto from "crypto";
-import type {
-  RenderPdfProcessorParams,
-  RenderPdfResult,
-  TemplateCache,
-  TemplateParams,
-} from "../interfaces";
+import sodium from "libsodium-wrappers";
+import type { RenderPdfProcessorParams, RenderPdfResult } from "../interfaces";
 import { getConfig } from "../configs";
 import nunjucks from "nunjucks";
 import {
@@ -101,7 +96,7 @@ async function loadTemplateFile(
 }
 
 /**
- * Calculates version hash from file content and mtimes
+ * Calculates version hash from file content and mtimes using libsodium
  * @param filePaths - Array of file paths to include in hash calculation
  * @param rootDir - The allowed root directory for path validation
  * @returns SHA hash string
@@ -110,7 +105,13 @@ const calculateVersionHash = async (
   filePaths: string[],
   rootDir: string
 ): Promise<string> => {
-  const hash = crypto.createHash("sha256");
+  // Ensure libsodium is ready
+  if (!sodium.ready) {
+    await sodium.ready;
+  }
+
+  // Collect all data to hash
+  let dataToHash = "";
 
   for (const filePath of filePaths) {
     try {
@@ -120,15 +121,17 @@ const calculateVersionHash = async (
       const stats = await fs.stat(validatedPath);
       const content = await fs.readFile(validatedPath, "utf8");
       // Include both content and mtime in hash
-      hash.update(content);
-      hash.update(stats.mtime.getTime().toString());
+      dataToHash += content + stats.mtime.getTime().toString();
     } catch (error) {
       // If file doesn't exist or path is invalid, include empty string
-      hash.update("");
+      dataToHash += "";
     }
   }
 
-  return hash.digest("hex");
+  // Use libsodium's generic hash (BLAKE2b) with 32-byte output (same as SHA-256)
+  const dataBytes = sodium.from_string(dataToHash);
+  const hashBytes = sodium.crypto_generichash(32, dataBytes);
+  return sodium.to_hex(hashBytes);
 };
 
 /**

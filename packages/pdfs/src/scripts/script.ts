@@ -431,7 +431,6 @@ const handleStandard = async () => {
     template,
     pdfFormat: "portrait",
   });
-  fs.writeFileSync("output.html", result.htmlContent);
   const pdf = await exportPdf({
     template,
     pdfFormat: "portrait",
