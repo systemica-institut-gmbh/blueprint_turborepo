@@ -15,7 +15,7 @@
       Zahlungen ohne Zahlungsreferenz automatisch rückvergüten.
     </p>
     {% if paymentReminderDetails.addPaymentReminderCost %}
-    <p style="margin-bottom: 6px">
+    <p style="margin-bottom: 6px" id="payment-reminder-additional-cost-text">
       Da unsere bisherigen Zahlungserinnerungen wirklos verstrichen sind,
       erheben wir eine zusätzliche Bearbeitungsgebühr (§ 288 BGB) in Höhe von 40
       EUR. Bitte begleichen Sie diese Forderung separat mit der jeweiligen
@@ -115,7 +115,7 @@
       "
     >
       {% if sellerDetails.invoiceQrCode %}
-      <div style="width: 11.11%; flex: 0 0 11.11%">
+      <div style="width: 11.11%; flex: 0 0 11.11%" id="invoice-qr-code-payment-reminder">
         <img
           src="{{ sellerDetails.invoiceQrCode }}"
           alt="QR Code"
@@ -124,7 +124,7 @@
       </div>
       {% endif %} {% if sellerDetails.paymentReminderQrCode and
       paymentReminderDetails.addPaymentReminderCost %}
-      <div style="width: 11.11%; flex: 0 0 11.11%">
+      <div style="width: 11.11%; flex: 0 0 11.11%" id="payment-reminder-qr-code">
         <img
           src="{{ sellerDetails.paymentReminderQrCode }}"
           alt="QR Code"

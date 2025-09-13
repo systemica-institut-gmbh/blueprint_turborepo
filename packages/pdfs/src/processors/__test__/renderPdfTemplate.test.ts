@@ -1,6 +1,11 @@
 import { describe, expect, it } from "bun:test";
 import { renderPdfTemplate } from "../renderPdfTemplate";
-import { formDataInvoice, formDataStandard } from "./testData";
+import {
+  formDataInvoice,
+  formDataStandard,
+  formDataCreditNote,
+  formDataPaymentReminder,
+} from "./mocks/testData.mock";
 
 describe("renderPdfTemplate", () => {
   describe("validateTemplateFields", () => {
@@ -252,7 +257,570 @@ describe("renderPdfTemplate", () => {
     });
   });
 
-  describe("Standard Template", () => {});
+  describe("Standard Template", () => {
+    it("should render all standard template fields correctly", async () => {
+      const result = await renderPdfTemplate({
+        template: formDataStandard,
+        pdfFormat: "portrait",
+      });
+
+      // Check HTML content structure
+      expect(result.htmlContent).toContain("<!doctype html>");
+      expect(result.htmlContent).toContain("<html");
+      expect(result.htmlContent).toContain("<head>");
+      expect(result.htmlContent).toContain("<body>");
+
+      // Check main content
+      expect(result.htmlContent).toContain(
+        '<h1 class="content-header">This is content heading</h1>'
+      );
+      expect(result.htmlContent).toContain(
+        '<p class="content-body">This is content body</p>'
+      );
+
+      // Check header content
+      expect(result.header).toContain("pdf-logo");
+      expect(result.htmlContent).toContain("Tech Solutions");
+
+      // Check footer content
+      expect(result.footer).toContain("pdf-footer");
+
+      // Check document info
+      expect(result.htmlContent).toContain("document-info");
+      expect(result.htmlContent).toContain("Document doc1234");
+      expect(result.htmlContent).toContain("DocumentDetails1");
+      expect(result.htmlContent).toContain("Detail 1 Value");
+      expect(result.htmlContent).toContain("DocumentDetails2");
+      expect(result.htmlContent).toContain("Detail 2 Value");
+    });
+
+    it("should not render logo when logoUrl is not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataStandard,
+          contentVariables: {
+            ...formDataStandard.contentVariables,
+            logoUrl: undefined,
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.header).not.toContain("pdf-logo");
+    });
+
+    it("should not render buyer details if not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataStandard,
+          contentVariables: {
+            ...formDataStandard.contentVariables,
+            buyerDetails: undefined,
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).not.toContain("buyer-details");
+    });
+
+    it("should not render document info when documentType is not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataStandard,
+          contentVariables: {
+            ...formDataStandard.contentVariables,
+            documentType: "",
+            documentReferenceNumber: "",
+            headerDetails: undefined as any,
+          },
+        },
+        pdfFormat: "portrait",
+      });
+      expect(result.htmlContent).not.toContain("document-info");
+    });
+
+    it("should not render document info when documentReferenceNumber is not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataStandard,
+          contentVariables: {
+            ...formDataStandard.contentVariables,
+            documentReferenceNumber: "",
+          },
+        },
+        pdfFormat: "portrait",
+      });
+      expect(result.htmlContent).not.toContain("Document doc1234");
+    });
+
+    it("should not render header details when headerDetails is empty", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataStandard,
+          contentVariables: {
+            ...formDataStandard.contentVariables,
+            headerDetails: [],
+          },
+        },
+        pdfFormat: "portrait",
+      });
+      expect(result.htmlContent).not.toContain("DocumentDetails1");
+      expect(result.htmlContent).not.toContain("Detail 1 Value");
+    });
+
+    it("should render QR code when invoiceQrCode is present", async () => {
+      const result = await renderPdfTemplate({
+        template: formDataStandard,
+        pdfFormat: "portrait",
+      });
+
+      expect(result.footer).toContain("qr-container");
+      expect(result.footer).toContain("data:image/png;base64");
+    });
+
+    it("should not render QR code when invoiceQrCode is not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataStandard,
+          contentVariables: {
+            ...formDataStandard.contentVariables,
+            sellerDetails: {
+              ...formDataStandard.contentVariables.sellerDetails,
+              invoiceQrCode: undefined,
+            },
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.footer).not.toContain("qr-container");
+    });
+
+    it("should render partial header details when some are missing", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataStandard,
+          contentVariables: {
+            ...formDataStandard.contentVariables,
+            headerDetails: [
+              { label: "ValidDetail", value: "Valid Value" },
+              { label: "", value: "Empty Label" }, // Should be skipped
+              { label: "ValidDetail2", value: "" }, // Should be skipped
+              { label: "AnotherValid", value: "Another Value" },
+            ],
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).toContain("ValidDetail");
+      expect(result.htmlContent).toContain("Valid Value");
+      expect(result.htmlContent).toContain("AnotherValid");
+      expect(result.htmlContent).toContain("Another Value");
+      expect(result.htmlContent).not.toContain("ValidDetail2");
+      expect(result.htmlContent).not.toContain("Empty Label");
+    });
+  });
+
+  describe("Credit Note Template", () => {
+    it("should render all credit note template fields correctly", async () => {
+      const result = await renderPdfTemplate({
+        template: formDataCreditNote,
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).toBeString();
+
+      // Check HTML content structure
+      expect(result.htmlContent).toContain("<!doctype html>");
+      expect(result.htmlContent).toContain("<html");
+      expect(result.htmlContent).toContain("<head>");
+      expect(result.htmlContent).toContain("<body>");
+
+      // Logo
+      expect(result.header).toContain("pdf-logo");
+
+      // Buyer Details
+      expect(result.htmlContent).toContain("buyer-details");
+
+      // Shipping Address
+      expect(result.htmlContent).toContain("shipping-address");
+
+      // Credit note specific details
+      expect(result.htmlContent).toContain("RECHNUNGSKORREKTUR");
+      expect(result.htmlContent).toContain("INV-2025-001");
+      expect(result.htmlContent).toContain("Rechnungsnummer");
+      expect(result.htmlContent).toContain("CN-2025-001");
+      expect(result.htmlContent).toContain("Rechnungsdatum");
+      expect(result.htmlContent).toContain("Kundennummer");
+      expect(result.htmlContent).toContain("Bestellungsnummer");
+      expect(result.htmlContent).toContain("Bei Fragen");
+
+      // Table headers
+      expect(result.htmlContent).toContain("POS");
+      expect(result.htmlContent).toContain("BESCHREIBUNG");
+      expect(result.htmlContent).toContain("MENGE");
+      expect(result.htmlContent).toContain("PREIS €");
+      expect(result.htmlContent).toContain("RABATT");
+      expect(result.htmlContent).toContain("MWST");
+      expect(result.htmlContent).toContain("SUMME €");
+
+      // Credit note line items
+      expect(result.htmlContent).toContain("Premium Software License");
+      expect(result.htmlContent).toContain("1");
+      expect(result.htmlContent).toContain("999.00");
+      expect(result.htmlContent).toContain("19%");
+      expect(result.htmlContent).toContain("999.00");
+
+      // Credit note total
+      expect(result.htmlContent).toContain("1198.50 €");
+
+      // Footer
+      expect(result.footer).toContain("pdf-footer");
+    });
+
+    it("should not render logo when logoUrl is not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataCreditNote,
+          contentVariables: {
+            ...formDataCreditNote.contentVariables,
+            logoUrl: undefined,
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.header).not.toContain("pdf-logo");
+    });
+
+    it("should not render buyer details if not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataCreditNote,
+          contentVariables: {
+            ...formDataCreditNote.contentVariables,
+            buyerDetails: undefined,
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).not.toContain("buyer-details");
+    });
+
+    it("should not render shipping address if not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataCreditNote,
+          contentVariables: {
+            ...formDataCreditNote.contentVariables,
+            shippingAddress: undefined,
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).not.toContain("shipping-address");
+    });
+
+    it("should not render Kundennummer when clientNumber is not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataCreditNote,
+          contentVariables: {
+            ...formDataCreditNote.contentVariables,
+            creditNoteDetails: {
+              ...formDataCreditNote.contentVariables.creditNoteDetails,
+              clientNumber: undefined,
+            },
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).not.toContain("Kundennummer");
+    });
+
+    it("should not render Bestellungsnummer when orderNumber is not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataCreditNote,
+          contentVariables: {
+            ...formDataCreditNote.contentVariables,
+            creditNoteDetails: {
+              ...formDataCreditNote.contentVariables.creditNoteDetails,
+              orderNumber: undefined,
+            },
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).not.toContain("Bestellungsnummer");
+    });
+
+    it("should not render Bei Fragen when contact is not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataCreditNote,
+          contentVariables: {
+            ...formDataCreditNote.contentVariables,
+            creditNoteDetails: {
+              ...formDataCreditNote.contentVariables.creditNoteDetails,
+              contact: undefined,
+            },
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).not.toContain("Bei Fragen");
+    });
+
+    it("should render credit note payment details when paymentMethod is creditNote", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataCreditNote,
+          contentVariables: {
+            ...formDataCreditNote.contentVariables,
+            sellerDetails: {
+              ...formDataCreditNote.contentVariables.sellerDetails,
+              paymentMethod: "creditNote",
+            },
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.footer).toContain("pdf-footer");
+      expect(result.footer).toContain("credit-note-payment-details");
+    });
+
+    it("should render QR code when invoiceQrCode is present", async () => {
+      const result = await renderPdfTemplate({
+        template: formDataCreditNote,
+        pdfFormat: "portrait",
+      });
+
+      expect(result.footer).toContain("qr-container");
+      expect(result.footer).toContain("data:image/png;base64");
+    });
+
+    it("should not render QR code when invoiceQrCode is not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataCreditNote,
+          contentVariables: {
+            ...formDataCreditNote.contentVariables,
+            sellerDetails: {
+              ...formDataCreditNote.contentVariables.sellerDetails,
+              invoiceQrCode: undefined,
+            },
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.footer).not.toContain("qr-container");
+    });
+  });
+
+  describe("Payment Reminder Template", () => {
+    it("should render all payment reminder template fields correctly", async () => {
+      const result = await renderPdfTemplate({
+        template: formDataPaymentReminder,
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).toBeString();
+
+      // Check HTML content structure
+      expect(result.htmlContent).toContain("<!doctype html>");
+      expect(result.htmlContent).toContain("<html");
+      expect(result.htmlContent).toContain("<head>");
+      expect(result.htmlContent).toContain("<body>");
+
+      // Logo
+      expect(result.header).toContain("pdf-logo");
+
+      // Buyer Details
+      expect(result.htmlContent).toContain("buyer-details");
+
+      // Payment reminder specific content
+      expect(result.htmlContent).toContain("ZAHLUNGSERINNERUNG");
+      expect(result.htmlContent).toContain("INV-2025-001");
+      expect(result.htmlContent).toContain("Mahnungsdatum");
+      expect(result.htmlContent).toContain("Rechnungsdatum");
+      expect(result.htmlContent).toContain("Bei Fragen");
+
+      // Payment reminder content
+      expect(result.htmlContent).toContain("Zahlungserinnerung zu Rechnung");
+      expect(result.htmlContent).toContain("INV-2025-001");
+
+      // Bank details
+      expect(result.htmlContent).toContain("Bank");
+      expect(result.htmlContent).toContain("Deutsche Bank");
+      expect(result.htmlContent).toContain("IBAN");
+      expect(result.htmlContent).toContain("DE89370400440532013000");
+      expect(result.htmlContent).toContain("BIC");
+      expect(result.htmlContent).toContain("DEUTDEBBXXX");
+
+      // Footer
+      expect(result.footer).toContain("pdf-footer");
+    });
+
+    it("should not render logo when logoUrl is not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataPaymentReminder,
+          contentVariables: {
+            ...formDataPaymentReminder.contentVariables,
+            logoUrl: undefined,
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.header).not.toContain("pdf-logo");
+    });
+
+    it("should not render buyer details if not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataPaymentReminder,
+          contentVariables: {
+            ...formDataPaymentReminder.contentVariables,
+            buyerDetails: undefined,
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).not.toContain("buyer-details");
+    });
+
+    it("should not render Bei Fragen when contact is not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataPaymentReminder,
+          contentVariables: {
+            ...formDataPaymentReminder.contentVariables,
+            paymentReminderDetails: {
+              ...formDataPaymentReminder.contentVariables
+                .paymentReminderDetails,
+              contact: undefined,
+            },
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).not.toContain("Bei Fragen");
+    });
+
+    it("should render payment reminder cost when addPaymentReminderCost is true", async () => {
+      const result = await renderPdfTemplate({
+        template: formDataPaymentReminder,
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).toContain(
+        "payment-reminder-additional-cost-text"
+      );
+      expect(result.htmlContent).toContain("Mahnung PR-2025-001");
+    });
+
+    it("should not render payment reminder cost when addPaymentReminderCost is false", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataPaymentReminder,
+          contentVariables: {
+            ...formDataPaymentReminder.contentVariables,
+            paymentReminderDetails: {
+              ...formDataPaymentReminder.contentVariables
+                .paymentReminderDetails,
+              addPaymentReminderCost: false,
+            },
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).not.toContain(
+        "payment-reminder-additional-cost-text"
+      );
+      expect(result.htmlContent).not.toContain("Mahnung PR-2025-001");
+    });
+
+    it("should render QR codes when present", async () => {
+      const result = await renderPdfTemplate({
+        template: formDataPaymentReminder,
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).toContain("data:image/png;base64");
+      expect(result.htmlContent).toContain("invoice-qr-code-payment-reminder");
+      expect(result.htmlContent).toContain("payment-reminder-qr-code");
+    });
+
+    it("should not render QR codes when not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataPaymentReminder,
+          contentVariables: {
+            ...formDataPaymentReminder.contentVariables,
+            sellerDetails: {
+              ...formDataPaymentReminder.contentVariables.sellerDetails,
+              invoiceQrCode: undefined,
+              paymentReminderQrCode: undefined,
+            },
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).not.toContain(
+        "invoice-qr-code-payment-reminder"
+      );
+      expect(result.htmlContent).not.toContain("payment-reminder-qr-code");
+    });
+
+    it("should render payment reminder QR code only when addPaymentReminderCost is true", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataPaymentReminder,
+          contentVariables: {
+            ...formDataPaymentReminder.contentVariables,
+            paymentReminderDetails: {
+              ...formDataPaymentReminder.contentVariables
+                .paymentReminderDetails,
+              addPaymentReminderCost: false,
+            },
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).toContain("invoice-qr-code-payment-reminder");
+      expect(result.htmlContent).not.toContain("payment-reminder-qr-code");
+    });
+
+    it("should render bank details when present", async () => {
+      const result = await renderPdfTemplate({
+        template: formDataPaymentReminder,
+        pdfFormat: "portrait",
+      });
+
+      expect(result.htmlContent).toContain("Bank");
+      expect(result.htmlContent).toContain("Deutsche Bank");
+      expect(result.htmlContent).toContain("IBAN");
+      expect(result.htmlContent).toContain("DE89370400440532013000");
+      expect(result.htmlContent).toContain("BIC");
+      expect(result.htmlContent).toContain("DEUTDEBBXXX");
+    });
+  });
 
   describe("Security - Path Traversal Prevention", () => {
     it("should reject absolute paths", async () => {
@@ -334,6 +902,14 @@ describe("renderPdfTemplate", () => {
         {
           contentFileName: "standard" as const,
           contentVariables: formDataInvoice.contentVariables,
+        },
+        {
+          contentFileName: "creditNote" as const,
+          contentVariables: formDataCreditNote.contentVariables,
+        },
+        {
+          contentFileName: "paymentReminder" as const,
+          contentVariables: formDataPaymentReminder.contentVariables,
         },
       ];
 
@@ -439,11 +1015,15 @@ describe("renderPdfTemplate", () => {
         },
         {
           contentFileName: "creditNote" as const,
-          contentVariables: formDataInvoice.contentVariables,
+          contentVariables: formDataCreditNote.contentVariables,
         },
         {
           contentFileName: "standard" as const,
-          contentVariables: formDataInvoice.contentVariables,
+          contentVariables: formDataStandard.contentVariables,
+        },
+        {
+          contentFileName: "paymentReminder" as const,
+          contentVariables: formDataPaymentReminder.contentVariables,
         },
       ];
 
@@ -453,7 +1033,7 @@ describe("renderPdfTemplate", () => {
 
       const results = await Promise.all(promises);
       // All results should be different (different templates)
-      expect(results).toHaveLength(3);
+      expect(results).toHaveLength(4);
     });
 
     it("should use cache for subsequent requests after first build", async () => {
