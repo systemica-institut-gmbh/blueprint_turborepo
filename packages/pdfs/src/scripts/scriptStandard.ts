@@ -1,8 +1,9 @@
+import type { StandardContentVariables } from "../interfaces";
 import { exportPdf } from "../processors/exportPdf";
 import { renderPdfTemplate } from "../processors/renderPdfTemplate";
 import fs from "fs";
 
-const formData = {
+const formData: StandardContentVariables = {
   contentFileName: "standard",
   contextHead: "Rechnung INV-2025-001 – Zahlung innerhalb von 14 Tagen",
   contextBody:

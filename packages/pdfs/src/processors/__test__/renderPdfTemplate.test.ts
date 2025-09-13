@@ -257,7 +257,7 @@ describe("renderPdfTemplate", () => {
   describe("Security - Path Traversal Prevention", () => {
     it("should reject absolute paths", async () => {
       const maliciousTemplate = {
-        contentFileName: "/etc/passwd",
+        contentFileName: "/etc/passwd" as any,
         contentVariables: formDataInvoice.contentVariables,
       };
 
@@ -271,7 +271,7 @@ describe("renderPdfTemplate", () => {
 
     it("should reject paths with parent directory traversal", async () => {
       const maliciousTemplate = {
-        contentFileName: "../../../etc/passwd",
+        contentFileName: "../../../etc/passwd" as any,
         contentVariables: formDataInvoice.contentVariables,
       };
 
@@ -285,7 +285,7 @@ describe("renderPdfTemplate", () => {
 
     it("should reject paths with encoded parent directory traversal", async () => {
       const maliciousTemplate = {
-        contentFileName: "..%2F..%2F..%2Fetc%2Fpasswd",
+        contentFileName: "..%2F..%2F..%2Fetc%2Fpasswd" as any,
         contentVariables: formDataInvoice.contentVariables,
       };
 
@@ -299,7 +299,7 @@ describe("renderPdfTemplate", () => {
 
     it("should reject paths with null bytes", async () => {
       const maliciousTemplate = {
-        contentFileName: "invoice\x00.html",
+        contentFileName: "invoice\x00.html" as any,
         contentVariables: formDataInvoice.contentVariables,
       };
 
@@ -313,7 +313,7 @@ describe("renderPdfTemplate", () => {
 
     it("should reject paths with special characters", async () => {
       const maliciousTemplate = {
-        contentFileName: "invoice<script>alert('xss')</script>",
+        contentFileName: "invoice<script>alert('xss')</script>" as any,
         contentVariables: formDataInvoice.contentVariables,
       };
 
@@ -328,11 +328,11 @@ describe("renderPdfTemplate", () => {
     it("should accept valid template names", async () => {
       const validTemplates = [
         {
-          contentFileName: "invoice",
+          contentFileName: "invoice" as const,
           contentVariables: formDataInvoice.contentVariables,
         },
         {
-          contentFileName: "standard",
+          contentFileName: "standard" as const,
           contentVariables: formDataInvoice.contentVariables,
         },
       ];
@@ -374,7 +374,7 @@ describe("renderPdfTemplate", () => {
   describe("In-flight Dedupe", () => {
     it("should dedupe multiple simultaneous requests for same template", async () => {
       const template = {
-        contentFileName: "invoice",
+        contentFileName: "invoice" as const,
         contentVariables: formDataInvoice.contentVariables,
       };
 
@@ -406,15 +406,15 @@ describe("renderPdfTemplate", () => {
     it("should not dedupe different templates", async () => {
       const templates = [
         {
-          contentFileName: "invoice",
+          contentFileName: "invoice" as const,
           contentVariables: formDataInvoice.contentVariables,
         },
         {
-          contentFileName: "creditNote",
+          contentFileName: "creditNote" as const,
           contentVariables: formDataInvoice.contentVariables,
         },
         {
-          contentFileName: "standard",
+          contentFileName: "standard" as const,
           contentVariables: formDataInvoice.contentVariables,
         },
       ];
@@ -430,7 +430,7 @@ describe("renderPdfTemplate", () => {
 
     it("should use cache for subsequent requests after first build", async () => {
       const template = {
-        contentFileName: "invoice",
+        contentFileName: "invoice" as const,
         contentVariables: formDataInvoice.contentVariables,
       };
 
@@ -461,12 +461,12 @@ describe("renderPdfTemplate", () => {
 
     it("should handle mixed cached and in-flight requests", async () => {
       const template1 = {
-        contentFileName: "invoice",
+        contentFileName: "invoice" as const,
         contentVariables: formDataInvoice.contentVariables,
       };
 
       const template2 = {
-        contentFileName: "creditNote",
+        contentFileName: "creditNote" as const,
         contentVariables: formDataInvoice.contentVariables,
       };
 

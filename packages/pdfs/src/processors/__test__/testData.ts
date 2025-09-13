@@ -1,5 +1,7 @@
+import type { InvoiceContentVariables, TemplateParams } from "../../interfaces";
+
 export const formDataInvoice = {
-  contentFileName: "invoice",
+  contentFileName: "invoice" as const,
   contentVariables: {
     contentFileName: "invoice",
     logoUrl: "data:image/png;base64,iVBORw=",
@@ -66,7 +68,7 @@ export const formDataInvoice = {
         lineTotal: "199.50",
       },
     ],
-  },
+  } as InvoiceContentVariables,
 };
 
 export const formDataStandard = {

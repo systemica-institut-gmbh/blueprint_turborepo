@@ -44,7 +44,7 @@
       <div style="margin-bottom: 20px" class="payment-details" id="invoice-settled">
         Your invoice has already been paid.
       </div>
-      {% elif formData.contentFileName == "creditNote" %}
+      {% elif formData.sellerDetails.paymentMethod == "creditNote" %}
       <div style="margin-bottom: 20px" class="payment-details" id="credit-note-payment-details">
         Wir erstatten Ihnen den Rechnungsbetrag von
         <span style="color: #0e0e0e; font-weight: bold">

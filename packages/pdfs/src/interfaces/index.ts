@@ -6,13 +6,35 @@ export type TemplateCache = {
   styleCss: string;
 };
 
-interface LogoVariables {
-  formData: {
-    logoUrl: string;
+type InvoicePaymentMethod = "SEPA" | "invoiceSettled";
+export interface InvoiceContentVariables {
+  contentFileName: "invoice";
+  logoUrl?: string;
+  sellerDetails?: {
+    companyName?: string;
+    streetAddress?: string;
+    postalCode?: string;
+    city?: string;
+    phone?: string;
+    country?: string;
+    vatId?: string;
+    bank?: string;
+    iban?: string;
+    bic?: string;
+    paymentMethod?: InvoicePaymentMethod;
+    invoiceQrCode?: string;
   };
-}
-
-type HeaderFormData = {
+  buyerDetails?: {
+    companyName?: string;
+    firstName?: string;
+    surName?: string;
+    streetAddress?: string;
+    houseNumber?: string;
+    postalCode?: string;
+    city?: string;
+    country?: string;
+    vatId?: string;
+  };
   shippingAddress?: {
     companyName?: string;
     firstName?: string;
@@ -21,9 +43,96 @@ type HeaderFormData = {
     houseNumber?: string;
     postalCode?: string;
     city?: string;
+    country?: string;
   };
-  documentType?: string;
-  recipientDetails?: {
+  invoiceDetails: {
+    invoiceNumber: string;
+    invoiceDate: string;
+    dueDays?: string;
+    contact?: string[] | string;
+    clientNumber?: string;
+    orderNumber?: string;
+  };
+  invoiceLineItems: Array<{
+    description: string;
+    quantity: string;
+    unitPrice: string;
+    discount: string;
+    vat: string;
+    lineTotal: string;
+  }>;
+}
+export interface CreditNoteContentVariables {
+  contentFileName: "creditNote";
+  logoUrl?: string;
+  sellerDetails?: {
+    companyName?: string;
+    streetAddress?: string;
+    postalCode?: string;
+    city?: string;
+    phone?: string;
+    country?: string;
+    vatId?: string;
+    bank?: string;
+    iban?: string;
+    bic?: string;
+    paymentMethod?: "creditNote";
+    invoiceQrCode?: string;
+  };
+  buyerDetails?: {
+    companyName?: string;
+    firstName?: string;
+    surName?: string;
+    streetAddress?: string;
+    houseNumber?: string;
+    postalCode?: string;
+    city?: string;
+    country?: string;
+    vatId?: string;
+  };
+  shippingAddress?: {
+    companyName?: string;
+    firstName?: string;
+    surName?: string;
+    streetAddress?: string;
+    houseNumber?: string;
+    postalCode?: string;
+    city?: string;
+    country?: string;
+  };
+  creditNoteDetails: {
+    invoiceNumber: string;
+    invoiceDate: string;
+    dueDays?: string;
+    contact?: string[] | string;
+    clientNumber?: string;
+    orderNumber?: string;
+    creditNoteNumber: string;
+  };
+  invoiceLineItems: Array<{
+    description: string;
+    quantity: string;
+    unitPrice: string;
+    discount: string;
+    vat: string;
+    lineTotal: string;
+  }>;
+}
+export interface StandardContentVariables {
+  contentFileName: "standard";
+  contextHead: string;
+  contextBody: string;
+  logoUrl?: string;
+  sellerDetails?: {
+    companyName?: string;
+    streetAddress?: string;
+    postalCode?: string;
+    city?: string;
+    phone?: string;
+    vatId?: string;
+    invoiceQrCode?: string;
+  };
+  buyerDetails?: {
     companyName?: string;
     firstName?: string;
     surName?: string;
@@ -32,42 +141,58 @@ type HeaderFormData = {
     postalCode?: string;
     city?: string;
   };
-  invoiceDetails?: {
-    invoiceNumber?: string;
-    invoiceDate?: string;
-    phone?: string;
-  };
-  senderDetails?: {
+  documentType: string;
+  documentReferenceNumber: string;
+  headerDetails: Array<{
+    label: string;
+    value: string;
+  }>;
+}
+export interface PaymentReminderContentVariables {
+  contentFileName: "paymentReminder";
+  logoUrl?: string;
+  sellerDetails?: {
     companyName?: string;
+    streetAddress?: string;
+    postalCode?: string;
+    city?: string;
+    phone?: string;
+    vatId?: string;
+    bank?: string;
+    iban?: string;
+    bic?: string;
+    invoiceQrCode?: string;
+    paymentReminderQrCode?: string;
+  };
+  buyerDetails?: {
+    companyName?: string;
+    firstName?: string;
+    surName?: string;
     streetAddress?: string;
     houseNumber?: string;
     postalCode?: string;
     city?: string;
-    vatId?: string;
-    phone?: string;
   };
-  headerDetails?: {
-    label: string;
-    value: string;
-  }[];
-};
-
-interface HeaderVariables {
-  formData: HeaderFormData;
-}
-
-export interface FooterVariables {
-  formData: {
-    [key: string]: string | number | boolean;
+  paymentReminderDetails: {
+    paymentReminderDate: string;
+    invoiceNumber: string;
+    invoiceDate: string;
+    dueDays: string;
+    contact?: string;
+    invoiceTotal: string;
+    paymentReminderTotal?: string;
+    paymenentReminderId?: string;
+    paymentReminderReferenceNumber: string;
+    addPaymentReminderCost?: boolean;
   };
 }
-
 export interface TemplateParams {
-  contentFileName: string;
-  contentVariables: object;
-  logoVariables?: LogoVariables;
-  headerVariables?: HeaderVariables;
-  footerVariables?: FooterVariables;
+  contentFileName: "invoice" | "paymentReminder" | "creditNote" | "standard";
+  contentVariables:
+    | InvoiceContentVariables
+    | PaymentReminderContentVariables
+    | CreditNoteContentVariables
+    | StandardContentVariables;
 }
 
 export interface CreateProcessorParams {
