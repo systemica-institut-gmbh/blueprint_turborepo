@@ -57,6 +57,17 @@ body {
   print-color-adjust: exact !important;
 }
 
+@media print {
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
 .header-section {
   padding: 20px 56px 20px 56px;
   display: flex;
@@ -90,14 +101,3 @@ body {
   padding: 20px 56px 0px 56px;
 }
 
-@media print {
-  @page {
-    margin: 0;
-    page-break-after: always;
-  }
-
-  body {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-}

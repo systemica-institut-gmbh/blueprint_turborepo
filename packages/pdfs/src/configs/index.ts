@@ -42,6 +42,7 @@ export const configs: Record<string, any> = {
       HEADLESS: true,
     },
     SINGLE_PAGE_THRESHOLD: 1000,
+    TIMEZONE: 'Europe/Zurich',
   },
   incidentManagement: {},
 };

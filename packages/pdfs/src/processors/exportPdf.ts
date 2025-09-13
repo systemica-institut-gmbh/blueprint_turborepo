@@ -9,8 +9,8 @@ const pdfConfig = getConfig();
 let browserInstance: Browser | null = null;
 let browserLaunchTime = 0;
 let browserUsageCount = 0;
-const MAX_BROWSER_AGE_MS = pdfConfig.MAX_BROWSER_AGE_MS ?? 60 * 60 * 1000; // 1 hour
-const MAX_BROWSER_USAGE = pdfConfig.MAX_BROWSER_USAGE ?? 1000; // e.g., recycle after 1000 PDFs
+const MAX_BROWSER_AGE_MS = pdfConfig.MAX_BROWSER_AGE_MS
+const MAX_BROWSER_USAGE = pdfConfig.MAX_BROWSER_USAGE
 
 /**
  * Recycles the browser instance if it exceeds age or usage limits.
@@ -38,6 +38,9 @@ async function getBrowserInstance(): Promise<Browser> {
     console.info("Launching new persistent Playwright browser instance.");
     browserInstance = await chromium.launch({
       headless: true,
+      env: {
+        TZ: pdfConfig.TIMEZONE,
+      },
       // executablePath: process.env.CHROMIUM_PATH ?? "/usr/bin/chromium-browser",
       args: [
         "--no-sandbox",
@@ -186,8 +189,7 @@ export const exportPdf = async ({
       footerWithoutFirstPageComponents,
     });
 
-    // Emulate screen media type for styling.
-    await page.emulateMedia({ media: "screen" });
+    await page.emulateMedia({ media: "print" });
 
     // Calculate dynamic margins based on header and footer heights
     const dynamicMargin = await calculateDynamicMargins(page, header, footer);

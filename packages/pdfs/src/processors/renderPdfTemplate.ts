@@ -155,30 +155,36 @@ const getOrCreateCompiledAssets = async (
 
   // Check if already cached
   if (compiledAssetsCache.has(cacheKey)) {
-    console.info(JSON.stringify({
-      templateKey,
-      versionHash,
-      cache: "hit",
-      buildMs: 0
-    }));
+    console.info(
+      JSON.stringify({
+        templateKey,
+        versionHash,
+        cache: "hit",
+        buildMs: 0,
+      })
+    );
     return compiledAssetsCache.get(cacheKey)!;
   }
 
   // Check if already in-flight (in-flight dedupe)
   if (inFlightPromises.has(cacheKey)) {
-    console.info(JSON.stringify({
-      templateKey,
-      versionHash,
-      cache: "dedupe",
-    }));
+    console.info(
+      JSON.stringify({
+        templateKey,
+        versionHash,
+        cache: "dedupe",
+      })
+    );
     return await inFlightPromises.get(cacheKey)!;
   }
 
-  console.info(JSON.stringify({
-    templateKey,
-    versionHash,
-    cache: "miss",
-  }));
+  console.info(
+    JSON.stringify({
+      templateKey,
+      versionHash,
+      cache: "miss",
+    })
+  );
 
   // Create the promise for this build
   const buildPromise = buildCompiledAssets(
@@ -194,14 +200,16 @@ const getOrCreateCompiledAssets = async (
     const startTime = Date.now();
     const result = await buildPromise;
     const buildMs = Date.now() - startTime;
-    
-    console.info(JSON.stringify({
-      templateKey,
-      versionHash,
-      cache: "rebuild",
-      buildMs
-    }));
-    
+
+    console.info(
+      JSON.stringify({
+        templateKey,
+        versionHash,
+        cache: "rebuild",
+        buildMs,
+      })
+    );
+
     return result;
   } finally {
     // Clean up the in-flight promise
@@ -334,7 +342,6 @@ const createFooterVariations = (
  */
 export const renderPdfTemplate = async ({
   template,
-  pdfFormat,
 }: RenderPdfProcessorParams): Promise<RenderPdfResult> => {
   const pdfConfig = getConfig();
 
@@ -347,7 +354,6 @@ export const renderPdfTemplate = async ({
   } else {
     templateFolder = fallbackTemplateFolder;
   }
-  
   // Validate template contentFileName to prevent path traversal (before other validations)
   validateTemplateContentFileName(template.contentFileName);
 

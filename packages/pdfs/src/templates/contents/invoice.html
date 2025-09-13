@@ -30,21 +30,19 @@
     break-inside: avoid;
   }
 
-  @media print {
-    .invoice-table thead {
-      display: table-header-group;
-    }
+  .invoice-table thead {
+    display: table-header-group;
+  }
 
-    .invoice-table thead th {
-      page-break-after: avoid;
-      page-break-inside: avoid;
-      position: static;
-    }
+  .invoice-table thead th {
+    page-break-after: avoid;
+    page-break-inside: avoid;
+    position: static;
+  }
 
-    .invoice-table {
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
+  .invoice-table {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .invoice-table th:first-child {
