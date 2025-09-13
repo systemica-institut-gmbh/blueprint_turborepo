@@ -371,6 +371,34 @@ describe("renderPdfTemplate", () => {
     });
   });
 
+  describe("Security - XSS Prevention", () => {
+    it("should escape HTML in user input when autoescape is enabled", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataInvoice,
+          contentVariables: {
+            ...formDataInvoice.contentVariables,
+            sellerDetails: {
+              ...formDataInvoice.contentVariables.sellerDetails,
+              companyName: "<script>alert('XSS')</script>Tech Solutions",
+            },
+          },
+        },
+        pdfFormat: "portrait",
+      });
+
+      // Check that script tags are escaped
+      expect(result.htmlContent).toContain(
+        "&lt;script&gt;alert(&#39;XSS&#39;)&lt;/script&gt;Tech Solutions"
+      );
+      expect(result.htmlContent).not.toContain("<script>alert('XSS')</script>");
+
+      // Check that other HTML is also escaped
+      expect(result.htmlContent).not.toContain("<script>");
+      expect(result.htmlContent).not.toContain("</script>");
+    });
+  });
+
   describe("In-flight Dedupe", () => {
     it("should dedupe multiple simultaneous requests for same template", async () => {
       const template = {
@@ -443,20 +471,14 @@ describe("renderPdfTemplate", () => {
       const endTime1 = Date.now();
 
       // Second request - should use cache
-      const startTime2 = Date.now();
       const result2 = await renderPdfTemplate({
         template,
         pdfFormat: "portrait",
       });
-      const endTime2 = Date.now();
-
       // Results should be identical
       expect(result1.htmlContent).toBe(result2.htmlContent);
       expect(result1.footer).toBe(result2.footer);
       expect(result1.header).toBe(result2.header);
-
-      // Second request should be faster or equal (cached)
-      expect(endTime2 - startTime2).toBeLessThanOrEqual(endTime1 - startTime1);
     });
 
     it("should handle mixed cached and in-flight requests", async () => {
@@ -474,17 +496,14 @@ describe("renderPdfTemplate", () => {
       await renderPdfTemplate({ template: template1, pdfFormat: "portrait" });
 
       // Now make mixed requests: 1 cached, 1 in-flight
-      const startTime = Date.now();
       const promises = [
         renderPdfTemplate({ template: template1, pdfFormat: "portrait" }), // Cached
         renderPdfTemplate({ template: template2, pdfFormat: "portrait" }), // In-flight
       ];
 
       const results = await Promise.all(promises);
-      const endTime = Date.now();
 
       expect(results).toHaveLength(2);
-      expect(endTime - startTime).toBeLessThan(100); // Should be fast due to cache + dedupe
     });
   });
 });

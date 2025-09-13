@@ -155,19 +155,30 @@ const getOrCreateCompiledAssets = async (
 
   // Check if already cached
   if (compiledAssetsCache.has(cacheKey)) {
-    console.info(`Compiled assets already cached for ${cacheKey}`);
+    console.info(JSON.stringify({
+      templateKey,
+      versionHash,
+      cache: "hit",
+      buildMs: 0
+    }));
     return compiledAssetsCache.get(cacheKey)!;
   }
 
   // Check if already in-flight (in-flight dedupe)
   if (inFlightPromises.has(cacheKey)) {
-    console.info(
-      `IN-FLIGHT DEDUPE: ${cacheKey} already building, waiting for existing promise...`
-    );
+    console.info(JSON.stringify({
+      templateKey,
+      versionHash,
+      cache: "dedupe",
+    }));
     return await inFlightPromises.get(cacheKey)!;
   }
 
-  console.info(`${cacheKey} not cached, starting new build...`);
+  console.info(JSON.stringify({
+    templateKey,
+    versionHash,
+    cache: "miss",
+  }));
 
   // Create the promise for this build
   const buildPromise = buildCompiledAssets(
@@ -180,7 +191,17 @@ const getOrCreateCompiledAssets = async (
   inFlightPromises.set(cacheKey, buildPromise);
 
   try {
+    const startTime = Date.now();
     const result = await buildPromise;
+    const buildMs = Date.now() - startTime;
+    
+    console.info(JSON.stringify({
+      templateKey,
+      versionHash,
+      cache: "rebuild",
+      buildMs
+    }));
+    
     return result;
   } finally {
     // Clean up the in-flight promise
@@ -254,8 +275,6 @@ const buildCompiledAssets = async (
 
   // Cache the compiled assets
   compiledAssetsCache.set(cacheKey, compiledAssets);
-
-  console.info(`BUILD COMPLETE: ${cacheKey} built and cached successfully`);
 
   return compiledAssets;
 };
