@@ -9,7 +9,7 @@
 export const generateCipher = (
   firstName: string,
   lastName: string,
-  dob: string
+  dob: string,
 ): string => {
   const firstNameLetters = firstName.trim().substring(0, 2).toUpperCase();
   const lastNameLetters = lastName.trim().substring(0, 2).toUpperCase();
@@ -34,12 +34,12 @@ export const getNextCipherChar = (existingCiphers: Array<string>): string => {
   }
 
   const characters = existingCiphers.map(
-    (cipher) => cipher.match(/([A-Z])$/)?.[1] || "A"
+    (cipher) => cipher.match(/([A-Z])$/)?.[1] || "A",
   );
 
   const maxChar = characters.reduce(
     (max, char) => (char > max ? char : max),
-    "A"
+    "A",
   );
   return String.fromCharCode(maxChar.charCodeAt(0) + 1);
 };

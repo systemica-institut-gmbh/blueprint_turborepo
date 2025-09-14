@@ -36,7 +36,7 @@ export const initOnePasswordClient = async (): Promise<OPConnect> => {
 export const getOnePasswordClient = (): OPConnect => {
   if (!client) {
     throw new Error(
-      "1Password Connect client not initialized. Call initOnePasswordClient() first."
+      "1Password Connect client not initialized. Call initOnePasswordClient() first.",
     );
   }
   return client;

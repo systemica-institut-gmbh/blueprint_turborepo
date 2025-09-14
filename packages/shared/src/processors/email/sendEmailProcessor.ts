@@ -31,7 +31,7 @@ export const convertHtmlToPlainText = (html: string): string => {
  */
 export const sendEmailProcessor = async (
   transporter: Transporter,
-  emailParams: SendMailOptions
+  emailParams: SendMailOptions,
 ): Promise<string | undefined> => {
   try {
     const emailConfig = getConfig();

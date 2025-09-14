@@ -2,6 +2,7 @@ import { loadConfig } from "@repo/utils/env/loadConfig";
 
 loadConfig(__dirname, "../.."); // Load the shared .env
 loadConfig(__dirname, ".."); // Load api/.env last
+console.log(process.env.NODE_ENV);
 
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
@@ -54,11 +55,10 @@ app.use(
       httpOnly: true, // Recommended to avoid XSS attacks
       secure: process.env.NODE_ENV === "production",
     },
-  })
+  }),
 );
 
 app.onError((error, c) => {
-  console.log(error);
   if (error instanceof HTTPException) {
     return c.json({ message: error.message }, error.status);
   } else if (error instanceof MongooseError) {
@@ -68,7 +68,7 @@ app.onError((error, c) => {
   } else {
     return c.json(
       { message: error?.message || "Internal server error", error },
-      500
+      500,
     );
   }
 });
@@ -85,7 +85,7 @@ app.use(
     allowHeaders: ["Content-Type", "Authorization", "x-access-token"],
     exposeHeaders: ["x-access-token"],
     credentials: true,
-  })
+  }),
 );
 
 const init = async () => {
@@ -126,14 +126,14 @@ const init = async () => {
           },
         ],
       },
-    })
+    }),
   );
   app.get(
     "/docs",
     Scalar({
       theme: "purple",
       url: "/openapi",
-    })
+    }),
   );
 };
 

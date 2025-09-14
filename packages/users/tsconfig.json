@@ -30,9 +30,10 @@
       "@repo/shared/*": ["../shared/src/*"],
       "@repo/auth/*": ["../auth/src/*"],
       "@repo/file-storage/*": ["../file-storage/src/*"],
+      "@repo/encryption/*": ["../encryption/src/*"],
       "@repo/utils/*": ["../utils/src/*"],
       "@repo/plugins/*": ["../plugins/src/*"],
-      "@repo/configs/*": ["../configs/src/*"],
+      "@repo/configs/*": ["../configs/src/*"]
     }
   }
 }

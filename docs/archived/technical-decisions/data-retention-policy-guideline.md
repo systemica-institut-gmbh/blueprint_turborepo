@@ -29,7 +29,7 @@ Data Retention Policy Middleware in our ecosystem allows us to attach a soft del
 2. **Hard Delete** :
    - **Trigger** :
      - Automatic after the retention period ends.or
-     -  we can perform hard deletion using mongoose built in delete method just like the below example
+     - we can perform hard deletion using mongoose built in delete method just like the below example
 
     ```
      // find the user
@@ -38,23 +38,25 @@ Data Retention Policy Middleware in our ecosystem allows us to attach a soft del
      // delete the user using mongoose built in method.
      await user.delete()
     ```
-  - **Effect** : Permanent data deletion with no backup.
+
+- **Effect** : Permanent data deletion with no backup.
 
 ### How it Works
 
 - Plugin Attachment: Applied to any schema via `applyDataRetentionPlugin(schema, options)`.
 - Soft Deletion Trigger: When `.softDelete()`is called on a document:
-   - Marks `isArchived = true`
-   - Sets `archivedAt` and calculates `expireAt` based on `retentionDays`
+  - Marks `isArchived = true`
+  - Sets `archivedAt` and calculates `expireAt` based on `retentionDays`
 
 - Initiates Retention Process:
-   - Schedules retention emails at defined intervals
-   - Each email includes dynamic content (e.g., days remaining,template message)
-   - Schedules a final deletion job (optionally with cascade support)
+  - Schedules retention emails at defined intervals
+  - Each email includes dynamic content (e.g., days remaining,template message)
+  - Schedules a final deletion job (optionally with cascade support)
 
 - Cascade Deletion: When final deletion time hits, related data (e.g., tickets, invoices) can be removed via a model-specific function.
 
 ## Example: Overriding Email Templates
+
 ```
 const retentionEmailOverrides = {
   "30": {
@@ -77,6 +79,7 @@ mongooseSchema.plugin(applyDataRetentionPlugin, {
 ```
 
 ## Usage Example of the Entire data retention middleware
+
 ```
 applyDataRetentionPlugin(mongooseSchema, {
   retentionDays: 30,

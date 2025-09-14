@@ -1,0 +1,29 @@
+{
+  "name": "encryption",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "bun test",
+    "format": "prettier -w .",
+    "format:check": "prettier -c ."
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/libsodium-wrappers": "^0.7.13",
+    "mongodb-memory-server": "^10.2.0"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@1password/connect": "^1.4.2",
+    "@1password/sdk": "^0.3.1",
+    "argon2": "^0.41.1",
+    "axios": "^1.6.2",
+    "commander": "^14.0.0",
+    "dotenv": "^16.3.1",
+    "libsodium-wrappers": "^0.7.13",
+    "mongoose": "^8.0.0"
+  }
+}

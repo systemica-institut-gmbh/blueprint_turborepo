@@ -7,7 +7,8 @@ import { RoleEnum } from "@repo/auth/constants";
 import {
   getAllUsersSchema,
   userIdSchema,
-  updateUserSchema,
+  updateUserJsonSchema,
+  updateUserFormSchema,
   handleUserAccountLockSchema,
   handleUserSendEmailSchema,
 } from "../schemas/user";
@@ -38,7 +39,7 @@ export const registerUsersRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.get(
@@ -52,13 +53,13 @@ export const registerUsersRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.patch(
     "/details",
-    describeRoute({ summary: "Update user details" }),
-    zValidator("form", updateUserSchema),
+    describeRoute({ summary: "Update user details (with avatar)" }),
+    zValidator("form", updateUserFormSchema),
     authenticateUser({
       roles: [-1],
     }),
@@ -67,14 +68,36 @@ export const registerUsersRoutes = (app: App) => {
       const user = c.get("user");
 
       const { status, ...rest } = await updateUserDetailsServices(
-        payload,
+        payload as any,
         avatar,
-        user
+        user,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
+  );
+
+  app.patch(
+    "/details/json",
+    describeRoute({ summary: "Update user details (JSON, no avatar)" }),
+    zValidator("json", updateUserJsonSchema),
+    authenticateUser({
+      roles: [-1],
+    }),
+    async (c) => {
+      const payload = c.req.valid("json");
+      const user = c.get("user");
+
+      const { status, ...rest } = await updateUserDetailsServices(
+        payload,
+        undefined,
+        user,
+      );
+
+      c.status(status);
+      return c.json(rest);
+    },
   );
 
   app.delete(
@@ -90,12 +113,12 @@ export const registerUsersRoutes = (app: App) => {
 
       const { status, ...rest } = await handleUserSoftDeleteService(
         payload,
-        user
+        user,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.patch(
@@ -112,7 +135,7 @@ export const registerUsersRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.post(
@@ -129,6 +152,6 @@ export const registerUsersRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 };

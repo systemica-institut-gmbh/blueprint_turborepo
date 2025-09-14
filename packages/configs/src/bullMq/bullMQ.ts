@@ -61,7 +61,7 @@ export class BullMQ {
   createWorker<T extends object>(
     name: string,
     callback: (jobName: any, data: T) => Promise<void>,
-    options?: ConnectionOptions
+    options?: ConnectionOptions,
   ) {
     if (this.workers[name]) throw new Error(`Worker ${name} already exists`);
     const worker = new Worker(
@@ -69,7 +69,7 @@ export class BullMQ {
       async (job: Job) => {
         await callback(job.name, job.data);
       },
-      { connection: redis, ...options }
+      { connection: redis, ...options },
     );
 
     this.workers[name] = worker;
@@ -113,7 +113,7 @@ export class BullMQ {
     jobName: string,
     jobId: string,
     delay: number,
-    params: T
+    params: T,
   ): Promise<void> => {
     const queue = this.getQueue(queueName);
     await queue.add(
@@ -125,7 +125,7 @@ export class BullMQ {
         ...this.defaultOptions,
         delay,
         jobId,
-      }
+      },
     );
   };
 
@@ -146,7 +146,7 @@ export class BullMQ {
     params: T,
     repeatEvery?: number,
     repeatOptions?: { limit?: number },
-    pattern?: string
+    pattern?: string,
   ): Promise<void> => {
     try {
       const queue = this.getQueue(queueName);
@@ -162,7 +162,7 @@ export class BullMQ {
           ...this.defaultOptions,
           repeat,
           jobId,
-        }
+        },
       );
     } catch (error) {
       console.error(`Error is creating cyclic job: ${error}`);

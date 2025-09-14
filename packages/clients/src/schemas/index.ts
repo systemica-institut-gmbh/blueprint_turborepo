@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { boolean, z } from "zod";
 
 export enum ClientStatusEnum {
   ACTIVE = "Active",
@@ -21,7 +21,7 @@ export const clientSchema = z.object({
       },
       {
         message: "Birthdate must be in the past and not before 1900",
-      }
+      },
     ),
     ownCipher: z.string().optional(),
   }),
@@ -35,9 +35,7 @@ export const getAllClientsSchema = z.object({
   search: z.string().optional(),
   status: z
     .string()
-    .transform((v) =>
-      v ? v.split(",").map((status) => status.trim() as ClientStatusEnum) : []
-    )
+    .transform((v) => (v ? v.split(",").map((status) => status.trim() as ClientStatusEnum) : []))
     .pipe(z.array(z.enum(ClientStatusEnum)))
     .optional(),
 });
@@ -66,11 +64,9 @@ export const updateClientDetailsSchema = z.object({
     },
     {
       message: "Birthdate must be in the past and not before 1900",
-    }
+    },
   ),
   ownCipher: z.string().optional(),
 });
 
-export type UpdateClientDetailsPayload = z.infer<
-  typeof updateClientDetailsSchema
->;
+export type UpdateClientDetailsPayload = z.infer<typeof updateClientDetailsSchema>;

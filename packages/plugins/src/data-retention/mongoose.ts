@@ -20,7 +20,7 @@ const getRecipientInfo = async (id: string) => {
 
 export function applyDataRetentionPlugin(
   schema: Schema,
-  options: PluginOptions
+  options: PluginOptions,
 ) {
   const retentionDays = options.retentionDays ?? 30;
 
@@ -30,7 +30,7 @@ export function applyDataRetentionPlugin(
 
     if (!withArchive) {
       const filteredDocs = docs?.filter(
-        (doc: Document & { isArchived: boolean }) => !doc?.isArchived
+        (doc: Document & { isArchived: boolean }) => !doc?.isArchived,
       );
 
       docs = filteredDocs;
@@ -94,7 +94,7 @@ export function applyDataRetentionPlugin(
     const currentDate = new Date();
     this.archivedAt = currentDate;
     this.deleteAt = new Date(
-      currentDate.getTime() + retentionDays * 24 * 60 * 60 * 1000
+      currentDate.getTime() + retentionDays * 24 * 60 * 60 * 1000,
     );
 
     if (!this.isArchived || !this.archivedAt) return;
@@ -143,7 +143,7 @@ export function applyDataRetentionPlugin(
         jobId: generateJobId(
           dataRetention.name,
           dataRetention.jobs.sendRetentionEmail,
-          `${this._id?.toString()}-${schedule.day}`
+          `${this._id?.toString()}-${schedule.day}`,
         ),
       });
     }
@@ -163,9 +163,9 @@ export function applyDataRetentionPlugin(
         jobId: generateJobId(
           dataRetention.name,
           dataRetention.jobs.delete,
-          `${this._id?.toString()}-delete`
+          `${this._id?.toString()}-delete`,
         ),
-      }
+      },
     );
 
     // Schedule cascade deletion
@@ -182,9 +182,9 @@ export function applyDataRetentionPlugin(
           jobId: generateJobId(
             dataRetention.name,
             dataRetention.jobs.cascadeDelete,
-            `${this._id?.toString()}-cascadeDelete`
+            `${this._id?.toString()}-cascadeDelete`,
           ),
-        }
+        },
       );
     }
   };

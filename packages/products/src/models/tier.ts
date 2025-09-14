@@ -29,7 +29,7 @@ const schema = new Schema(
         },
       },
     },
-  }
+  },
 );
 
 export type Tier = InferSchemaType<typeof schema> & {

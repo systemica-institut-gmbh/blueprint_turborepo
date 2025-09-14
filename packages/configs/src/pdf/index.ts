@@ -55,7 +55,7 @@ export function addConfig(configKey: string): void {
 
 export function updateConfig(
   configKey: string,
-  config: Record<string, any>
+  config: Record<string, any>,
 ): void {
   // update config in configs
   configs[configKey] = config;

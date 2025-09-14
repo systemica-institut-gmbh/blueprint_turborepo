@@ -92,7 +92,7 @@ const schema = new Schema(
         },
       },
     },
-  }
+  },
 );
 
 export type Product = InferSchemaType<typeof schema> & {

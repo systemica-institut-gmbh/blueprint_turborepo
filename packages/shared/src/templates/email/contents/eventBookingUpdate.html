@@ -1,123 +1,124 @@
 <!doctype html>
 <html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        font-size: 18px;
+        color: var(--heading-color) !important;
+        line-height: 26px;
+      }
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      font-size: 18px;
-      color: var(--heading-color) !important;
-      line-height: 26px;
-    }
+      .content {
+        font-weight: 700;
+      }
 
-    .content {
-      font-weight: 700;
-    }
+      table {
+        width: 100%;
+        border-spacing: 0;
+      }
 
-    table {
-      width: 100%;
-      border-spacing: 0;
-    }
+      td {
+        padding-top: 8px;
+        padding-bottom: 8px;
+        font-weight: 400;
+      }
 
-    td {
-      padding-top: 8px;
-      padding-bottom: 8px;
-      font-weight: 400;
-    }
+      td.first-column {
+        width: 30%;
+        vertical-align: top;
+      }
 
-    td.first-column {
-      width: 30%;
-      vertical-align: top;
-    }
+      td.second-column {
+        width: 70%;
+        vertical-align: top;
+      }
 
-    td.second-column {
-      width: 70%;
-      vertical-align: top;
-    }
+      a {
+        font-weight: 400;
+        color: var(--link-color) !important;
+        text-decoration: none;
+        cursor: pointer;
+      }
 
-    a {
-      font-weight: 400;
-      color: var(--link-color) !important;
-      text-decoration: none;
-      cursor: pointer;
-    }
+      .spacing-top {
+        padding-top: 20px;
+      }
 
-    .spacing-top {
-      padding-top: 20px;
-    }
+      .spacing-bottom {
+        padding-bottom: 20px;
+      }
 
-    .spacing-bottom {
-      padding-bottom: 20px;
-    }
+      .whitespace-pre-wrap {
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
 
-    .whitespace-pre-wrap {
-      white-space: pre-wrap;
-    }
-  </style>
-</head>
+  <body>
+    <div>
+      <p class="content">Terminänderung</p>
 
-<body>
-  <div>
-    <p class="content">Terminänderung</p>
-
-    <table class="mb-6">
-      <tr>
-        <td class="first-column">Was</td>
-        <td class="second-column">{{serviceTitle}}</td>
-      </tr>
-      <tr>
-        <td class="first-column">Wann</td>
-        <td class="second-column" style="
+      <table class="mb-6">
+        <tr>
+          <td class="first-column">Was</td>
+          <td class="second-column">{{serviceTitle}}</td>
+        </tr>
+        <tr>
+          <td class="first-column">Wann</td>
+          <td
+            class="second-column"
+            style="
               display: flex;
               align-items: center;
               justify-content: space-between;
-            ">
-          <!-- Previous Date/Time -->
-          <span style="text-decoration: line-through">
-            {{servicePrevDate}} {{servicePrevStartTime}}, {{serviceDuration}}
-          </span>
+            "
+          >
+            <!-- Previous Date/Time -->
+            <span style="text-decoration: line-through">
+              {{servicePrevDate}} {{servicePrevStartTime}}, {{serviceDuration}}
+            </span>
 
-          <!-- Arrow -->
-          <span style="margin: 0 10px">➞</span>
+            <!-- Arrow -->
+            <span style="margin: 0 10px">➞</span>
 
-          <!-- Current Date/Time -->
-          <span>
-            {{serviceDate}} {{serviceStartTime}}, {{serviceDuration}}
-          </span>
-        </td>
-      </tr>
-      <tr>
-        <td class="first-column">Wer</td>
-        <td class="second-column">{{title}} {{firstName}} {{lastName}}</td>
-      </tr>
-      <tr>
-        <td class="first-column">Wo</td>
-        <td class="second-column">{{serviceLocation}}</td>
-      </tr>
-      <tr>
-        <td class="first-column spacing-top">
-          <a href="{{rescheduleLink}}">Termin ändern</a>
-        </td>
-        <td class="second-column"></td>
-      </tr>
-      <tr>
-        <td class="first-column spacing-bottom">
-          <a href="{{cancellationLink}}">Termin stornieren</a>
-        </td>
-        <td class="second-column"></td>
-      </tr>
-      <tr>
-        <td class="first-column">Kontaktdaten</td>
-        <td class="second-column whitespace-pre-wrap">{{contactDetails}}</td>
-      </tr>
-      <tr>
-        <td class="first-column">Stornierung und Terminänderungen</td>
-        <td class="second-column whitespace-pre-wrap">{{dataProtection}}</td>
-      </tr>
-    </table>
-  </div>
-</body>
-
+            <!-- Current Date/Time -->
+            <span>
+              {{serviceDate}} {{serviceStartTime}}, {{serviceDuration}}
+            </span>
+          </td>
+        </tr>
+        <tr>
+          <td class="first-column">Wer</td>
+          <td class="second-column">{{title}} {{firstName}} {{lastName}}</td>
+        </tr>
+        <tr>
+          <td class="first-column">Wo</td>
+          <td class="second-column">{{serviceLocation}}</td>
+        </tr>
+        <tr>
+          <td class="first-column spacing-top">
+            <a href="{{rescheduleLink}}">Termin ändern</a>
+          </td>
+          <td class="second-column"></td>
+        </tr>
+        <tr>
+          <td class="first-column spacing-bottom">
+            <a href="{{cancellationLink}}">Termin stornieren</a>
+          </td>
+          <td class="second-column"></td>
+        </tr>
+        <tr>
+          <td class="first-column">Kontaktdaten</td>
+          <td class="second-column whitespace-pre-wrap">{{contactDetails}}</td>
+        </tr>
+        <tr>
+          <td class="first-column">Stornierung und Terminänderungen</td>
+          <td class="second-column whitespace-pre-wrap">{{dataProtection}}</td>
+        </tr>
+      </table>
+    </div>
+  </body>
 </html>

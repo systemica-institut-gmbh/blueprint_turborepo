@@ -10,7 +10,7 @@ import { OPConnect, FullItem } from "@1password/connect";
 export async function updateItem(
   client: OPConnect,
   vaultId: string,
-  item: FullItem
+  item: FullItem,
 ) {
   const updatedItem = await client.updateItem(vaultId, item);
   return updatedItem;
@@ -40,7 +40,7 @@ export async function updateItemById(
       | "fields"
       | "files"
     >
-  >
+  >,
 ) {
   // First get the existing item
   const existingItem = await client.getItemById(vaultId, itemId);

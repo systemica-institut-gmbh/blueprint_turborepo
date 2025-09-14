@@ -22,7 +22,7 @@ export const rateLimiter = RateLimiter({
     c.header("Retry-After", Math.ceil(rateLimitMinute * 60).toString());
     return c.json(
       { message: "Too many requests, please try again later." },
-      429
+      429,
     );
   },
   standardHeaders: true,

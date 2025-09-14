@@ -8,7 +8,7 @@ import { stableStringify } from "../json/stableStringify";
  */
 
 export const getUtf8ByteLength = (
-  input: string | Uint8Array | Record<string, unknown> | unknown[]
+  input: string | Uint8Array | Record<string, unknown> | unknown[],
 ): number => {
   const encoder = new TextEncoder();
   if (typeof input === "string") {

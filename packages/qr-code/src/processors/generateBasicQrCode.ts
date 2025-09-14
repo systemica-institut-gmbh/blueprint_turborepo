@@ -15,7 +15,7 @@ import { defaultQrCodeOptions } from "../constants";
  */
 export const generateBasicQrCodeProcessor = async (
   text: string,
-  options: GenerateQrCodeOptions
+  options: GenerateQrCodeOptions,
 ): Promise<string> => {
   try {
     if (!text.trim()) {

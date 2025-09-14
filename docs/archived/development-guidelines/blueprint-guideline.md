@@ -45,19 +45,21 @@ Before running API tests, ensure that the `NODE_ENV` environment variable is set
 2. **Running Tests**:  
    In our monorepo structure, we have configured testing for the following directories:
 
-* **blueprint_application**
-   - `backend`  
-   - `shared` 
+- **blueprint_application**
+  - `backend`  
+  - `shared`
 
-* **blueprint_function**
-   - `backend`  
-   - `shared`   
+- **blueprint_function**
+  - `backend`  
+  - `shared`
 
 #### To run tests for individual directory,navigate to the directory and use the test command
+
 ```
 cd backend
 npm run test:dev
 ```
+
 This will run the test for backend directory
 
 #### If you wish to run tests across all directories concurrently from the `blueprint_application` root, use the following command
@@ -65,14 +67,17 @@ This will run the test for backend directory
 ```
 npm run test:dev
 ```
+
 This will run the test for all the directories
 
 3. **Visualizing Test Results**:
 To visualize test results for individual directory, navigate to the directory and use the visualization command
+
 ```
 cd backend
 npm run test:ui
 ```
+
 This will visualize tests for backend directory
 
 #### If you wish to visualize tests across all directories concurrently from the `blueprint_application` root, use the following command
@@ -81,6 +86,7 @@ This will visualize tests for backend directory
 cd backend
 npm run test:ui
 ```
+
 This will visualize tests for all directories
 
 4. **Writing API Tests**:  
@@ -90,7 +96,6 @@ This will visualize tests for all directories
    - Write your test cases using **Vitest** and **Supertest**.
    - Test cases should validate the API's behavior thoroughly, including edge cases.
    - Refer to existing test cases for structure and consistency.
-
 
    This will execute the tests locally and validate the functionality.
 
@@ -104,7 +109,6 @@ This will visualize tests for all directories
 
 3. **JUnit Output**:  
    Test results are saved as JUnit-compatible output for further processing and reporting in Jenkins.
-
 
 ## Bottom Lines
 

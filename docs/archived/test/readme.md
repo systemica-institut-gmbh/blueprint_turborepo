@@ -51,7 +51,8 @@ export default defineConfig({
 });
 ```
 
-### Key Points:
+### Key Points
+
 - **Environment Variables:**  
   Loads `.env.test` file during test runs.
 - **Globals:**  
@@ -81,31 +82,39 @@ We added the following scripts to `package.json`:
 }
 ```
 
-### Script Usage:
+### Script Usage
 
 - **Run Tests (Dev Mode):**
+
   ```bash
   npm run test:dev
   ```
+
   Runs all tests in the terminal.
 
 - **Run Tests with Web UI:**
+
   ```bash
   npm run test:ui
   ```
+
   Starts the Vitest Web UI.  
   Access the UI at `http://localhost:51204/` or whichever port Vitest chooses.
 
 - **Run Tests with Coverage:**
+
   ```bash
   npm run test:coverage
   ```
+
   Generates a code coverage report.
 
 - **To run a specific test:**
+
     ```bash
     npx vitest directory_or_file_name
     ```
+
     This will run all tests in the specified directory or file.
 
 - **To run a specific test with coverage:**
@@ -113,6 +122,7 @@ We added the following scripts to `package.json`:
     ```bash
     npx vitest --coverage directory_or_file_name
     ```
+
     This will run all tests in the specified directory or file and generate a code coverage report.
 
 ---
@@ -130,9 +140,11 @@ We added the following scripts to `package.json`:
     ```bash
     npx vitest --ui directory_or_file_name
     ```
+
     This will run all tests in the specified directory or file and open the Web UI.
 
 The browser will open the Web UI automatically (or you can visit the link manually). You can:
+
 - View all test files
 - Run individual tests
 - Rerun failed tests

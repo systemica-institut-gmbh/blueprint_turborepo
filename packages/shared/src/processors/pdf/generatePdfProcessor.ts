@@ -171,10 +171,10 @@ export const generatePdfProcessor = async ({
     return Buffer.from(pdfBuffer);
   } catch (error) {
     console.error(
-      `Failed to generate PDF: ${error instanceof Error ? error.message : "Unknown error"}`
+      `Failed to generate PDF: ${error instanceof Error ? error.message : "Unknown error"}`,
     );
     throw new Error(
-      `Failed to generate PDF: ${error instanceof Error ? error.message : "Unknown error"}`
+      `Failed to generate PDF: ${error instanceof Error ? error.message : "Unknown error"}`,
     );
   } finally {
     if (page) {

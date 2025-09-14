@@ -51,7 +51,7 @@ const schema = new Schema(
     startedAt: { type: Date, required: true },
     endedAt: { type: Date },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export type Cycle = InferSchemaType<typeof schema>;

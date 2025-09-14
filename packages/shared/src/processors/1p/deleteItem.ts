@@ -10,7 +10,7 @@ import { OPConnect } from "@1password/connect";
 export async function deleteItem(
   client: OPConnect,
   vaultId: string,
-  itemQuery: string
+  itemQuery: string,
 ) {
   await client.deleteItem(vaultId, itemQuery);
 }
@@ -25,7 +25,7 @@ export async function deleteItem(
 export async function deleteItemById(
   client: OPConnect,
   vaultId: string,
-  itemId: string
+  itemId: string,
 ) {
   await client.deleteItemById(vaultId, itemId);
 }
@@ -40,7 +40,7 @@ export async function deleteItemById(
 export async function deleteItemByTitle(
   client: OPConnect,
   vaultId: string,
-  itemTitle: string
+  itemTitle: string,
 ) {
   await client.deleteItemByTitle(vaultId, itemTitle);
 }

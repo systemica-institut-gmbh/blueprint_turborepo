@@ -13,7 +13,7 @@ let redis: IORedis | undefined;
 export const initRedisClient = (
   port?: number,
   host?: string,
-  options: RedisOptions = { maxRetriesPerRequest: null }
+  options: RedisOptions = { maxRetriesPerRequest: null },
 ): IORedis => {
   if (redis) return redis;
 
