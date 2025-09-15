@@ -6,6 +6,17 @@ export type TemplateCache = {
   styleCss: string;
 };
 
+export interface CachedAsset {
+  data: {
+    compiledSsr: string;
+    compiledHeader?: string;
+    compiledFooter?: string;
+    combinedCss: string;
+  };
+  lastAccessed: number;
+  createdAt: number;
+}
+
 type InvoicePaymentMethod = "SEPA" | "invoiceSettled";
 export interface InvoiceContentVariables {
   contentFileName: "invoice";
@@ -214,7 +225,8 @@ export interface RenderPdfProcessorParams {
 export interface RenderPdfResult {
   htmlContent: string;
   footer: string;
-  header: string;
+  header?: string;
+  headerLogo: string;
   footerWithoutFirstPageComponents?: string;
 }
 

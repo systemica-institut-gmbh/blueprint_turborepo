@@ -29,7 +29,7 @@ describe("renderPdfTemplate", () => {
 
       expect(result.htmlContent).toBeString();
       // Logo
-      expect(result.header).toContain("pdf-logo");
+      expect(result.headerLogo).toContain("pdf-logo");
 
       // Buyer Details
       expect(result.htmlContent).toContain("buyer-details");
@@ -80,7 +80,7 @@ describe("renderPdfTemplate", () => {
         pdfFormat: "portrait",
       });
 
-      expect(result.header).not.toContain("pdf-logo");
+      expect(result.headerLogo).not.toContain("pdf-logo");
     });
 
     it("should not render buyer details if not present", async () => {
@@ -279,7 +279,7 @@ describe("renderPdfTemplate", () => {
       );
 
       // Check header content
-      expect(result.header).toContain("pdf-logo");
+      expect(result.headerLogo).toContain("pdf-logo");
       expect(result.htmlContent).toContain("Tech Solutions");
 
       // Check footer content
@@ -306,7 +306,7 @@ describe("renderPdfTemplate", () => {
         pdfFormat: "portrait",
       });
 
-      expect(result.header).not.toContain("pdf-logo");
+      expect(result.headerLogo).not.toContain("pdf-logo");
     });
 
     it("should not render buyer details if not present", async () => {
@@ -439,7 +439,7 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).toContain("<body>");
 
       // Logo
-      expect(result.header).toContain("pdf-logo");
+      expect(result.headerLogo).toContain("pdf-logo");
 
       // Buyer Details
       expect(result.htmlContent).toContain("buyer-details");
@@ -492,7 +492,7 @@ describe("renderPdfTemplate", () => {
         pdfFormat: "portrait",
       });
 
-      expect(result.header).not.toContain("pdf-logo");
+      expect(result.headerLogo).not.toContain("pdf-logo");
     });
 
     it("should not render buyer details if not present", async () => {
@@ -643,7 +643,7 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).toContain("<body>");
 
       // Logo
-      expect(result.header).toContain("pdf-logo");
+      expect(result.headerLogo).toContain("pdf-logo");
 
       // Buyer Details
       expect(result.htmlContent).toContain("buyer-details");
@@ -683,7 +683,7 @@ describe("renderPdfTemplate", () => {
         pdfFormat: "portrait",
       });
 
-      expect(result.header).not.toContain("pdf-logo");
+      expect(result.headerLogo).not.toContain("pdf-logo");
     });
 
     it("should not render buyer details if not present", async () => {
@@ -997,7 +997,7 @@ describe("renderPdfTemplate", () => {
         (result) =>
           result.htmlContent === firstResult.htmlContent &&
           result.footer === firstResult.footer &&
-          result.header === firstResult.header
+          result.headerLogo === firstResult.headerLogo
       );
 
       expect(allIdentical).toBe(true);
@@ -1058,7 +1058,7 @@ describe("renderPdfTemplate", () => {
       // Results should be identical
       expect(result1.htmlContent).toBe(result2.htmlContent);
       expect(result1.footer).toBe(result2.footer);
-      expect(result1.header).toBe(result2.header);
+      expect(result1.headerLogo).toBe(result2.headerLogo);
     });
 
     it("should handle mixed cached and in-flight requests", async () => {

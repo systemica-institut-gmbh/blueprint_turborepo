@@ -43,6 +43,10 @@ export const configs: Record<string, any> = {
     },
     SINGLE_PAGE_THRESHOLD: 1000,
     TIMEZONE: 'Europe/Zurich',
+    CACHE: {
+      MAX_SIZE: 100,
+      TTL_MS: 8 * 60 * 60 * 1000, // 8 hours
+    },
   },
   incidentManagement: {},
 };

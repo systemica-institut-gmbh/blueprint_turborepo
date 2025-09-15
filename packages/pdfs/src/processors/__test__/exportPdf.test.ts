@@ -1,0 +1,1015 @@
+import { describe, it, expect, beforeEach } from "bun:test";
+import { mock } from "bun:test";
+import { chromium } from "playwright-chromium";
+import { exportPdf, __resetBrowserInstance } from "../exportPdf";
+import { formDataInvoice } from "./mocks/testData.mock";
+import { getConfig } from "../../configs";
+
+const mockPDFDocument = {
+  load: mock(),
+  create: mock(),
+};
+
+mock.module("pdf-lib", () => ({
+  PDFDocument: {
+    load: mockPDFDocument.load,
+    create: mockPDFDocument.create,
+  },
+}));
+
+// Mock the utils module before importing exportPdf
+mock.module("../../utils", () => ({
+  setupRequestInterception: mock(() => Promise.resolve()),
+  calculateDynamicMargins: mock(() =>
+    Promise.resolve({ top: "0px", bottom: "0px" })
+  ),
+}));
+
+describe("exportPdf", () => {
+  let mockPage: any;
+  let mockBrowser: any;
+  let mockLaunch: any;
+  let config: any;
+
+  beforeEach(async () => {
+    // Get the actual config
+    config = getConfig();
+
+    // Reset the browser instance before each test
+    await __resetBrowserInstance();
+    mockPDFDocument.load.mockReset();
+    mockPDFDocument.create.mockReset();
+
+    // Create fresh mocks for each test
+    mockPage = {
+      emulateMedia: mock(),
+      setContent: mock(),
+      evaluateHandle: mock(() => Promise.resolve()),
+      pdf: mock(() => Promise.resolve(Buffer.from("test"))),
+      goto: mock(),
+      close: mock(),
+    };
+
+    mockBrowser = {
+      newPage: mock(() => Promise.resolve(mockPage)),
+      close: mock(),
+    };
+
+    mockLaunch = mock(() => Promise.resolve(mockBrowser));
+    chromium.launch = mockLaunch as any;
+  });
+
+  describe("Browser Lifecycle Management Tests", () => {
+    it("should launch new browser instance when none exists", async () => {
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Test</body></html>",
+          headerLogo: "",
+          footer: "",
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+
+      expect(mockLaunch).toHaveBeenCalled();
+    });
+
+    it("should reuse existing browser instance when available", async () => {
+      const mockPage = {
+        emulateMedia: mock(),
+        setContent: mock(),
+        evaluateHandle: mock(() => Promise.resolve()),
+        pdf: mock(() => Promise.resolve(Buffer.from("test"))),
+        goto: mock(),
+        close: mock(),
+      };
+
+      const mockBrowser = {
+        newPage: mock(() => Promise.resolve(mockPage)),
+        close: mock(),
+      };
+
+      const mockLaunch = mock(() => Promise.resolve(mockBrowser));
+      chromium.launch = mockLaunch as any;
+
+      // First call to create browser instance
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Test</body></html>",
+          headerLogo: "",
+          footer: "",
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+
+      // Second call should reuse existing browser
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Test2</body></html>",
+          headerLogo: "",
+          footer: "",
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+      expect(mockLaunch).toHaveBeenCalledTimes(1);
+      expect(mockBrowser.newPage).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("Core PDF Generation Tests", () => {
+    it("should generate PDF with portrait orientation", async () => {
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Test</body></html>",
+          headerLogo: "",
+          footer: "",
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+
+      expect(mockPage.pdf).toHaveBeenCalledWith(
+        expect.objectContaining({
+          landscape: false,
+          format: config.FORMAT,
+          displayHeaderFooter: config.PDF_OPTIONS.displayHeaderFooter,
+          footerTemplate: "<div></div>",
+          headerTemplate: "<div></div>",
+          margin: {
+            top: "0px",
+            bottom: "0px",
+          },
+          printBackground: config.PDF_OPTIONS.printBackground,
+          preferCSSPageSize: config.PDF_OPTIONS.preferCSSPageSize,
+        })
+      );
+    });
+
+    it("should include header template in PDF", async () => {
+      const headerTemplate = "<div class='header'>Invoice Header</div>";
+
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Test</body></html>",
+          headerLogo: headerTemplate,
+          footer: "",
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+
+      expect(mockPage.pdf).toHaveBeenCalledWith(
+        expect.objectContaining({
+          headerTemplate: headerTemplate,
+          displayHeaderFooter: config.PDF_OPTIONS.displayHeaderFooter,
+        })
+      );
+    });
+
+    it("should include footer template in PDF", async () => {
+      const footerTemplate =
+        "<div class='footer'>Page <span class='pageNumber'></span> of <span class='totalPages'></span></div>";
+
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Test</body></html>",
+          headerLogo: "",
+          footer: footerTemplate,
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+
+      expect(mockPage.pdf).toHaveBeenCalledWith(
+        expect.objectContaining({
+          footerTemplate: footerTemplate,
+          displayHeaderFooter: config.PDF_OPTIONS.displayHeaderFooter,
+        })
+      );
+    });
+
+    it("should set correct PDF format from config", async () => {
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Test</body></html>",
+          headerLogo: "",
+          footer: "",
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+
+      expect(mockPage.pdf).toHaveBeenCalledWith(
+        expect.objectContaining({
+          format: config.FORMAT,
+          landscape: false,
+          printBackground: config.PDF_OPTIONS.printBackground,
+          preferCSSPageSize: config.PDF_OPTIONS.preferCSSPageSize,
+          displayHeaderFooter: config.PDF_OPTIONS.displayHeaderFooter,
+        })
+      );
+    });
+
+    it("should enable print background by default", async () => {
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Test</body></html>",
+          headerLogo: "",
+          footer: "",
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+
+      expect(mockPage.pdf).toHaveBeenCalledWith(
+        expect.objectContaining({
+          printBackground: true,
+        })
+      );
+    });
+
+    it("should prefer CSS page size setting", async () => {
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Test</body></html>",
+          headerLogo: "",
+          footer: "",
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+
+      expect(mockPage.pdf).toHaveBeenCalledWith(
+        expect.objectContaining({
+          preferCSSPageSize: config.PDF_OPTIONS.preferCSSPageSize,
+        })
+      );
+    });
+
+    it("should wait for fonts to load before PDF generation", async () => {
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Test</body></html>",
+          headerLogo: "",
+          footer: "",
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+
+      // Verify that evaluateHandle was called to wait for fonts
+      expect(mockPage.evaluateHandle).toHaveBeenCalledWith(
+        "document.fonts.ready"
+      );
+    });
+  });
+
+  describe("Multi-page Document Handling Tests", () => {
+    it("should return single page PDF when document is single page", async () => {
+      // Mock PDF buffers with similar sizes (within threshold)
+      const singlePageBuffer = Buffer.from("single-page-pdf");
+      const allPagesBuffer = Buffer.from("all-pages-pdf");
+
+      mockPage.pdf = mock()
+        .mockResolvedValueOnce(singlePageBuffer) // First call (with all components)
+        .mockResolvedValueOnce(allPagesBuffer); // Second call (without first page components)
+
+      const result = await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Single page content</body></html>",
+          headerLogo: "",
+          footer: "",
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+
+      expect(result).toEqual(singlePageBuffer);
+      expect(mockPage.pdf).toHaveBeenCalledTimes(2);
+    });
+
+    it("should combine pages correctly for multi-page documents", async () => {
+      // Mock PDF buffers with different sizes (exceeds threshold)
+      const lastPageBuffer = Buffer.from("last-page-with-all-components");
+      const allPagesBuffer = Buffer.from(
+        "all-pages-without-first-page-components"
+      );
+
+      mockPage.pdf = mock()
+        .mockResolvedValueOnce(lastPageBuffer)
+        .mockResolvedValueOnce(allPagesBuffer);
+
+      // Mock pdf-lib
+      const mockPDFDocument = {
+        load: mock(),
+        create: mock(),
+        copyPages: mock(),
+        addPage: mock(),
+        save: mock(),
+      };
+
+      const mockLastPdf = { getPageCount: mock(() => 3) };
+      const mockAllPagesPdf = { getPageCount: mock(() => 3) };
+      const mockFinalPdf = {
+        copyPages: mock(),
+        addPage: mock(),
+        save: mock(() => Promise.resolve(new Uint8Array([1, 2, 3]))),
+      };
+
+      mockPDFDocument.load
+        .mockResolvedValueOnce(mockLastPdf)
+        .mockResolvedValueOnce(mockAllPagesPdf);
+      mockPDFDocument.create.mockResolvedValue(mockFinalPdf);
+      mockFinalPdf.copyPages.mockResolvedValue([{ page: 1 }, { page: 2 }]);
+
+      // Mock the pdf-lib import
+      mock.module("pdf-lib", () => ({
+        PDFDocument: mockPDFDocument,
+      }));
+
+      const result = await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Multi page content</body></html>",
+          headerLogo: "",
+          footer: "",
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+
+      expect(result).toBeInstanceOf(Buffer);
+      expect(mockPage.pdf).toHaveBeenCalledTimes(2);
+    });
+
+    it("should use footer without first page components for middle pages", async () => {
+      const footerWithoutFirstPage =
+        "<div>Footer without first page components</div>";
+
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Multi page content</body></html>",
+          headerLogo: "",
+          footer: "<div>Full footer</div>",
+          footerWithoutFirstPageComponents: footerWithoutFirstPage,
+        },
+      });
+
+      // Check that both PDF calls are made with correct footer templates
+      expect(mockPage.pdf).toHaveBeenCalledWith(
+        expect.objectContaining({
+          footerTemplate: "<div>Full footer</div>", // First call with all components
+        })
+      );
+
+      expect(mockPage.pdf).toHaveBeenCalledWith(
+        expect.objectContaining({
+          footerTemplate: footerWithoutFirstPage, // Second call without first page components
+        })
+      );
+    });
+
+    it("should use footer with all components for last page", async () => {
+      const fullFooter = "<div>Full footer with all components</div>";
+      const footerWithoutFirstPage =
+        "<div>Footer without first page components</div>";
+
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Multi page content</body></html>",
+          headerLogo: "",
+          footer: fullFooter,
+          footerWithoutFirstPageComponents: footerWithoutFirstPage,
+        },
+      });
+
+      // First call should use full footer (for last page)
+      expect(mockPage.pdf).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          footerTemplate: fullFooter,
+        })
+      );
+    });
+
+    it("should handle single page threshold comparison correctly", async () => {
+      // Test with buffers that exceed the threshold
+      const largeBuffer1 = Buffer.alloc(config.SINGLE_PAGE_THRESHOLD + 100);
+      const largeBuffer2 = Buffer.alloc(config.SINGLE_PAGE_THRESHOLD + 200);
+
+      mockPage.pdf = mock()
+        .mockResolvedValueOnce(largeBuffer1)
+        .mockResolvedValueOnce(largeBuffer2);
+
+      // Mock pdf-lib for multi-page handling
+      const mockPDFDocument = {
+        load: mock(),
+        create: mock(),
+        copyPages: mock(),
+        addPage: mock(),
+        save: mock(),
+      };
+
+      const mockLastPdf = { getPageCount: mock(() => 2) };
+      const mockAllPagesPdf = { getPageCount: mock(() => 2) };
+      const mockFinalPdf = {
+        copyPages: mock(),
+        addPage: mock(),
+        save: mock(() => Promise.resolve(new Uint8Array([1, 2, 3]))),
+      };
+
+      mockPDFDocument.load
+        .mockResolvedValueOnce(mockLastPdf)
+        .mockResolvedValueOnce(mockAllPagesPdf);
+      mockPDFDocument.create.mockResolvedValue(mockFinalPdf);
+      mockFinalPdf.copyPages.mockResolvedValue([{ page: 1 }]);
+
+      mock.module("pdf-lib", () => ({
+        PDFDocument: mockPDFDocument,
+      }));
+
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Content</body></html>",
+          headerLogo: "",
+          footer: "",
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+
+      // Should call pdf twice due to size difference exceeding threshold
+      expect(mockPage.pdf).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe("Request Interception and Security Tests", () => {
+    it("should block external HTTP requests", async () => {
+      mock.module("../../utils", () => ({
+        setupRequestInterception: mock(async (page, templates) => {
+          if (templates) {
+            for (const [_, template] of Object.entries(templates)) {
+              if (template && /https?:\/\//i.test(template as string)) {
+                throw new Error(
+                  "PDF generation failed: External resources are not allowed"
+                );
+              }
+            }
+          }
+        }),
+        calculateDynamicMargins: mock(() =>
+          Promise.resolve({ top: "0px", bottom: "0px" })
+        ),
+      }));
+
+      await expect(
+        exportPdf({
+          template: {
+            contentFileName: "invoice",
+            contentVariables: formDataInvoice.contentVariables,
+          },
+          pdfFormat: "portrait",
+          renderResult: {
+            htmlContent: "<html><body>Test</body></html>",
+            headerLogo: "<img src='http://external.com/logo.png' />",
+            footer: "",
+            footerWithoutFirstPageComponents: "",
+          },
+        })
+      ).rejects.toThrow(
+        "PDF generation failed: External resources are not allowed"
+      );
+    });
+
+    it("should block external HTTPS requests", async () => {
+      mock.module("../../utils", () => ({
+        setupRequestInterception: mock(async (page, templates) => {
+          if (templates) {
+            for (const [_, template] of Object.entries(templates)) {
+              if (template && /https?:\/\//i.test(template as string)) {
+                throw new Error(
+                  "PDF generation failed: External resources are not allowed"
+                );
+              }
+            }
+          }
+        }),
+        calculateDynamicMargins: mock(() =>
+          Promise.resolve({ top: "0px", bottom: "0px" })
+        ),
+      }));
+
+      await expect(
+        exportPdf({
+          template: {
+            contentFileName: "invoice",
+            contentVariables: formDataInvoice.contentVariables,
+          },
+          pdfFormat: "portrait",
+          renderResult: {
+            htmlContent: "<html><body>Test</body></html>",
+            headerLogo: "",
+            footer:
+              "<div><img src='https://secure-external.com/footer-logo.png' /></div>",
+            footerWithoutFirstPageComponents: "",
+          },
+        })
+      ).rejects.toThrow(
+        "PDF generation failed: External resources are not allowed"
+      );
+    });
+
+    it("should allow data URLs for images", async () => {
+      const dataUrl =
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChAI9jU77zgAAAABJRU5ErkJggg==";
+
+      mock.module("../../utils", () => ({
+        setupRequestInterception: mock(async (page, templates) => {
+          if (templates) {
+            for (const [_, template] of Object.entries(templates)) {
+              if (template && /https?:\/\//i.test(template as string)) {
+                throw new Error(
+                  "PDF generation failed: External resources are not allowed"
+                );
+              }
+            }
+          }
+
+          // Stub page.route so it doesn’t explode
+          page.route = mock(async (_pattern: string, handler: any) => {
+            // Simulate a request to a data URL
+            const mockRoute = {
+              request: () => ({ url: () => dataUrl }),
+              continue: mock(() => Promise.resolve()),
+              abort: mock(() => Promise.resolve()),
+            };
+            await handler(mockRoute);
+          });
+        }),
+        calculateDynamicMargins: mock(() =>
+          Promise.resolve({ top: "0px", bottom: "0px" })
+        ),
+      }));
+
+      await expect(
+        exportPdf({
+          template: {
+            contentFileName: "invoice",
+            contentVariables: formDataInvoice.contentVariables,
+          },
+          pdfFormat: "portrait",
+          renderResult: {
+            htmlContent: "<html><body>Test</body></html>",
+            headerLogo: `<img src='${dataUrl}' alt='Logo' />`,
+            footer: "",
+            footerWithoutFirstPageComponents: "",
+          },
+        })
+      ).resolves.toBeDefined();
+    });
+
+    it("should allow inline resources", async () => {
+      const inlineCSS = "<style>body { background-color: #f0f0f0; }</style>";
+      const inlineScript = "<script>console.log('inline script');</script>";
+
+      mock.module("../../utils", () => ({
+        setupRequestInterception: mock(async (page, templates) => {
+          if (templates) {
+            for (const [_, template] of Object.entries(templates)) {
+              if (template && /https?:\/\//i.test(template as string)) {
+                throw new Error(
+                  "PDF generation failed: External resources are not allowed"
+                );
+              }
+            }
+          }
+
+          // Stub page.route
+          page.route = mock(async (_pattern: string, handler: any) => {
+            // Simulate that Playwright "sees" only inline/file/data resources
+            const mockRoute = {
+              request: () => ({ url: () => "file://inline-resource" }),
+              continue: mock(() => Promise.resolve()),
+              abort: mock(() => Promise.resolve()),
+            };
+            await handler(mockRoute);
+          });
+        }),
+        calculateDynamicMargins: mock(() =>
+          Promise.resolve({ top: "0px", bottom: "0px" })
+        ),
+      }));
+
+      await expect(
+        exportPdf({
+          template: {
+            contentFileName: "invoice",
+            contentVariables: formDataInvoice.contentVariables,
+          },
+          pdfFormat: "portrait",
+          renderResult: {
+            htmlContent: `<html><head>${inlineCSS}</head><body>Test${inlineScript}</body></html>`,
+            headerLogo: "",
+            footer: "",
+            footerWithoutFirstPageComponents: "",
+          },
+        })
+      ).resolves.toBeDefined();
+    });
+
+    it("should setup request interception before content loading", async () => {
+      const mockPage = {
+        emulateMedia: mock(() => Promise.resolve()),
+        setContent: mock(() => Promise.resolve()),
+        evaluateHandle: mock(() => Promise.resolve()),
+        pdf: mock(() => Promise.resolve(Buffer.from("test"))),
+        goto: mock(() => Promise.resolve()),
+        close: mock(() => Promise.resolve()),
+        route: mock(),
+      };
+
+      const mockBrowser = {
+        newPage: mock(() => Promise.resolve(mockPage)),
+        close: mock(),
+      };
+      const mockLaunch = mock(() => Promise.resolve(mockBrowser));
+      chromium.launch = mockLaunch as any;
+
+      const mockSetupRequestInterception = mock(async (page, templates) => {
+        page.route = mock(async (_pattern: string, handler: any) => {
+          const mockRoute = {
+            request: () => ({ url: () => "file://inline" }),
+            continue: mock(() => Promise.resolve()),
+            abort: mock(() => Promise.resolve()),
+          };
+          await handler(mockRoute);
+        });
+      });
+
+      mock.module("../../utils", () => ({
+        setupRequestInterception: mockSetupRequestInterception,
+        calculateDynamicMargins: mock(() =>
+          Promise.resolve({ top: "0px", bottom: "0px" })
+        ),
+      }));
+
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Test</body></html>",
+          headerLogo: "",
+          footer: "",
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+
+      // Assert correct arguments
+      expect(mockSetupRequestInterception).toHaveBeenCalledWith(mockPage, {
+        headerLogo: "",
+        footer: "",
+        footerWithoutFirstPageComponents: "",
+      });
+
+      // Assert order: setupRequestInterception before setContent
+      const setupCallIndex = (mockSetupRequestInterception as any).mock
+        .invocationCallOrder[0];
+      const setContentCallIndex = (mockPage.setContent as any).mock
+        .invocationCallOrder[0];
+
+      expect(setupCallIndex).toBeLessThan(setContentCallIndex);
+    });
+
+    it("should handle request interception failures", async () => {
+      const interceptionError = new Error("Request interception setup failed");
+      interceptionError.name = "RequestInterceptionError" as any;
+
+      mock.module("../../utils", () => ({
+        setupRequestInterception: mock(async () => {
+          throw interceptionError;
+        }),
+        calculateDynamicMargins: mock(() =>
+          Promise.resolve({ top: "0px", bottom: "0px" })
+        ),
+      }));
+
+      await expect(
+        exportPdf({
+          template: {
+            contentFileName: "invoice",
+            contentVariables: formDataInvoice.contentVariables,
+          },
+          pdfFormat: "portrait",
+          renderResult: {
+            htmlContent: "<html><body>Test</body></html>",
+            headerLogo: "",
+            footer: "",
+            footerWithoutFirstPageComponents: "",
+          },
+        })
+      ).rejects.toThrow("Request interception setup failed");
+    });
+
+    it("should handle request interception failures", async () => {
+      const interceptionError = new Error("Request interception setup failed");
+      interceptionError.name = "RequestInterceptionError" as any;
+
+      mock.module("../../utils", () => ({
+        setupRequestInterception: mock(async () => {
+          throw interceptionError;
+        }),
+        calculateDynamicMargins: mock(() =>
+          Promise.resolve({ top: "0px", bottom: "0px" })
+        ),
+      }));
+
+      await expect(
+        exportPdf({
+          template: {
+            contentFileName: "invoice",
+            contentVariables: formDataInvoice.contentVariables,
+          },
+          pdfFormat: "portrait",
+          renderResult: {
+            htmlContent: "<html><body>Test</body></html>",
+            headerLogo: "",
+            footer: "",
+            footerWithoutFirstPageComponents: "",
+          },
+        })
+      ).rejects.toThrow("Request interception setup failed");
+    });
+  });
+
+  describe("Media Emulation and Print Settings Tests", () => {
+    it("should emulate print media type", async () => {
+      const mockEmulateMedia = mock(() => Promise.resolve());
+      const mockPage = {
+        emulateMedia: mockEmulateMedia,
+        setContent: mock(() => Promise.resolve()),
+        pdf: mock(() => Promise.resolve(Buffer.from("test pdf"))),
+        goto: mock(() => Promise.resolve()),
+        close: mock(() => Promise.resolve()),
+        evaluateHandle: mock(() => Promise.resolve()),
+        route: mock(),
+      };
+
+      // Mock browser that returns the page
+      const mockBrowser = {
+        newPage: mock(() => Promise.resolve(mockPage)),
+        close: mock(),
+      };
+
+      // Patch playwright-chromium
+      mock.module("playwright-chromium", () => ({
+        chromium: {
+          launch: mock(() => Promise.resolve(mockBrowser)),
+        },
+      }));
+
+      // Patch utils to avoid interception logic interfering
+      mock.module("../../utils", () => ({
+        setupRequestInterception: mock(() => Promise.resolve()),
+        calculateDynamicMargins: mock(() =>
+          Promise.resolve({ top: "0px", bottom: "0px" })
+        ),
+      }));
+
+      // Run
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: "<html><body>Test</body></html>",
+          headerLogo: "",
+          footer: "",
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+
+      // Assert emulateMedia was called correctly
+      expect(mockEmulateMedia).toHaveBeenCalledWith({ media: "print" });
+    });
+
+    it("should apply print-specific CSS rules", async () => {
+      const mockSetContent = mock(() => Promise.resolve());
+
+      const mockPage = {
+        setContent: mockSetContent,
+        emulateMedia: mock(() => Promise.resolve()),
+        pdf: mock(() => Promise.resolve(Buffer.from("test pdf"))),
+        goto: mock(() => Promise.resolve()),
+        close: mock(() => Promise.resolve()),
+        evaluateHandle: mock(() => Promise.resolve()),
+        route: mock(),
+      };
+
+      const mockBrowser = {
+        newPage: mock(() => Promise.resolve(mockPage)),
+        close: mock(),
+      };
+
+      mock.module("playwright-chromium", () => ({
+        chromium: {
+          launch: mock(() => Promise.resolve(mockBrowser)),
+        },
+      }));
+
+      mock.module("../../utils", () => ({
+        setupRequestInterception: mock(() => Promise.resolve()),
+        calculateDynamicMargins: mock(() =>
+          Promise.resolve({ top: "0px", bottom: "0px" })
+        ),
+      }));
+
+      const testHtml = `
+      <html>
+        <head>
+          <style>
+            @media print {
+              .no-print { display: none; }
+              .print-only { display: block; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="no-print">Screen only</div>
+          <div class="print-only">Print only</div>
+        </body>
+      </html>
+    `;
+
+      await exportPdf({
+        template: {
+          contentFileName: "invoice",
+          contentVariables: formDataInvoice.contentVariables,
+        },
+        pdfFormat: "portrait",
+        renderResult: {
+          htmlContent: testHtml,
+          headerLogo: "",
+          footer: "",
+          footerWithoutFirstPageComponents: "",
+        },
+      });
+
+      // Assertions
+      expect(mockSetContent).toHaveBeenCalledWith(
+        expect.stringContaining("@media print"),
+        expect.anything()
+      );
+    });
+
+    it("should handle media emulation failures", async () => {
+      const emulationError = new Error("Media emulation failed");
+      mockPage.emulateMedia = mock(() => Promise.reject(emulationError));
+      mockPage.setContent = mock(() => Promise.resolve());
+
+      mock.module("playwright-chromium", () => ({
+        chromium: {
+          launch: mock(() => Promise.resolve(mockBrowser)),
+        },
+      }));
+
+      await expect(
+        exportPdf({
+          template: {
+            contentFileName: "invoice",
+            contentVariables: formDataInvoice.contentVariables,
+          },
+          pdfFormat: "portrait",
+          renderResult: {
+            htmlContent: "<html><body>Test</body></html>",
+            headerLogo: "",
+            footer: "",
+            footerWithoutFirstPageComponents: "",
+          },
+        })
+      ).rejects.toThrow("Media emulation failed");
+    });
+
+    it("should maintain consistent print behavior across environments", async () => {
+      const mockEmulateMedia = mock();
+      const mockPdf = mock(() =>
+        Promise.resolve(Buffer.from("consistent pdf"))
+      );
+      const mockSetUserAgent = mock(() => Promise.resolve());
+
+      mockPage.emulateMedia = mockEmulateMedia;
+      mockPage.setContent = mock(() => Promise.resolve());
+      mockPage.pdf = mockPdf;
+      mockPage.setUserAgent = mockSetUserAgent;
+
+      // Mock different environment scenarios
+      const environments = [
+        { userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
+        { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" },
+        { userAgent: "Mozilla/5.0 (X11; Linux x86_64)" },
+      ];
+
+      mock.module("playwright-chromium", () => ({
+        chromium: {
+          launch: mock(() => Promise.resolve(mockBrowser)),
+        },
+      }));
+
+      for (const env of environments) {
+        // Reset between runs
+        mockEmulateMedia.mockClear();
+        mockPdf.mockClear();
+        mockSetUserAgent.mockClear();
+
+        await exportPdf({
+          template: {
+            contentFileName: "invoice",
+            contentVariables: formDataInvoice.contentVariables,
+          },
+          pdfFormat: "portrait",
+          renderResult: {
+            htmlContent: "<html><body>Test</body></html>",
+            headerLogo: "",
+            footer: "",
+            footerWithoutFirstPageComponents: "",
+          },
+        });
+
+        expect(mockEmulateMedia).toHaveBeenCalledWith({ media: "print" });
+        expect(mockPdf).toHaveBeenCalledWith(
+          expect.objectContaining({
+            format: "A4",
+            printBackground: true,
+          })
+        );
+      }
+    });
+  });
+});

@@ -1,3 +1,5 @@
+import type { CachedAsset } from "../interfaces";
+
 export const formatDate = (dateStr: string): string => {
   if (!dateStr) return "";
   const d = new Date(dateStr);
@@ -57,4 +59,44 @@ const templateNameMapping: Record<string, string> = {
  */
 export const getTemplateName = (contentFileName: string): string => {
   return templateNameMapping[contentFileName] || contentFileName;
+};
+
+/**
+ * Checks if a cached asset has expired based on TTL
+ * @param cachedAsset - The cached asset to check
+ * @param ttlMs - TTL in milliseconds
+ * @returns true if expired, false otherwise
+ */
+export const isExpired = (cachedAsset: CachedAsset, ttlMs: number): boolean => {
+  return Date.now() - cachedAsset.createdAt > ttlMs;
+};
+
+/**
+ * Evicts expired entries and implements LRU eviction if cache is full
+ * @param cache - The cache map to clean
+ * @param maxSize - Maximum cache size
+ * @param ttlMs - TTL in milliseconds
+ */
+export const evictCache = (
+  cache: Map<string, CachedAsset>,
+  maxSize: number,
+  ttlMs: number
+): void => {
+  // First, remove expired entries
+  for (const [key, cachedAsset] of cache.entries()) {
+    if (isExpired(cachedAsset, ttlMs)) {
+      cache.delete(key);
+    }
+  }
+
+  // If still over limit, remove least recently used entries
+  if (cache.size >= maxSize) {
+    const entries = Array.from(cache.entries());
+    // Sort by lastAccessed time (oldest first)
+    entries.sort((a, b) => a[1].lastAccessed - b[1].lastAccessed);
+
+    // Remove oldest entries until under limit
+    const toRemove = entries.slice(0, cache.size - maxSize + 1);
+    toRemove.forEach(([key]) => cache.delete(key));
+  }
 };

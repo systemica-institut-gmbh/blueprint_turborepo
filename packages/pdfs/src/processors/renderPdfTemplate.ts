@@ -274,7 +274,7 @@ const buildCompiledAssets = async (
           .join("\n")}\n}\n`
       : "";
 
-  // Combine CSS variables with style CSS
+  // Combine CSS variables with style CSS (simple merging)
   const combinedCss = cssVariablesString + styleCss;
 
   const compiledAssets = {
@@ -384,19 +384,19 @@ export const renderPdfTemplate = async ({
     pdfConfig.cssVariables || {}
   );
 
-  // Render header with dynamic variables (no caching)
-  const headerVariables = {
+  // Render dynamic variables into cached templates
+  const templateVariables = {
     formData: {
       ...(template.contentVariables ?? {}),
     },
   };
 
-  // Render logo with dynamic variables
+  // Render logo with dynamic variables (still needs dynamic rendering for variables)
   let logoHtml: string;
   try {
     const logoRender = await renderNunjucksTemplate(
       validateAndResolvePath("components/logo.html", templateFolder),
-      headerVariables
+      templateVariables
     );
     logoHtml = logoRender.html;
   } catch (err) {
@@ -405,33 +405,40 @@ export const renderPdfTemplate = async ({
     throw err;
   }
 
+  // Use cached header template and render with dynamic variables
   let headerHtml: string;
   try {
-    const headerRender = await renderNunjucksTemplate(
-      validateAndResolvePath("components/header.html", templateFolder),
-      headerVariables
-    );
-    headerHtml = headerRender.html;
+    if (compiledAssets.compiledHeader) {
+      // Render the cached header template with dynamic variables
+      headerHtml = nunjucks.renderString(compiledAssets.compiledHeader, templateVariables);
+    } else {
+      // Fallback to direct rendering if cached version not available
+      const headerRender = await renderNunjucksTemplate(
+        validateAndResolvePath("components/header.html", templateFolder),
+        templateVariables
+      );
+      headerHtml = headerRender.html;
+    }
   } catch (err) {
     const errorMsg = `Error rendering header component: ${err instanceof Error ? err.message : err}`;
     console.error(errorMsg);
     throw err;
   }
 
-  // Render footer with dynamic variables (no caching)
-  const footerVariables = {
-    formData: {
-      ...(template.contentVariables ?? {}),
-    },
-  };
-
+  // Use cached footer template and render with dynamic variables
   let footerHtml: string;
   try {
-    const footerRender = await renderNunjucksTemplate(
-      validateAndResolvePath("components/footer.html", templateFolder),
-      footerVariables
-    );
-    footerHtml = footerRender.html;
+    if (compiledAssets.compiledFooter) {
+      // Render the cached footer template with dynamic variables
+      footerHtml = nunjucks.renderString(compiledAssets.compiledFooter, templateVariables);
+    } else {
+      // Fallback to direct rendering if cached version not available
+      const footerRender = await renderNunjucksTemplate(
+        validateAndResolvePath("components/footer.html", templateFolder),
+        templateVariables
+      );
+      footerHtml = footerRender.html;
+    }
   } catch (err) {
     const errorMsg = `Error rendering footer component: ${err instanceof Error ? err.message : err}`;
     console.error(errorMsg);
@@ -475,7 +482,7 @@ export const renderPdfTemplate = async ({
   return {
     htmlContent: htmlWithStyle,
     footer: footerVariations.fullFooter,
-    header: logoHtml,
+    headerLogo: logoHtml,
     footerWithoutFirstPageComponents:
       footerVariations.footerWithoutFirstPageComponents,
   };

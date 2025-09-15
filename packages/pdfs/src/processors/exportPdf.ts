@@ -101,14 +101,14 @@ async function releasePage(page: Page): Promise<void> {
  * Creates PDF options with values from constants configuration
  *
  * @param pdfFormat - The PDF format (portrait/landscape)
- * @param header - The header template
+ * @param headerLogo - The headerLogo template
  * @param footer - The footer template
  * @param margin - The margin configuration
  * @returns PDF options object
  */
 function getPdfOptions(
   pdfFormat: string,
-  header?: string,
+  headerLogo?: string,
   footer?: string,
   margin?: any
 ): Parameters<Page["pdf"]>[0] {
@@ -117,7 +117,7 @@ function getPdfOptions(
     landscape: pdfFormat === pdfConfig.ORIENTATION.LANDSCAPE,
     displayHeaderFooter: pdfConfig.PDF_OPTIONS.displayHeaderFooter,
     footerTemplate: footer || "<div></div>",
-    headerTemplate: header || "<div></div>",
+    headerTemplate: headerLogo || "<div></div>",
     margin: margin || { top: "0px", bottom: "0px" },
     printBackground: pdfConfig.PDF_OPTIONS.printBackground,
     preferCSSPageSize: pdfConfig.PDF_OPTIONS.preferCSSPageSize,
@@ -148,7 +148,7 @@ export const exportPdf = async ({
     const {
       htmlContent: html,
       footer,
-      header,
+      headerLogo,
       footerWithoutFirstPageComponents,
     } = renderResult;
 
@@ -158,7 +158,7 @@ export const exportPdf = async ({
 
     // Set up request interception to block external HTTP/HTTPS requests
     await setupRequestInterception(page, {
-      header,
+      headerLogo,
       footer,
       footerWithoutFirstPageComponents,
     });
@@ -166,7 +166,7 @@ export const exportPdf = async ({
     await page.emulateMedia({ media: "print" });
 
     // Calculate dynamic margins based on header and footer heights
-    const dynamicMargin = await calculateDynamicMargins(page, header, footer);
+    const dynamicMargin = await calculateDynamicMargins(page, headerLogo, footer);
 
     // Set the page content.
     await page.setContent(html, { waitUntil: "domcontentloaded" });
@@ -182,7 +182,7 @@ export const exportPdf = async ({
     // Define PDF options for last page (with all components)
     const pdfOptionsWithAllComponents = getPdfOptions(
       pdfFormat,
-      header,
+      headerLogo,
       footer,
       margin ? margin : defaultMargin
     );
@@ -193,7 +193,7 @@ export const exportPdf = async ({
     // Check if this is a single page document by generating without first-page-only components and comparing sizes
     const pdfOptionsWithoutFirstPageComponents = getPdfOptions(
       pdfFormat,
-      header,
+      headerLogo,
       footerWithoutFirstPageComponents || footer,
       margin ? margin : defaultMargin
     );
@@ -247,4 +247,18 @@ export const exportPdf = async ({
       await releasePage(page);
     }
   }
+};
+
+/**
+ * Resets the browser instance and page pool for testing purposes
+ * This should only be used in tests
+ */
+export const __resetBrowserInstance = async (): Promise<void> => {
+  if (browserInstance) {
+    await browserInstance.close();
+    browserInstance = null;
+  }
+  browserLaunchTime = 0;
+  browserUsageCount = 0;
+  pagePool.length = 0; // Clear the page pool
 };
