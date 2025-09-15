@@ -2,7 +2,7 @@
 
 import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
 
-import { createTransport } from "@repo/email/processors/transport";
+import { createTransport } from "@repo/email/processors/createTransporter";
 
 import { renderEmailTemplateProcessor } from "@repo/email/processors/renderEmailTemplate";
 import { sendEmailProcessor } from "@repo/email/processors/sendEmail";

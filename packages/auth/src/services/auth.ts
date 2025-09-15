@@ -30,7 +30,7 @@ import {
   getGoogleAuthClientProcessor,
 } from "../processors/google";
 
-import { createTransport } from "@repo/email/processors/transport";
+import { createTransport } from "@repo/email/processors/createTransporter";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import { baseRoleTypes } from "@repo/shared/constants/roles";
 // import { bullMQ } from "@repo/shared/configs/bullMQ/bullMQ";
