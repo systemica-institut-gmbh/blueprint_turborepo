@@ -1,25 +1,27 @@
 // eslint.config.js
-import * as baseConfig from './packages/eslint-config/base.js';
+import { config as base } from "./packages/eslint-config/base.js";
 
 export default [
   {
     ignores: [
-      'node_modules/**',
-      'dist/**',
-      'build/**',
-      '.next/**',
-      '.turbo/**',
-      'apps/sample/infra/data/**',
-      'docs/**',
-      'coverage/**'
-    ]
+      "node_modules/**",
+      "dist/**",
+      "build/**",
+      ".next/**",
+      ".turbo/**",
+      "apps/sample/infra/data/**",
+      "docs/**",
+      "coverage/**",
+    ],
   },
-  ...(Array.isArray(baseConfig.default) ? baseConfig.default : [baseConfig.default]).filter(Boolean),
+  ...base,
+  // Do NOT override TS parser settings from the shared config.
+  // If you need JS-only overrides, scope them to JS files.
   {
-    files: ['**/*.{ts,tsx,js,jsx}'],
+    files: ["**/*.{js,jsx}"],
     languageOptions: {
       ecmaVersion: 2022,
-      sourceType: 'module',
+      sourceType: "module",
     },
-  }
+  },
 ];
