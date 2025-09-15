@@ -28,6 +28,7 @@ export const configs: Record<string, any> = {
     },
     MAX_BROWSER_AGE_MS: 60 * 60 * 1000, // 1 hour
     MAX_BROWSER_USAGE: 1000, // e.g., recycle after 1000 PDFs
+    MAX_PAGE_POOL_SIZE: 100, // Maximum number of pages to keep in pool
     FORMAT: "A4",
     ORIENTATION: {
       PORTRAIT: "portrait",

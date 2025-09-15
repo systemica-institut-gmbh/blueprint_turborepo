@@ -10,9 +10,11 @@ let browserLaunchTime = 0;
 let browserUsageCount = 0;
 const MAX_BROWSER_AGE_MS = pdfConfig.MAX_BROWSER_AGE_MS;
 const MAX_BROWSER_USAGE = pdfConfig.MAX_BROWSER_USAGE;
+const MAX_PAGE_POOL_SIZE = pdfConfig.MAX_PAGE_POOL_SIZE;
 
 /**
  * Recycles the browser instance if it exceeds age or usage limits.
+ * Also cleans up the page pool when recycling.
  */
 async function recycleBrowserIfNeeded(): Promise<void> {
   const now = Date.now();
@@ -22,6 +24,10 @@ async function recycleBrowserIfNeeded(): Promise<void> {
       browserUsageCount >= MAX_BROWSER_USAGE)
   ) {
     console.info("Recycling browser instance due to age/usage limits.");
+
+    // Clean up page pool before closing browser
+    await cleanupPagePool();
+
     await browserInstance.close();
     browserInstance = null;
     browserUsageCount = 0;
@@ -29,10 +35,25 @@ async function recycleBrowserIfNeeded(): Promise<void> {
 }
 
 /**
+ * Cleans up all pages in the pool
+ */
+async function cleanupPagePool(): Promise<void> {
+  console.info(`Cleaning up ${pagePool.length} pages from pool`);
+  const cleanupPromises = pagePool.map((page) =>
+    page
+      .close()
+      .catch((err) =>
+        console.warn(`Failed to close page during cleanup: ${err}`)
+      )
+  );
+  await Promise.allSettled(cleanupPromises);
+  pagePool.length = 0; // Clear the array
+}
+
+/**
  * Returns a persistent browser instance, recycling if needed.
  */
 async function getBrowserInstance(): Promise<Browser> {
-  await recycleBrowserIfNeeded();
   if (!browserInstance) {
     console.info("Launching new persistent Playwright browser instance.");
     browserInstance = await chromium.launch({
@@ -72,12 +93,20 @@ const pagePool: Page[] = [];
 
 /**
  * Returns an available Page from the pool or creates a new one.
+ * Increments usage count and checks for recycling on every call.
  */
 async function getPage(): Promise<Page> {
+  // Always check for recycling first, before incrementing count
+  await recycleBrowserIfNeeded();
+
+  // Increment usage count AFTER recycling check
+  browserUsageCount++;
+
   if (pagePool.length > 0) {
     console.info("Reusing page from pool.");
     return pagePool.pop()!;
   }
+
   const browser = await getBrowserInstance();
   console.info("Creating new page.");
   return await browser.newPage();
@@ -88,6 +117,15 @@ async function getPage(): Promise<Page> {
  */
 async function releasePage(page: Page): Promise<void> {
   try {
+    // If pool is at capacity, close the page instead of pooling
+    if (pagePool.length >= MAX_PAGE_POOL_SIZE) {
+      console.info(
+        `Page pool at capacity (${pagePool.length}), closing page instead of pooling`
+      );
+      await page.close();
+      return;
+    }
+
     // Navigate to a blank page to reset state
     await page.goto("about:blank", { waitUntil: "domcontentloaded" });
     pagePool.push(page);
@@ -152,9 +190,8 @@ export const exportPdf = async ({
       footerWithoutFirstPageComponents,
     } = renderResult;
 
-    // Get a page from the pool.
+    // Get a page from the pool (usage count is incremented inside getPage)
     page = await getPage();
-    browserUsageCount++;
 
     // Set up request interception to block external HTTP/HTTPS requests
     await setupRequestInterception(page, {
@@ -166,7 +203,11 @@ export const exportPdf = async ({
     await page.emulateMedia({ media: "print" });
 
     // Calculate dynamic margins based on header and footer heights
-    const dynamicMargin = await calculateDynamicMargins(page, headerLogo, footer);
+    const dynamicMargin = await calculateDynamicMargins(
+      page,
+      headerLogo,
+      footer
+    );
 
     // Set the page content.
     await page.setContent(html, { waitUntil: "domcontentloaded" });
@@ -249,16 +290,14 @@ export const exportPdf = async ({
   }
 };
 
-/**
- * Resets the browser instance and page pool for testing purposes
- * This should only be used in tests
- */
-export const __resetBrowserInstance = async (): Promise<void> => {
-  if (browserInstance) {
-    await browserInstance.close();
-    browserInstance = null;
-  }
-  browserLaunchTime = 0;
-  browserUsageCount = 0;
-  pagePool.length = 0; // Clear the page pool
+// Test-only exports for internal state management
+export const __testOnly = {
+  resetBrowserInstance: (): void => {
+    if (browserInstance) {
+      browserInstance = null;
+    }
+    browserLaunchTime = 0;
+    browserUsageCount = 0;
+    pagePool.length = 0;
+  },
 };
