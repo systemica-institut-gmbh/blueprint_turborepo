@@ -1,5 +1,5 @@
-export { createTransport } from "./processors/transport";
-export { verifyTransporter } from "./processors/transport";
+export { createTransport } from "./processors/createTransporter";
+export { verifyTransporter } from "./processors/createTransporter";
 export { renderEmailTemplateProcessor } from "./processors/renderEmailTemplate";
 export { sendEmailProcessor } from "./processors/sendEmail";
 export { renderEmailTemplate } from "./processors/renderEmailTemplate";

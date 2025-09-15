@@ -1,6 +1,6 @@
 import { renderEmailTemplate } from "../processors/renderEmailTemplate";
 import { sendEmailProcessor } from "../processors/sendEmail";
-import { createTransport } from "../processors/transport";
+import { createTransport } from "../processors/createTransporter";
 import { getBrandingForUser } from "./branding";
 import type { SendEmailBody } from "../schemas/sendTemplate";
 

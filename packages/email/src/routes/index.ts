@@ -6,7 +6,7 @@ import { upsertBrandingSchema } from "../schemas/branding";
 import { authenticateUser } from "@repo/auth/middlewares";
 import type { App } from "@repo/shared/hono/app";
 import { sendMailWithAttachments } from "../services/sendMailService";
-import { verifyTransporter } from "../processors/transport";
+import { verifyTransporter } from "../processors/createTransporter";
 
 export const registerEmailRoutes = (app: App) => {
   app.use(describeRoute({ tags: ["email"] }));

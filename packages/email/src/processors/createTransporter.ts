@@ -1,4 +1,4 @@
-import { getConfig, setCustomBranding, clearCustomBranding } from "../configs";
+import { getConfig, setCustomBranding, clearCustomBranding } from "../configs/index";
 import nodemailer from "nodemailer";
 import { htmlToText } from "html-to-text";
 import SMTPTransport from "nodemailer/lib/smtp-transport";
@@ -132,5 +132,3 @@ export async function verifyTransporter(): Promise<void> {
   const t = createTransport();
   await t.verify();
 }
-
-

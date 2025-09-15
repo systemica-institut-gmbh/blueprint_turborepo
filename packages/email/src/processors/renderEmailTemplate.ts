@@ -65,8 +65,8 @@ async function getStaticEmailFile(filePath: string, useCache: boolean = true): P
       if (CACHE_DEBUG) console.info(`[TplCache] BYPASS read: ${filePath}`);
       return await fs.readFile(filePath, "utf8");
     } catch (error) {
-      console.error(`Error reading email template file ${filePath}:`, error);
-      throw error;
+      if (CACHE_DEBUG) console.info(`[TplCache] File not found, returning empty string: ${filePath}`);
+      return '';
     }
   }
   // 1) In-memory cache
@@ -111,8 +111,8 @@ async function getStaticEmailFile(filePath: string, useCache: boolean = true): P
     }
     return content;
   } catch (error) {
-    console.error(`Error reading email template file ${filePath}:`, error);
-    throw error;
+    if (CACHE_DEBUG) console.info(`[TplCache] File not found, returning empty string: ${filePath}`);
+    return '';
   }
 }
 
@@ -190,7 +190,7 @@ export async function clearEmailRedisCache(paths?: string[]): Promise<void> {
  * Components expect: header={{logoSrc}}, greeting={{greetingText}}, closing={{senderClosingName}}, footer={{senderFooterName, ...}}.
  * @param template - The template parameters (contentFileName, baseData, contentData, etc.).
  * @param options - Options like disableTemplateCache and messageIdSeed for CIDs.
- * @returns Promise<{ html: string, text: string, inline: Array<{ cid: string, filename: string, content: string | Buffer, contentType: string }> }>
+ * @returns Promise<{ html: string, text: string, inline: Array<{ cid: string, filename: string, content: string | Buffer, contentType: string }> }
  */
 export const renderEmailTemplate = async (
   template: SmtpTemplate,
@@ -305,5 +305,3 @@ export const renderEmailTemplateProcessor = async (
   const { html, text, inline } = await renderEmailTemplate(template, options);
   return { html, text, inline };
 };
-
-

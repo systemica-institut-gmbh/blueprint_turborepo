@@ -1,7 +1,7 @@
 import type { SendMailOptions, Transporter } from "nodemailer";
 import type { Attachment } from "nodemailer/lib/mailer";
 import { getConfig } from "../configs";
-import { createTransport } from "./transport";
+import { createTransport } from "./createTransporter";
 import { v4 as uuidv4 } from "uuid";
 import { htmlToText } from "html-to-text";
 
@@ -127,7 +127,7 @@ export const sendEmailWithTransport = async (
 
     if (accepted.length === 0 || rejected.length > 0) {
       throw new Error(
-        `SMTP did not accept recipients. accepted=${accepted.join(",")} rejected=${rejected.join(",")} response=${(info as any)?.response || ""} envelope=${JSON.stringify((info as any)?.envelope)}`
+        `SMTP did not accept recipients. accepted=${accepted.join(",")} rejected=${rejected.join(",")} response=${(info as any)?.response || ""} envelope=${JSON.stringify((info as any)?.envelope ?? {})}`
       );
     }
 
@@ -179,4 +179,3 @@ export const sendEmailProcessor = async (
   }
   return sendEmail(arg1 as any);
 };
-
