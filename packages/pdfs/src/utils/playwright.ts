@@ -54,6 +54,44 @@ export async function setupRequestInterception(
 }
 
 /**
+ * Ensures the Playwright page is fully ready before generating a PDF
+ * - Waits for network to be idle
+ * - Ensures fonts are loaded
+ * - Ensures all <img> elements are loaded
+ */
+export async function ensurePageReady(page: Page): Promise<void> {
+  try {
+    // Wait for network to be idle (no network for ~500ms)
+    await page.waitForLoadState("networkidle", { timeout: 10000 });
+
+    // Ensure all fonts are loaded
+    await page.evaluateHandle("document.fonts.ready");
+
+    // Ensure images are fully loaded
+    await page.evaluate(async () => {
+      const images = Array.from(document.images);
+      await Promise.all(
+        images.map((img) => {
+          if (img.complete) {
+            return Promise.resolve();
+          }
+          return new Promise<void>((resolve) => {
+            img.addEventListener("load", () => resolve(), { once: true });
+            img.addEventListener("error", () => resolve(), { once: true });
+          });
+        })
+      );
+    });
+  } catch (err) {
+    console.warn(
+      `ensurePageReady: proceeding despite readiness check issue: ${
+        err instanceof Error ? err.message : "Unknown error"
+      }`
+    );
+  }
+}
+
+/**
  * Calculates the dynamic margins based on header and footer heights.
  * This function sets up a temporary page to measure the actual rendered heights
  * of header and footer elements.
@@ -78,6 +116,9 @@ export async function calculateDynamicMargins(
         </body>
       </html>
     `);
+
+    // Ensure the temporary content fully loads before measuring
+    await ensurePageReady(page);
 
     // Calculate heights in parallel for better performance
     const [headerHeight, footerHeight] = await Promise.all([

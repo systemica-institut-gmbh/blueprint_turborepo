@@ -25,7 +25,6 @@ mock.module("../../utils", () => ({
   ),
 }));
 
-
 describe("exportPdf", () => {
   let mockPage: any;
   let mockBrowser: any;
@@ -35,7 +34,7 @@ describe("exportPdf", () => {
   beforeEach(async () => {
     // Reset browser instance for clean test state
     __testOnly.resetBrowserInstance();
-    
+
     // Get the actual config
     config = getConfig();
 
@@ -48,6 +47,9 @@ describe("exportPdf", () => {
       emulateMedia: mock(),
       setContent: mock(),
       evaluateHandle: mock(() => Promise.resolve()),
+      evaluate: mock(() => Promise.resolve()),
+      waitForLoadState: mock(() => Promise.resolve()),
+      waitForTimeout: mock(() => Promise.resolve()),
       pdf: mock(() => Promise.resolve(Buffer.from("test"))),
       goto: mock(),
       close: mock(),
@@ -86,6 +88,9 @@ describe("exportPdf", () => {
         emulateMedia: mock(),
         setContent: mock(),
         evaluateHandle: mock(() => Promise.resolve()),
+        evaluate: mock(() => Promise.resolve()),
+        waitForLoadState: mock(() => Promise.resolve()),
+        waitForTimeout: mock(() => Promise.resolve()),
         pdf: mock(() => Promise.resolve(Buffer.from("test"))),
         goto: mock(),
         close: mock(),
@@ -138,6 +143,9 @@ describe("exportPdf", () => {
         emulateMedia: mock(),
         setContent: mock(),
         evaluateHandle: mock(() => Promise.resolve()),
+        evaluate: mock(() => Promise.resolve()),
+        waitForLoadState: mock(() => Promise.resolve()),
+        waitForTimeout: mock(() => Promise.resolve()),
         pdf: mock(() => Promise.resolve(Buffer.from("test"))),
         goto: mock(),
         close: mock(),
@@ -191,6 +199,9 @@ describe("exportPdf", () => {
         emulateMedia: mock(),
         setContent: mock(),
         evaluateHandle: mock(() => Promise.resolve()),
+        evaluate: mock(() => Promise.resolve()),
+        waitForLoadState: mock(() => Promise.resolve()),
+        waitForTimeout: mock(() => Promise.resolve()),
         pdf: mock(() => Promise.resolve(Buffer.from("test"))),
         goto: mock(),
         close: mock(),
@@ -244,6 +255,9 @@ describe("exportPdf", () => {
         emulateMedia: mock(),
         setContent: mock(),
         evaluateHandle: mock(() => Promise.resolve()),
+        evaluate: mock(() => Promise.resolve()),
+        waitForLoadState: mock(() => Promise.resolve()),
+        waitForTimeout: mock(() => Promise.resolve()),
         pdf: mock(() => Promise.resolve(Buffer.from("test"))),
         goto: mock(),
         close: mock(),
@@ -447,7 +461,7 @@ describe("exportPdf", () => {
       );
     });
 
-    it("should wait for fonts to load before PDF generation", async () => {
+    it("should ensure page readiness before PDF generation", async () => {
       await exportPdf({
         template: {
           contentFileName: "invoice",
@@ -462,10 +476,13 @@ describe("exportPdf", () => {
         },
       });
 
-      // Verify that evaluateHandle was called to wait for fonts
+      expect(mockPage.waitForLoadState).toHaveBeenCalledWith("networkidle", {
+        timeout: 10000,
+      });
       expect(mockPage.evaluateHandle).toHaveBeenCalledWith(
         "document.fonts.ready"
       );
+      expect(mockPage.evaluate).toHaveBeenCalled();
     });
   });
 
@@ -723,6 +740,9 @@ describe("exportPdf", () => {
         emulateMedia: mock(() => Promise.resolve()),
         setContent: mock(() => Promise.resolve()),
         evaluateHandle: mock(() => Promise.resolve()),
+        evaluate: mock(() => Promise.resolve()),
+        waitForLoadState: mock(() => Promise.resolve()),
+        waitForTimeout: mock(() => Promise.resolve()),
         pdf: mock(() => Promise.resolve(Buffer.from("test"))),
         goto: mock(() => Promise.resolve()),
         close: mock(() => Promise.resolve()),
@@ -851,10 +871,13 @@ describe("exportPdf", () => {
       const mockPage = {
         emulateMedia: mockEmulateMedia,
         setContent: mock(() => Promise.resolve()),
+        evaluateHandle: mock(() => Promise.resolve()),
+        evaluate: mock(() => Promise.resolve()),
+        waitForLoadState: mock(() => Promise.resolve()),
+        waitForTimeout: mock(() => Promise.resolve()),
         pdf: mock(() => Promise.resolve(Buffer.from("test pdf"))),
         goto: mock(() => Promise.resolve()),
         close: mock(() => Promise.resolve()),
-        evaluateHandle: mock(() => Promise.resolve()),
         route: mock(),
       };
 
@@ -904,10 +927,13 @@ describe("exportPdf", () => {
       const mockPage = {
         setContent: mockSetContent,
         emulateMedia: mock(() => Promise.resolve()),
+        evaluateHandle: mock(() => Promise.resolve()),
+        evaluate: mock(() => Promise.resolve()),
+        waitForLoadState: mock(() => Promise.resolve()),
+        waitForTimeout: mock(() => Promise.resolve()),
         pdf: mock(() => Promise.resolve(Buffer.from("test pdf"))),
         goto: mock(() => Promise.resolve()),
         close: mock(() => Promise.resolve()),
-        evaluateHandle: mock(() => Promise.resolve()),
         route: mock(),
       };
 

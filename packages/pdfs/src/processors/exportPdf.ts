@@ -1,7 +1,7 @@
 import { chromium, type Browser, type Page } from "playwright-chromium";
 import type { RenderPdfProcessorParams, RenderPdfResult } from "../interfaces";
 import { getConfig } from "../configs";
-import { setupRequestInterception, calculateDynamicMargins } from "../utils";
+import { setupRequestInterception, calculateDynamicMargins, ensurePageReady } from "../utils";
 
 const pdfConfig = getConfig();
 
@@ -209,11 +209,9 @@ export const exportPdf = async ({
       footer
     );
 
-    // Set the page content.
+    // Set the page content and ensure it's fully ready
     await page.setContent(html, { waitUntil: "domcontentloaded" });
-
-    // ensure fonts are loaded
-    await page.evaluateHandle("document.fonts.ready");
+    await ensurePageReady(page);
 
     const defaultMargin = {
       top: dynamicMargin.top,
