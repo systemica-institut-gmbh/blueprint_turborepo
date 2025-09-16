@@ -9,11 +9,11 @@
 
   <div class="header-primary">
     {% if contentFileName == "paymentReminder" %}
-      ZAHLUNGSERINNERUNG {{ contentDetails.paymentReminderReferenceNumber }}
+      Zahlungserinnerung {{ contentDetails.paymentReminderReferenceNumber }}
     {% elseif contentFileName == "creditNote" %}
-      RECHNUNGSKORREKTUR zu {{ contentDetails.invoiceNumber }}
+      Rechnungskorrektur zu {{ contentDetails.invoiceNumber }}
     {% else %}
-      RECHNUNG {{ contentDetails.invoiceNumber }}
+      Rechnung {{ contentDetails.invoiceNumber }}
     {% endif %}
   </div>
 
