@@ -165,8 +165,7 @@ This package exposes the following in `package.json`:
 {
   "exports": {
     ".": "./src/index.ts",
-    "./processors": "./src/processors/index.ts",
-    "./processors/epc": "./src/processors/generateEpcQrCode.ts",
+
     "./schemas": "./src/schemas/epc.ts",
     "./constants": "./src/constants/defaultOptions.ts",
     "./interfaces": "./src/interfaces/options.ts"
@@ -174,7 +173,7 @@ This package exposes the following in `package.json`:
 }
 ```
 
-Prefer importing from the root (`@repo/qr-code`). The subpath exports are provided for fine-grained imports if needed.
+Prefer importing from the root (`@repo/qr-code`).
 
 ## Notes
 
