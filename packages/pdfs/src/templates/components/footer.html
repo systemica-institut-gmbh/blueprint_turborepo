@@ -66,7 +66,7 @@
               {{ contentDetails.dueDays }}
             </span>
             Tagen
-          {% endif %}
+          {%- endif %}
           auf das ursprüngliche Zahlungsmittel.
         </div>
       {% elif formData.sellerDetails.paymentMethod == "SEPA" %}
@@ -81,11 +81,11 @@
               <span style="color: #0e0e0e">
                 {{ contentDetails.invoiceNumber }}
               </span>
-            {% endif %}
+            {%- endif -%}
             {% if contentDetails.dueDays %}
               innerhalb von
-              <span>{{ contentDetails.dueDays }} Tagen</span>
-            {% endif %}. Zur Überweisung können Sie den QR-Code verwenden.
+              <span style="color: #0e0e0e">{{ contentDetails.dueDays }} Tagen</span>
+            {%- endif -%}. Zur Überweisung können Sie den QR-Code verwenden.
           </p>
 
           {% if formData.sellerDetails.bank or formData.sellerDetails.iban or formData.sellerDetails.bic %}
