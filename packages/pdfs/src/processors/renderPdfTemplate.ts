@@ -36,6 +36,7 @@ const inFlightPromises: Map<
     compiledSsr: string;
     compiledHeader?: string;
     compiledFooter?: string;
+    compiledLogo?: string;
     combinedCss: string;
   }>
 > = new Map();
@@ -144,6 +145,7 @@ const getOrCreateCompiledAssets = async (
   compiledSsr: string;
   compiledHeader?: string;
   compiledFooter?: string;
+  compiledLogo?: string;
   combinedCss: string;
 }> => {
   const cacheKey = `${templateKey}:${versionHash}`;
@@ -241,6 +243,7 @@ const buildCompiledAssets = async (
   compiledSsr: string;
   compiledHeader?: string;
   compiledFooter?: string;
+  compiledLogo?: string;
   combinedCss: string;
 }> => {
   // Clean up expired entries and evict LRU if needed
@@ -269,6 +272,11 @@ const buildCompiledAssets = async (
     "style.css"
   );
 
+  const logoHtml = await loadTemplateFile(
+    validateAndResolvePath("components/logo.html", templateFolder),
+    "logo.html"
+  );
+
   // Convert cssVariables to :root CSS custom properties
   const cssVariablesString =
     Object.keys(cssVariables).length > 0
@@ -284,6 +292,7 @@ const buildCompiledAssets = async (
     compiledSsr: baseHtml,
     compiledHeader: headerHtml,
     compiledFooter: footerHtml,
+    compiledLogo: logoHtml,
     combinedCss: combinedCss,
   };
 
@@ -382,6 +391,7 @@ export const renderPdfTemplate = async ({
     "base.html",
     "components/header.html",
     "components/footer.html",
+    "components/logo.html",
     "components/style.css",
     `contents/${template.contentFileName}.html`,
   ];
@@ -403,14 +413,20 @@ export const renderPdfTemplate = async ({
     },
   };
 
-  // Render logo with dynamic variables (still needs dynamic rendering for variables)
+  // Use cached logo template and render with dynamic variables
   let logoHtml: string;
   try {
-    const logoRender = await renderNunjucksTemplate(
-      validateAndResolvePath("components/logo.html", templateFolder),
-      templateVariables
-    );
-    logoHtml = logoRender.html;
+    if (compiledAssets.compiledLogo) {
+      // Render the cached logo template with dynamic variables
+      logoHtml = nunjucks.renderString(compiledAssets.compiledLogo, templateVariables);
+    } else {
+      // Fallback to direct rendering if cached version not available
+      const logoRender = await renderNunjucksTemplate(
+        validateAndResolvePath("components/logo.html", templateFolder),
+        templateVariables
+      );
+      logoHtml = logoRender.html;
+    }
   } catch (err) {
     const errorMsg = `Error rendering logo component: ${err instanceof Error ? err.message : err}`;
     console.error(errorMsg);

@@ -11,6 +11,7 @@ export interface CachedAsset {
     compiledSsr: string;
     compiledHeader?: string;
     compiledFooter?: string;
+    compiledLogo?: string;
     combinedCss: string;
   };
   lastAccessed: number;
