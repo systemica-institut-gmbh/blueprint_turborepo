@@ -1,5 +1,17 @@
 import { describe, expect, it } from "bun:test";
-import { generateEpcQrCodeProcessor } from "../generateEpcQrCode";
+import { generateEpcQrCodeProcessor } from "../src";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const artifactsDir = join(import.meta.dir, "artifacts");
+const ensureArtifactsDir = () => {
+  if (!existsSync(artifactsDir)) mkdirSync(artifactsDir, { recursive: true });
+};
+const savePng = (filename: string, dataUrl: string) => {
+  ensureArtifactsDir();
+  const base64 = dataUrl.split(",")[1] ?? "";
+  writeFileSync(join(artifactsDir, filename), Buffer.from(base64, "base64"));
+};
 
 describe("generateEpcQrCodeProcessor", () => {
   it("should generate a QR code data URL for valid input", async () => {
@@ -11,12 +23,13 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "Creditor Name",
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000", backgroundColor: "#ffffff" },
+      { dotColor: "#000000" },
     );
 
     expect(epcQrCode).toBeDefined();
     expect(typeof epcQrCode).toBe("string");
     expect(epcQrCode.startsWith("data:image/png;base64,")).toBe(true);
+    savePng("epc-valid.png", epcQrCode);
   });
 
   it("should generate a QR code data URL for valid input with spaces in IBAN", async () => {
@@ -28,12 +41,13 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "Creditor Name",
         iban: "DE89 3704 0044 0532 0130 00",
       },
-      { dotColor: "#000000", backgroundColor: "#ffffff" },
+      { dotColor: "#000000" },
     );
 
     expect(epcQrCode).toBeDefined();
     expect(typeof epcQrCode).toBe("string");
     expect(epcQrCode.startsWith("data:image/png;base64,")).toBe(true);
+    savePng("epc-valid-spaced-iban.png", epcQrCode);
   });
 
   it("should throw if IBAN is invalid", async () => {
@@ -45,7 +59,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "Creditor Name",
         iban: "DE12345678901234567890",
       },
-      { dotColor: "#000000", backgroundColor: "#ffffff" },
+      { dotColor: "#000000" },
     );
     expect(epcQrCode).rejects.toBeDefined();
   });
@@ -59,7 +73,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "Creditor Name",
         iban: "DE12 3456 7890 1234 5678 90",
       },
-      { dotColor: "#000000", backgroundColor: "#ffffff" },
+      { dotColor: "#000000" },
     );
     expect(epcQrCode).rejects.toBeDefined();
   });
@@ -70,10 +84,10 @@ describe("generateEpcQrCodeProcessor", () => {
         reference: "",
         paymentAmount: 10,
         bic: "DEUTDEFF",
-        creditorName: "ACME GmbH",
+        creditorName: "Systemica Institut GmbH",
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000" },
+      { dotColor: "#000000", backgroundColor: "#ffffff" },
     );
 
     expect(epcQrCode).rejects.toBeDefined();
@@ -85,7 +99,7 @@ describe("generateEpcQrCodeProcessor", () => {
         reference: "a".repeat(141),
         paymentAmount: 10,
         bic: "DEUTDEFF",
-        creditorName: "ACME GmbH",
+        creditorName: "Systemica Institut GmbH",
         iban: "DE89370400440532013000",
       },
       { dotColor: "#000000" },
@@ -115,7 +129,7 @@ describe("generateEpcQrCodeProcessor", () => {
         reference: "INV123",
         paymentAmount: 10,
         bic: "DEUTDEF",
-        creditorName: "ACME GmbH",
+        creditorName: "Systemica Institut GmbH",
         iban: "DE89370400440532013000",
       },
       { dotColor: "#000000" },
@@ -130,7 +144,7 @@ describe("generateEpcQrCodeProcessor", () => {
         reference: "INV123",
         paymentAmount: 10,
         bic: "DEUTDEFFXXXZ",
-        creditorName: "ACME GmbH",
+        creditorName: "Systemica Institut GmbH",
         iban: "DE89370400440532013000",
       },
       { dotColor: "#000000" },
@@ -145,7 +159,7 @@ describe("generateEpcQrCodeProcessor", () => {
         reference: "INV123",
         paymentAmount: 0,
         bic: "DEUTDEFF",
-        creditorName: "ACME GmbH",
+        creditorName: "Systemica Institut GmbH",
         iban: "DE89370400440532013000",
       },
       { dotColor: "#000000" },
@@ -158,7 +172,7 @@ describe("generateEpcQrCodeProcessor", () => {
         reference: "INV123",
         paymentAmount: -1,
         bic: "DEUTDEFF",
-        creditorName: "ACME GmbH",
+        creditorName: "Systemica Institut GmbH",
         iban: "DE89370400440532013000",
       },
       { dotColor: "#000000" },
@@ -173,10 +187,10 @@ describe("generateEpcQrCodeProcessor", () => {
         reference: "INV123",
         paymentAmount: 1_000_000_000,
         bic: "DEUTDEFF",
-        creditorName: "ACME GmbH",
+        creditorName: "Systemica Institut GmbH",
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000" },
+      { dotColor: "#000000", backgroundColor: "#ffffff" },
     );
 
     expect(epcQrCode).rejects.toBeDefined();
@@ -188,12 +202,16 @@ describe("generateEpcQrCodeProcessor", () => {
         reference: "INV-BOUNDARY",
         paymentAmount: 999_999_999.99,
         bic: "DEUTDEFF",
-        creditorName: "ACME GmbH",
+        creditorName: "Systemica Institut GmbH",
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000" },
+      {
+        dotColor: "#000000",
+        backgroundColor: "#ffffff",
+      },
     );
     expect(epcQrCode).toBeDefined();
+    savePng("epc-valid-amount-upper-boundary.png", epcQrCode);
   });
 
   it("should succeed with lowercase BIC and spaced IBAN (transforms applied)", async () => {
@@ -202,57 +220,64 @@ describe("generateEpcQrCodeProcessor", () => {
         reference: "INV-TRANSFORM",
         paymentAmount: 10.345, // will be rounded to 10.35
         bic: "deutdeff",
-        creditorName: "ACME GmbH",
+        creditorName: "Systemica Institut GmbH",
         iban: "de89 3704 0044 0532 0130 00",
-      },
-      { dotColor: "#000000" },
-    );
-    expect(epcQrCode).toBeDefined();
-  });
-
-  it("should generate QR code with custom colors", async () => {
-    const blackQrCode = await generateEpcQrCodeProcessor(
-      {
-        reference: "INV-COLOR-1",
-        paymentAmount: 100,
-        bic: "DEUTDEFF",
-        creditorName: "ACME GmbH",
-        iban: "DE89370400440532013000",
       },
       {
         dotColor: "#000000",
         backgroundColor: "#ffffff",
       },
     );
+    expect(epcQrCode).toBeDefined();
+    savePng("epc-valid-transforms-on-white-background.png", epcQrCode);
+  });
 
-    expect(blackQrCode).toBeDefined();
-    expect(blackQrCode).toContain("data:image/png;base64");
-
-    const whiteQrCode = await generateEpcQrCodeProcessor(
+  it("should generate QR code with custom colors", async () => {
+    const hotPinkQrCode = await generateEpcQrCodeProcessor(
       {
-        reference: "INV-COLOR-2",
+        reference: "INV-COLOR-1",
         paymentAmount: 100,
         bic: "DEUTDEFF",
-        creditorName: "ACME GmbH",
+        creditorName: "Systemica Institut GmbH",
         iban: "DE89370400440532013000",
       },
       {
-        dotColor: "#ffffff",
+        dotColor: "#ff69b4",
         backgroundColor: "#000000",
       },
     );
 
-    expect(whiteQrCode).toBeDefined();
-    expect(whiteQrCode).toContain("data:image/png;base64");
-    expect(whiteQrCode).not.toBe(blackQrCode);
+    expect(hotPinkQrCode).toBeDefined();
+    expect(hotPinkQrCode).toContain("data:image/png;base64");
+    savePng("epc-valid-hot-pink-dot-on-black-background.png", hotPinkQrCode);
+
+    const redQrCode = await generateEpcQrCodeProcessor(
+      {
+        reference: "INV-COLOR-2",
+        paymentAmount: 100,
+        bic: "DEUTDEFF",
+        creditorName: "Systemica Institut GmbH",
+        iban: "DE89370400440532013000",
+      },
+      {
+        dotColor: "#ff0000",
+        backgroundColor: "#ffffff",
+      },
+    );
+
+    expect(redQrCode).toBeDefined();
+    expect(redQrCode).toContain("data:image/png;base64");
+    expect(redQrCode).not.toBe(hotPinkQrCode);
+    savePng("epc-valid-red-dot-on-white-background.png", redQrCode);
   });
+
   it("should throw if total payload size exceeds MAX_PAYLOAD_SIZE", async () => {
     const epcQrCode = generateEpcQrCodeProcessor(
       {
         reference: "a".repeat(140), // Max reference length
         paymentAmount: 999999999.99, // Max amount
         bic: "DEUTDEFFXXX", // Max BIC length
-        creditorName: "a".repeat(70), // Max creditor name length
+        creditorName: "Systemica Institut GmbH".repeat(70), // Max creditor name length
         iban: "DE89370400440532013000".repeat(10), // Standard IBAN length
       },
       { dotColor: "#000000" },
@@ -270,10 +295,14 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "a".repeat(20), // Shorter creditor name
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000" },
+      {
+        dotColor: "#000000",
+        backgroundColor: "#ffffff",
+      },
     );
 
     expect(epcQrCode).toBeDefined();
     expect(epcQrCode.startsWith("data:image/png;base64,")).toBe(true);
+    savePng("epc-under-max-payload.png", epcQrCode);
   });
 });

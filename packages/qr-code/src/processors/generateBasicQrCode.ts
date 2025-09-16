@@ -1,6 +1,6 @@
 import { toDataURL } from "qrcode";
-import type { GenerateQrCodeOptions } from "../interfaces";
-import { defaultQrCodeOptions } from "../constants";
+import type { GenerateQrCodeOptions } from "../interfaces/options";
+import { defaultQrCodeOptions } from "../constants/defaultOptions";
 
 /**
  * Generates a basic QR code for arbitrary text input.
@@ -13,10 +13,7 @@ import { defaultQrCodeOptions } from "../constants";
  * @returns {Promise<string>} A data URL containing the PNG QR code image
  * @throws {Error} If text is empty or not a string
  */
-export const generateBasicQrCodeProcessor = async (
-  text: string,
-  options: GenerateQrCodeOptions,
-): Promise<string> => {
+export const generateBasicQrCodeProcessor = async (text: string, options: GenerateQrCodeOptions): Promise<string> => {
   try {
     if (!text.trim()) {
       throw new Error("Text must be a non-empty string for Basic QR Code");

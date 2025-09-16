@@ -16,7 +16,8 @@
     "hono-sessions-redis": "^1.1.1",
     "mongoose": "^8.18.0",
     "zod": "^4.1.5",
-    "zod-openapi": "^5.4.0"
+    "zod-openapi": "^5.4.0",
+    "qr-code": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "^1.2.21",
