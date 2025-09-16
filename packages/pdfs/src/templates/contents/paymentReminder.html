@@ -55,8 +55,8 @@
       <span style="color: var(--color-dark-gray)"
         >{{ paymentReminderDetails.paymentReminderDate |
         addDays(paymentReminderDetails.dueDays | int) | formatDate }}</span
-      >
-      {% endif %}. Bitte verwenden Sie die folgenden Bankdaten.
+      >.
+      {% endif -%} Bitte verwenden Sie die folgenden Bankdaten.
     </p>
     {% if sellerDetails.bank or sellerDetails.iban or sellerDetails.bic %}
     <ul style="list-style: none; margin-bottom: 6px; padding: 0">
