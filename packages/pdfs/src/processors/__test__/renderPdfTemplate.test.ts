@@ -36,7 +36,7 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).toContain("shipping-address");
 
       // Invoice details
-      expect(result.htmlContent).toContain("RECHNUNG");
+      expect(result.htmlContent).toContain("Rechnung");
       expect(result.htmlContent).toContain("Rechnungsnummer");
       expect(result.htmlContent).toContain("Rechnungsdatum");
       expect(result.htmlContent).toContain("Kundennummer");
@@ -425,7 +425,7 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).toContain("shipping-address");
 
       // Credit note specific details
-      expect(result.htmlContent).toContain("RECHNUNGSKORREKTUR");
+      expect(result.htmlContent).toContain("Rechnungskorrektur");
       expect(result.htmlContent).toContain("INV-2025-001");
       expect(result.htmlContent).toContain("Rechnungsnummer");
       expect(result.htmlContent).toContain("CN-2025-001");
