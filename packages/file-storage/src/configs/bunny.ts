@@ -1,4 +1,6 @@
-import axios, { type AxiosInstance } from "axios";
+/* eslint-disable turbo/no-undeclared-env-vars */
+import axios from "axios";
+import type { AxiosInstance } from "axios";
 
 let cachedClient: AxiosInstance | null = null;
 
@@ -44,7 +46,9 @@ export const getBunnyStorageZone = (): string => {
     const url = new URL(base);
     const segments = url.pathname.replace(/^\/+|\/+$/g, "").split("/");
     if (segments[0]) return segments[0];
-  } catch {}
+  } catch {
+    /* ignore derive failures */
+  }
   const zoneName = process.env.BUNNY_STORAGE_ZONE_NAME;
   if (!zoneName) throw new Error("BUNNY_STORAGE_ZONE_NAME is not set");
   return zoneName;

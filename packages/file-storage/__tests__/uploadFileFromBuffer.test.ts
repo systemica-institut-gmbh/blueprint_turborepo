@@ -20,7 +20,7 @@ describe("uploadFileFromBuffer", () => {
     });
     expect(file).toBeDefined();
     expect(file.cdnUrl).toContain(await getBunnyPullBaseUrl());
-    const inDb = await FileModel.findOne({ _id: (file as any)._id });
+    const inDb = await FileModel.findOne({ _id: (file as unknown as { _id: string })._id });
     expect(inDb).not.toBeNull();
     expect(inDb!.isEncrypted).toBe(false);
 
