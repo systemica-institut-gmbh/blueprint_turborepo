@@ -49,7 +49,7 @@ const handleInvoice = async (filename?: string) => {
       country: "India",
     },
     invoiceDetails: {
-      invoiceNumber: "INV-2025-001",
+      invoiceNumber: filename as any,
       invoiceDate: "2025-09-03",
       dueDays: "14",
       contact: ["+49123456789", "test@gmail.com"],
@@ -155,7 +155,6 @@ const handleInvoice = async (filename?: string) => {
   };
   const result = await renderPdfTemplate({
     template,
-    pdfFormat: "portrait",
   });
   // fs.writeFileSync("output-invoice.html", result.htmlContent);
   const pdf = await exportPdf({
@@ -319,7 +318,6 @@ const handleCreditNote = async () => {
   };
   const result = await renderPdfTemplate({
     template,
-    pdfFormat: "portrait",
   });
   const pdf = await exportPdf({
     template,
@@ -377,7 +375,6 @@ const handlePaymentReminder = async () => {
   };
   const result = await renderPdfTemplate({
     template,
-    pdfFormat: "portrait",
   });
   const pdf = await exportPdf({
     template,
@@ -429,7 +426,6 @@ const handleStandard = async () => {
   };
   const result = await renderPdfTemplate({
     template,
-    pdfFormat: "portrait",
   });
   const pdf = await exportPdf({
     template,

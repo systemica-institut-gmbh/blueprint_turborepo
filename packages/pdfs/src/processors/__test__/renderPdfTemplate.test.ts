@@ -14,7 +14,6 @@ describe("renderPdfTemplate", () => {
       expect(async () =>
         renderPdfTemplate({
           template: badTemplate as any,
-          pdfFormat: "portrait",
         })
       ).toThrow();
     });
@@ -24,7 +23,6 @@ describe("renderPdfTemplate", () => {
     it("should render all invoice template fields correctly", async () => {
       const result = await renderPdfTemplate({
         template: formDataInvoice,
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).toBeString();
@@ -77,7 +75,6 @@ describe("renderPdfTemplate", () => {
             logoUrl: undefined,
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.headerLogo).not.toContain("pdf-logo");
@@ -92,7 +89,6 @@ describe("renderPdfTemplate", () => {
             buyerDetails: undefined,
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).not.toContain("buyer-details");
@@ -107,7 +103,6 @@ describe("renderPdfTemplate", () => {
             shippingAddress: undefined,
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).not.toContain("shipping-address");
@@ -125,7 +120,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).not.toContain("Kundennummer");
@@ -143,7 +137,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).not.toContain("Bestellungsnummer");
@@ -161,7 +154,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).not.toContain("Bei Fragen");
@@ -179,7 +171,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.footer).toContain("pdf-footer");
@@ -201,7 +192,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.footer).toContain("pdf-footer");
@@ -220,7 +210,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.footer).toContain("pdf-footer");
@@ -231,7 +220,6 @@ describe("renderPdfTemplate", () => {
     it("should render QR code when invoiceQrCode is present", async () => {
       const result = await renderPdfTemplate({
         template: formDataInvoice,
-        pdfFormat: "portrait",
       });
 
       expect(result.footer).toContain("qr-container");
@@ -250,7 +238,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.footer).not.toContain("qr-container");
@@ -261,7 +248,6 @@ describe("renderPdfTemplate", () => {
     it("should render all standard template fields correctly", async () => {
       const result = await renderPdfTemplate({
         template: formDataStandard,
-        pdfFormat: "portrait",
       });
 
       // Check HTML content structure
@@ -303,7 +289,6 @@ describe("renderPdfTemplate", () => {
             logoUrl: undefined,
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.headerLogo).not.toContain("pdf-logo");
@@ -318,7 +303,6 @@ describe("renderPdfTemplate", () => {
             buyerDetails: undefined,
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).not.toContain("buyer-details");
@@ -335,7 +319,6 @@ describe("renderPdfTemplate", () => {
             headerDetails: undefined as any,
           },
         },
-        pdfFormat: "portrait",
       });
       expect(result.htmlContent).not.toContain("document-info");
     });
@@ -349,7 +332,6 @@ describe("renderPdfTemplate", () => {
             documentReferenceNumber: "",
           },
         },
-        pdfFormat: "portrait",
       });
       expect(result.htmlContent).not.toContain("Document doc1234");
     });
@@ -363,7 +345,6 @@ describe("renderPdfTemplate", () => {
             headerDetails: [],
           },
         },
-        pdfFormat: "portrait",
       });
       expect(result.htmlContent).not.toContain("DocumentDetails1");
       expect(result.htmlContent).not.toContain("Detail 1 Value");
@@ -372,7 +353,6 @@ describe("renderPdfTemplate", () => {
     it("should render QR code when invoiceQrCode is present", async () => {
       const result = await renderPdfTemplate({
         template: formDataStandard,
-        pdfFormat: "portrait",
       });
 
       expect(result.footer).toContain("qr-container");
@@ -391,7 +371,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.footer).not.toContain("qr-container");
@@ -411,7 +390,6 @@ describe("renderPdfTemplate", () => {
             ],
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).toContain("ValidDetail");
@@ -427,7 +405,6 @@ describe("renderPdfTemplate", () => {
     it("should render all credit note template fields correctly", async () => {
       const result = await renderPdfTemplate({
         template: formDataCreditNote,
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).toBeString();
@@ -489,7 +466,6 @@ describe("renderPdfTemplate", () => {
             logoUrl: undefined,
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.headerLogo).not.toContain("pdf-logo");
@@ -504,7 +480,6 @@ describe("renderPdfTemplate", () => {
             buyerDetails: undefined,
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).not.toContain("buyer-details");
@@ -519,7 +494,6 @@ describe("renderPdfTemplate", () => {
             shippingAddress: undefined,
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).not.toContain("shipping-address");
@@ -537,7 +511,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).not.toContain("Kundennummer");
@@ -555,7 +528,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).not.toContain("Bestellungsnummer");
@@ -573,7 +545,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).not.toContain("Bei Fragen");
@@ -591,7 +562,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.footer).toContain("pdf-footer");
@@ -601,7 +571,6 @@ describe("renderPdfTemplate", () => {
     it("should render QR code when invoiceQrCode is present", async () => {
       const result = await renderPdfTemplate({
         template: formDataCreditNote,
-        pdfFormat: "portrait",
       });
 
       expect(result.footer).toContain("qr-container");
@@ -620,7 +589,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.footer).not.toContain("qr-container");
@@ -631,7 +599,6 @@ describe("renderPdfTemplate", () => {
     it("should render all payment reminder template fields correctly", async () => {
       const result = await renderPdfTemplate({
         template: formDataPaymentReminder,
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).toBeString();
@@ -680,7 +647,6 @@ describe("renderPdfTemplate", () => {
             logoUrl: undefined,
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.headerLogo).not.toContain("pdf-logo");
@@ -695,7 +661,6 @@ describe("renderPdfTemplate", () => {
             buyerDetails: undefined,
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).not.toContain("buyer-details");
@@ -714,7 +679,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).not.toContain("Bei Fragen");
@@ -723,7 +687,6 @@ describe("renderPdfTemplate", () => {
     it("should render payment reminder cost when addPaymentReminderCost is true", async () => {
       const result = await renderPdfTemplate({
         template: formDataPaymentReminder,
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).toContain(
@@ -745,7 +708,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).not.toContain(
@@ -757,7 +719,6 @@ describe("renderPdfTemplate", () => {
     it("should render QR codes when present", async () => {
       const result = await renderPdfTemplate({
         template: formDataPaymentReminder,
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).toContain("data:image/png;base64");
@@ -778,7 +739,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).not.toContain(
@@ -800,7 +760,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).toContain("invoice-qr-code-payment-reminder");
@@ -810,7 +769,6 @@ describe("renderPdfTemplate", () => {
     it("should render bank details when present", async () => {
       const result = await renderPdfTemplate({
         template: formDataPaymentReminder,
-        pdfFormat: "portrait",
       });
 
       expect(result.htmlContent).toContain("Bank");
@@ -832,7 +790,6 @@ describe("renderPdfTemplate", () => {
       expect(
         renderPdfTemplate({
           template: maliciousTemplate,
-          pdfFormat: "portrait",
         })
       ).rejects.toThrow("Invalid template contentFileName");
     });
@@ -846,7 +803,6 @@ describe("renderPdfTemplate", () => {
       expect(
         renderPdfTemplate({
           template: maliciousTemplate,
-          pdfFormat: "portrait",
         })
       ).rejects.toThrow("Invalid template contentFileName");
     });
@@ -860,7 +816,6 @@ describe("renderPdfTemplate", () => {
       expect(
         renderPdfTemplate({
           template: maliciousTemplate,
-          pdfFormat: "portrait",
         })
       ).rejects.toThrow("Invalid template contentFileName");
     });
@@ -874,7 +829,6 @@ describe("renderPdfTemplate", () => {
       expect(
         renderPdfTemplate({
           template: maliciousTemplate,
-          pdfFormat: "portrait",
         })
       ).rejects.toThrow("Invalid template contentFileName");
     });
@@ -888,7 +842,6 @@ describe("renderPdfTemplate", () => {
       expect(
         renderPdfTemplate({
           template: maliciousTemplate,
-          pdfFormat: "portrait",
         })
       ).rejects.toThrow("Invalid template contentFileName");
     });
@@ -915,7 +868,7 @@ describe("renderPdfTemplate", () => {
 
       for (const template of validTemplates) {
         expect(
-          renderPdfTemplate({ template, pdfFormat: "portrait" })
+          renderPdfTemplate({ template })
         ).resolves.toBeDefined();
       }
     });
@@ -940,7 +893,6 @@ describe("renderPdfTemplate", () => {
         expect(
           renderPdfTemplate({
             template: template as any,
-            pdfFormat: "portrait",
           })
         ).rejects.toThrow("Invalid template contentFileName");
       }
@@ -960,7 +912,6 @@ describe("renderPdfTemplate", () => {
             },
           },
         },
-        pdfFormat: "portrait",
       });
 
       // Check that script tags are escaped
@@ -984,7 +935,7 @@ describe("renderPdfTemplate", () => {
 
       // Make 5 simultaneous requests
       const promises = Array.from({ length: 5 }, () =>
-        renderPdfTemplate({ template, pdfFormat: "portrait" })
+        renderPdfTemplate({ template })
       );
 
       const startTime = Date.now();
@@ -1028,7 +979,7 @@ describe("renderPdfTemplate", () => {
       ];
 
       const promises = templates.map((template) =>
-        renderPdfTemplate({ template, pdfFormat: "portrait" })
+        renderPdfTemplate({ template })
       );
 
       const results = await Promise.all(promises);
@@ -1045,13 +996,11 @@ describe("renderPdfTemplate", () => {
       // First request - should build
       const result1 = await renderPdfTemplate({
         template,
-        pdfFormat: "portrait",
       });
 
       // Second request - should use cache
       const result2 = await renderPdfTemplate({
         template,
-        pdfFormat: "portrait",
       });
       // Results should be identical
       expect(result1.htmlContent).toBe(result2.htmlContent);
@@ -1071,12 +1020,12 @@ describe("renderPdfTemplate", () => {
       };
 
       // First, cache the invoice template
-      await renderPdfTemplate({ template: template1, pdfFormat: "portrait" });
+      await renderPdfTemplate({ template: template1 });
 
       // Now make mixed requests: 1 cached, 1 in-flight
       const promises = [
-        renderPdfTemplate({ template: template1, pdfFormat: "portrait" }), // Cached
-        renderPdfTemplate({ template: template2, pdfFormat: "portrait" }), // In-flight
+        renderPdfTemplate({ template: template1 }), // Cached
+        renderPdfTemplate({ template: template2 }), // In-flight
       ];
 
       const results = await Promise.all(promises);

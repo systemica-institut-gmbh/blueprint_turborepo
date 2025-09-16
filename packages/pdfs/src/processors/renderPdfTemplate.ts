@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import sodium from "libsodium-wrappers";
-import type { RenderPdfProcessorParams, RenderPdfResult, CachedAsset } from "../interfaces";
+import type { RenderPdfResult, CachedAsset, CreateProcessorParams } from "../interfaces";
 import { getConfig } from "../configs";
 import nunjucks from "nunjucks";
 import {
@@ -357,7 +357,7 @@ const createFooterVariations = (
  */
 export const renderPdfTemplate = async ({
   template,
-}: RenderPdfProcessorParams): Promise<RenderPdfResult> => {
+}: CreateProcessorParams): Promise<RenderPdfResult> => {
   const pdfConfig = getConfig();
 
   // Resolve the path to the templates directory
