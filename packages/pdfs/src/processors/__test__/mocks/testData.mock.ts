@@ -99,8 +99,8 @@ export const formDataStandard = {
       postalCode: "10115",
       city: "Berlin",
     },
-    documentType: "Document",
-    documentReferenceNumber: "doc1234",
+    documentType: "Dokumententyp",
+    documentReferenceNumber: "DOC-1",
     headerDetails: [
       { label: "DocumentDetails1", value: "Detail 1 Value" },
       { label: "DocumentDetails2", value: "Detail 2 Value" },
