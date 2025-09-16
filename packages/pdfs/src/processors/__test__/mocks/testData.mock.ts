@@ -161,7 +161,7 @@ export const formDataCreditNote = {
       orderNumber: "1234567890",
       creditNoteNumber: "CN-2025-001",
     },
-    invoiceLineItems: [
+    creditNoteLineItems: [
       {
         description:
           "Premium Software License - Enterprise Plan (01.01.2025 - 31.12.2025)",

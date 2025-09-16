@@ -142,7 +142,8 @@
 
       <!-- Table Body -->
       <tbody>
-        {% for item in invoiceLineItems %}
+        {% set lineItems = creditNoteLineItems if contentFileName == "creditNote" else invoiceLineItems %}
+        {% for item in lineItems %}
         <tr style="vertical-align: top">
           <td style="padding: 0 8px 0 56px; text-align: left">{{ loop.index }}</td>
           <td style="padding: 0 8px;">
@@ -176,7 +177,7 @@
               color: var(--color-dark-gray);
               font-weight: var(--font-weight-600);
             "
-            >{{ invoiceLineItems | calculateInvoiceTotal }} €</span
+            >{{ lineItems | calculateInvoiceTotal }} €</span
           >
         </div>
       </div>

@@ -52,7 +52,7 @@ const formData: CreditNoteContentVariables = {
     orderNumber: "1234567890",
     creditNoteNumber: "1111",
   },
-  invoiceLineItems: [
+  creditNoteLineItems: [
     {
       description:
         "Premium Software License - Enterprise Plan (01.01.2025 - 31.12.2025)",

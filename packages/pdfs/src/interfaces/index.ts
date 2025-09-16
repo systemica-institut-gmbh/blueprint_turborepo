@@ -122,7 +122,7 @@ export interface CreditNoteContentVariables {
     orderNumber?: string;
     creditNoteNumber: string;
   };
-  invoiceLineItems: Array<{
+  creditNoteLineItems: Array<{
     description: string;
     quantity: string;
     unitPrice: string;
