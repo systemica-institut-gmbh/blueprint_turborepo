@@ -48,7 +48,7 @@ const handleInvoice = async (filename?: string) => {
       country: "India",
     },
     invoiceDetails: {
-      invoiceNumber: filename as any,
+      invoiceNumber: "INV-2025-001",
       invoiceDate: "2025-09-03",
       dueDays: "14",
       contact: ["+49123456789", "test@gmail.com"],

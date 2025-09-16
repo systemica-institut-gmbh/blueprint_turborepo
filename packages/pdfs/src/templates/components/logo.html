@@ -1,9 +1,9 @@
 {% if formData.logoUrl %}
-<div id="pdf-logo" style="padding-left: 56px; padding-top: 40px; padding-bottom: 40px;">
-  <img
-    src="{{ formData.logoUrl }}"
-    alt="{{ formData.companyName or 'Logo' }}" 
-    style="width: 100px; height: auto"
-  />
-</div>
+  <div id="pdf-logo" style="padding-left: 56px; padding-top: 40px; padding-bottom: 40px;">
+    <img
+      src="{{ formData.logoUrl }}"
+      alt="{{ formData.companyName or 'Logo' }}"
+      style="width: 100px; height: auto"
+    />
+  </div>
 {% endif %}

@@ -1,61 +1,73 @@
 <div style="display: flex; flex-direction: column; align-items: flex-start">
-  {% if contentFileName == "paymentReminder" %} {% set contentDetails =
-  formData.paymentReminderDetails %} {% elseif contentFileName ==
-  "creditNote" %} {% set contentDetails = formData.creditNoteDetails %} {% else
-  %} {% set contentDetails = formData.invoiceDetails %} {% endif %}
+  {% if contentFileName == "paymentReminder" %}
+    {% set contentDetails = formData.paymentReminderDetails %}
+  {% elseif contentFileName == "creditNote" %}
+    {% set contentDetails = formData.creditNoteDetails %}
+  {% else %}
+    {% set contentDetails = formData.invoiceDetails %}
+  {% endif %}
 
   <div class="header-primary">
-    {% if contentFileName == "paymentReminder" %} ZAHLUNGSERINNERUNG {{
-    contentDetails.paymentReminderReferenceNumber }} {% elseif
-    contentFileName == "creditNote" %} RECHNUNGSKORREKTUR zu {{
-    contentDetails.invoiceNumber }} {% else %} RECHNUNG {{
-    contentDetails.invoiceNumber }} {% endif %}
+    {% if contentFileName == "paymentReminder" %}
+      ZAHLUNGSERINNERUNG {{ contentDetails.paymentReminderReferenceNumber }}
+    {% elseif contentFileName == "creditNote" %}
+      RECHNUNGSKORREKTUR zu {{ contentDetails.invoiceNumber }}
+    {% else %}
+      RECHNUNG {{ contentDetails.invoiceNumber }}
+    {% endif %}
   </div>
 
   <div style="margin-bottom: 16px">
-    {% if contentFileName == "invoice" or contentFileName ==
-    "creditNote" %}
-    <div class="text-primary">
-      <span style="width: 150px; display: inline-block">Rechnungsnummer</span>
-      <span>
-        {% if contentFileName == "creditNote" %} {{
-        contentDetails.creditNoteNumber }} {% else %} {{
-        contentDetails.invoiceNumber }} {% endif %}
-      </span>
-    </div>
+    {% if contentFileName == "invoice" or contentFileName == "creditNote" %}
+      <div class="text-primary">
+        <span style="width: 150px; display: inline-block">Rechnungsnummer</span>
+        <span>
+          {% if contentFileName == "creditNote" %}
+            {{ contentDetails.creditNoteNumber }}
+          {% else %}
+            {{ contentDetails.invoiceNumber }}
+          {% endif %}
+        </span>
+      </div>
     {% elif contentFileName == "paymentReminder" %}
-    <div class="text-primary">
-      <span style="width: 150px; display: inline-block">Mahnungsdatum</span>
-      <span>{{ contentDetails.paymentReminderDate | formatDate }}</span>
-    </div>
+      <div class="text-primary">
+        <span style="width: 150px; display: inline-block">Mahnungsdatum</span>
+        <span>{{ contentDetails.paymentReminderDate | formatDate }}</span>
+      </div>
     {% endif %}
+
     <div class="text-primary">
       <span style="width: 150px; display: inline-block">Rechnungsdatum</span>
       <span>{{ contentDetails.invoiceDate | formatDate }}</span>
     </div>
+
     {% if contentDetails.clientNumber %}
-    <div class="text-primary">
-      <span style="width: 150px; display: inline-block">Kundennummer</span>
-      <span>{{ contentDetails.clientNumber }}</span>
-    </div>
-    {% endif %} {% if contentDetails.orderNumber %}
-    <div class="text-primary">
-      <span style="width: 150px; display: inline-block">Bestellungsnummer</span>
-      <span>{{ contentDetails.orderNumber }}</span>
-    </div>
+      <div class="text-primary">
+        <span style="width: 150px; display: inline-block">Kundennummer</span>
+        <span>{{ contentDetails.clientNumber }}</span>
+      </div>
+    {% endif %}
+
+    {% if contentDetails.orderNumber %}
+      <div class="text-primary">
+        <span style="width: 150px; display: inline-block">Bestellungsnummer</span>
+        <span>{{ contentDetails.orderNumber }}</span>
+      </div>
     {% endif %}
   </div>
+
   {% if contentDetails.contact %}
-  <div class="text-primary" style="display: flex; align-items: flex-start">
-    <span style="width: 150px; display: inline-block">Bei Fragen</span>
-    <div style="display: flex; flex-direction: column; margin-left: 4px">
-      {% if contentDetails.contact is iterable and contentDetails.contact is not
-      string %} {% for contact in contentDetails.contact %}
-      <span>{{ contact }}</span>
-      {% endfor %} {% else %}
-      <span>{{ contentDetails.contact }}</span>
-      {% endif %}
+    <div class="text-primary" style="display: flex; align-items: flex-start">
+      <span style="width: 150px; display: inline-block">Bei Fragen</span>
+      <div style="display: flex; flex-direction: column; margin-left: 4px">
+        {% if contentDetails.contact is iterable and contentDetails.contact is not string %}
+          {% for contact in contentDetails.contact %}
+            <span>{{ contact }}</span>
+          {% endfor %}
+        {% else %}
+          <span>{{ contentDetails.contact }}</span>
+        {% endif %}
+      </div>
     </div>
-  </div>
   {% endif %}
 </div>

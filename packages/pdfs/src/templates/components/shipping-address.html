@@ -1,30 +1,34 @@
 <div style="margin-bottom: 15px;" id="shipping-address">
   <div class="header-primary">LIEFERANSCHRIFT</div>
   <div>
-    {% if formData.shippingAddress.firstName and
-    formData.shippingAddress.surName %}
-    <div class="text-primary">
-      {{formData.shippingAddress.firstName}}
-      {{formData.shippingAddress.surName}}
-    </div>
-    {% endif %} {% if formData.shippingAddress.companyName %}
-    <div class="text-primary">{{formData.shippingAddress.companyName}}</div>
-    {% endif %} {% if formData.shippingAddress.streetAddress and
-    formData.shippingAddress.houseNumber %}
-    <div class="text-primary">
-      {{formData.shippingAddress.streetAddress}}
-      {{formData.shippingAddress.houseNumber}}
-    </div>
-    {% endif %} {% if formData.shippingAddress.postalCode and
-    formData.shippingAddress.city %}
-    <div class="text-primary">
-      {{formData.shippingAddress.postalCode}} {{formData.shippingAddress.city}}
-    </div>
+    {% if formData.shippingAddress.firstName and formData.shippingAddress.surName %}
+      <div class="text-primary">
+        {{ formData.shippingAddress.firstName }} {{ formData.shippingAddress.surName }}
+      </div>
     {% endif %}
+
+    {% if formData.shippingAddress.companyName %}
+      <div class="text-primary">
+        {{ formData.shippingAddress.companyName }}
+      </div>
+    {% endif %}
+
+    {% if formData.shippingAddress.streetAddress and formData.shippingAddress.houseNumber %}
+      <div class="text-primary">
+        {{ formData.shippingAddress.streetAddress }} {{ formData.shippingAddress.houseNumber }}
+      </div>
+    {% endif %}
+
+    {% if formData.shippingAddress.postalCode and formData.shippingAddress.city %}
+      <div class="text-primary">
+        {{ formData.shippingAddress.postalCode }} {{ formData.shippingAddress.city }}
+      </div>
+    {% endif %}
+
     {% if formData.shippingAddress.country %}
-    <div class="text-primary">
-      {{formData.shippingAddress.country}}
-    </div>
+      <div class="text-primary">
+        {{ formData.shippingAddress.country }}
+      </div>
     {% endif %}
   </div>
 </div>

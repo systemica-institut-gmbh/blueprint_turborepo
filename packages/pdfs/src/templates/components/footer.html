@@ -42,116 +42,140 @@
       padding: 56px;
     "
   >
-    {% if contentFileName == "paymentReminder" %} {% set contentDetails
-    = formData.paymentReminderDetails %} {% elseif contentFileName ==
-    "creditNote" %} {% set contentDetails = formData.creditNoteDetails %} {%
-    else %} {% set contentDetails = formData.invoiceDetails %} {% endif %}
+    {% if contentFileName == "paymentReminder" %}
+      {% set contentDetails = formData.paymentReminderDetails %}
+    {% elseif contentFileName == "creditNote" %}
+      {% set contentDetails = formData.creditNoteDetails %}
+    {% else %}
+      {% set contentDetails = formData.invoiceDetails %}
+    {% endif %}
     <div style="flex: 1; max-width: calc(100% - 11.11% - 20px)">
       {% if formData.sellerDetails.paymentMethod == "invoiceSettled" %}
-      <div style="margin-bottom: 20px" class="payment-details" id="invoice-settled">
-        Your invoice has already been paid.
-      </div>
+        <div style="margin-bottom: 20px" class="payment-details" id="invoice-settled">
+          Your invoice has already been paid.
+        </div>
       {% elif formData.sellerDetails.paymentMethod == "creditNote" %}
-      <div style="margin-bottom: 20px" class="payment-details" id="credit-note-payment-details">
-        Wir erstatten Ihnen den Rechnungsbetrag von
-        <span style="color: #0e0e0e; font-weight: bold">
-          {{ formData.creditNoteLineItems | calculateInvoiceTotal }} €
-        </span>
-        {% if contentDetails.dueDays %} innerhalb von
-        <span style="color: #0e0e0e; font-weight: bold">
-          {{ contentDetails.dueDays }}
-        </span>
-        Tagen {% endif %} auf das ursprüngliche Zahlungsmittel.
-      </div>
-      {% elif formData.sellerDetails.paymentMethod == "SEPA" %}
-      <div class="payment-details" id="sepa-payment">
-        <p style="margin-bottom: 4px">
-          Wir bitten um Überweisung des Rechnungsbetrags von
+        <div style="margin-bottom: 20px" class="payment-details" id="credit-note-payment-details">
+          Wir erstatten Ihnen den Rechnungsbetrag von
           <span style="color: #0e0e0e; font-weight: bold">
-            {{ formData.invoiceLineItems | calculateInvoiceTotal }} €
+            {{ formData.creditNoteLineItems | calculateInvoiceTotal }} €
           </span>
-          {% if contentDetails.invoiceNumber %} unter Angabe der Rechnungsnummer
-          <span style="color: #0e0e0e; font-weight: bold">
-            {{ contentDetails.invoiceNumber }}
-          </span>
-          {% endif %} {% if contentDetails.dueDays %} innerhalb von
-          <span>{{ contentDetails.dueDays }} Tagen</span>
-          {% endif %}. Zur Überweisung können Sie den QR-Code verwenden.
-        </p>
-
-        {% if formData.sellerDetails.bank or formData.sellerDetails.iban or
-        formData.sellerDetails.bic %}
-        <ul style="list-style: none; margin: 4px 0 16px; padding: 0">
-          {% if formData.sellerDetails.bank %}
-          <li style="margin-bottom: 2px">
-            <span style="width: 128px; display: inline-block">Bank</span>
-            {{ formData.sellerDetails.bank }}
-          </li>
-          {% endif %} {% if formData.sellerDetails.iban %}
-          <li style="margin-bottom: 2px">
-            <span style="width: 128px; display: inline-block">IBAN</span>
-            {{ formData.sellerDetails.iban }}
-          </li>
-          {% endif %} {% if formData.sellerDetails.bic %}
-          <li style="margin-bottom: 2px">
-            <span style="width: 128px; display: inline-block">BIC</span>
-            {{ formData.sellerDetails.bic }}
-          </li>
+          {% if contentDetails.dueDays %}
+            innerhalb von
+            <span style="color: #0e0e0e; font-weight: bold">
+              {{ contentDetails.dueDays }}
+            </span>
+            Tagen
           {% endif %}
-        </ul>
-        {% endif %}
-      </div>
-      {% endif %}       {% if formData.sellerDetails.companyName or
-      formData.sellerDetails.streetAddress or formData.sellerDetails.postalCode
-      or formData.sellerDetails.city or formData.sellerDetails.vatId or
-      formData.sellerDetails.phone %}
-      <p
-        style="
-          margin-bottom: 4px;
-          margin: 0;
-          display: flex;
-          align-items: center;
-        "
-      >
-        {% set hasPrevious = false %} {% if formData.sellerDetails.companyName
-        %}
-        <span style="color: #0e0e0e; font-weight: bold"
-          >{{ formData.sellerDetails.companyName }}</span
+          auf das ursprüngliche Zahlungsmittel.
+        </div>
+      {% elif formData.sellerDetails.paymentMethod == "SEPA" %}
+        <div class="payment-details" id="sepa-payment">
+          <p style="margin-bottom: 4px">
+            Wir bitten um Überweisung des Rechnungsbetrags von
+            <span style="color: #0e0e0e; font-weight: bold">
+              {{ formData.invoiceLineItems | calculateInvoiceTotal }} €
+            </span>
+            {% if contentDetails.invoiceNumber %}
+              unter Angabe der Rechnungsnummer
+              <span style="color: #0e0e0e; font-weight: bold">
+                {{ contentDetails.invoiceNumber }}
+              </span>
+            {% endif %}
+            {% if contentDetails.dueDays %}
+              innerhalb von
+              <span>{{ contentDetails.dueDays }} Tagen</span>
+            {% endif %}. Zur Überweisung können Sie den QR-Code verwenden.
+          </p>
+
+          {% if formData.sellerDetails.bank or formData.sellerDetails.iban or formData.sellerDetails.bic %}
+            <ul style="list-style: none; margin: 4px 0 16px; padding: 0">
+              {% if formData.sellerDetails.bank %}
+                <li style="margin-bottom: 2px">
+                  <span style="width: 128px; display: inline-block">Bank</span>
+                  {{ formData.sellerDetails.bank }}
+                </li>
+              {% endif %}
+
+              {% if formData.sellerDetails.iban %}
+                <li style="margin-bottom: 2px">
+                  <span style="width: 128px; display: inline-block">IBAN</span>
+                  {{ formData.sellerDetails.iban }}
+                </li>
+              {% endif %}
+
+              {% if formData.sellerDetails.bic %}
+                <li style="margin-bottom: 2px">
+                  <span style="width: 128px; display: inline-block">BIC</span>
+                  {{ formData.sellerDetails.bic }}
+                </li>
+              {% endif %}
+            </ul>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if formData.sellerDetails.companyName or formData.sellerDetails.streetAddress or formData.sellerDetails.postalCode or formData.sellerDetails.city or formData.sellerDetails.vatId or formData.sellerDetails.phone %}
+        <p
+          style="
+            margin-bottom: 4px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+          "
         >
-        {% set hasPrevious = true %} {% endif %} {% if
-        formData.sellerDetails.streetAddress %} {% if hasPrevious %}<span
-          style="margin: 0 4px; font-size: 9px; font-weight: bold"
-          >•</span
-        >{% endif %}{{ formData.sellerDetails.streetAddress }} {% set
-        hasPrevious = true %} {% endif %} {% if
-        formData.sellerDetails.postalCode or formData.sellerDetails.city %} {%
-        if hasPrevious %}
-        <span style="margin: 0 4px; font-size: 9px; font-weight: bold">•</span>
-        {% endif %} {{ formData.sellerDetails.postalCode }} {{
-        formData.sellerDetails.city }} {% set hasPrevious = true %} {% endif %}
-        {% if formData.sellerDetails.vatId %} {% if hasPrevious %}<span
-          style="margin: 0 4px; font-size: 9px; font-weight: bold"
-          >•</span
-        >{% endif %}{{ formData.sellerDetails.vatId }} {% set hasPrevious = true
-        %} {% endif %} {% if formData.sellerDetails.phone %} {% if
-        hasPrevious %}<span
-          style="margin: 0 4px; font-size: 9px; font-weight: bold"
-          >•</span
-        >{% endif %}{{ formData.sellerDetails.phone }} {% set hasPrevious = true
-        %} {% endif %}
-      </p>
+          {% set hasPrevious = false %}
+
+          {% if formData.sellerDetails.companyName %}
+            <span style="color: #0e0e0e; font-weight: bold">
+              {{ formData.sellerDetails.companyName }}
+            </span>
+            {% set hasPrevious = true %}
+          {% endif %}
+
+          {% if formData.sellerDetails.streetAddress %}
+            {% if hasPrevious %}
+              <span style="margin: 0 4px; font-size: 9px; font-weight: bold">•</span>
+            {% endif %}
+            {{ formData.sellerDetails.streetAddress }}
+            {% set hasPrevious = true %}
+          {% endif %}
+
+          {% if formData.sellerDetails.postalCode or formData.sellerDetails.city %}
+            {% if hasPrevious %}
+              <span style="margin: 0 4px; font-size: 9px; font-weight: bold">•</span>
+            {% endif %}
+            {{ formData.sellerDetails.postalCode }} {{ formData.sellerDetails.city }}
+            {% set hasPrevious = true %}
+          {% endif %}
+
+          {% if formData.sellerDetails.vatId %}
+            {% if hasPrevious %}
+              <span style="margin: 0 4px; font-size: 9px; font-weight: bold">•</span>
+            {% endif %}
+            {{ formData.sellerDetails.vatId }}
+            {% set hasPrevious = true %}
+          {% endif %}
+
+          {% if formData.sellerDetails.phone %}
+            {% if hasPrevious %}
+              <span style="margin: 0 4px; font-size: 9px; font-weight: bold">•</span>
+            {% endif %}
+            {{ formData.sellerDetails.phone }}
+            {% set hasPrevious = true %}
+          {% endif %}
+        </p>
       {% endif %}
     </div>
 
-    {% if formData.sellerDetails.invoiceQrCode and contentFileName !=
-    "paymentReminder" %}
-    <div style="width: 11.11%; flex: 0 0 11.11%" class="qr-container">
-      <img
-        src="{{ formData.sellerDetails.invoiceQrCode }}"
-        alt="QR Code"
-        style="width: 100%; height: auto"
-      />
-    </div>
+    {% if formData.sellerDetails.invoiceQrCode and contentFileName != "paymentReminder" %}
+      <div style="width: 11.11%; flex: 0 0 11.11%" class="qr-container">
+        <img
+          src="{{ formData.sellerDetails.invoiceQrCode }}"
+          alt="QR Code"
+          style="width: 100%; height: auto"
+        />
+      </div>
     {% endif %}
   </footer>
 </html>

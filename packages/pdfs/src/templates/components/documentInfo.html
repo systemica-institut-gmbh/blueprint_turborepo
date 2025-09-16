@@ -1,18 +1,24 @@
 <div style="display: flex; flex-direction: column; align-items: flex-start" id="document-info">
   {% if formData.documentType and formData.documentReferenceNumber %}
-  <div class="header-primary">
-    {{ formData.documentType }} {{ formData.documentReferenceNumber }}
-  </div>
-  {% endif %} {% if formData.headerDetails and formData.headerDetails.length > 0
-  %}
-  <div style="margin-bottom: 16px">
-    {% for detail in formData.headerDetails %} {% if detail.label and
-    detail.value %}
-    <div class="text-primary">
-      <span style="width: 150px; display: inline-block;">{{ detail.label }}</span>
-      <span style="margin-left: 16px;">{{ detail.value }}</span>
+    <div class="header-primary">
+      {{ formData.documentType }} {{ formData.documentReferenceNumber }}
     </div>
-    {% endif %} {% endfor %}
-  </div>
+  {% endif %}
+
+  {% if formData.headerDetails and formData.headerDetails.length > 0 %}
+    <div style="margin-bottom: 16px">
+      {% for detail in formData.headerDetails %}
+        {% if detail.label and detail.value %}
+          <div class="text-primary">
+            <span style="width: 150px; display: inline-block;">
+              {{ detail.label }}
+            </span>
+            <span style="margin-left: 16px;">
+              {{ detail.value }}
+            </span>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
   {% endif %}
 </div>
