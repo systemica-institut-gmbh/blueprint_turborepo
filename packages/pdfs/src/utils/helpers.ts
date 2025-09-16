@@ -72,31 +72,54 @@ export const isExpired = (cachedAsset: CachedAsset, ttlMs: number): boolean => {
 };
 
 /**
- * Evicts expired entries and implements LRU eviction if cache is full
+ * Removes expired entries from the cache
  * @param cache - The cache map to clean
- * @param maxSize - Maximum cache size
  * @param ttlMs - TTL in milliseconds
  */
-export const evictCache = (
+export const cleanupExpiredEntries = (
   cache: Map<string, CachedAsset>,
-  maxSize: number,
-  ttlMs: number
 ): void => {
-  // First, remove expired entries
-  for (const [key, cachedAsset] of cache.entries()) {
-    if (isExpired(cachedAsset, ttlMs)) {
-      cache.delete(key);
+  const now = Date.now();
+  const expiredKeys: string[] = [];
+  
+  for (const [key, asset] of cache.entries()) {
+    if (now > asset.expiresAt) {
+      expiredKeys.push(key);
     }
   }
+  
+  expiredKeys.forEach(key => {
+    cache.delete(key);
+    console.info(`Removed expired cache entry: ${key}`);
+  });
+};
 
-  // If still over limit, remove least recently used entries
-  if (cache.size >= maxSize) {
-    const entries = Array.from(cache.entries());
-    // Sort by lastAccessed time (oldest first)
-    entries.sort((a, b) => a[1].lastAccessed - b[1].lastAccessed);
-
-    // Remove oldest entries until under limit
-    const toRemove = entries.slice(0, cache.size - maxSize + 1);
-    toRemove.forEach(([key]) => cache.delete(key));
+/**
+ * Removes least recently used entries when cache is at capacity
+ * @param cache - The cache map to clean
+ * @param maxSize - Maximum cache size
+ */
+export const evictLeastRecentlyUsed = (
+  cache: Map<string, CachedAsset>,
+  maxSize: number
+): void => {
+  if (cache.size < maxSize) {
+    return;
+  }
+  
+  // Find the least recently used entry
+  let oldestKey: string | null = null;
+  let oldestTime = Date.now();
+  
+  for (const [key, asset] of cache.entries()) {
+    if (asset.lastAccessed < oldestTime) {
+      oldestTime = asset.lastAccessed;
+      oldestKey = key;
+    }
+  }
+  
+  if (oldestKey) {
+    cache.delete(oldestKey);
+    console.info(`Evicted LRU cache entry: ${oldestKey}`);
   }
 };

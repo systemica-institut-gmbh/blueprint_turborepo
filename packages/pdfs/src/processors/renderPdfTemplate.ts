@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import sodium from "libsodium-wrappers";
-import type { RenderPdfProcessorParams, RenderPdfResult } from "../interfaces";
+import type { RenderPdfProcessorParams, RenderPdfResult, CachedAsset } from "../interfaces";
 import { getConfig } from "../configs";
 import nunjucks from "nunjucks";
 import {
@@ -11,6 +11,8 @@ import {
   getTemplateName,
   validateAndResolvePath,
   validateTemplateContentFileName,
+  cleanupExpiredEntries,
+  evictLeastRecentlyUsed,
 } from "../utils";
 
 const templateFolder = path.resolve(__dirname, "..", "templates");
@@ -24,16 +26,8 @@ env.addFilter("formatDate", formatDate);
 env.addFilter("addDays", addDays);
 env.addFilter("calculateInvoiceTotal", calculateInvoiceTotal);
 
-// Compiled-assets cache (bounded) keyed by { templateKey, versionHash }
-const compiledAssetsCache: Map<
-  string,
-  {
-    compiledSsr: string;
-    compiledHeader?: string;
-    compiledFooter?: string;
-    combinedCss: string;
-  }
-> = new Map();
+// Compiled-assets cache (LRU with TTL) keyed by { templateKey, versionHash }
+const compiledAssetsCache: Map<string, CachedAsset> = new Map();
 
 // In-flight dedupe: promise map to avoid double builds
 const inFlightPromises: Map<
@@ -46,8 +40,6 @@ const inFlightPromises: Map<
   }>
 > = new Map();
 
-// Maximum cache size (bounded)
-const MAX_CACHE_SIZE = 100;
 
 /**
  * Validates that all required fields in formData are present.
@@ -156,17 +148,31 @@ const getOrCreateCompiledAssets = async (
 }> => {
   const cacheKey = `${templateKey}:${versionHash}`;
 
-  // Check if already cached
+  // Clean up expired entries first
+  cleanupExpiredEntries(compiledAssetsCache);
+
+  // Check if already cached and not expired
   if (compiledAssetsCache.has(cacheKey)) {
-    console.info(
-      JSON.stringify({
-        templateKey,
-        versionHash,
-        cache: "hit",
-        buildMs: 0,
-      })
-    );
-    return compiledAssetsCache.get(cacheKey)!;
+    const cachedAsset = compiledAssetsCache.get(cacheKey)!;
+    const now = Date.now();
+    
+    if (now <= cachedAsset.expiresAt) {
+      // Update last accessed time for LRU
+      cachedAsset.lastAccessed = now;
+      console.info(
+        JSON.stringify({
+          templateKey,
+          versionHash,
+          cache: "hit",
+          buildMs: 0,
+        })
+      );
+      return cachedAsset.data;
+    } else {
+      // Entry is expired, remove it
+      compiledAssetsCache.delete(cacheKey);
+      console.info(`Cache entry expired and removed: ${cacheKey}`);
+    }
   }
 
   // Check if already in-flight (in-flight dedupe)
@@ -237,13 +243,10 @@ const buildCompiledAssets = async (
   compiledFooter?: string;
   combinedCss: string;
 }> => {
-  // Implement bounded cache - remove oldest entries if at limit
-  if (compiledAssetsCache.size >= MAX_CACHE_SIZE) {
-    const firstKey = compiledAssetsCache.keys().next().value;
-    if (firstKey) {
-      compiledAssetsCache.delete(firstKey);
-    }
-  }
+  // Clean up expired entries and evict LRU if needed
+  const pdfConfig = getConfig();
+  cleanupExpiredEntries(compiledAssetsCache);
+  evictLeastRecentlyUsed(compiledAssetsCache, pdfConfig.CACHE.MAX_SIZE);
 
   // Load and compile assets with secure path validation
   const baseHtml = await loadTemplateFile(
@@ -284,8 +287,17 @@ const buildCompiledAssets = async (
     combinedCss: combinedCss,
   };
 
+  // Create cached asset with TTL
+  const now = Date.now();
+  const cachedAsset: CachedAsset = {
+    data: compiledAssets,
+    lastAccessed: now,
+    createdAt: now,
+    expiresAt: now + pdfConfig.CACHE.TTL_MS,
+  };
+
   // Cache the compiled assets
-  compiledAssetsCache.set(cacheKey, compiledAssets);
+  compiledAssetsCache.set(cacheKey, cachedAsset);
 
   return compiledAssets;
 };
@@ -336,7 +348,7 @@ const createFooterVariations = (
 
 /**
  * Generates the HTML content and file paths required for creating a PDF.
- * Uses compiled-assets cache (bounded) keyed by { templateKey, versionHash }.
+ * Uses compiled-assets cache (LRU with 8-hour TTL) keyed by { templateKey, versionHash }.
  * No final HTML caching - renders fresh HTML each time.
  *
  * @param params - Parameters including the template and PDF format.

@@ -15,6 +15,7 @@ export interface CachedAsset {
   };
   lastAccessed: number;
   createdAt: number;
+  expiresAt: number;
 }
 
 type InvoicePaymentMethod = "SEPA" | "invoiceSettled";

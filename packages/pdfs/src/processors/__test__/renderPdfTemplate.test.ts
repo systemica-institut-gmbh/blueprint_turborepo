@@ -1043,12 +1043,10 @@ describe("renderPdfTemplate", () => {
       };
 
       // First request - should build
-      const startTime1 = Date.now();
       const result1 = await renderPdfTemplate({
         template,
         pdfFormat: "portrait",
       });
-      const endTime1 = Date.now();
 
       // Second request - should use cache
       const result2 = await renderPdfTemplate({
