@@ -8,7 +8,6 @@ import type {
 export const formDataInvoice = {
   contentFileName: "invoice" as const,
   contentVariables: {
-    contentFileName: "invoice",
     logoUrl: "data:image/png;base64,iVBORw=",
     sellerDetails: {
       companyName: "Tech Solutions",
@@ -79,7 +78,6 @@ export const formDataInvoice = {
 export const formDataStandard = {
   contentFileName: "standard" as const,
   contentVariables: {
-    contentFileName: "standard",
     contextHead: "This is content heading",
     contextBody: "This is content body",
     logoUrl: "data:image/png;base64,iVBO=",
@@ -115,7 +113,6 @@ export const formDataStandard = {
 export const formDataCreditNote = {
   contentFileName: "creditNote" as const,
   contentVariables: {
-    contentFileName: "creditNote",
     logoUrl: "data:image/png;base64,iVBORw=",
     sellerDetails: {
       companyName: "Tech Solutions",
@@ -187,7 +184,6 @@ export const formDataCreditNote = {
 export const formDataPaymentReminder = {
   contentFileName: "paymentReminder" as const,
   contentVariables: {
-    contentFileName: "paymentReminder",
     logoUrl: "data:image/png;base64,iVBORw=",
     sellerDetails: {
       companyName: "Tech Solutions",

@@ -142,7 +142,11 @@
 
       <!-- Table Body -->
       <tbody>
-        {% set lineItems = creditNoteLineItems if contentFileName == "creditNote" else invoiceLineItems %}
+        {% if contentFileName == "creditNote" %}
+          {% set lineItems = formData.creditNoteLineItems %}
+        {% else %}
+          {% set lineItems = formData.invoiceLineItems %}
+        {% endif %}
         {% for item in lineItems %}
         <tr style="vertical-align: top">
           <td style="padding: 0 8px 0 56px; text-align: left">{{ loop.index }}</td>

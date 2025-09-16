@@ -408,6 +408,7 @@ export const renderPdfTemplate = async ({
 
   // Render dynamic variables into cached templates
   const templateVariables = {
+    contentFileName: template.contentFileName,
     formData: {
       ...(template.contentVariables ?? {}),
     },
@@ -486,7 +487,7 @@ export const renderPdfTemplate = async ({
 
     const contentRender = await renderNunjucksTemplate(
       validateAndResolvePath(`contents/${templateName}.html`, templateFolder),
-      template.contentVariables
+      {...templateVariables, ...template.contentVariables}
     );
     contextHtml = contentRender.html;
   } catch (err) {

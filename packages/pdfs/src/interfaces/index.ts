@@ -21,7 +21,6 @@ export interface CachedAsset {
 
 type InvoicePaymentMethod = "SEPA" | "invoiceSettled";
 export interface InvoiceContentVariables {
-  contentFileName: "invoice";
   logoUrl?: string;
   sellerDetails?: {
     companyName?: string;
@@ -76,7 +75,6 @@ export interface InvoiceContentVariables {
   }>;
 }
 export interface CreditNoteContentVariables {
-  contentFileName: "creditNote";
   logoUrl?: string;
   sellerDetails?: {
     companyName?: string;
@@ -132,7 +130,6 @@ export interface CreditNoteContentVariables {
   }>;
 }
 export interface StandardContentVariables {
-  contentFileName: "standard";
   contextHead: string;
   contextBody: string;
   logoUrl?: string;
@@ -162,7 +159,6 @@ export interface StandardContentVariables {
   }>;
 }
 export interface PaymentReminderContentVariables {
-  contentFileName: "paymentReminder";
   logoUrl?: string;
   sellerDetails?: {
     companyName?: string;

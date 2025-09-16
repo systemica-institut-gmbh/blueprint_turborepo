@@ -1,29 +1,29 @@
 <div style="display: flex; flex-direction: column; align-items: flex-start">
-  {% if formData.contentFileName == "paymentReminder" %} {% set contentDetails =
-  formData.paymentReminderDetails %} {% elseif formData.contentFileName ==
+  {% if contentFileName == "paymentReminder" %} {% set contentDetails =
+  formData.paymentReminderDetails %} {% elseif contentFileName ==
   "creditNote" %} {% set contentDetails = formData.creditNoteDetails %} {% else
   %} {% set contentDetails = formData.invoiceDetails %} {% endif %}
 
   <div class="header-primary">
-    {% if formData.contentFileName == "paymentReminder" %} ZAHLUNGSERINNERUNG {{
+    {% if contentFileName == "paymentReminder" %} ZAHLUNGSERINNERUNG {{
     contentDetails.paymentReminderReferenceNumber }} {% elseif
-    formData.contentFileName == "creditNote" %} RECHNUNGSKORREKTUR zu {{
+    contentFileName == "creditNote" %} RECHNUNGSKORREKTUR zu {{
     contentDetails.invoiceNumber }} {% else %} RECHNUNG {{
     contentDetails.invoiceNumber }} {% endif %}
   </div>
 
   <div style="margin-bottom: 16px">
-    {% if formData.contentFileName == "invoice" or formData.contentFileName ==
+    {% if contentFileName == "invoice" or contentFileName ==
     "creditNote" %}
     <div class="text-primary">
       <span style="width: 150px; display: inline-block">Rechnungsnummer</span>
       <span>
-        {% if formData.contentFileName == "creditNote" %} {{
+        {% if contentFileName == "creditNote" %} {{
         contentDetails.creditNoteNumber }} {% else %} {{
         contentDetails.invoiceNumber }} {% endif %}
       </span>
     </div>
-    {% elif formData.contentFileName == "paymentReminder" %}
+    {% elif contentFileName == "paymentReminder" %}
     <div class="text-primary">
       <span style="width: 150px; display: inline-block">Mahnungsdatum</span>
       <span>{{ contentDetails.paymentReminderDate | formatDate }}</span>

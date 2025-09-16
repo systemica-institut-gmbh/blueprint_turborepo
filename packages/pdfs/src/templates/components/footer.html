@@ -42,8 +42,8 @@
       padding: 56px;
     "
   >
-    {% if formData.contentFileName == "paymentReminder" %} {% set contentDetails
-    = formData.paymentReminderDetails %} {% elseif formData.contentFileName ==
+    {% if contentFileName == "paymentReminder" %} {% set contentDetails
+    = formData.paymentReminderDetails %} {% elseif contentFileName ==
     "creditNote" %} {% set contentDetails = formData.creditNoteDetails %} {%
     else %} {% set contentDetails = formData.invoiceDetails %} {% endif %}
     <div style="flex: 1; max-width: calc(100% - 11.11% - 20px)">
@@ -55,7 +55,7 @@
       <div style="margin-bottom: 20px" class="payment-details" id="credit-note-payment-details">
         Wir erstatten Ihnen den Rechnungsbetrag von
         <span style="color: #0e0e0e; font-weight: bold">
-          {{ formData.invoiceLineItems | calculateInvoiceTotal }} €
+          {{ formData.creditNoteLineItems | calculateInvoiceTotal }} €
         </span>
         {% if contentDetails.dueDays %} innerhalb von
         <span style="color: #0e0e0e; font-weight: bold">
@@ -143,7 +143,7 @@
       {% endif %}
     </div>
 
-    {% if formData.sellerDetails.invoiceQrCode and formData.contentFileName !=
+    {% if formData.sellerDetails.invoiceQrCode and contentFileName !=
     "paymentReminder" %}
     <div style="width: 11.11%; flex: 0 0 11.11%" class="qr-container">
       <img
