@@ -15,10 +15,7 @@ const savePng = (filename: string, dataUrl: string) => {
 
 describe("generateBasicQrCodeProcessor", () => {
   it("should generate a QR code data URL for valid input (defaults)", async () => {
-    const basicQrCode = await generateBasicQrCodeProcessor("Smooth Operator", {
-      dotColor: "#ff0000",
-      backgroundColor: "#ffffff",
-    });
+    const basicQrCode = await generateBasicQrCodeProcessor("Smooth Operator");
     expect(basicQrCode).toBeDefined();
     expect(typeof basicQrCode).toBe("string");
     expect(basicQrCode.startsWith("data:image/png;base64,")).toBe(true);
@@ -63,5 +60,11 @@ describe("generateBasicQrCodeProcessor", () => {
     expect(basicQrCode).toBeDefined();
     expect(basicQrCode).toContain("data:image/png;base64,");
     savePng("basic-valid-transparent-background.png", basicQrCode);
+  });
+
+  it("should reject overly large text inputs", async () => {
+    const big = "a".repeat(5000);
+    const basicQrCode = generateBasicQrCodeProcessor(big);
+    expect(basicQrCode).rejects.toBeDefined();
   });
 });

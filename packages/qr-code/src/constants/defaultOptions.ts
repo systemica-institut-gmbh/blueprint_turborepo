@@ -5,4 +5,5 @@ export const defaultQrCodeOptions: Partial<GenerateQrCodeOptions> = {
   errorCorrectionLevel: "M",
   width: 300,
   backgroundColor: "#ffffff00",
+  dotColor: "#000000",
 };

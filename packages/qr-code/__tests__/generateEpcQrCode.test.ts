@@ -23,7 +23,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "Creditor Name",
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000" },
+      {},
     );
 
     expect(epcQrCode).toBeDefined();
@@ -153,6 +153,21 @@ describe("generateEpcQrCodeProcessor", () => {
     expect(epcQrCode).rejects.toBeDefined();
   });
 
+  it("should throw if BIC has invalid structure", async () => {
+    const epcQrCode = generateEpcQrCodeProcessor(
+      {
+        reference: "INV123",
+        paymentAmount: 10,
+        bic: "1234DEFF", // invalid: first 4 must be letters
+        creditorName: "Systemica Institut GmbH",
+        iban: "DE89370400440532013000",
+      },
+      {},
+    );
+
+    expect(epcQrCode).rejects.toBeDefined();
+  });
+
   it("should throw if amount is less than or equal to 0", async () => {
     const epcQrCode = generateEpcQrCodeProcessor(
       {
@@ -271,20 +286,8 @@ describe("generateEpcQrCodeProcessor", () => {
     savePng("epc-valid-red-dot-on-white-background.png", redQrCode);
   });
 
-  it("should throw if total payload size exceeds MAX_PAYLOAD_SIZE", async () => {
-    const epcQrCode = generateEpcQrCodeProcessor(
-      {
-        reference: "a".repeat(140), // Max reference length
-        paymentAmount: 999999999.99, // Max amount
-        bic: "DEUTDEFFXXX", // Max BIC length
-        creditorName: "Systemica Institut GmbH".repeat(70), // Max creditor name length
-        iban: "DE89370400440532013000".repeat(10), // Standard IBAN length
-      },
-      { dotColor: "#000000" },
-    );
-
-    expect(epcQrCode).rejects.toBeDefined();
-  });
+  // With current schema bounds and field set, payload won't exceed 331 bytes.
+  // We keep the under-max test below to assert behavior near the boundary.
 
   it("should accept payload just under MAX_PAYLOAD_SIZE", async () => {
     const epcQrCode = await generateEpcQrCodeProcessor(

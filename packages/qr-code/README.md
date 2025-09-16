@@ -51,7 +51,7 @@ import { generateBasicQrCodeProcessor } from "@repo/qr-code";
 Signature:
 
 ```ts
-function generateBasicQrCodeProcessor(text: string, options: GenerateQrCodeOptions): Promise<string>;
+function generateBasicQrCodeProcessor(text: string, options?: Partial<GenerateQrCodeOptions>): Promise<string>;
 ```
 
 Example:
@@ -59,12 +59,7 @@ Example:
 ```ts
 import { generateBasicQrCodeProcessor } from "@repo/qr-code";
 
-const dataUrl = await generateBasicQrCodeProcessor("Hello World", {
-  dotColor: "#000000",
-  backgroundColor: "#ffffff", // optional (default is transparent)
-  width: 256,
-  margin: 2,
-});
+const dataUrl = await generateBasicQrCodeProcessor("Hello World");
 // => "data:image/png;base64,iVBORw0KGgo..."
 ```
 
@@ -73,7 +68,10 @@ const dataUrl = await generateBasicQrCodeProcessor("Hello World", {
 Signature:
 
 ```ts
-function generateEpcQrCodeProcessor(payload: ValidateEpcQrCodePayload, options: GenerateQrCodeOptions): Promise<string>;
+function generateEpcQrCodeProcessor(
+  payload: ValidateEpcQrCodePayload,
+  options?: Partial<GenerateQrCodeOptions>,
+): Promise<string>;
 ```
 
 Example:
@@ -113,10 +111,11 @@ export const defaultQrCodeOptions = {
   width: 300,
   // Transparent by default to support compositing on any background
   backgroundColor: "#ffffff00",
+  dotColor: "#000000",
 };
 ```
 
-- You must provide `dotColor` when generating QR codes.
+- `dotColor` defaults to black when omitted.
 - You may provide `backgroundColor` to override the default transparency.
 
 ## EPC QR Code Format and Validation
@@ -166,7 +165,7 @@ This package exposes the following in `package.json`:
 {
   "exports": {
     ".": "./src/index.ts",
-    "./processors": "./src/processors/generateBasicQrCode.ts",
+    "./processors": "./src/processors/index.ts",
     "./processors/epc": "./src/processors/generateEpcQrCode.ts",
     "./schemas": "./src/schemas/epc.ts",
     "./constants": "./src/constants/defaultOptions.ts",

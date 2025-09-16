@@ -26,15 +26,10 @@ const MAX_PAYLOAD_SIZE = 331; // in byte
  */
 export const generateEpcQrCodeProcessor = async (
   payload: ValidateEpcQrCodePayload,
-  options: GenerateQrCodeOptions,
+  options: Partial<GenerateQrCodeOptions> = {},
 ): Promise<string> => {
   try {
     const parsedPayload = validateEpcQrCode.parse(payload);
-
-    const payloadSize = getUtf8ByteLength(parsedPayload);
-    if (payloadSize > MAX_PAYLOAD_SIZE) {
-      throw new Error(`EPC QR payload exceeds ${MAX_PAYLOAD_SIZE} bytes (got ${payloadSize})`);
-    }
 
     const { paymentAmount, reference, bic, creditorName, iban } = parsedPayload;
 
@@ -53,6 +48,11 @@ export const generateEpcQrCodeProcessor = async (
       reference,
     ].join("\n");
 
+    const payloadSize = getUtf8ByteLength(qrData);
+    if (payloadSize > MAX_PAYLOAD_SIZE) {
+      throw new Error(`EPC QR payload exceeds ${MAX_PAYLOAD_SIZE} bytes (got ${payloadSize})`);
+    }
+
     // Merge default options with provided options
     const { backgroundColor, dotColor, ...rest } = {
       ...defaultQrCodeOptions,
@@ -70,6 +70,6 @@ export const generateEpcQrCodeProcessor = async (
 
     return qr;
   } catch (error) {
-    throw new Error("EPC QR generation failed: " + (error as Error).message);
+    throw new Error("EPC QR generation failed", { cause: error as Error });
   }
 };
