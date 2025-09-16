@@ -101,7 +101,7 @@
         </ul>
         {% endif %}
       </div>
-      {% endif %} {% if formData.sellerDetails.companyName or
+      {% endif %}       {% if formData.sellerDetails.companyName or
       formData.sellerDetails.streetAddress or formData.sellerDetails.postalCode
       or formData.sellerDetails.city or formData.sellerDetails.vatId or
       formData.sellerDetails.phone %}
@@ -129,15 +129,15 @@
         <span style="margin: 0 4px; font-size: 9px; font-weight: bold">•</span>
         {% endif %} {{ formData.sellerDetails.postalCode }} {{
         formData.sellerDetails.city }} {% set hasPrevious = true %} {% endif %}
-        {% if formData.sellerDetails.country %} {% if hasPrevious %}<span
-          style="margin: 0 4px; font-size: 9px; font-weight: bold"
-          >•</span
-        >{% endif %}{{ formData.sellerDetails.country }} {% set hasPrevious =
-        true %} {% endif %} {% if formData.sellerDetails.vatId %} {% if
-        hasPrevious %}<span
+        {% if formData.sellerDetails.vatId %} {% if hasPrevious %}<span
           style="margin: 0 4px; font-size: 9px; font-weight: bold"
           >•</span
         >{% endif %}{{ formData.sellerDetails.vatId }} {% set hasPrevious = true
+        %} {% endif %} {% if formData.sellerDetails.phone %} {% if
+        hasPrevious %}<span
+          style="margin: 0 4px; font-size: 9px; font-weight: bold"
+          >•</span
+        >{% endif %}{{ formData.sellerDetails.phone }} {% set hasPrevious = true
         %} {% endif %}
       </p>
       {% endif %}
