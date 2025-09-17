@@ -213,7 +213,7 @@ export const updateSurveyPageService = async (
     const surveyPageAfterUpdate = await Page.findByIdAndUpdate(
       { _id: pageId },
       { $set: updateSurveyPagePayload },
-      { new: true, upsert: true }
+      { new: true }
     );
 
     if (!surveyPageAfterUpdate) {
@@ -243,45 +243,30 @@ export const deleteSurveyPageService = async (
   payload: ValidatedSurveyPageIdSchemaType
 ): Promise<ServiceResponse> => {
   try {
-    const survey = await Survey.findById({ _id: payload.surveyId }).populate(
-      "pages"
-    );
+    const survey = await Survey.findById({ _id: payload.surveyId });
+    if (!survey)
+      return { status: 404, message: "Survey not found with given id!" };
 
-    if (!survey) {
-      return {
-        status: 404,
-        message: "Survey not found with given id!",
-      };
-    }
-
-    // check if page exists in survey
-    const pageExistsInSurvey = survey?.pages?.some(
+    // ensure page belongs to survey
+    const belongs = survey.pages?.some(
       (id) => id.toString() === payload.pageId
     );
-
-    if (!pageExistsInSurvey) {
+    if (!belongs)
       return {
         status: 400,
         message: "Page does not belong to the specified survey!",
       };
-    }
 
-    // Remove page reference from survey
-    survey.pages = survey?.pages?.filter(
-      (p) => p.toString() !== payload.pageId
+    // unlink (idempotent)
+    await Survey.updateOne(
+      { _id: payload.surveyId },
+      { $pull: { pages: payload.pageId } }
     );
-    await survey.save();
 
-    // Delete the survey
-    await Survey.findByIdAndDelete({ _id: payload.surveyId });
-
-    // delete the page itself
+    // delete the page only
     await Page.findByIdAndDelete({ _id: payload.pageId });
 
-    return {
-      message: "Successfully deleted survey and associated pages!",
-      status: 204,
-    };
+    return { message: "Page deleted", status: 204 };
   } catch (error) {
     throw error;
   }

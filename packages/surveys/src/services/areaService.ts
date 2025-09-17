@@ -62,36 +62,22 @@ export const getAllAreasService = async (
 ): Promise<ServiceResponse> => {
   try {
     const skip = (Number(query.page) - 1) * Number(query.limit);
-
-    const populatedPage = await Page.findById({ _id: pageId }).populate(
-      "areas"
-    );
-    if (!populatedPage) {
-      return {
-        status: 404,
-        message: "Page not found with given id!",
-      };
-    }
-
-    const totalAreas = populatedPage.areas?.length || 0;
-    const paginatedAreas = (
-      populatedPage.areas as unknown as Types.DocumentArray<Area>
-    )?.slice(skip, skip + Number(query.limit));
-
+    const filter = pageId
+      ? { _id: { $in: (await Page.findById(pageId, "areas"))?.areas || [] } }
+      : {};
+    const [areas, total] = await Promise.all([
+      Area.find(filter).skip(skip).limit(Number(query.limit)),
+      Area.countDocuments(filter),
+    ]);
     return {
+      message: "Areas retrieved",
+      status: 200,
+      areas,
       meta: {
         pagination: {
           page: Number(query.page),
-          limit: Number(query.limit),
+          limit: Math.ceil(total / Number(query.limit)),
         },
-      },
-      message: "Areas retrieved successfully",
-      status: 200,
-      areas: {
-        areas: paginatedAreas,
-        currentPage: Number(query.page),
-        totalAreas,
-        totalPages: Math.ceil(totalAreas / Number(query.limit)),
       },
     };
   } catch (error) {
@@ -102,65 +88,26 @@ export const getAllAreasService = async (
 export const updateAreaService = async (
   pageId: string,
   areaId: string,
-  updatePageAreaPayload: ValidatedUpdateAreaSchemaType
+  payload: ValidatedUpdateAreaSchemaType
 ): Promise<ServiceResponse> => {
   try {
-    const page = await Page.findById({ _id: pageId }).populate("areas");
-    if (!page) {
-      return {
-        status: 404,
-        message: "Page not found with given id!",
-      };
-    }
-
-    // Check if the area exists
     const area = await Area.findById({ _id: areaId });
-    if (!area) {
-      return {
-        status: 404,
-        message: "Area not found with given id!",
-      };
-    }
+    if (!area) return { status: 404, message: "Area not found with given id!" };
 
-    // ensure that area is part of the page
-    const isAreaExistInPage = page.areas?.some(
-      (id) => id?.toString() === areaId
-    );
-    if (!isAreaExistInPage) {
-      return {
-        status: 404,
-        message: "Area does not exist in the page!",
-      };
-    }
-
-    // Update the area with new modules/items
-    if (updatePageAreaPayload.modules) {
-      await area.populate("modules");
-      area.modules = updatePageAreaPayload.modules.map(
-        (module) => new Types.ObjectId(module)
-      );
-    }
-
-    if (updatePageAreaPayload.items) {
-      await area.populate("items");
-      area.items = updatePageAreaPayload.items.map(
-        (item) => new Types.ObjectId(item)
-      );
-    }
-
+    if (payload.modules)
+      area.modules = payload.modules.map((id) => new Types.ObjectId(id));
+    if (payload.items)
+      area.items = payload.items.map((id) => new Types.ObjectId(id));
     await area.save();
 
-    // re-fetch the updated page with populated areas
-    const updatedPageArea = await Page.findById({ _id: pageId }).populate({
-      path: "areas",
-      populate: [{ path: "modules" }, { path: "items" }],
-    });
+    if (pageId) {
+      await Page.updateOne(
+        { _id: pageId },
+        { $addToSet: { areas: area._id } } // attach later
+      );
+    }
 
-    return {
-      message: "Area updated Successfully!",
-      status: 200,
-      data: updatedPageArea,
-    };
+    return { message: "Area updated", status: 200, data: area };
   } catch (error) {
     throw error;
   }
@@ -171,50 +118,11 @@ export const deleteAreaService = async (
   areaId: string
 ): Promise<ServiceResponse> => {
   try {
-    const page = await Page.findById({ _id: pageId }).populate("areas");
-    if (!page) {
-      return {
-        status: 404,
-        message: "Page not found with given id!",
-      };
+    if (pageId) {
+      await Page.updateOne({ _id: pageId }, { $pull: { areas: areaId } });
     }
-
-    const area = await Area.findById({ _id: areaId });
-    if (!area) {
-      return {
-        status: 404,
-        message: "Area not found with given id!",
-      };
-    }
-
-    // ensure that area is part of the page
-    const isAreaExistInPage = page.areas?.some(
-      (id) => id?.toString() === areaId
-    );
-    if (!isAreaExistInPage) {
-      return {
-        status: 404,
-        message: "Area does not exist in the page!",
-      };
-    }
-
-    // Delete the area
-    await Area.findOneAndDelete({
-      _id: areaId,
-    });
-
-    // Remove the area reference from the page
-    await Page.findByIdAndUpdate(
-      { _id: pageId },
-      {
-        $pull: { areas: areaId },
-      }
-    );
-
-    return {
-      message: "Successfully deleted area!",
-      status: 204,
-    };
+    await Area.findByIdAndDelete({ _id: areaId });
+    return { message: "Area deleted", status: 204 };
   } catch (error) {
     throw error;
   }

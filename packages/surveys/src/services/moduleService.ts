@@ -113,68 +113,33 @@ export const updateModuleService = async (
   payload: ValidatedUpdateModuleSchemaType
 ): Promise<ServiceResponse> => {
   try {
-    const page = await Page.findById({ _id: payload.pageId }).populate(
-      "modules"
-    );
-    if (!page) {
-      return {
-        status: 404,
-        message: "Page not found with given id!",
-      };
+    const mod = await Module.findById({ _id: payload.moduleId });
+    if (!mod)
+      return { status: 404, message: "Module not found with the given id!" };
+
+    // Update items if provided (standalone allowed)
+    if (payload.items)
+      mod.items = payload.items.map((id) => new Types.ObjectId(id));
+    await mod.save();
+
+    // Optional linking
+    if (payload.areaId) {
+      await Area.updateOne(
+        { _id: payload.areaId },
+        { $addToSet: { modules: mod._id } }
+      );
     }
-
-    const area = await Area.findById({ _id: payload.areaId }).populate(
-      "modules"
-    );
-    if (!area) {
-      return {
-        status: 404,
-        message: "Area not found with given id!",
-      };
+    if (payload.pageId) {
+      await Page.updateOne(
+        { _id: payload.pageId },
+        { $addToSet: { modules: mod._id } }
+      );
     }
-
-    // filter out  the modules that belongs to both area and page (also ensure module is an object and check _id exist in it)
-    // then update the modules that belongs to both area and page (since module can be part of page or area or both)
-    const pageModuleIds = (page.modules || [])
-      .map((mod) =>
-        mod instanceof Types.ObjectId
-          ? mod.toString()
-          : (mod as any)?._id?.toString()
-      )
-      .filter((id): id is string => Boolean(id));
-
-    const areaModuleIds = (area.modules || [])
-      .map((mod) =>
-        mod instanceof Types.ObjectId
-          ? mod.toString()
-          : (mod as any)?._id?.toString()
-      )
-      .filter((id): id is string => Boolean(id));
-
-    // find the common module between area and page
-    const isModuleAssociatedWithPageAndArea =
-      pageModuleIds.includes(payload.moduleId) &&
-      areaModuleIds.includes(payload.moduleId);
-
-    if (!isModuleAssociatedWithPageAndArea) {
-      return {
-        status: 404,
-        message:
-          "The specified module is not linked to both the page and area.",
-      };
-    }
-
-    // update the modules
-    const moduleAfterUpdate = await Module.findByIdAndUpdate(
-      { _id: payload.moduleId },
-      { items: payload.items || [] },
-      { new: true, upsert: true }
-    );
 
     return {
       message: "Module updated successfully!",
       status: 200,
-      module: moduleAfterUpdate,
+      module: mod,
     };
   } catch (error) {
     throw error;
@@ -185,34 +150,23 @@ export const deleteModuleService = async (
   payload: ValidatedDeleteModuleSchemaType
 ): Promise<ServiceResponse> => {
   try {
-    // Check if module exists with the given id
-    const module = await Module.findById({ _id: payload.moduleId });
-    if (!module) {
-      return {
-        status: 404,
-        message: "Module not found with the given id!",
-      };
-    }
+    const mod = await Module.findById({ _id: payload.moduleId });
+    if (!mod)
+      return { status: 404, message: "Module not found with the given id!" };
 
-    // Remove module reference from Page
-    await Page.updateOne(
-      { _id: payload.pageId as string },
-      { $pull: { modules: new Types.ObjectId(payload.moduleId) } }
-    );
+    if (payload.pageId)
+      await Page.updateOne(
+        { _id: payload.pageId },
+        { $pull: { modules: mod._id } }
+      );
+    if (payload.areaId)
+      await Area.updateOne(
+        { _id: payload.areaId },
+        { $pull: { modules: mod._id } }
+      );
 
-    // Remove module reference from Area
-    await Area.updateOne(
-      { _id: payload.areaId as string },
-      { $pull: { modules: new Types.ObjectId(payload.moduleId) } }
-    );
-
-    // Delete the actual module
     await Module.findByIdAndDelete({ _id: payload.moduleId });
-
-    return {
-      message: "Successfully deleted the modules and associated references!",
-      status: 204,
-    };
+    return { message: "Module deleted", status: 204 };
   } catch (error) {
     throw error;
   }
