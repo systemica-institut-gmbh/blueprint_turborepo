@@ -65,9 +65,17 @@ export const brandingRoutes = new Hono()
     }),
     authenticateUser({ roles: [-1] }), 
     async (c) => {
-      const user = c.get("user");
-      const doc = await getBrandingDocument(user.userId);
-      return c.json({ branding: doc ?? null });
+      try {
+        const user = c.get("user");
+        const doc = await getBrandingDocument(user.userId);
+        return c.json({ branding: doc ?? null });
+      } catch (error) {
+        console.error('Error getting branding document:', error);
+        return c.json(
+          { error: 'Failed to retrieve branding settings' },
+          { status: 500 }
+        );
+      }
     }
   )
   .put("", 
@@ -117,10 +125,18 @@ export const brandingRoutes = new Hono()
     authenticateUser({ roles: [-1] }), 
     zValidator("json", upsertBrandingSchema), 
     async (c) => {
-      const user = c.get("user");
-      const body = c.req.valid("json");
-      await upsertBrandingForUser(user.userId, body);
-      return c.json({ success: true });
+      try {
+        const user = c.get("user");
+        const body = c.req.valid("json");
+        await upsertBrandingForUser(user.userId, body);
+        return c.json({ success: true });
+      } catch (error) {
+        console.error('Error upserting branding:', error);
+        return c.json(
+          { error: 'Failed to update branding settings' },
+          { status: 500 }
+        );
+      }
     }
   )
   .delete("", 
@@ -143,8 +159,16 @@ export const brandingRoutes = new Hono()
     }),
     authenticateUser({ roles: [-1] }), 
     async (c) => {
-      const user = c.get("user");
-      await deleteBrandingForUser(user.userId);
-      return c.json({ success: true });
+      try {
+        const user = c.get("user");
+        await deleteBrandingForUser(user.userId);
+        return c.json({ success: true });
+      } catch (error) {
+        console.error('Error deleting branding:', error);
+        return c.json(
+          { error: 'Failed to delete branding settings' },
+          { status: 500 }
+        );
+      }
     }
   );

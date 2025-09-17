@@ -45,6 +45,7 @@ export const emailRoutes = new Hono()
   .get("/smtp-health",
     describeRoute({ 
       summary: "SMTP connectivity health check",
+      description: "Verifies the SMTP server connection and authentication",
       tags: ["email"],
       security: [{ bearerAuth: [] }],
       responses: {
@@ -59,11 +60,38 @@ export const emailRoutes = new Hono()
                   data: {
                     type: "object",
                     properties: {
-                      status: { type: "string", example: "SMTP connection successful" }
+                      status: { 
+                        type: "string", 
+                        example: "SMTP connection successful",
+                        description: "Status message indicating SMTP connectivity"
+                      },
+                      timestamp: {
+                        type: "string",
+                        format: "date-time",
+                        description: "ISO timestamp of when the check was performed"
+                      }
                     }
                   },
-                  error: { type: "string", nullable: true }
+                  error: { 
+                    type: "object",
+                    nullable: true,
+                    properties: {
+                      code: { type: "string" },
+                      message: { type: "string" },
+                      details: { type: "string", nullable: true }
+                    }
+                  }
                 }
+              }
+            }
+          }
+        },
+        400: {
+          description: "Bad Request - Invalid request parameters",
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/ErrorResponse"
               }
             }
           }
@@ -78,24 +106,22 @@ export const emailRoutes = new Hono()
             }
           }
         },
-        503: {
-          description: "SMTP connection failed",
+        500: {
+          description: "Internal Server Error - Unexpected error occurred",
           content: {
             "application/json": {
               schema: {
-                type: "object",
-                properties: {
-                  success: { type: "boolean", example: false },
-                  data: { type: "object", nullable: true },
-                  error: {
-                    type: "object",
-                    properties: {
-                      code: { type: "string", example: "SMTP_CONNECTION_ERROR" },
-                      message: { type: "string", example: "Failed to establish SMTP connection" },
-                      details: { type: "string", nullable: true }
-                    }
-                  }
-                }
+                $ref: "#/components/schemas/ErrorResponse"
+              }
+            }
+          }
+        },
+        503: {
+          description: "Service Unavailable - SMTP connection failed",
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/ErrorResponse"
               }
             }
           }
@@ -104,21 +130,48 @@ export const emailRoutes = new Hono()
     }),
     authenticateUser({ roles: [-1] }),
     async (c) => {
+      const startTime = Date.now();
+      
       try {
+        // Verify SMTP connection
         await verifyTransporter();
+        const responseTime = Date.now() - startTime;
+        
+        const timestamp = new Date().toISOString();
         return c.json({ 
           success: true,
-          data: { status: "SMTP connection successful" },
+          data: { 
+            status: "SMTP connection successful",
+            timestamp: timestamp,
+            responseTime: `${responseTime}ms`
+          },
           error: null 
         });
-      } catch (err: any) {
+      } catch (error: unknown) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown SMTP error';
+        const errorStack = error instanceof Error ? error.stack : undefined;
+        const responseTime = Date.now() - startTime;
+        
+        // Log detailed error for debugging
+        console.error('SMTP Health Check Error:', {
+          timestamp: new Date().toISOString(),
+          error: errorMessage,
+          stack: process.env.NODE_ENV === 'development' ? errorStack : undefined,
+          responseTime: `${responseTime}ms`
+        });
+
+        const timestamp = new Date().toISOString();
         return c.json({ 
           success: false, 
-          data: null,
+          data: {
+            timestamp: timestamp,
+            responseTime: `${responseTime}ms`
+          },
           error: {
             code: "SMTP_CONNECTION_ERROR",
             message: "Failed to establish SMTP connection",
-            details: process.env.NODE_ENV === 'development' ? String(err?.message || err) : undefined
+            details: errorMessage,
+            ...(process.env.NODE_ENV === 'development' && errorStack ? { debug: { stack: errorStack } } : {})
           } 
         }, 503);
       }
