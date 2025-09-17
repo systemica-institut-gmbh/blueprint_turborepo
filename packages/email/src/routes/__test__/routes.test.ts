@@ -100,10 +100,15 @@ mock.module("../../services/branding", () => mockBranding);
 
 // Mock Transport module
 const mockTransport = {
-  createTransport: mock(() => ({})),
-  verifyTransporter: mock(() => Promise.resolve())
+  createTransport: mock(() => ({
+    verify: mock(() => Promise.resolve())
+  })),
+  verifyTransporter: mock(function(this: { createTransport: () => { verify: () => Promise<void> } }) {
+    return this.createTransport().verify();
+  })
 };
 
+// Mock the transport module with the correct path
 mock.module("../../processors/createTransporter", () => mockTransport);
 
 // Mock SendMail (must match specifier used in routes/index.ts)
@@ -181,43 +186,52 @@ describe("Email API Routes", () => {
     });
 
     it("should return 503 if transporter verification fails", async () => {
-      const testError = new Error("SMTP connection failed");
-      // Set up the mock to reject
-      mockTransport.verifyTransporter.mockImplementationOnce(() => 
-        Promise.reject(testError)
-      );
+      // Mock console.error to suppress error output in tests
+      const originalConsoleError = console.error;
+      console.error = mock(() => {});
       
-      const res = await app.request("/smtp-health", {
-        method: "GET",
-        headers: {
-          "x-access-token": "test-token"
-        }
-      });
+      try {
+        const testError = new Error("SMTP connection failed");
+        // Set up the mock to reject
+        mockTransport.verifyTransporter.mockImplementationOnce(() => 
+          Promise.reject(testError)
+        );
+        
+        const res = await app.request("/smtp-health", {
+          method: "GET",
+          headers: {
+            "x-access-token": "test-token"
+          }
+        });
 
-      expect(res.status).toBe(503);
-      const body = await res.json() as HealthResponse;
-      
-      // Check the structure of the error response
-      expect(body).toMatchObject({
-        success: false,
-        data: {
-          timestamp: expect.any(String),
-          responseTime: expect.any(String)
-        },
-        error: {
-          code: "SMTP_CONNECTION_ERROR",
-          message: "Failed to establish SMTP connection",
-          details: expect.stringContaining("SMTP connection failed")
-        }
-      });
-      
-      // Verify the timestamp exists and is a valid value
-      expect(body.data?.timestamp).toBeDefined();
-      // Check if timestamp is either a string or a Date object
-      const timestamp = body.data?.timestamp;
-      expect(timestamp !== null && typeof timestamp === 'object' || typeof timestamp === 'string').toBe(true);
-      
-      expect(mockTransport.verifyTransporter).toHaveBeenCalled();
+        expect(res.status).toBe(503);
+        const body = await res.json() as HealthResponse;
+        
+        // Check the structure of the error response
+        expect(body).toMatchObject({
+          success: false,
+          data: {
+            timestamp: expect.any(String),
+            responseTime: expect.any(String)
+          },
+          error: {
+            code: "SMTP_CONNECTION_ERROR",
+            message: "Failed to establish SMTP connection",
+            details: expect.stringContaining("SMTP connection failed")
+          }
+        });
+        
+        // Verify the timestamp exists and is a valid value
+        expect(body.data?.timestamp).toBeDefined();
+        // Check if timestamp is either a string or a Date object
+        const timestamp = body.data?.timestamp;
+        expect(timestamp !== null && typeof timestamp === 'object' || typeof timestamp === 'string').toBe(true);
+        
+        expect(mockTransport.verifyTransporter).toHaveBeenCalled();
+      } finally {
+        // Restore original console.error
+        console.error = originalConsoleError;
+      }
     });
   });
 
