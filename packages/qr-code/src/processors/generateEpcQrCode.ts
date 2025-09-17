@@ -1,7 +1,7 @@
 // Use require to avoid naming conflicts with local package
 import { toDataURL } from "qrcode";
 import { validateEpcQrCode, type ValidateEpcQrCodePayload } from "../schemas";
-import { getUtf8ByteLength } from "@repo/shared/utils/bytes/getUtf8ByteLength";
+import { getUtf8ByteLength } from "../utils/getUtf8ByteLength";
 import type { GenerateQrCodeOptions } from "../interfaces";
 import { defaultQrCodeOptions } from "../constants";
 
