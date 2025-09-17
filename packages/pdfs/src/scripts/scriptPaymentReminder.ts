@@ -35,9 +35,9 @@ const formData: PaymentReminderContentVariables = {
     invoiceNumber: "INV-2025-001",
     invoiceDate: "2025-09-03",
     dueDays: "14",
-    contact: "+49 123 456789",
-    invoiceTotal: "100.00",
-    paymentReminderTotal: "40.00",
+    contact: ["+49 123 456789", "test@gmail.com"],
+    invoiceTotal: "1000000.00",
+    paymentReminderTotal: "50.00",
     paymenentReminderId: "MAHN-2025-001",
     paymentReminderReferenceNumber: "REF-2025-001",
     addPaymentReminderCost: true,
@@ -53,7 +53,7 @@ const handler = async () => {
   const result = await renderPdfTemplate({
     template,
   });
-  // fs.writeFileSync("output-payment-reminder.html", result.htmlContent);
+  fs.writeFileSync("output-payment-reminder.html", result.htmlContent);
   const pdf = await exportPdf({
     template,
     pdfFormat: "portrait",

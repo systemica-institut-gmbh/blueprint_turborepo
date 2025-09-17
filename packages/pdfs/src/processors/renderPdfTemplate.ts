@@ -1,7 +1,11 @@
 import fs from "fs/promises";
 import path from "path";
 import sodium from "libsodium-wrappers";
-import type { RenderPdfResult, CachedAsset, CreateProcessorParams } from "../interfaces";
+import type {
+  RenderPdfResult,
+  CachedAsset,
+  CreateProcessorParams,
+} from "../interfaces";
 import { getConfig } from "../configs";
 import nunjucks from "nunjucks";
 import {
@@ -13,6 +17,8 @@ import {
   validateTemplateContentFileName,
   cleanupExpiredEntries,
   evictLeastRecentlyUsed,
+  replaceCssVariables,
+  formatAmount,
 } from "../utils";
 
 const templateFolder = path.resolve(__dirname, "..", "templates");
@@ -25,6 +31,7 @@ const env = nunjucks.configure(templateFolder, {
 env.addFilter("formatDate", formatDate);
 env.addFilter("addDays", addDays);
 env.addFilter("calculateInvoiceTotal", calculateInvoiceTotal);
+env.addFilter("formatAmount", formatAmount);
 
 // Compiled-assets cache (LRU with TTL) keyed by { templateKey, versionHash }
 const compiledAssetsCache: Map<string, CachedAsset> = new Map();
@@ -278,12 +285,7 @@ const buildCompiledAssets = async (
   );
 
   // Convert cssVariables to :root CSS custom properties
-  const cssVariablesString =
-    Object.keys(cssVariables).length > 0
-      ? `:root {\n${Object.entries(cssVariables)
-          .map(([key, value]) => `  ${key}: ${value};`)
-          .join("\n")}\n}\n`
-      : "";
+  const cssVariablesString = replaceCssVariables(cssVariables);
 
   // Combine CSS variables with style CSS (simple merging)
   const combinedCss = cssVariablesString + styleCss;
@@ -319,7 +321,8 @@ const buildCompiledAssets = async (
  */
 const createFooterVariations = (
   footerTemplate: string,
-  formData: any
+  formData: any,
+  cssVariables: Record<string, string>
 ): { fullFooter: string; footerWithoutFirstPageComponents: string } => {
   let fullFooter = footerTemplate;
   let footerWithoutFirstPageComponents = footerTemplate;
@@ -348,6 +351,13 @@ const createFooterVariations = (
       ""
     );
   });
+
+  // Replace CSS variables with their actual values in both footer variations
+  fullFooter = replaceCssVariables(cssVariables, fullFooter);
+  footerWithoutFirstPageComponents = replaceCssVariables(
+    cssVariables,
+    footerWithoutFirstPageComponents
+  );
 
   return {
     fullFooter,
@@ -419,7 +429,10 @@ export const renderPdfTemplate = async ({
   try {
     if (compiledAssets.compiledLogo) {
       // Render the cached logo template with dynamic variables
-      logoHtml = nunjucks.renderString(compiledAssets.compiledLogo, templateVariables);
+      logoHtml = nunjucks.renderString(
+        compiledAssets.compiledLogo,
+        templateVariables
+      );
     } else {
       // Fallback to direct rendering if cached version not available
       const logoRender = await renderNunjucksTemplate(
@@ -439,7 +452,10 @@ export const renderPdfTemplate = async ({
   try {
     if (compiledAssets.compiledHeader) {
       // Render the cached header template with dynamic variables
-      headerHtml = nunjucks.renderString(compiledAssets.compiledHeader, templateVariables);
+      headerHtml = nunjucks.renderString(
+        compiledAssets.compiledHeader,
+        templateVariables
+      );
     } else {
       // Fallback to direct rendering if cached version not available
       const headerRender = await renderNunjucksTemplate(
@@ -459,7 +475,10 @@ export const renderPdfTemplate = async ({
   try {
     if (compiledAssets.compiledFooter) {
       // Render the cached footer template with dynamic variables
-      footerHtml = nunjucks.renderString(compiledAssets.compiledFooter, templateVariables);
+      footerHtml = nunjucks.renderString(
+        compiledAssets.compiledFooter,
+        templateVariables
+      );
     } else {
       // Fallback to direct rendering if cached version not available
       const footerRender = await renderNunjucksTemplate(
@@ -477,7 +496,8 @@ export const renderPdfTemplate = async ({
   // Create footer variations based on formData conditions
   const footerVariations = createFooterVariations(
     footerHtml,
-    template.contentVariables || {}
+    template.contentVariables || {},
+    pdfConfig.cssVariables || {}
   );
 
   // Render the content template dynamically (no caching)
@@ -487,7 +507,7 @@ export const renderPdfTemplate = async ({
 
     const contentRender = await renderNunjucksTemplate(
       validateAndResolvePath(`contents/${templateName}.html`, templateFolder),
-      {...templateVariables, ...template.contentVariables}
+      { ...templateVariables, ...template.contentVariables }
     );
     contextHtml = contentRender.html;
   } catch (err) {

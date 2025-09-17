@@ -18,7 +18,7 @@
       <p style="margin-bottom: 6px" id="payment-reminder-additional-cost-text">
         Da unsere bisherigen Zahlungserinnerungen wirklos verstrichen sind,
         erheben wir eine zusätzliche Bearbeitungsgebühr (§ 288 BGB) in Höhe von
-        {{ paymentReminderDetails.paymentReminderTotal }} €. Bitte begleichen Sie
+        {{ paymentReminderDetails.paymentReminderTotal | formatAmount }} €. Bitte begleichen Sie
         diese Forderung separat mit der jeweiligen Zahlungsreferenz.
       </p>
     {% endif %}
@@ -29,7 +29,7 @@
             Rechnung {{ paymentReminderDetails.invoiceNumber }}
           </td>
           <td style="padding: 0; text-align: right; min-width: 120px;">
-            {{ paymentReminderDetails.invoiceTotal }} €
+            {{ paymentReminderDetails.invoiceTotal | formatAmount }} €
           </td>
         </tr>
         {% if paymentReminderDetails.addPaymentReminderCost %}
@@ -38,7 +38,7 @@
               Mahnung {{ paymentReminderDetails.paymenentReminderId }}
             </td>
             <td style="padding: 0; text-align: right; min-width: 120px;">
-              {{ paymentReminderDetails.paymentReminderTotal }} €
+              {{ paymentReminderDetails.paymentReminderTotal | formatAmount }} €
             </td>
           </tr>
         {% endif %}

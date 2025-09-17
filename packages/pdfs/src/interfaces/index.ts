@@ -187,7 +187,7 @@ export interface PaymentReminderContentVariables {
     invoiceNumber: string;
     invoiceDate: string;
     dueDays: string;
-    contact?: string;
+    contact?: string | string[];
     invoiceTotal: string;
     paymentReminderTotal?: string;
     paymenentReminderId?: string;

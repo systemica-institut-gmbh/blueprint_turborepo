@@ -46,7 +46,7 @@ const formData: InvoiceContentVariables = {
     invoiceNumber: "INV-2025-001",
     invoiceDate: "2025-09-03",
     dueDays: "14",
-    contact: ["+49123456789", "test@gmail.com"],
+    contact: ["1234567890", "1234567890"],
     clientNumber: "1234567890",
     orderNumber: "1234567890",
   },
@@ -151,7 +151,7 @@ const handler = async () => {
   const result = await renderPdfTemplate({
     template,
   });
-  // fs.writeFileSync("output-invoice.html", result.htmlContent);
+  fs.writeFileSync("output-invoice.html", result.htmlContent);
   const pdf = await exportPdf({
     template,
     pdfFormat: "portrait",

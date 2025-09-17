@@ -128,7 +128,7 @@
               {{ item.quantity }}
             </td>
             <td style="padding: 0 8px; text-align: right">
-              {{ item.unitPrice }}
+              {{ item.unitPrice | formatAmount }}
             </td>
             <td style="padding: 0 8px; text-align: right">
               {{ item.discount }}
@@ -137,7 +137,7 @@
               {{ item.vat }}
             </td>
             <td style="padding: 0 56px 0 8px; text-align: right">
-              {{ item.lineTotal }}
+              {{ item.lineTotal | formatAmount }}
             </td>
           </tr>
         {% endfor %}
@@ -154,7 +154,7 @@
               color: var(--color-dark-gray);
               font-weight: var(--font-weight-600);
             "
-            >{{ lineItems | calculateInvoiceTotal }}</span
+            >{{ lineItems | calculateInvoiceTotal | formatAmount }} €</span
           >
         </div>
       </div>

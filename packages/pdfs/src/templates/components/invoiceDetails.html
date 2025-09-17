@@ -62,7 +62,7 @@
       <div style="display: flex; flex-direction: column; margin-left: 4px">
         {% if contentDetails.contact is iterable and contentDetails.contact is not string %}
           {% for contact in contentDetails.contact %}
-            <span>{{ contact }}</span>
+            <span class="text-primary">{{ contact }}</span>
           {% endfor %}
         {% else %}
           <span>{{ contentDetails.contact }}</span>
