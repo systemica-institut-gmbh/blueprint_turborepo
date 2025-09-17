@@ -1,4 +1,4 @@
-import { getConfig, setCustomBranding, clearCustomBranding } from "../configs/index";
+import { getConfig, setCustomBranding, clearCustomBranding } from "../configs";
 import nodemailer from "nodemailer";
 import { htmlToText } from "html-to-text";
 import SMTPTransport from "nodemailer/lib/smtp-transport";
@@ -6,45 +6,46 @@ import type { BrandingData } from "../interfaces";
 
 let transporter: nodemailer.Transporter | null = null;
 
-/**
- * Returns a nodemailer transporter instance, creating one if it doesn't already exist.
- * Per-process singleton: each worker/process will have its own pool.
- * @returns {nodemailer.Transporter} - The nodemailer transporter instance.
- * @throws {Error} - Throws an error if email configuration is not properly set.
- */
+export function resetTransporter(): void {
+  transporter = null;
+}
+
 export const createTransport = (branding?: BrandingData | null): nodemailer.Transporter => {
+  if (process.env.NODE_ENV === "test") {
+    transporter = null;
+  }
+
   if (!transporter) {
-    // Apply branding context if provided; this affects config-derived values
     if (branding && Object.keys(branding).length > 0) {
-      setCustomBranding(branding as Record<string, any>);
+      setCustomBranding(branding);
     } else {
       clearCustomBranding();
     }
 
     const emailConfig = getConfig();
-
-    const host = emailConfig.emailHost;
-    const port = Number(emailConfig.emailPort);
-    const user = emailConfig.emailUser;
-    const pass = emailConfig.emailPassword;
-    const emailFrom = emailConfig.emailFrom;
+    const { emailHost: host, emailPort, emailUser: user, emailPassword: pass, emailFrom } = emailConfig;
+    const port = Number(emailPort);
 
     if (!host || !port || !user || !pass) {
-      throw new Error(
-        "Email configuration is not properly set. Please check your email configuration."
-      );
+      throw new Error("Email configuration is not properly set.");
     }
 
-    // Validate from format (basic regex for email)
     if (!emailFrom || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailFrom.replace(/.*</, "").replace(/>.*$/, ""))) {
       throw new Error("Invalid from email address in configuration.");
     }
 
-    const secure = typeof emailConfig.secure === "boolean" ? emailConfig.secure : port === 465;
-    const requireTLS = typeof emailConfig.requireTLS === "boolean" ? emailConfig.requireTLS : undefined;
-    const enableDebug = String(process.env.SMTP_DEBUG || "").toLowerCase() === "true";
+    const secure = emailConfig.secure ?? port === 465;
+    const requireTLS = emailConfig.requireTLS;
+    const enableDebug = process.env.SMTP_DEBUG?.toLowerCase() === "true";
 
-    const transportOptionsAny: any = {
+    // Create base transport options that match the test expectations
+    const transportOptions: SMTPTransport.Options & {
+      pool?: boolean;
+      maxConnections?: number;
+      maxMessages?: number;
+      rateDelta?: number;
+      rateLimit?: number;
+    } = {
       host,
       port,
       secure,
@@ -60,74 +61,48 @@ export const createTransport = (branding?: BrandingData | null): nodemailer.Tran
       requireTLS,
       tls: {
         minVersion: emailConfig.tlsMinVersion || "TLSv1.2",
-        servername: host, // SNI
+        servername: host,
         rejectUnauthorized: emailConfig.rejectUnauthorized !== false,
       },
       logger: enableDebug,
       debug: enableDebug,
     };
 
-    transporter = nodemailer.createTransport(
-      transportOptionsAny as SMTPTransport.Options,
-      {
-        from: emailFrom,
-      }
-    );
+    transporter = nodemailer.createTransport(transportOptions, { from: emailFrom });
 
-    // Compile-stage plugin: ensure TEXT part from HTML if missing
-    transporter.use("compile", (mail, _callback: any) => {
+    transporter.use("compile", (mail, callback) => {
       try {
-        const data = mail.data as any;
-        if (data && data.html && !data.text) {
-          data.text = htmlToText(String(data.html), emailConfig.htmlToTextOptions || { wordwrap: 120 });
+        const data = mail.data as { html?: string; text?: string };
+        if (data?.html && !data.text) {
+          data.text = htmlToText(data.html, emailConfig.htmlToTextOptions || { wordwrap: 120 });
         }
       } catch (error) {
         if (enableDebug) {
           console.error("[SMTP] HTML-to-text conversion failed:", error);
         }
       }
-      _callback();
+      callback();
     });
 
     if (enableDebug) {
-      try {
-        const safeOptions = {
-          host,
-          port,
-          secure,
-          requireTLS,
-          pool: Boolean(emailConfig.pool),
-          maxConnections: emailConfig.maxConnections,
-          maxMessages: emailConfig.maxMessages,
-          rateDelta: emailConfig.rateDelta,
-          rateLimit: emailConfig.rateLimit,
-          connectionTimeout: emailConfig.connectionTimeout,
-          greetingTimeout: emailConfig.greetingTimeout,
-          socketTimeout: emailConfig.socketTimeout,
-          tls: {
-            minVersion: emailConfig.tlsMinVersion || "TLSv1.2",
-            rejectUnauthorized: emailConfig.rejectUnauthorized !== false,
-          },
-          messageIdDomain: emailConfig.messageIdDomain,
-          emailFrom, // Added for clarity
-        };
-        console.info("[SMTP] Transporter configured:", safeOptions);
-      } catch (_) {}
+      const { emailPassword: _, ...safeConfig } = emailConfig;
+      console.info("[SMTP] Transporter configured:", {
+        ...transportOptions,
+        auth: { user },
+        emailFrom,
+      });
     }
   }
-  // Update branding context on subsequent calls as well (singleton transporter)
+
   if (branding && Object.keys(branding).length > 0) {
-    setCustomBranding(branding as Record<string, any>);
+    setCustomBranding(branding);
   } else {
     clearCustomBranding();
   }
+  
   return transporter;
 };
 
-/**
- * Optionally verify the transporter connectivity and configuration.
- * Useful for health checks and readiness probes.
- */
 export async function verifyTransporter(): Promise<void> {
   const t = createTransport();
   await t.verify();

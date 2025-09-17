@@ -1,24 +1,37 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import {
-  getBrandingForUser,
-  upsertBrandingForUser,
-  getBrandingDocument,
-  deleteBrandingForUser
-} from '../branding';
-import { EmailBrandingModel } from '../../models/EmailBranding';
+import { describe, it, expect, beforeEach, mock } from 'bun:test';
+import { Types } from 'mongoose';
 
-// Mock the EmailBrandingModel
-vi.mock('../../models/EmailBranding', () => ({
+// Mock the EmailBrandingModel using mock.module
+const mockFindOne = mock(() => ({ lean: mock(() => Promise.resolve(null)) }));
+const mockUpdateOne = mock(() => Promise.resolve({ matchedCount: 1, modifiedCount: 1 }));
+const mockDeleteOne = mock(() => Promise.resolve({ deletedCount: 1 }));
+
+mock.module('../../models/EmailBranding', () => ({
   EmailBrandingModel: {
-    findOne: vi.fn(),
-    updateOne: vi.fn(),
-    deleteOne: vi.fn()
-  }
+    findOne: mockFindOne,
+    updateOne: mockUpdateOne,
+    deleteOne: mockDeleteOne,
+  },
 }));
 
+// Will be assigned in beforeEach via dynamic import (cache-busted) to avoid cross-file module cache interference
+let getBrandingForUser: typeof import('../branding').getBrandingForUser;
+let upsertBrandingForUser: typeof import('../branding').upsertBrandingForUser;
+let getBrandingDocument: typeof import('../branding').getBrandingDocument;
+let deleteBrandingForUser: typeof import('../branding').deleteBrandingForUser;
+
 describe('Branding Service', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+  beforeEach(async () => {
+    mockFindOne.mockClear();
+    mockUpdateOne.mockClear();
+    mockDeleteOne.mockClear();
+
+    // Cache-bust the service import to avoid cross-file module cache interference
+    const mod = await import(`../branding?test=${Date.now()}`);
+    getBrandingForUser = mod.getBrandingForUser;
+    upsertBrandingForUser = mod.upsertBrandingForUser;
+    getBrandingDocument = mod.getBrandingDocument;
+    deleteBrandingForUser = mod.deleteBrandingForUser;
   });
 
   describe('getBrandingForUser', () => {
@@ -33,18 +46,17 @@ describe('Branding Service', () => {
     });
 
     it('should return null when no document found', async () => {
-      vi.mocked(EmailBrandingModel.findOne).mockReturnValue({
-        lean: vi.fn().mockResolvedValue(null)
-      } as any);
+      // Configure the mock for this specific test
+      mockFindOne.mockReturnValueOnce({ lean: mock().mockResolvedValueOnce(null) } as any);
 
       const result = await getBrandingForUser('user123');
       expect(result).toBeNull();
-      expect(EmailBrandingModel.findOne).toHaveBeenCalledWith({ userId: 'user123' });
+      expect(mockFindOne).toHaveBeenCalledWith({ userId: 'user123' });
     });
 
     it('should return branding data without metadata fields', async () => {
       const mockDoc = {
-        _id: 'doc123',
+        _id: new Types.ObjectId(),
         userId: 'user123',
         logoSrc: 'logo.png',
         logoHref: 'https://example.com',
@@ -55,9 +67,8 @@ describe('Branding Service', () => {
         __v: 0
       };
 
-      vi.mocked(EmailBrandingModel.findOne).mockReturnValue({
-        lean: vi.fn().mockResolvedValue(mockDoc)
-      } as any);
+      // Configure the mock for this specific test
+      mockFindOne.mockReturnValueOnce({ lean: mock().mockResolvedValueOnce(mockDoc) } as any);
 
       const result = await getBrandingForUser('user123');
       
@@ -78,7 +89,7 @@ describe('Branding Service', () => {
   });
 
   describe('upsertBrandingForUser', () => {
-    it('should upsert branding data for user', async () => {
+    it('should upsert branding data for user with correct query and options', async () => {
       const userId = 'user123';
       const brandingData = {
         logoSrc: 'new-logo.png',
@@ -86,11 +97,9 @@ describe('Branding Service', () => {
         senderFooterName: 'New Company'
       };
 
-      vi.mocked(EmailBrandingModel.updateOne).mockResolvedValue({} as any);
-
       await upsertBrandingForUser(userId, brandingData);
 
-      expect(EmailBrandingModel.updateOne).toHaveBeenCalledWith(
+      expect(mockUpdateOne).toHaveBeenCalledWith(
         { userId },
         {
           $set: brandingData,
@@ -100,15 +109,13 @@ describe('Branding Service', () => {
       );
     });
 
-    it('should handle empty branding data', async () => {
+    it('should handle empty branding data object', async () => {
       const userId = 'user123';
-      const brandingData = {};
-
-      vi.mocked(EmailBrandingModel.updateOne).mockResolvedValue({} as any);
+      const brandingData = {} as any;
 
       await upsertBrandingForUser(userId, brandingData);
 
-      expect(EmailBrandingModel.updateOne).toHaveBeenCalledWith(
+      expect(mockUpdateOne).toHaveBeenCalledWith(
         { userId },
         {
           $set: brandingData,
@@ -120,50 +127,43 @@ describe('Branding Service', () => {
   });
 
   describe('getBrandingDocument', () => {
-    it('should return full branding document', async () => {
+    it('should return full branding document when found', async () => {
       const mockDoc = {
-        _id: 'doc123',
+        _id: new Types.ObjectId(),
         userId: 'user123',
         logoSrc: 'logo.png',
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
+        __v: 0
       };
 
-      vi.mocked(EmailBrandingModel.findOne).mockReturnValue({
-        lean: vi.fn().mockResolvedValue(mockDoc)
-      } as any);
+      mockFindOne.mockReturnValueOnce({ lean: mock().mockResolvedValueOnce(mockDoc) } as any);
 
       const result = await getBrandingDocument('user123');
-      
       expect(result).toEqual(mockDoc);
-      expect(EmailBrandingModel.findOne).toHaveBeenCalledWith({ userId: 'user123' });
+      expect(mockFindOne).toHaveBeenCalledWith({ userId: 'user123' });
     });
 
     it('should return null when document not found', async () => {
-      vi.mocked(EmailBrandingModel.findOne).mockReturnValue({
-        lean: vi.fn().mockResolvedValue(null)
-      } as any);
+      mockFindOne.mockReturnValueOnce({ lean: mock().mockResolvedValueOnce(null) } as any);
 
       const result = await getBrandingDocument('user123');
       expect(result).toBeNull();
+      expect(mockFindOne).toHaveBeenCalledWith({ userId: 'user123' });
     });
   });
 
   describe('deleteBrandingForUser', () => {
     it('should delete branding for user', async () => {
-      vi.mocked(EmailBrandingModel.deleteOne).mockResolvedValue({} as any);
-
-      await deleteBrandingForUser('user123');
-
-      expect(EmailBrandingModel.deleteOne).toHaveBeenCalledWith({ userId: 'user123' });
+      const userId = 'user123';
+      await deleteBrandingForUser(userId);
+      expect(mockDeleteOne).toHaveBeenCalledWith({ userId });
     });
 
-    it('should handle deletion of non-existent user', async () => {
-      vi.mocked(EmailBrandingModel.deleteOne).mockResolvedValue({ deletedCount: 0 } as any);
-
-      await deleteBrandingForUser('nonexistent');
-
-      expect(EmailBrandingModel.deleteOne).toHaveBeenCalledWith({ userId: 'nonexistent' });
+    it('should handle deletion for non-existent user id (still calls deleteOne)', async () => {
+      const userId = 'nonexistent';
+      await deleteBrandingForUser(userId);
+      expect(mockDeleteOne).toHaveBeenCalledWith({ userId });
     });
   });
 });

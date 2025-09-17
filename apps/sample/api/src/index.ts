@@ -23,7 +23,6 @@ import { initBullMQ } from "@repo/shared/configs/bullMQ";
 import { initRedisClient } from "@repo/shared/configs/redis";
 import routes from "./routes";
 import { seedInitialDataProcessor } from "@repo/seeders/processors";
-import {clearEmailRedisCache} from "@repo/email"
 
 const app = new Hono();
 
@@ -78,7 +77,6 @@ const allowUrls = process.env.ALLOW_ORIGINS || "[]";
 const allowedOrigins: string[] = JSON.parse(allowUrls);
 
 app.use("/api/*", rateLimiter);
-clearEmailRedisCache()
 
 app.use(
   "/api/*",

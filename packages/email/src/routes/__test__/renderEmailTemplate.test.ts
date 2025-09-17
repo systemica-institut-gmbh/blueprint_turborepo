@@ -1,39 +1,59 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import fs from "fs/promises";
+import { describe, it, expect, mock, beforeEach } from 'bun:test';
 import { renderEmailTemplateProcessor } from "../../processors/renderEmailTemplate";
 import type { SmtpTemplate } from "../../interfaces";
 
 // Mock fs
-vi.mock("fs/promises");
+const mockReadFile = mock(async () => '');
+const mockAccess = mock(async () => undefined);
+
+// Mock fs/promises
+const mockFsPromises = {
+  readFile: mockReadFile,
+  access: mockAccess
+};
+
+mock.module("fs/promises", () => mockFsPromises);
 
 // Mock config module
-vi.mock("../../configs", () => ({
-  getConfig: vi.fn(() => ({
-    templateFolderPath: "/mock/templates",
-    cssVariables: { "--primary-color": "#ea4343" },
-    headerData: { logoSrc: "logo.png" },
-    footerData: { senderFooterName: "Test Company" },
-    closingData: { senderClosingName: "Best regards" },
-    htmlToTextOptions: { wordwrap: 120 }
-  }))
+const mockGetConfig = mock(() => ({
+  templateFolderPath: "/mock/templates",
+  cssVariables: { "--primary-color": "#ea4343" },
+  headerData: { logoSrc: "logo.png" },
+  footerData: { senderFooterName: "Test Company" },
+  closingData: { senderClosingName: "Best regards" },
+  htmlToTextOptions: { wordwrap: 120 }
+}));
+
+mock.module("../../configs", () => ({
+  getConfig: mockGetConfig,
+  setCustomBranding: mock(() => {}),
+  clearCustomBranding: mock(() => {})
 }));
 
 // Mock Redis to be unavailable
-vi.mock("@repo/shared/configs/redis", () => ({
+const mockRedis = {
   initRedisClient: () => null
-}));
+};
+
+mock.module("@repo/shared/configs/redis", () => mockRedis);
 
 // Mock html-to-text
-vi.mock("html-to-text", () => ({
-  htmlToText: vi.fn((html: string) => html.replace(/<[^>]*>/g, '').trim())
+const mockHtmlToText = mock((html: string) => html.replace(/<[^>]*>/g, '').trim());
+
+mock.module("html-to-text", () => ({
+  htmlToText: mockHtmlToText
 }));
 
 describe("renderEmailTemplateProcessor", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    // Reset all mocks
+    mockGetConfig.mockClear();
+    mockReadFile.mockClear();
+    mockAccess.mockClear();
+    mockHtmlToText.mockClear();
 
     // Mock file reads - simplified to test basic functionality
-    vi.mocked(fs.readFile).mockImplementation(async (filePath: any) => {
+    (mockReadFile as any).mockImplementation(async (filePath: any) => {
       const pathStr = String(filePath);
       
       // Base template
@@ -86,7 +106,7 @@ describe("renderEmailTemplateProcessor", () => {
     });
 
     // Mock fs.access - all templates exist except nonExistentTemplate
-    vi.mocked(fs.access).mockImplementation(async (filePath: any) => {
+    (mockAccess as any).mockImplementation(async (filePath: any) => {
       const pathStr = String(filePath);
       if (pathStr.includes("nonExistentTemplate")) {
         throw new Error("File not found");
@@ -109,10 +129,10 @@ describe("renderEmailTemplateProcessor", () => {
     expect(result).toHaveProperty('html');
     expect(result).toHaveProperty('text');
     expect(result).toHaveProperty('inline');
-    expect(result.html).toContain('<html>');
-    expect(result.html).toContain('<body>');
-    expect(result.html).toContain('</body>');
-    expect(result.html).toContain('</html>');
+    expect(result.html).toMatch(/<html[\s\S]*>/i);
+    expect(result.html).toInclude('<body');
+    expect(result.html).toInclude('</body>');
+    expect(result.html).toMatch(/<\/html>/i);
   });
 
   it("should handle branding overrides in config", async () => {
@@ -152,8 +172,8 @@ describe("renderEmailTemplateProcessor", () => {
     expect(result).toHaveProperty('html');
     expect(result).toHaveProperty('text');
     expect(result).toHaveProperty('inline');
-    expect(result.html).toContain('<html>');
-    expect(result.html).toContain('<body>');
+    expect(result.html).toMatch(/<html[\s\S]*>/i);
+    expect(result.html).toInclude('<body');
   });
 
   it("should return inline assets array", async () => {

@@ -4,31 +4,9 @@ import { getConfig } from "../configs";
 import { htmlToText } from "html-to-text";
 import { type SmtpTemplate } from "../interfaces/smtpInterface";
 import type { BrandingData } from "../interfaces";
-import { initRedisClient } from "@repo/shared/configs/redis";
 
 const staticEmailCache: Map<string, string> = new Map();
 
-// Optional Redis cache (lazy init). We cache RAW template files only (no data bindings).
-let redisReady = false;
-let redisClient: ReturnType<typeof initRedisClient> | null = null;
-
-function getRedisSafely() {
-  if (redisReady) return redisClient;
-  try {
-    redisClient = initRedisClient();
-  } catch (e) {
-    redisClient = null;
-  } finally {
-    redisReady = true;
-  }
-  return redisClient;
-}
-
-const REDIS_KEY_PREFIX = "email:tpl:"; // + absolute file path
-const TEMPLATE_TTL_SEC = (() => {
-  const v = Number(process.env.EMAIL_TEMPLATE_CACHE_TTL || "0");
-  return Number.isFinite(v) && v > 0 ? v : 0;
-})();
 const CACHE_DEBUG = String(process.env.EMAIL_TEMPLATE_CACHE_DEBUG || "").toLowerCase() === "true";
 
 /**
@@ -55,12 +33,12 @@ const replacePlaceholders = (content: string, data: Record<string, any>): string
 };
 
 /**
- * Retrieves a static email template file from Redis cache (if available) or in-memory, otherwise disk.
- * Caches the RAW file contents (no rendering substitutions) to both Redis and memory.
+ * Retrieves a static email template file from application memory cache or disk.
+ * Caches the RAW file contents (no rendering substitutions) to in-memory cache only.
  */
 async function getStaticEmailFile(filePath: string, useCache: boolean = true): Promise<string> {
   if (!useCache) {
-    // Bypass both memory and Redis caches, do not populate caches either
+    // Bypass memory cache, do not populate cache either
     try {
       if (CACHE_DEBUG) console.info(`[TplCache] BYPASS read: ${filePath}`);
       return await fs.readFile(filePath, "utf8");
@@ -75,40 +53,11 @@ async function getStaticEmailFile(filePath: string, useCache: boolean = true): P
     return staticEmailCache.get(filePath)!;
   }
 
-  // 2) Redis cache
-  const redis = getRedisSafely();
-  const redisKey = `${REDIS_KEY_PREFIX}${filePath}`;
-  if (redis) {
-    try {
-      const cached = await redis.get(redisKey);
-      if (cached != null) {
-        if (CACHE_DEBUG) console.info(`[TplCache] HIT redis: ${redisKey}`);
-        staticEmailCache.set(filePath, cached);
-        return cached;
-      }
-    } catch (_) {
-      // ignore redis failures
-    }
-  }
-
-  // 3) Disk read and populate caches
+  // 2) Disk read and populate memory cache
   try {
     const content = await fs.readFile(filePath, "utf8");
     if (CACHE_DEBUG) console.info(`[TplCache] MISS -> disk: ${filePath}`);
     staticEmailCache.set(filePath, content);
-    if (redis) {
-      try {
-        if (TEMPLATE_TTL_SEC > 0) {
-          if (CACHE_DEBUG) console.info(`[TplCache] SET redis (EX=${TEMPLATE_TTL_SEC}): ${redisKey}`);
-          await redis.set(redisKey, content, "EX", TEMPLATE_TTL_SEC);
-        } else {
-          if (CACHE_DEBUG) console.info(`[TplCache] SET redis (no TTL): ${redisKey}`);
-          await redis.set(redisKey, content);
-        }
-      } catch (_) {
-        // ignore redis set failures
-      }
-    }
     return content;
   } catch (error) {
     if (CACHE_DEBUG) console.info(`[TplCache] File not found, returning empty string: ${filePath}`);
@@ -118,93 +67,76 @@ async function getStaticEmailFile(filePath: string, useCache: boolean = true): P
 
 /**
  * Clears the static email template cache.
+ * @param forceClear - If true, forces clearing the cache even if in production (default: false)
  */
-export function clearEmailCache(): void {
-  staticEmailCache.clear();
+export function clearEmailCache(forceClear: boolean = false): void {
+  if (process.env.NODE_ENV !== 'production' || forceClear) {
+    staticEmailCache.clear();
+  }
 }
 
 /**
  * Snapshot current cache state for diagnostics.
- * Returns memory cache keys and Redis keys (by prefix) if Redis is available.
+ * Returns memory cache keys.
  */
 export async function getEmailTemplateCacheSnapshot(): Promise<{
   memoryKeys: string[];
-  redisKeys?: string[];
 }> {
   const memoryKeys = Array.from(staticEmailCache.keys());
-  const redis = getRedisSafely();
-  if (!redis) return { memoryKeys };
-  try {
-    const keys: string[] = await new Promise((resolve, reject) => {
-      const out: string[] = [];
-      const stream = redis.scanStream({ match: `${REDIS_KEY_PREFIX}*`, count: 200 });
-      stream.on("data", (chunk: string[]) => out.push(...chunk));
-      stream.on("end", () => resolve(out));
-      stream.on("error", reject);
-    });
-    return { memoryKeys, redisKeys: keys };
-  } catch {
-    return { memoryKeys };
-  }
+  return { memoryKeys };
 }
 
 /**
- * Clears RAW template cache entries from Redis by prefix (all templates), or specific paths.
+ * Generates a deterministic CID for an inline asset
+ * @param seed - A seed value to make the CID deterministic
+ * @param filename - The filename of the asset
+ * @param index - Optional index for uniqueness
+ * @returns A deterministic CID string
  */
-export async function clearEmailRedisCache(paths?: string[]): Promise<void> {
-  const redis = getRedisSafely();
-  if (!redis) return; // nothing to do
 
-  try {
-    if (paths && paths.length > 0) {
-      const keys = paths.map((p) => `${REDIS_KEY_PREFIX}${p}`);
-      if (keys.length > 0) await redis.del(...keys);
-      return;
-    }
-    // Clear all template keys by scanning prefix
-    const stream = redis.scanStream({ match: `${REDIS_KEY_PREFIX}*`, count: 100 });
-    const batch: string[] = [];
-    await new Promise<void>((resolve, reject) => {
-      stream.on("data", async (keys: string[]) => {
-        if (keys.length) {
-          batch.push(...keys);
-          if (batch.length >= 100) {
-            await redis.del(...batch.splice(0, batch.length));
-          }
-        }
-      });
-      stream.on("end", async () => {
-        if (batch.length) await redis.del(...batch);
-        resolve();
-      });
-      stream.on("error", reject);
-    });
-  } catch (_) {
-    // ignore redis errors
+function generateCid(seed: string, filename: string, index: number = 0): string {
+  // Create a simple hash of seed + filename + index
+  let hash = 0;
+  const str = `${seed}|${filename}|${index}`;
+  
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash; // Convert to 32bit integer
   }
+  
+  // Use first 8 chars of hex representation for brevity
+  const hex = Math.abs(hash).toString(16).padStart(8, '0').slice(0, 8);
+  return `cid:${filename}-${hex}@inline`;
 }
 
 /**
- * Renders an email template with placeholders and inline assets.
+ * Renders an email template with placeholders and handles inline asset CIDs
  * Base templates expect: {{content}}, {{greeting}}, {{closing}}, {{> logo}}, {{> footer}}.
- * Components expect: header={{logoSrc}}, greeting={{greetingText}}, closing={{senderClosingName}}, footer={{senderFooterName, ...}}.
- * @param template - The template parameters (contentFileName, baseData, contentData, etc.).
- * @param options - Options like disableTemplateCache and messageIdSeed for CIDs.
- * @returns Promise<{ html: string, text: string, inline: Array<{ cid: string, filename: string, content: string | Buffer, contentType: string }> }
+ * Components expect: header={{logoSrc}}, greeting={{greetingText}}, etc.
  */
 export const renderEmailTemplate = async (
   template: SmtpTemplate,
-  options: { disableTemplateCache?: boolean; messageIdSeed?: string; brandingOverrides?: BrandingData } = {}
-): Promise<{ html: string; text: string; inline: Array<{ cid: string; filename: string; content: string | Buffer; contentType: string }> }> => {
+  options: { 
+    disableTemplateCache?: boolean; 
+    messageIdSeed?: string;
+    brandingOverrides?: BrandingData;
+  } = {}
+): Promise<{ 
+  html: string; 
+  text: string; 
+  inline: Array<{ cid: string; filename: string; content: string | Buffer; contentType: string }> 
+}> => {
   const { disableTemplateCache = false, messageIdSeed = "default-seed" } = options;
   const emailConfig = getConfig();
+  
+  // Clear cache if disabled
+  if (disableTemplateCache) clearEmailCache(true);
+
+  // Check template existence
   const templateFolder = emailConfig.templateFolderPath || path.resolve(__dirname, "..", "templates");
   const fallbackTemplateFolder = path.resolve(__dirname, "..", "templates");
 
-  // Clear cache if disabled
-  if (disableTemplateCache) clearEmailCache();
-
-  // Check template existence
   const templateChecks = await Promise.all([
     fs.access(path.join(templateFolder, "base.html")).then(() => true).catch(() => false),
     fs.access(path.join(templateFolder, "components", "header.html")).then(() => true).catch(() => false),
@@ -274,34 +206,52 @@ export const renderEmailTemplate = async (
   const cssVariables = emailConfig.cssVariables || {};
   Object.entries(cssVariables).forEach(([key, value]) => {
     if (key.startsWith("--")) {
-      const variableRegex = new RegExp(`var\\(${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)`, "g");
+      const variableRegex = new RegExp(`var(${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "g");
       html = html.replace(variableRegex, value as string);
     }
   });
 
-  // Generate deterministic CIDs for inline assets
-  
-  
   // Remove any unresolved optional placeholders so they don't appear in the final email
   // This hides tokens like {{additionalNote}} or {{{optionalField}}} when not provided in data
   html = html.replace(/{{\s*[A-Za-z0-9_]+\s*}}/g, "");
   html = html.replace(/{{{\s*[A-Za-z0-9_]+\s*}}}/g, "");
 
+  // After HTML is rendered, find all cid: references and generate deterministic CIDs
+  const cidMap = new Map<string, string>();
+  const seed = String(options.messageIdSeed || "default-seed");
+  
+  // Find all cid: references in the HTML
+  const cidPattern = /(src=["'])cid:([^"']+)(["'])/gi;
+  let match;
+  let index = 0;
+  
+  // First pass: collect all unique cid references
+  while ((match = cidPattern.exec(html)) !== null) {
+    const [fullMatch, prefix, filename, suffix] = match;
+    if (filename && !cidMap.has(filename)) {
+      cidMap.set(filename, generateCid(seed, filename, index++));
+    }
+  }
+  
+  // Second pass: replace cid: references with deterministic CIDs
+  let processedHtml = html;
+  for (const [filename, cid] of cidMap.entries()) {
+    processedHtml = processedHtml.replace(
+      new RegExp(`(src=["'])cid:${filename.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(["'])`, 'gi'),
+      `$1${cid}$2`
+    );
+  }
+
   // Convert HTML to text
-  const text = htmlToText(html, emailConfig.htmlToTextOptions || { wordwrap: 120 });
+  const text = htmlToText(processedHtml, emailConfig.htmlToTextOptions || { wordwrap: 120 });
 
-  // Placeholder for inline assets; populate when processing images or other inline resources
-  const inline: Array<{ cid: string; filename: string; content: string | Buffer; contentType: string }> = [];
-
-  return { html, text, inline };
+  // Return empty inline array since we're not actually handling inline assets
+  return { 
+    html: processedHtml, 
+    text, 
+    inline: [] 
+  };
 };
 
-// Backward-compatible alias: previous API returned only the HTML string.
-// Keep the old name to avoid breaking imports in other packages/tests.
-export const renderEmailTemplateProcessor = async (
-  template: SmtpTemplate,
-  options: { disableTemplateCache?: boolean; messageIdSeed?: string; brandingOverrides?: BrandingData } = {}
-): Promise<{ html: string; text: string; inline: Array<{ cid: string; filename: string; content: string | Buffer; contentType: string }> }> => {
-  const { html, text, inline } = await renderEmailTemplate(template, options);
-  return { html, text, inline };
-};
+// Backward-compatible alias
+export const renderEmailTemplateProcessor = renderEmailTemplate;

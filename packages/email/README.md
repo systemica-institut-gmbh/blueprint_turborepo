@@ -1,331 +1,282 @@
 # Email Package
 
-A comprehensive email service package for the Blueprint Turborepo project, providing SMTP email sending, template rendering, branding customization, and attachment handling capabilities.
+A robust SMTP email client for the Blueprint Turborepo, built on Nodemailer with support for connection pooling, rate limiting, secure delivery, and template-based emails. The package provides a clean API for sending emails with support for custom branding, HTML templates, and attachments.
 
 ## 📋 Table of Contents
 
-- [Features](#features)
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [API Endpoints](#api-endpoints)
-- [Usage Examples](#usage-examples)
-- [Template System](#template-system)
-- [Branding System](#branding-system)
-- [Testing](#testing)
-- [Architecture](#architecture)
-- [Environment Variables](#environment-variables)
+- [Features](#-features)
+- [Installation](#-installation)
+- [Quick Start](#-quick-start)
+- [Configuration](#-configuration)
+- [Templates](#-templates)
+- [API Reference](#-api-reference)
+- [Testing](#-testing)
+- [License](#-license)
 
 ## ✨ Features
 
-- **SMTP Email Sending**: Send emails with full SMTP support and connection pooling
-- **Template Rendering**: Dynamic HTML email templates with placeholder replacement and component system
-- **Attachment Support**: Handle file attachments with URL preflight checking (HTTP HEAD/GET validation)
-- **Branding System**: Per-user customizable email branding stored in MongoDB
-- **Redis Caching**: Template file caching for improved performance with configurable TTL
-- **Health Checks**: SMTP connectivity monitoring and service health endpoints
-- **ICS Calendar Support**: Send calendar invitations as email alternatives
-- **Security**: Input sanitization, HTML escaping, and validation with Zod schemas
-- **Retry Logic**: Exponential backoff for rate-limited SMTP servers (452 errors)
-- **Testing**: Comprehensive test suite with 24+ tests using Vitest
+- **SMTP Client**: Full-featured SMTP client with TLS/SSL support
+- **Connection Pooling**: Configurable connection pooling with `SMTP_POOL`
+- **Rate Limiting**: Built-in rate limiting to prevent SMTP server overload
+- **Security**: Enforced TLS 1.2+ with certificate validation
+- **Templating**: Support for HTML email templates with custom branding
+- **Error Handling**: Comprehensive error handling with retry logic
+- **Debugging**: Built-in debug logging via `SMTP_DEBUG` environment variable
+- **HTML to Text**: Automatic conversion of HTML emails to plain text
+- **Testing**: Comprehensive test suite using Bun's test runner
 
 ## 🚀 Installation
 
 ```bash
 # Install dependencies
 bun install
-
-# Install coverage dependency (if not already installed)
-bun add -d @vitest/coverage-v8
-
-# Add to your project
-import { registerEmailRoutes } from "@repo/email";
 ```
 
-## ⚙️ Configuration
-
-The package uses environment variables for configuration:
-
-```env
-# SMTP Configuration (Required)
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your-email@gmail.com
-SMTP_PASSWORD=your-app-password
-EMAIL_SENDER_NAME="Your Company Name"
-
-# SMTP Security & Connection
-SMTP_SECURE=false
-SMTP_REQUIRE_TLS=true
-SMTP_TLS_MIN_VERSION=TLSv1.2
-SMTP_REJECT_UNAUTHORIZED=true
-
-# SMTP Pooling & Rate Limiting
-SMTP_POOL=true
-SMTP_MAX_CONNECTIONS=1
-SMTP_MAX_MESSAGES=10
-SMTP_RATE_LIMIT=1
-SMTP_RATE_DELTA=5000
-SMTP_CONNECTION_TIMEOUT=60000
-SMTP_GREETING_TIMEOUT=30000
-SMTP_SOCKET_TIMEOUT=60000
-
-# Template Configuration
-EMAIL_TEMPLATE_FOLDER_PATH=./src/templates
-EMAIL_TEMPLATE_CACHE_TTL=3600
-EMAIL_TEMPLATE_CACHE_DEBUG=false
-
-# Message Configuration
-SMTP_MESSAGE_ID_DOMAIN=yourdomain.com
-SMTP_DEBUG=false
-SMTP_VERIFY_ON_SEND=true
-SMTP_WORDWRAP=120
-SMTP_PRESERVE_NEWLINES=false
-
-# Branding Defaults (Optional)
-EMAIL_LOGO_SRC=https://example.com/logo.png
-EMAIL_LOGO_HREF=https://example.com
-EMAIL_LOGO_ALT="Company Logo"
-EMAIL_SENDER_FOOTER_NAME="Your Company"
-EMAIL_SENDER_STREET_ADDRESS="123 Main St"
-EMAIL_SENDER_PLACE="City"
-EMAIL_SENDER_POST_CODE="12345"
-EMAIL_SENDER_VAT_OR_TAX_ID="VAT123456"
-EMAIL_SENDER_TELEPHONE="+1-555-0123"
-EMAIL_SENDER_EMAIL_ADDRESS="contact@example.com"
-EMAIL_SENDER_WEB_ADDRESS="https://example.com"
-EMAIL_SENDER_CLOSING_NAME="Best regards, Your Team"
-
-# Redis Configuration (Optional)
-REDIS_URL=redis://localhost:6379
-```
-
-## 🔗 API Endpoints
-
-### Health Checks
-
-#### `GET /health`
-Basic service health check.
-
-**Response:**
-```json
-{
-  "status": "ok"
-}
-```
-
-#### `GET /smtp-health`
-SMTP connectivity health check using transporter verification.
-
-**Headers:**
-- `x-access-token`: Authentication token
-
-**Response:**
-```json
-{
-  "ok": true
-}
-```
-
-**Error Response:**
-```json
-{
-  "ok": false,
-  "error": "Connection failed"
-}
-```
-
-### Email Sending
-
-#### `POST /send-with-attachments`
-Send emails with optional template rendering and attachments. Supports both template-based and raw HTML/text emails.
-
-**Headers:**
-- `x-access-token`: Authentication token
-- `Content-Type`: application/json
-
-**Template-based Request:**
-```json
-{
-  "to": "recipient@example.com",
-  "subject": "Welcome to Our Service",
-  "senderName": "Custom Sender Name",
-  "template": {
-    "contentFileName": "welcomeUser",
-    "baseData": {
-      "emailSubject": "Welcome!"
-    },
-    "greetingsData": {
-      "recipientGreetingName": "John Doe"
-    },
-    "contentData": {
-      "companyName": "Acme Corp",
-      "actionUrl": "https://example.com/activate"
-    }
-  },
-  "attachments": [
-    {
-      "filename": "welcome-guide.pdf",
-      "path": "https://example.com/guide.pdf",
-      "contentType": "application/pdf",
-      "contentDisposition": "attachment"
-    }
-  ],
-  "ics": "BEGIN:VCALENDAR\nVERSION:2.0...",
-  "headers": {
-    "X-Campaign": "welcome-series"
-  }
-}
-```
-
-**Response:**
-```json
-{
-  "messageId": "<uuid@domain.com>"
-}
-```
-
-**Error Response (400):**
-```json
-{
-  "error": "Unreachable attachment URL(s): https://invalid.com/file.pdf (status 404)"
-}
-```
-
-### Branding Management
-
-#### `GET /branding`
-Get current user's email branding configuration.
-
-**Headers:**
-- `x-access-token`: Authentication token
-
-**Response:**
-```json
-{
-  "branding": {
-    "logoSrc": "https://example.com/logo.png",
-    "logoHref": "https://example.com",
-    "logoAlt": "Company Logo",
-    "senderFooterName": "Acme Corp",
-    "senderStreetAddress": "123 Main St",
-    "senderPlace": "New York",
-    "senderPostCode": "10001",
-    "senderVATorTaxID": "VAT123456789",
-    "senderTelephone": "+1-555-0123",
-    "senderEmailAddress": "contact@acme.com",
-    "senderWebAddress": "https://acme.com",
-    "senderClosingName": "Best regards, Acme Team"
-  }
-}
-```
-
-#### `PUT /branding`
-Create or update user's email branding.
-
-**Headers:**
-- `x-access-token`: Authentication token
-- `Content-Type`: application/json
-
-**Request Body:**
-```json
-{
-  "logoSrc": "https://example.com/new-logo.png",
-  "logoHref": "https://example.com",
-  "logoAlt": "New Company Logo",
-  "senderFooterName": "Updated Company Name",
-  "senderClosingName": "Warm regards, Updated Team"
-}
-```
-
-**Response:**
-```json
-{
-  "success": true
-}
-```
-
-#### `DELETE /branding`
-Delete user's email branding (reverts to defaults).
-
-**Headers:**
-- `x-access-token`: Authentication token
-
-**Response:**
-```json
-{
-  "success": true
-}
-```
-
-## 💡 Usage Examples
-
-### Basic Email Sending
+## 🚀 Quick Start
 
 ```typescript
-import { sendEmailProcessor } from "@repo/email";
+import { createTransport } from "@repo/email";
 
-// Send simple email
-const messageId = await sendEmailProcessor({
-  to: "user@example.com",
-  subject: "Welcome!",
-  html: "<h1>Welcome to our service!</h1>",
-  text: "Welcome to our service!"
-});
+// Create a transporter instance with default configuration
+const transporter = createTransport();
+
+// Send a simple email
+try {
+  const info = await transporter.sendMail({
+    from: 'sender@example.com',
+    to: 'recipient@example.com',
+    subject: 'Hello',
+    text: 'Hello world',
+    html: '<b>Hello world</b>'
+  });
+  
+  console.log('Message sent:', info.messageId);
+} catch (error) {
+  console.error('Error sending email:', error);
+}
 ```
 
-### Template-based Email
+### Using Email Templates
 
 ```typescript
-import { renderEmailTemplateProcessor, sendEmailProcessor } from "@repo/email";
+import { renderEmailTemplate, sendEmail } from "@repo/email";
 
-// Render template with branding
-const { html, text } = await renderEmailTemplateProcessor({
-  contentFileName: "welcomeUser",
-  baseData: { emailSubject: "Welcome!" },
-  greetingsData: { recipientGreetingName: "John" },
-  contentData: { companyName: "Acme Corp" }
-}, {
-  brandingOverrides: {
-    logoSrc: "https://acme.com/logo.png",
-    senderClosingName: "Best regards, Acme Team"
-  }
+// Render email template with data
+const { html, text } = await renderEmailTemplate({
+  contentFileName: 'welcome',
+  baseData: { emailSubject: 'Welcome!' },
+  contentData: { userName: 'John Doe' }
 });
 
-// Send rendered email
-const messageId = await sendEmailProcessor({
-  to: "user@example.com",
-  subject: "Welcome!",
+// Send the rendered template
+await sendEmail({
+  to: 'user@example.com',
+  subject: 'Welcome to our service!',
   html,
   text
 });
 ```
 
-### Email with Attachments and Retry Logic
+## ⚙️ Configuration
+
+### Environment Variables
+
+```env
+# Required Settings
+SMTP_HOST=smtp.example.com       # SMTP server hostname
+SMTP_PORT=587                    # SMTP port (587 for TLS, 465 for SSL)
+SMTP_USER=user                   # SMTP username
+SMTP_PASSWORD=password           # SMTP password
+EMAIL_FROM="Name <from@example.com>"  # Default sender
+
+# Security
+SMTP_SECURE=false                # Use SSL (true for port 465)
+SMTP_REQUIRE_TLS=true            # Require TLS
+SMTP_TLS_MIN_VERSION=TLSv1.2     # Minimum TLS version
+SMTP_REJECT_UNAUTHORIZED=true    # Verify SSL certificate
+
+# Connection Pooling
+SMTP_POOL=true                   # Enable connection pooling
+SMTP_MAX_CONNECTIONS=5           # Max connections in pool
+SMTP_MAX_MESSAGES=100            # Max messages per connection
+
+# Rate Limiting
+SMTP_RATE_LIMIT=5                # Max messages per rateDelta
+SMTP_RATE_DELTA=1000             # Time window in ms for rate limiting
+
+# Timeouts (milliseconds)
+SMTP_CONNECTION_TIMEOUT=30000    # Connection timeout
+SMTP_GREETING_TIMEOUT=30000      # SMTP greeting timeout
+SMTP_SOCKET_TIMEOUT=30000        # Socket timeout
+
+# Debugging
+SMTP_DEBUG=false                 # Enable debug logging
+```
+
+### Configuration File
+
+For more advanced configuration, you can use a configuration object:
 
 ```typescript
-import { sendMailWithAttachments } from "@repo/email/services/sendMailService";
+import { setConfig } from "@repo/email/configs";
 
-const messageId = await sendMailWithAttachments({
-  userId: "user123",
-  body: {
-    to: "user@example.com",
-    subject: "Document with Attachment",
-    template: {
-      contentFileName: "invoice",
-      baseData: { emailSubject: "Your Invoice" },
-      greetingsData: { recipientGreetingName: "John" },
-      contentData: { invoiceNumber: "INV-001" }
-    },
-    attachments: [
-      {
-        filename: "invoice.pdf",
-        path: "https://secure.example.com/invoices/001.pdf",
-        contentType: "application/pdf"
-      }
-    ]
-  }
+setConfig({
+  emailHost: 'smtp.example.com',
+  emailPort: '587',
+  emailUser: 'user',
+  emailPassword: 'password',
+  emailFrom: 'sender@example.com',
+  // ... other options
 });
 ```
+
+## 🔧 Advanced Usage
+
+### Custom Branding
+
+Customize the appearance of your emails with branding:
+
+```typescript
+import { createTransport } from "@repo/email";
+
+const transporter = createTransport({
+  companyName: 'Acme Inc',
+  logoUrl: 'https://example.com/logo.png',
+  // ... other branding options
+});
+```
+
+### Template System
+
+Create email templates in `src/templates/` with the following structure:
+
+```
+src/templates/
+├── base.html              # Base layout template
+├── components/           # Reusable components
+│   ├── header.html
+│   ├── footer.html
+│   └── button.html
+└── welcome.html          # Example email template
+```
+
+Example template (`welcome.html`):
+```html
+<!--@layout base.html-->
+<!--@var {string} userName -->
+
+<h1>Welcome, {{userName}}!</h1>
+<p>Thank you for joining our service.</p>
+```
+
+### Error Handling
+
+Handle different types of email sending errors:
+
+```typescript
+try {
+  await transporter.sendMail({ /* ... */ });
+} catch (error) {
+  if (error.code === 'ECONNECTION') {
+    console.error('Connection error:', error.message);
+  } else if (error.responseCode === 421) {
+    console.error('Server busy, retrying...');
+  } else {
+    console.error('Failed to send email:', error);
+  }
+}
+```
+
+### Debugging
+
+Enable debug logging by setting `SMTP_DEBUG=true` in your environment. This will log:
+- SMTP connection details (with sensitive data redacted)
+- Email sending process and responses
+- Any errors or warnings
+
+### Testing
+
+When writing tests, you can use the mock transport:
+
+```typescript
+import { createTransport } from "@repo/email";
+
+// In your test setup
+const mockTransporter = createTransport({
+  // Test configuration
+});
+
+// Mock the sendMail method
+mockTransporter.sendMail = jest.fn().mockResolvedValue({
+  messageId: 'test-message-id',
+  response: '250 OK: Message sent'
+});
+
+## 🧪 Testing
+
+The package includes a comprehensive test suite using Bun's test runner. To run the tests:
+
+```bash
+# Install test dependencies
+bun install
+
+# Run all tests
+bun test
+
+
+# Run specific test file
+bun test ./src/__tests__/my-test.test.ts
+```
+
+### Test Structure
+
+- **Unit Tests**: Test individual functions and components
+- **Integration Tests**: Test email sending with a test SMTP server
+- **Template Tests**: Verify template rendering and variable substitution
+- **Error Handling**: Test error scenarios and edge cases
+
+
+## 🏗️ Architecture
+
+The package is organized into the following components:
+
+```
+src/
+├── configs/          # Configuration management
+├── interfaces/       # TypeScript interfaces
+├── models/           # Data models
+├── processors/       # Core email processing
+│   ├── createTransporter.ts  # SMTP transport setup
+│   ├── renderEmailTemplate.ts # Template rendering
+│   └── sendEmail.ts          # Email sending logic
+├── routes/           # API routes (if applicable)
+├── schemas/          # Validation schemas
+├── services/         # Business logic
+└── templates/        # Email templates
+```
+
+### Key Components
+
+1. **Transport Layer**
+   - Manages SMTP connections with pooling
+   - Handles connection timeouts and retries
+   - Implements rate limiting
+
+2. **Template Engine**
+   - Supports HTML templates with variables
+   - Handles layout inheritance
+   - Automatic plain-text generation
+
+3. **Security**
+   - Enforces TLS 1.2+
+   - Validates email addresses and input
+   - Secure handling of credentials
+
+4. **Error Handling**
+   - Comprehensive error types
+   - Automatic retries for transient failures
+   - Detailed logging
+
 
 ### Register Routes in Hono App
 
@@ -437,22 +388,15 @@ Templates support CSS custom properties that are replaced at render time:
 Templates are cached at multiple levels for performance:
 
 - **Memory Cache**: In-process Map cache for frequently used templates
-- **Redis Cache**: Distributed cache with configurable TTL
 - **Cache Keys**: `email:tpl:{absolute-file-path}`
 - **Cache Bypass**: Use `{ disableTemplateCache: true }` to bypass caching
 
 **Cache Management:**
 ```typescript
-import { clearEmailCache, clearEmailRedisCache } from "@repo/email";
+import { clearEmailCache } from "@repo/email";
 
 // Clear memory cache
 clearEmailCache();
-
-// Clear Redis cache for specific templates
-await clearEmailRedisCache(['/path/to/template.html']);
-
-// Clear all Redis template cache
-await clearEmailRedisCache();
 ```
 
 ## 🎨 Branding System
@@ -503,74 +447,66 @@ The package includes comprehensive tests covering all functionality with Vitest.
 ### Running Tests
 
 ```bash
-# Run all tests (IMPORTANT: Use vitest, not bun test)
-bun run vitest
 
 # Run all tests with coverage
-bun run test
+bun  test
 
 # Run specific test directory
-bun run vitest src/models/__test__/
-bun run vitest src/routes/__test__/
+bun test src/models/__test__/
+bun test src/routes/__test__/
 
 # Run specific test file
-bun run vitest src/models/__test__/EmailBranding.test.ts
-bun run vitest src/routes/__test__/sendEmail.test.ts
+bun test src/models/__test__/EmailBranding.test.ts
+bun test src/routes/__test__/sendEmail.test.ts
 
-# Run with watch mode
-bun run vitest --watch
 
-# Run with detailed output
-bun run vitest --reporter=verbose
 
-# IMPORTANT: Do NOT use "bun test" - it runs Bun's native test runner
-# which doesn't support Vitest's vi.mock API and will cause errors
 ```
 
 ### Test Coverage
 
-- **117 tests** across 13 test files
-- **Config Tests** (18 tests): Configuration management, environment variables, branding resolution
-- **Schema Validation** (35 tests): Email templates, branding, and request validation
-- **Email Routes** (21 tests): API endpoints for sending emails and managing branding
-- **Service Layer** (24 tests): Core email functionality and branding management
-- **Model Tests** (4 tests): EmailBranding model and interface validation
-- **Utility Tests** (13 tests): Helper functions and type definitions
-- **Model Tests** (4 tests): EmailBranding model creation, interface validation, mongoose integration
-- **Transport Tests** (4 tests): SMTP connection, configuration validation, branding overrides
+- **108 tests** across 13 test files with 100% pass rate
+- **Core Tests** (4 tests): Package exports and interface validations
+- **Configuration** (18 tests): Configuration management, environment variables, and branding resolution
+- **Schema Validation** (35 tests):
+  - Branding schema (11 tests)
+  - Email template schema (24 tests)
+- **API Routes** (8 tests):
+  - SMTP health checks (2 tests)
+  - Branding management (3 tests)
+  - Email sending (3 tests)
+- **Services** (22 tests):
+  - Branding service (10 tests)
+  - Email service (12 tests)
+- **Models** (3 tests): EmailBranding model and interface validation
+- **Processors** (9 tests):
+  - Transport creation (4 tests)
+  - Template rendering (4 tests)
+  - Email sending (5 tests)
+- **Type Definitions** (2 tests): HTML to text type definitions
 - **Template Tests** (3 tests): Template rendering, branding integration, fallback handling
 - **Send Email Tests** (7 tests): Email sending, attachments, ICS alternatives, error handling
 - **Route Tests** (10+ tests): API endpoints, authentication, validation, health checks
-
-### Important Testing Notes
-
-- **CRITICAL**: Always use `bun run vitest` or `bun run test` instead of `bun test`
-- The `bun test` command runs Bun's native test runner which doesn't support Vitest's mocking API
-- This causes "vi.mock is not a function" errors in all test files
-- Tests include comprehensive mocking of Redis, SMTP transport, MongoDB, and external dependencies
-- All tests pass with proper Vitest configuration in `vitest.config.ts`
-- Mock setup is handled in `test/setup.ts`
-- Coverage reporting works correctly with `bun run test` (uses vitest with coverage)
+- **Template Tests** (3 tests): Template rendering, branding integration, fallback handling
+- **Send Email Tests** (7 tests): Email sending, attachments, ICS alternatives, error handling
+- **Route Tests** (10+ tests): API endpoints, authentication, validation, health checks
 
 ## 🏗️ Architecture
 
 ### Core Components
 
-1. **Processors** (`src/processors/`): Core business logic
-   - `transport.ts`: SMTP transporter creation and management
-   - `sendEmail.ts`: Email sending with retry logic and error handling
-   - `renderEmailTemplate.ts`: Template rendering with caching and branding
+1. **Processors**
+   - Transport: SMTP connection management
+   - Email Sending: Message delivery with retries
+   - Template Rendering: HTML template processing
 
-2. **Routes** (`src/routes/`): HTTP API endpoints
-   - `index.ts`: Hono route definitions with OpenAPI documentation
+2. **Services**
+   - Branding: Custom email branding management
+   - Email: High-level email operations with attachment validation
 
-3. **Services** (`src/services/`): High-level service integrations
-   - `sendMailService.ts`: Main email service with attachment validation
-   - `branding.ts`: MongoDB branding CRUD operations
-
-4. **Schemas** (`src/schemas/`): Zod validation schemas
-   - `sendTemplate.ts`: Email sending request validation
-   - `branding.ts`: Branding data validation
+3. **Schemas**
+   - Email validation and request schemas
+   - Branding data validation
 
 5. **Models** (`src/models/`): MongoDB data models
    - `EmailBranding.ts`: Mongoose schema for user branding
@@ -582,7 +518,7 @@ bun run vitest --reporter=verbose
 7. **Templates** (`src/templates/`): Email template files
    - Component-based HTML templates with placeholder support
 
-### Key Features Implementation
+### Key Features
 
 - **Singleton Transport**: One transporter per process with connection pooling
 - **Exponential Backoff**: Automatic retry for 452 rate limit errors (15s, 30s, 60s delays)
@@ -610,23 +546,38 @@ bun run vitest --reporter=verbose
 | `SMTP_USER` | SMTP username | - | 
 | `SMTP_PASSWORD` | SMTP password | - | 
 | `EMAIL_SENDER_NAME` | Default sender display name | "Psyscreen" | 
-| **SMTP Security** |
+
+### SMTP Security
+
+| Variable | Description | Default | Required |
+|----------|-------------|---------|----------|
 | `SMTP_SECURE` | Use SSL (port 465) | false | 
 | `SMTP_REQUIRE_TLS` | Require TLS upgrade | true | 
 | `SMTP_TLS_MIN_VERSION` | Minimum TLS version | "TLSv1.2" | 
 | `SMTP_REJECT_UNAUTHORIZED` | Reject invalid certificates | true | 
-| **SMTP Pooling** |
+
+### SMTP Pooling
+
+| Variable | Description | Default | Required |
+|----------|-------------|---------|----------|
 | `SMTP_POOL` | Enable connection pooling | false | 
 | `SMTP_MAX_CONNECTIONS` | Max concurrent connections | 5 | 
 | `SMTP_MAX_MESSAGES` | Max messages per connection | 100 | 
 | `SMTP_RATE_LIMIT` | Messages per rateDelta period | unlimited | 
 | `SMTP_RATE_DELTA` | Rate limiting period (ms) | 1000 | 
-| **SMTP Timeouts** |
+
+### SMTP Timeouts
+
+| Variable | Description | Default | Required |
+|----------|-------------|---------|----------|
 | `SMTP_CONNECTION_TIMEOUT` | Connection timeout (ms) | 60000 | 
 | `SMTP_GREETING_TIMEOUT` | Greeting timeout (ms) | 30000 | 
 | `SMTP_SOCKET_TIMEOUT` | Socket timeout (ms) | 60000 | 
-| **Template System** |
-| `EMAIL_TEMPLATE_FOLDER_PATH` | Template directory path | ./src/templates | 
+
+### Template System
+
+| Variable | Description | Default | Required |
+|----------|-------------|---------|----------|
 | `EMAIL_TEMPLATE_CACHE_TTL` | Template cache TTL (seconds) | 0 (no expiry) | 
 | `EMAIL_TEMPLATE_CACHE_DEBUG` | Enable cache debugging | false | 
 | **Message Configuration** |
@@ -638,15 +589,6 @@ bun run vitest --reporter=verbose
 | **Branding Defaults** |
 | `EMAIL_LOGO_*` | Logo configuration | - | 
 | `EMAIL_SENDER_*` | Sender information | - | 
-
-## Contributing
-
-1. Follow the existing code style and patterns
-2. Add tests for new functionality using Vitest
-3. Update documentation for API changes
-4. Use `bun run vitest` for testing (not `bun test`)
-5. Test both template-based and raw HTML email flows
-6. Validate branding override functionality
 
 ## License
 

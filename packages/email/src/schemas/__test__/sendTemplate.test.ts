@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'bun:test';
 import { sendTemplateEmailSchema, sendEmailSchema } from '../sendTemplate';
 
 describe('SendTemplate Schema', () => {
@@ -182,7 +182,7 @@ describe('SendTemplate Schema', () => {
             filename: 'document.pdf',
             path: '/path/to/file.pdf',
             contentType: 'application/pdf',
-            contentDisposition: 'attachment'
+            contentDisposition: 'attachment' as const
           }
         ]
       };
@@ -202,7 +202,7 @@ describe('SendTemplate Schema', () => {
             content: 'base64imagedata',
             contentType: 'image/png',
             cid: 'image1',
-            contentDisposition: 'inline'
+            contentDisposition: 'inline' as const
           }
         ]
       };
