@@ -17,37 +17,32 @@
     {% if paymentReminderDetails.addPaymentReminderCost %}
       <p style="margin-bottom: 6px" id="payment-reminder-additional-cost-text">
         Da unsere bisherigen Zahlungserinnerungen wirklos verstrichen sind,
-        erheben wir eine zusätzliche Bearbeitungsgebühr (§ 288 BGB) in Höhe von 40
-        €. Bitte begleichen Sie diese Forderung separat mit der jeweiligen
-        Zahlungsreferenz.
+        erheben wir eine zusätzliche Bearbeitungsgebühr (§ 288 BGB) in Höhe von
+        {{ paymentReminderDetails.paymentReminderTotal }} €. Bitte begleichen Sie
+        diese Forderung separat mit der jeweiligen Zahlungsreferenz.
       </p>
     {% endif %}
     <div style="margin-bottom: 6px">
-      <div>
-        <span
-          style="
-            width: 180px;
-            display: inline-block;
-            color: var(--color-dark-gray);
-          "
-          >Rechnung {{paymentReminderDetails.invoiceNumber}}</span
-        >
-        <span>{{paymentReminderDetails.invoiceTotal}}</span>
-      </div>
-      {% if paymentReminderDetails.addPaymentReminderCost %}
-        <div>
-          <span
-            style="
-              width: 180px;
-              display: inline-block;
-              color: var(--color-dark-gray);
-            "
-          >
-            Mahnung {{ paymentReminderDetails.paymenentReminderId }}
-          </span>
-          <span>{{ paymentReminderDetails.paymentReminderTotal }}</span>
-        </div>
-      {% endif %}
+      <table style="width: max-content; border-collapse: collapse;">
+        <tr>
+          <td style="padding: 0; color: var(--color-dark-gray);">
+            Rechnung {{ paymentReminderDetails.invoiceNumber }}
+          </td>
+          <td style="padding: 0; text-align: right; min-width: 120px;">
+            {{ paymentReminderDetails.invoiceTotal }} €
+          </td>
+        </tr>
+        {% if paymentReminderDetails.addPaymentReminderCost %}
+          <tr>
+            <td style="padding: 0; color: var(--color-dark-gray);">
+              Mahnung {{ paymentReminderDetails.paymenentReminderId }}
+            </td>
+            <td style="padding: 0; text-align: right; min-width: 120px;">
+              {{ paymentReminderDetails.paymentReminderTotal }} €
+            </td>
+          </tr>
+        {% endif %}
+      </table>
     </div>
     <p style="margin-bottom: 6px">
       Wir bitten um den vollständigen Zahlungseingang unter Angabe der korrekten
@@ -121,7 +116,7 @@
         margin-top: 12px;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 18px;
         justify-content: flex-start;
       "
     >
