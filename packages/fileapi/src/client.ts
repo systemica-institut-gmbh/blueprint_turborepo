@@ -1,10 +1,9 @@
-import type { AxiosInstance } from "axios";
-import { getFileApi, setFileApiAuth } from "../configs/fileapi.ts";
+import axios, { type AxiosInstance } from "axios";
 import {
   defaultFileApiClientOptions,
   type FileApiClientOptions,
   type FileApiAuth,
-} from "../configs/config.ts";
+} from "./config.ts";
 import type {
   FeaturesResponse,
   HealthResponse,
@@ -13,7 +12,40 @@ import type {
   TaskStatusResponse,
   TokenIssueResponse,
   WebsocketStatsResponse,
-} from "../interfaces/types.ts";
+} from "./types.ts";
+
+function applyAuthHeaders(instance: AxiosInstance, auth: FileApiAuth): void {
+  delete (instance.defaults.headers.common as Record<string, string>)[
+    "X-API-Key"
+  ];
+  delete (instance.defaults.headers.common as Record<string, string>)[
+    "Authorization"
+  ];
+  if (auth.type === "apiKey") {
+    (instance.defaults.headers.common as Record<string, string>)["X-API-Key"] =
+      auth.apiKey;
+  } else if (auth.type === "bearer") {
+    (instance.defaults.headers.common as Record<string, string>)[
+      "Authorization"
+    ] = `Bearer ${auth.token}`;
+  }
+}
+
+function ensureOk<T>(res: { status: number; data: T }, label: string): T {
+  if (res.status < 200 || res.status >= 300) {
+    const body: unknown = (res as unknown as { data?: unknown }).data;
+    const snippet =
+      body == null
+        ? ""
+        : typeof body === "string"
+          ? body.slice(0, 300)
+          : JSON.stringify(body, null, 2).slice(0, 300);
+    throw new Error(
+      `${label} failed: ${res.status}${snippet ? ` - ${snippet}` : ""}`,
+    );
+  }
+  return res.data;
+}
 
 export class FileApiClient {
   private readonly http: AxiosInstance;
@@ -23,28 +55,36 @@ export class FileApiClient {
   >;
   private auth: FileApiAuth;
 
-  constructor(options?: FileApiClientOptions) {
+  constructor(options?: FileApiClientOptions & { http?: AxiosInstance }) {
     const merged = {
       ...defaultFileApiClientOptions,
       ...(options ?? {}),
     };
     this.auth = merged.auth;
-    this.http = getFileApi({
-      baseUrl: merged.baseUrl,
-      requestTimeoutMs: merged.requestTimeoutMs,
-      auth: this.auth,
-    });
+
+    const baseURL = (
+      merged.baseUrl || defaultFileApiClientOptions.baseUrl
+    ).replace(/\/+$/, "");
+
+    this.http =
+      options?.http ??
+      axios.create({
+        baseURL,
+        timeout: merged.requestTimeoutMs,
+        validateStatus: () => true,
+      });
+    applyAuthHeaders(this.http, this.auth);
+
     this.defaultScopes = merged.defaultScopes ?? {};
     this.options = {
       apiKeyEnvVar: merged.apiKeyEnvVar,
       autoAuthenticate: merged.autoAuthenticate,
     };
 
-    // Optional auto-authenticate: exchange API key from env for a bearer token
     if (this.options.autoAuthenticate) {
       const apiKey = process.env[this.options.apiKeyEnvVar];
       if (apiKey && apiKey.length > 0) {
-        // fire and forget; user can await authenticate() explicitly if needed
+        // fire-and-forget
         this.authenticate(apiKey).catch(() => {
           /* noop */
         });
@@ -52,7 +92,10 @@ export class FileApiClient {
     }
   }
 
-  async authenticate(apiKey?: string): Promise<void> {
+  async authenticate(
+    apiKey?: string,
+    opts?: { signal?: AbortSignal },
+  ): Promise<void> {
     const key = apiKey || process.env[this.options.apiKeyEnvVar] || "";
     if (!key) return;
     const res = await this.http.post<TokenIssueResponse>(
@@ -60,38 +103,41 @@ export class FileApiClient {
       undefined,
       {
         headers: { "X-API-Key": key },
+        signal: opts?.signal,
       },
     );
-    if (res.status < 200 || res.status >= 300)
-      throw new Error(`Issue token failed: ${res.status}`);
-    const token = res.data.token;
+    const data = ensureOk(res, "Issue token");
+    const token = data.token;
     if (token) {
       this.auth = { type: "bearer", token };
-      setFileApiAuth(this.auth);
+      applyAuthHeaders(this.http, this.auth);
     }
   }
 
   // GET /
-  async health(): Promise<HealthResponse> {
-    const res = await this.http.get<HealthResponse>("/");
-    if (res.status < 200 || res.status >= 300)
-      throw new Error(`Health check failed: ${res.status}`);
-    return res.data;
+  async health(opts?: { signal?: AbortSignal }): Promise<HealthResponse> {
+    const res = await this.http.get<HealthResponse>("/", {
+      signal: opts?.signal,
+    });
+    return ensureOk(res, "Health check");
   }
 
   // GET /features
-  async features(): Promise<FeaturesResponse> {
-    const res = await this.http.get<FeaturesResponse>("/features");
-    if (res.status < 200 || res.status >= 300)
-      throw new Error(`Features fetch failed: ${res.status}`);
-    return res.data;
+  async features(opts?: { signal?: AbortSignal }): Promise<FeaturesResponse> {
+    const res = await this.http.get<FeaturesResponse>("/features", {
+      signal: opts?.signal,
+    });
+    return ensureOk(res, "Features fetch");
   }
 
   // POST /tasks
-  async createTask(input: {
-    file: Blob | File | ArrayBuffer | Uint8Array;
-    processing_options?: Record<string, unknown>;
-  }): Promise<TaskScheduledResponse> {
+  async createTask(
+    input: {
+      file: Blob | File | ArrayBuffer | Uint8Array;
+      processing_options?: Record<string, unknown>;
+    },
+    opts?: { signal?: AbortSignal },
+  ): Promise<TaskScheduledResponse> {
     const form = new FormData();
     const filePart =
       input.file instanceof Blob
@@ -105,17 +151,15 @@ export class FileApiClient {
       ...this.defaultScopes,
       ...(input.processing_options ?? {}),
     };
-    // API uses processing_options; keep a copy under options for forward/backward compatibility
     const jsonOptions = JSON.stringify(mergedOptions);
     form.append("processing_options", jsonOptions);
     form.append("options", jsonOptions);
 
     const res = await this.http.post<TaskScheduledResponse>("/tasks", form, {
-      headers: { "Content-Type": "multipart/form-data" },
+      signal: opts?.signal,
+      // Do not set Content-Type manually; allow boundary to be set automatically
     });
-    if (res.status < 200 || res.status >= 300)
-      throw new Error(`Create task failed: ${res.status}`);
-    return res.data;
+    return ensureOk(res, "Create task");
   }
 
   // POST /tasks/{processor_name}
@@ -125,6 +169,7 @@ export class FileApiClient {
       file: Blob | File | ArrayBuffer | Uint8Array;
       options?: Record<string, unknown>;
     },
+    opts?: { signal?: AbortSignal },
   ): Promise<TaskScheduledResponse> {
     const form = new FormData();
     const filePart =
@@ -136,46 +181,45 @@ export class FileApiClient {
     form.append("file", filePart, name);
     const merged = { ...this.defaultScopes, ...(input.options ?? {}) };
     const jsonOptions = JSON.stringify(merged);
-    // API expects `options` here; include processing_options as well for consistency
     form.append("options", jsonOptions);
     form.append("processing_options", jsonOptions);
 
     const res = await this.http.post<TaskScheduledResponse>(
       `/tasks/${encodeURIComponent(processorName)}`,
       form,
-      {
-        headers: { "Content-Type": "multipart/form-data" },
-      },
+      { signal: opts?.signal },
     );
-    if (res.status < 200 || res.status >= 300)
-      throw new Error(`Create processor task failed: ${res.status}`);
-    return res.data;
+    return ensureOk(res, "Create processor task");
   }
 
   // GET /tasks/{task_id}
-  async getTaskStatus(taskId: string): Promise<TaskStatusResponse> {
+  async getTaskStatus(
+    taskId: string,
+    opts?: { signal?: AbortSignal },
+  ): Promise<TaskStatusResponse> {
     const res = await this.http.get<TaskStatusResponse>(
       `/tasks/${encodeURIComponent(taskId)}`,
+      { signal: opts?.signal },
     );
-    if (res.status < 200 || res.status >= 300)
-      throw new Error(`Get task status failed: ${res.status}`);
-    return res.data;
+    return ensureOk(res, "Get task status");
   }
 
-  // GET /files/{task_id} - Return a stream/blob for download
-  async downloadResult(taskId: string): Promise<Blob> {
-    const res = await this.http.get<Blob>(
+  // GET /files/{task_id} - Return binary data
+  async downloadResult(
+    taskId: string,
+    opts?: { signal?: AbortSignal },
+  ): Promise<ArrayBuffer> {
+    const res = await this.http.get<ArrayBuffer>(
       `/files/${encodeURIComponent(taskId)}`,
-      { responseType: "blob" },
+      { responseType: "arraybuffer", signal: opts?.signal },
     );
-    if (res.status < 200 || res.status >= 300)
-      throw new Error(`Download failed: ${res.status}`);
-    return res.data as unknown as Blob;
+    return ensureOk(res, "Download");
   }
 
   // POST /files/signatures
   async validateSignature(
     file: Blob | File | ArrayBuffer | Uint8Array,
+    opts?: { signal?: AbortSignal },
   ): Promise<SignatureValidationResponse> {
     const form = new FormData();
     const filePart =
@@ -188,41 +232,41 @@ export class FileApiClient {
     const res = await this.http.post<SignatureValidationResponse>(
       "/files/signatures",
       form,
-      {
-        headers: { "Content-Type": "multipart/form-data" },
-      },
+      { signal: opts?.signal },
     );
-    if (res.status < 200 || res.status >= 300)
-      throw new Error(`Signature validation failed: ${res.status}`);
-    return res.data;
+    return ensureOk(res, "Signature validation");
   }
 
   // POST /auth/token - Uses X-API-Key header, returns token
-  async issueToken(apiKey: string): Promise<TokenIssueResponse> {
+  async issueToken(
+    apiKey: string,
+    opts?: { signal?: AbortSignal },
+  ): Promise<TokenIssueResponse> {
     const res = await this.http.post<TokenIssueResponse>(
       "/auth/token",
       undefined,
       {
         headers: { "X-API-Key": apiKey },
+        signal: opts?.signal,
       },
     );
-    if (res.status < 200 || res.status >= 300)
-      throw new Error(`Issue token failed: ${res.status}`);
-    return res.data;
+    return ensureOk(res, "Issue token");
   }
 
   // WS helper endpoints (HTTP GETs returning JSON)
-  async wsStats(): Promise<WebsocketStatsResponse> {
-    const res = await this.http.get<WebsocketStatsResponse>("/ws/stats");
-    if (res.status < 200 || res.status >= 300)
-      throw new Error(`WS stats failed: ${res.status}`);
-    return res.data;
+  async wsStats(opts?: {
+    signal?: AbortSignal;
+  }): Promise<WebsocketStatsResponse> {
+    const res = await this.http.get<WebsocketStatsResponse>("/ws/stats", {
+      signal: opts?.signal,
+    });
+    return ensureOk(res, "WS stats");
   }
 
-  async wsHealth(): Promise<HealthResponse> {
-    const res = await this.http.get<HealthResponse>("/ws/health");
-    if (res.status < 200 || res.status >= 300)
-      throw new Error(`WS health failed: ${res.status}`);
-    return res.data;
+  async wsHealth(opts?: { signal?: AbortSignal }): Promise<HealthResponse> {
+    const res = await this.http.get<HealthResponse>("/ws/health", {
+      signal: opts?.signal,
+    });
+    return ensureOk(res, "WS health");
   }
 }

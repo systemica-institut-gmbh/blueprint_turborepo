@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import "./setup";
-import { FileApiClient } from "../src/services/client.ts";
+import { FileApiClient } from "../src/client.ts";
 
 describe("integration: fileapi live service", () => {
   test("health, token issue, and features endpoints respond", async () => {
