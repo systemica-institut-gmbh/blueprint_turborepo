@@ -43,7 +43,6 @@ export const configs: Record<string, any> = {
     BROWSER: {
       HEADLESS: true,
     },
-    SINGLE_PAGE_THRESHOLD: 1000,
     TIMEZONE: 'Europe/Zurich',
     CACHE: {
       MAX_SIZE: 100,
