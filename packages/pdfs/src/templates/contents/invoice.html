@@ -4,13 +4,33 @@
     white-space: nowrap;
   }
 
+  /* Allows automatic page breaks */
+  .invoice-table {
+    page-break-inside: auto;
+  }
+
+  /* Prevents header from breaking */
+  .invoice-table thead {
+    display: table-header-group; 
+    break-inside: avoid;
+  }
+
   .invoice-table thead th {
     background-color: var(--color-smoky);
     font-size: var(--font-size-14);
     font-weight: var(--font-weight-600);
     color: var(--color-dark-gray);
     line-height: 1.2;
+    page-break-inside: avoid; 
+    break-inside: avoid;
+    position: sticky;
     top: 0;
+  }
+
+  /* Prevents individual rows from breaking */
+  .invoice-table tbody tr {
+    page-break-inside: avoid; 
+    break-inside: avoid;
   }
 
   .invoice-table th:first-child {
