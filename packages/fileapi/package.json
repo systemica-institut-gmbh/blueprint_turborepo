@@ -1,0 +1,27 @@
+{
+  "name": "fileapi",
+  "module": "src/index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "bun test",
+    "format": "prettier -w .",
+    "format:check": "prettier -c .",
+    "lint": "eslint src/"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "axios-mock-adapter": "^2.1.0"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "axios": "^1.7.9"
+  }
+}
