@@ -173,15 +173,8 @@ async function detectPageStructure(pdfBuffer: Buffer): Promise<any> {
       isSinglePage: actualPageCount === 1,
     };
   } catch (error) {
-    console.warn(
-      "Page detection failed, falling back to PDF generation:",
-      error
-    );
-    // Return a default structure when detection fails
-    return {
-      pageCount: 1,
-      isSinglePage: true,
-    };
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    throw new Error(`Failed to detect PDF page structure: ${errorMessage}`);
   }
 }
 
