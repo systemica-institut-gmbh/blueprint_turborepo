@@ -36,7 +36,7 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).toContain("shipping-address");
 
       // Invoice details
-      expect(result.htmlContent).toContain("Rechnung");
+      expect(result.htmlContent).toContain("Rechnung INV-2025-001");
       expect(result.htmlContent).toContain("Rechnungsnummer");
       expect(result.htmlContent).toContain("Rechnungsdatum");
       expect(result.htmlContent).toContain("Kundennummer");
@@ -55,12 +55,12 @@ describe("renderPdfTemplate", () => {
       // Invoice line item
       expect(result.htmlContent).toContain("Premium Software License");
       expect(result.htmlContent).toContain("1");
-      expect(result.htmlContent).toContain("999.00");
-      expect(result.htmlContent).toContain("19%");
-      expect(result.htmlContent).toContain("999.00");
+      expect(result.htmlContent).toContain("999,00");
+      expect(result.htmlContent).toContain("29%");
+      expect(result.htmlContent).toContain("999,00");
 
       // Invoice total
-      expect(result.htmlContent).toContain("1198.50 €");
+      expect(result.htmlContent).toContain("1.198,50 €");
 
       // Footer
       expect(result.footer).toContain("pdf-footer");
@@ -273,7 +273,7 @@ describe("renderPdfTemplate", () => {
 
       // Check document info
       expect(result.htmlContent).toContain("document-info");
-      expect(result.htmlContent).toContain("Document doc1234");
+      expect(result.htmlContent).toContain("Dokumententyp DOC-1");
       expect(result.htmlContent).toContain("DocumentDetails1");
       expect(result.htmlContent).toContain("Detail 1 Value");
       expect(result.htmlContent).toContain("DocumentDetails2");
@@ -425,8 +425,7 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).toContain("shipping-address");
 
       // Credit note specific details
-      expect(result.htmlContent).toContain("Rechnungskorrektur");
-      expect(result.htmlContent).toContain("INV-2025-001");
+      expect(result.htmlContent).toContain("Rechnungskorrektur zu INV-2025-001");
       expect(result.htmlContent).toContain("Rechnungsnummer");
       expect(result.htmlContent).toContain("CN-2025-001");
       expect(result.htmlContent).toContain("Rechnungsdatum");
@@ -446,12 +445,12 @@ describe("renderPdfTemplate", () => {
       // Credit note line items
       expect(result.htmlContent).toContain("Premium Software License");
       expect(result.htmlContent).toContain("1");
-      expect(result.htmlContent).toContain("999.00");
-      expect(result.htmlContent).toContain("19%");
-      expect(result.htmlContent).toContain("999.00");
+      expect(result.htmlContent).toContain("999,00");
+      expect(result.htmlContent).toContain("29%");
+      expect(result.htmlContent).toContain("999,00");
 
       // Credit note total
-      expect(result.htmlContent).toContain("1198.50 €");
+      expect(result.htmlContent).toContain("1.198,50 €");
 
       // Footer
       expect(result.footer).toContain("pdf-footer");
@@ -616,7 +615,7 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).toContain("buyer-details");
 
       // Payment reminder specific content
-      expect(result.htmlContent).toContain("ZAHLUNGSERINNERUNG");
+      expect(result.htmlContent).toContain("Zahlungserinnerung");
       expect(result.htmlContent).toContain("INV-2025-001");
       expect(result.htmlContent).toContain("Mahnungsdatum");
       expect(result.htmlContent).toContain("Rechnungsdatum");

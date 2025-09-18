@@ -163,6 +163,28 @@ async function applyPageMargins(
   });
 }
 
+async function detectPageStructure(pdfBuffer: Buffer): Promise<any> {
+  try {
+    const { PDFDocument } = await import("pdf-lib");
+    const pdfDoc = await PDFDocument.load(pdfBuffer);
+    const actualPageCount = pdfDoc.getPageCount();
+    return {
+      pageCount: actualPageCount,
+      isSinglePage: actualPageCount === 1,
+    };
+  } catch (error) {
+    console.warn(
+      "Page detection failed, falling back to PDF generation:",
+      error
+    );
+    // Return a default structure when detection fails
+    return {
+      pageCount: 1,
+      isSinglePage: true,
+    };
+  }
+}
+
 /**
  * Creates PDF options with values from constants configuration
  *
@@ -245,30 +267,26 @@ export const exportPdf = async ({
     const pdfOptionsWithAllComponents = getPdfOptions(
       pdfFormat,
       headerLogo,
-      footer,
+      footer
     );
 
     // Generate PDF with all components (last page)
     const lastPagePdfBuffer = await page.pdf(pdfOptionsWithAllComponents);
+    const pageStructure = await detectPageStructure(lastPagePdfBuffer);
+    if (pageStructure?.isSinglePage) {
+      return Buffer.from(lastPagePdfBuffer);
+    }
 
     // Check if this is a single page document by generating without first-page-only components and comparing sizes
     const pdfOptionsWithoutFirstPageComponents = getPdfOptions(
       pdfFormat,
       headerLogo,
-      footerWithoutFirstPageComponents || footer,
+      footerWithoutFirstPageComponents || footer
     );
 
     const allPagesPdfBuffer = await page.pdf(
       pdfOptionsWithoutFirstPageComponents
     );
-
-    // If it's a single page, return the single page PDF (with all components)
-    if (
-      Math.abs(lastPagePdfBuffer.length - allPagesPdfBuffer.length) <
-      pdfConfig.SINGLE_PAGE_THRESHOLD
-    ) {
-      return Buffer.from(lastPagePdfBuffer);
-    }
 
     // For multi-page documents, combine all pages (without first-page-only components) + last page (with all components)
     const { PDFDocument } = await import("pdf-lib");

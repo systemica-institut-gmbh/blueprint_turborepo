@@ -25,6 +25,7 @@ export const configs: Record<string, any> = {
       "--color-primary": "#ea4343",
       "--color-dark-gray": "#0E0E0E",
       "--color-smoky": "#F3F3F3",
+      "--color-gray": "#3C3C3C",
     },
     MAX_BROWSER_AGE_MS: 60 * 60 * 1000, // 1 hour
     MAX_BROWSER_USAGE: 1000, // e.g., recycle after 1000 PDFs

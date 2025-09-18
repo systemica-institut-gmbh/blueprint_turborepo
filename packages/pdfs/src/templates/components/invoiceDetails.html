@@ -59,7 +59,7 @@
   {% if contentDetails.contact %}
     <div class="text-primary" style="display: flex; align-items: flex-start">
       <span style="width: 150px; display: inline-block">Bei Fragen</span>
-      <div style="display: flex; flex-direction: column; margin-left: 4px">
+      <div style="display: flex; flex-direction: column; margin-left: 2px">
         {% if contentDetails.contact is iterable and contentDetails.contact is not string %}
           {% for contact in contentDetails.contact %}
             <span class="text-primary">{{ contact }}</span>

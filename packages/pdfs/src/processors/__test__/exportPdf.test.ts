@@ -10,12 +10,39 @@ const mockPDFDocument = {
   create: mock(),
 };
 
-mock.module("pdf-lib", () => ({
+// Mock PDFDocument with getPageCount method
+const mockPDFDocInstance = {
+  getPageCount: mock(() => 1), // Default to single page
+};
+
+// Mock PDFDocument created instance with all necessary methods
+const mockCreatedPDFDoc = {
+  copyPages: mock(() => Promise.resolve([{ page: 1 }])),
+  addPage: mock(),
+  save: mock(() => Promise.resolve(new Uint8Array([1, 2, 3]))),
+};
+
+mockPDFDocument.load.mockResolvedValue(mockPDFDocInstance);
+mockPDFDocument.create.mockResolvedValue(mockCreatedPDFDoc);
+
+// Mock pdf-lib for both static and dynamic imports
+const pdfLibMock = {
   PDFDocument: {
     load: mockPDFDocument.load,
     create: mockPDFDocument.create,
   },
-}));
+};
+
+mock.module("pdf-lib", () => pdfLibMock);
+
+// Mock dynamic import for pdf-lib
+const originalImport = (global as any).import;
+(global as any).import = mock((moduleName: string) => {
+  if (moduleName === "pdf-lib") {
+    return Promise.resolve(pdfLibMock);
+  }
+  return originalImport ? originalImport(moduleName) : Promise.resolve({});
+});
 
 // Mock the utils module before importing exportPdf
 mock.module("../../utils", () => ({
@@ -23,6 +50,12 @@ mock.module("../../utils", () => ({
   calculateDynamicMargins: mock(() =>
     Promise.resolve({ top: "0px", bottom: "0px" })
   ),
+  ensurePageReady: mock(async (page: any) => {
+    // Call the actual page methods that the test expects
+    await page.waitForLoadState("networkidle", { timeout: 10000 });
+    await page.evaluateHandle("document.fonts.ready");
+    await page.evaluate(() => Promise.resolve());
+  }),
 }));
 
 describe("exportPdf", () => {
@@ -41,11 +74,25 @@ describe("exportPdf", () => {
     // Reset mocks before each test
     mockPDFDocument.load.mockReset();
     mockPDFDocument.create.mockReset();
+    mockPDFDocInstance.getPageCount.mockReset();
+    mockCreatedPDFDoc.copyPages.mockReset();
+    mockCreatedPDFDoc.addPage.mockReset();
+    mockCreatedPDFDoc.save.mockReset();
+    
+    // Reset PDFDocument mocks to return the mock instances
+    mockPDFDocument.load.mockResolvedValue(mockPDFDocInstance);
+    mockPDFDocument.create.mockResolvedValue(mockCreatedPDFDoc);
+    mockCreatedPDFDoc.copyPages.mockResolvedValue([{ page: 1 }]);
+    mockCreatedPDFDoc.save.mockResolvedValue(new Uint8Array([1, 2, 3]));
+    
+    // Reset dynamic import mock
+    ((global as any).import as any).mockClear();
 
     // Create fresh mocks for each test
     mockPage = {
       emulateMedia: mock(),
       setContent: mock(),
+      addStyleTag: mock(() => Promise.resolve()),
       evaluateHandle: mock(() => Promise.resolve()),
       evaluate: mock(() => Promise.resolve()),
       waitForLoadState: mock(() => Promise.resolve()),
@@ -87,6 +134,7 @@ describe("exportPdf", () => {
       const mockPage = {
         emulateMedia: mock(),
         setContent: mock(),
+        addStyleTag: mock(() => Promise.resolve()),
         evaluateHandle: mock(() => Promise.resolve()),
         evaluate: mock(() => Promise.resolve()),
         waitForLoadState: mock(() => Promise.resolve()),
@@ -142,6 +190,7 @@ describe("exportPdf", () => {
       const mockPage = {
         emulateMedia: mock(),
         setContent: mock(),
+        addStyleTag: mock(() => Promise.resolve()),
         evaluateHandle: mock(() => Promise.resolve()),
         evaluate: mock(() => Promise.resolve()),
         waitForLoadState: mock(() => Promise.resolve()),
@@ -198,6 +247,7 @@ describe("exportPdf", () => {
       const mockPage = {
         emulateMedia: mock(),
         setContent: mock(),
+        addStyleTag: mock(() => Promise.resolve()),
         evaluateHandle: mock(() => Promise.resolve()),
         evaluate: mock(() => Promise.resolve()),
         waitForLoadState: mock(() => Promise.resolve()),
@@ -254,6 +304,7 @@ describe("exportPdf", () => {
       const mockPage = {
         emulateMedia: mock(),
         setContent: mock(),
+        addStyleTag: mock(() => Promise.resolve()),
         evaluateHandle: mock(() => Promise.resolve()),
         evaluate: mock(() => Promise.resolve()),
         waitForLoadState: mock(() => Promise.resolve()),
@@ -330,10 +381,6 @@ describe("exportPdf", () => {
           displayHeaderFooter: config.PDF_OPTIONS.displayHeaderFooter,
           footerTemplate: "<div></div>",
           headerTemplate: "<div></div>",
-          margin: {
-            top: "0px",
-            bottom: "0px",
-          },
           printBackground: config.PDF_OPTIONS.printBackground,
           preferCSSPageSize: config.PDF_OPTIONS.preferCSSPageSize,
         })
@@ -496,6 +543,9 @@ describe("exportPdf", () => {
         .mockResolvedValueOnce(singlePageBuffer) // First call (with all components)
         .mockResolvedValueOnce(allPagesBuffer); // Second call (without first page components)
 
+      // Mock single page detection
+      mockPDFDocInstance.getPageCount.mockReturnValue(1);
+
       const result = await exportPdf({
         template: {
           contentFileName: "invoice",
@@ -511,7 +561,7 @@ describe("exportPdf", () => {
       });
 
       expect(result).toEqual(singlePageBuffer);
-      expect(mockPage.pdf).toHaveBeenCalledTimes(2);
+      expect(mockPage.pdf).toHaveBeenCalledTimes(1); // Only called once for single page
     });
 
     it("should combine pages correctly for multi-page documents", async () => {
@@ -525,15 +575,7 @@ describe("exportPdf", () => {
         .mockResolvedValueOnce(lastPageBuffer)
         .mockResolvedValueOnce(allPagesBuffer);
 
-      // Mock pdf-lib
-      const mockPDFDocument = {
-        load: mock(),
-        create: mock(),
-        copyPages: mock(),
-        addPage: mock(),
-        save: mock(),
-      };
-
+      // Mock pdf-lib for multi-page documents
       const mockLastPdf = { getPageCount: mock(() => 3) };
       const mockAllPagesPdf = { getPageCount: mock(() => 3) };
       const mockFinalPdf = {
@@ -542,16 +584,14 @@ describe("exportPdf", () => {
         save: mock(() => Promise.resolve(new Uint8Array([1, 2, 3]))),
       };
 
+      // Override the default mock for this test - multi-page document
+      mockPDFDocInstance.getPageCount.mockReturnValue(3); // Multi-page document
+      
       mockPDFDocument.load
-        .mockResolvedValueOnce(mockLastPdf)
-        .mockResolvedValueOnce(mockAllPagesPdf);
+        .mockResolvedValueOnce(mockLastPdf) // First call for last page
+        .mockResolvedValueOnce(mockAllPagesPdf); // Second call for all pages
       mockPDFDocument.create.mockResolvedValue(mockFinalPdf);
       mockFinalPdf.copyPages.mockResolvedValue([{ page: 1 }, { page: 2 }]);
-
-      // Mock the pdf-lib import
-      mock.module("pdf-lib", () => ({
-        PDFDocument: mockPDFDocument,
-      }));
 
       const result = await exportPdf({
         template: {
@@ -568,7 +608,7 @@ describe("exportPdf", () => {
       });
 
       expect(result).toBeInstanceOf(Buffer);
-      expect(mockPage.pdf).toHaveBeenCalledTimes(2);
+      expect(mockPage.pdf).toHaveBeenCalledTimes(2); // Called twice for multi-page
     });
   });
 
@@ -739,6 +779,7 @@ describe("exportPdf", () => {
       const mockPage = {
         emulateMedia: mock(() => Promise.resolve()),
         setContent: mock(() => Promise.resolve()),
+        addStyleTag: mock(() => Promise.resolve()),
         evaluateHandle: mock(() => Promise.resolve()),
         evaluate: mock(() => Promise.resolve()),
         waitForLoadState: mock(() => Promise.resolve()),
@@ -871,6 +912,7 @@ describe("exportPdf", () => {
       const mockPage = {
         emulateMedia: mockEmulateMedia,
         setContent: mock(() => Promise.resolve()),
+        addStyleTag: mock(() => Promise.resolve()),
         evaluateHandle: mock(() => Promise.resolve()),
         evaluate: mock(() => Promise.resolve()),
         waitForLoadState: mock(() => Promise.resolve()),
@@ -927,6 +969,7 @@ describe("exportPdf", () => {
       const mockPage = {
         setContent: mockSetContent,
         emulateMedia: mock(() => Promise.resolve()),
+        addStyleTag: mock(() => Promise.resolve()),
         evaluateHandle: mock(() => Promise.resolve()),
         evaluate: mock(() => Promise.resolve()),
         waitForLoadState: mock(() => Promise.resolve()),

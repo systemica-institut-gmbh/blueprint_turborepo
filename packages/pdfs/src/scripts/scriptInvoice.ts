@@ -46,7 +46,7 @@ const formData: InvoiceContentVariables = {
     invoiceNumber: "INV-2025-001",
     invoiceDate: "2025-09-03",
     dueDays: "14",
-    contact: ["1234567890", "1234567890"],
+    contact: ["+91 8238682386", "vijay@gmail.com"],
     clientNumber: "1234567890",
     orderNumber: "1234567890",
   },

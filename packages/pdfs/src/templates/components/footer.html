@@ -92,21 +92,21 @@
             <ul style="list-style: none; margin: 4px 0 16px; padding: 0">
               {% if formData.sellerDetails.bank %}
                 <li style="margin-bottom: 2px">
-                  <span style="width: 128px; display: inline-block">Bank</span>
+                  <span style="width: 128px; display: inline-block; color: var(--color-dark-gray)">Bank</span>
                   {{ formData.sellerDetails.bank }}
                 </li>
               {% endif %}
-
+          
               {% if formData.sellerDetails.iban %}
                 <li style="margin-bottom: 2px">
-                  <span style="width: 128px; display: inline-block">IBAN</span>
+                  <span style="width: 128px; display: inline-block; color: var(--color-dark-gray)">IBAN</span>
                   {{ formData.sellerDetails.iban }}
                 </li>
               {% endif %}
-
+          
               {% if formData.sellerDetails.bic %}
                 <li style="margin-bottom: 2px">
-                  <span style="width: 128px; display: inline-block">BIC</span>
+                  <span style="width: 128px; display: inline-block; color: var(--color-dark-gray)">BIC</span>
                   {{ formData.sellerDetails.bic }}
                 </li>
               {% endif %}
