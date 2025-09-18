@@ -28,18 +28,19 @@ export type ValidatedUpdateModuleSchemaType = z.infer<
 >;
 
 export const getAllModulesQuerySchema = z.object({
-  page: z.string().regex(/^\d+$/, "Page must be a valid number").optional(),
-  limit: z.string().regex(/^\d+$/, "Limit must be a valid number").optional(),
+  page: z.coerce.string().default("1"),
+  limit: z.coerce.string().default("10"),
+  pageId: z.string().optional(),
+  areaId: z.string().optional(),
 });
 
 export type ValidatedGetAllModulesQuerySchemaType = z.infer<
   typeof getAllModulesQuerySchema
 >;
 
-export const getAllModulesParamsSchema = z.object({
-  pageId: z.string().min(1),
-  areaId: z.string().min(1),
-});
+// No route params for GET /modules. Keep validator but allow empty params.
+// Remove param requirements entirely for GET /modules (no path params)
+export const getAllModulesParamsSchema = z.undefined();
 
 export type ValidatedGetAllModulesParamsSchemaType = z.infer<
   typeof getAllModulesParamsSchema

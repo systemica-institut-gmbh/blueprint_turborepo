@@ -21,10 +21,10 @@ export const createSurveyService = async (
 ): Promise<ServiceResponse> => {
   try {
     const survey = await Survey.create({
-      userId: payload.userId,
+      user: payload.userId as unknown as Types.ObjectId,
       title: payload.title,
-      clientIds: payload.clientIds,
-      pages: payload.pages,
+      clients: (payload.clientIds as unknown as Types.ObjectId[]) ?? [],
+      pages: (payload.pages as unknown as Types.ObjectId[]) ?? [],
     });
 
     return {

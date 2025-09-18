@@ -1,5 +1,9 @@
 import { Survey } from "../models/surveyModel";
 import { Page } from "../models/pageModel";
+// Ensure referenced models are registered before populate calls
+import "../models/itemModel";
+import "../models/areaModel";
+import "../models/moduleModel";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import type {
   ValidatedgetAllSurveyPagesSchemaType,
@@ -80,8 +84,9 @@ export const getSurveyPageByByIdService = async (
     }
 
     // check if page exists in survey
-    const pageExistsInSurvey = survey?.pages?.some(
-      (id) => id.toString() === payload.pageId
+    const pageExistsInSurvey = (survey?.pages as unknown[] | undefined)?.some(
+      // pages can be populated docs or ObjectIds; normalize to string id
+      (p: any) => (p?._id ? p._id.toString() : p.toString()) === payload.pageId
     );
 
     if (!pageExistsInSurvey) {
@@ -199,8 +204,8 @@ export const updateSurveyPageService = async (
     }
 
     // check if page exists in survey
-    const pageExistsInSurvey = survey?.pages?.some(
-      (id) => id.toString() === pageId
+    const pageExistsInSurvey = (survey?.pages as unknown[] | undefined)?.some(
+      (p: any) => (p?._id ? p._id.toString() : p.toString()) === pageId
     );
 
     if (!pageExistsInSurvey) {

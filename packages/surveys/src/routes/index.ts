@@ -285,10 +285,9 @@ export const registerSurveysRoutes = (app: App) => {
     "/modules",
     authenticateUser({ roles: [-1] }),
     zValidator("query", getAllModulesQuerySchema),
-    zValidator("param", getAllModulesParamsSchema),
     async (c) => {
-      const query = c.req.valid("query");
-      const { pageId, areaId } = c.req.valid("param");
+      const { page, limit, pageId = "", areaId = "" } = c.req.valid("query");
+      const query = { page, limit } as any;
       const { status, ...rest } = await getAllModulesService(
         query,
         pageId,

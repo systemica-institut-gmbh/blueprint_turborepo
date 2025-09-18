@@ -95,9 +95,13 @@ export const updateAreaService = async (
     if (!area) return { status: 404, message: "Area not found with given id!" };
 
     if (payload.modules)
-      area.modules = payload.modules.map((id) => new Types.ObjectId(id));
+      area.modules = payload.modules.map(
+        (id: any) => new Types.ObjectId(id?._id ? id._id : id)
+      );
     if (payload.items)
-      area.items = payload.items.map((id) => new Types.ObjectId(id));
+      area.items = payload.items.map(
+        (id: any) => new Types.ObjectId(id?._id ? id._id : id)
+      );
     await area.save();
 
     if (pageId) {
