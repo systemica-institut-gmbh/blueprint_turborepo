@@ -384,11 +384,11 @@ describe("exportPdf", () => {
       };
 
       // Override the default mock for this test - multi-page document
-      mockPDFDocInstance.getPageCount.mockReturnValue(3); // Multi-page document
+      mockPDFDocInstance.getPageCount.mockReturnValue(3);
       
       mockPDFDocument.load
-        .mockResolvedValueOnce(mockLastPdf) // First call for last page
-        .mockResolvedValueOnce(mockAllPagesPdf); // Second call for all pages
+        .mockResolvedValueOnce(mockLastPdf)
+        .mockResolvedValueOnce(mockAllPagesPdf);
       mockPDFDocument.create.mockResolvedValue(mockFinalPdf);
       mockFinalPdf.copyPages.mockResolvedValue([{ page: 1 }, { page: 2 }]);
 
@@ -461,9 +461,8 @@ describe("exportPdf", () => {
         }),
       }));
 
-      // Verify setupRequestInterception was called with data URL (should not throw error)
       expect(mockSetupRequestInterception).toHaveBeenCalledWith(
-        expect.any(Object), // page object
+        expect.any(Object),
         {
           headerLogo: `<img src='${dataUrl}' alt='Logo' />`,
           footer: "",
@@ -488,9 +487,7 @@ describe("exportPdf", () => {
             }
           }
 
-          // Stub page.route
           page.route = mock(async (_pattern: string, handler: any) => {
-            // Simulate that Playwright "sees" only inline/file/data resources
             const mockRoute = {
               request: () => ({ url: () => "file://inline-resource" }),
               continue: mock(() => Promise.resolve()),
@@ -539,14 +536,12 @@ describe("exportPdf", () => {
 
       await exportPdf(createTestExportPdfParams());
 
-      // Assert correct arguments
       expect(mockSetupRequestInterception).toHaveBeenCalledWith(mockPage, {
         headerLogo: "",
         footer: "",
         footerWithoutFirstPageComponents: "",
       });
 
-      // Assert order: setupRequestInterception before setContent
       const setupCallIndex = (mockSetupRequestInterception as any).mock
         .invocationCallOrder[0];
       const setContentCallIndex = (mockPage.setContent as any).mock
@@ -579,17 +574,14 @@ describe("exportPdf", () => {
       const mockEmulateMedia = mock(() => Promise.resolve());
       const mockPage = createMockPage({ emulateMedia: mockEmulateMedia });
 
-      // Mock browser that returns the page
       const mockBrowser = createMockBrowser(mockPage);
 
-      // Patch playwright-chromium
       mock.module("playwright-chromium", () => ({
         chromium: {
           launch: mock(() => Promise.resolve(mockBrowser)),
         },
       }));
 
-      // Patch utils to avoid interception logic interfering
       mock.module("../../utils", () => ({
         setupRequestInterception: mock(() => Promise.resolve()),
         calculateDynamicMargins: mock(() =>
@@ -597,10 +589,8 @@ describe("exportPdf", () => {
         ),
       }));
 
-      // Run
       await exportPdf(createTestExportPdfParams());
 
-      // Assert emulateMedia was called correctly
       expect(mockEmulateMedia).toHaveBeenCalledWith({ media: "print" });
     });
 
@@ -646,7 +636,6 @@ describe("exportPdf", () => {
         }),
       }));
 
-      // Assertions
       expect(mockSetContent).toHaveBeenCalledWith(
         expect.stringContaining("@media print"),
         expect.anything()
@@ -695,7 +684,6 @@ describe("exportPdf", () => {
       }));
 
       for (const env of environments) {
-        // Reset between runs
         mockEmulateMedia.mockClear();
         mockPdf.mockClear();
         mockSetUserAgent.mockClear();
