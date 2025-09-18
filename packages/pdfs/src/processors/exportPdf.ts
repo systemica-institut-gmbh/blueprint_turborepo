@@ -1,7 +1,11 @@
 import { chromium, type Browser, type Page } from "playwright-chromium";
 import type { RenderPdfProcessorParams, RenderPdfResult } from "../interfaces";
 import { getConfig } from "../configs";
-import { setupRequestInterception, calculateDynamicMargins, ensurePageReady } from "../utils";
+import {
+  setupRequestInterception,
+  calculateDynamicMargins,
+  ensurePageReady,
+} from "../utils";
 
 const pdfConfig = getConfig();
 
@@ -136,6 +140,30 @@ async function releasePage(page: Page): Promise<void> {
 }
 
 /**
+ * Applies page margins styling to the page
+ *
+ * @param page - The Playwright page instance
+ * @param defaultMargin - The margin configuration with top and bottom values
+ * @returns Promise<void>
+ */
+async function applyPageMargins(
+  page: Page,
+  defaultMargin: { top: number; bottom: number }
+): Promise<void> {
+  await page.addStyleTag({
+    content: `
+      @page:first {
+        margin-top: ${defaultMargin.top}px;
+      }
+      @page {
+        margin-top: ${defaultMargin.top + 25}px;
+        margin-bottom: ${defaultMargin.bottom}px;
+      }
+    `,
+  });
+}
+
+/**
  * Creates PDF options with values from constants configuration
  *
  * @param pdfFormat - The PDF format (portrait/landscape)
@@ -156,7 +184,7 @@ function getPdfOptions(
     displayHeaderFooter: pdfConfig.PDF_OPTIONS.displayHeaderFooter,
     footerTemplate: footer || "<div></div>",
     headerTemplate: headerLogo || "<div></div>",
-    margin: margin || { top: "0px", bottom: "0px" },
+    // margin: margin || { top: "0px", bottom: "0px" },
     printBackground: pdfConfig.PDF_OPTIONS.printBackground,
     preferCSSPageSize: pdfConfig.PDF_OPTIONS.preferCSSPageSize,
   };
@@ -203,7 +231,7 @@ export const exportPdf = async ({
     await page.emulateMedia({ media: "print" });
 
     // Calculate dynamic margins based on header and footer heights
-    const dynamicMargin = await calculateDynamicMargins(
+    const defaultMargin = await calculateDynamicMargins(
       page,
       headerLogo,
       footer
@@ -211,19 +239,13 @@ export const exportPdf = async ({
 
     // Set the page content and ensure it's fully ready
     await page.setContent(html, { waitUntil: "domcontentloaded" });
+    await applyPageMargins(page, defaultMargin);
     await ensurePageReady(page);
-
-    const defaultMargin = {
-      top: dynamicMargin.top,
-      bottom: dynamicMargin.bottom,
-    };
-
     // Define PDF options for last page (with all components)
     const pdfOptionsWithAllComponents = getPdfOptions(
       pdfFormat,
       headerLogo,
       footer,
-      margin ? margin : defaultMargin
     );
 
     // Generate PDF with all components (last page)
@@ -234,7 +256,6 @@ export const exportPdf = async ({
       pdfFormat,
       headerLogo,
       footerWithoutFirstPageComponents || footer,
-      margin ? margin : defaultMargin
     );
 
     const allPagesPdfBuffer = await page.pdf(

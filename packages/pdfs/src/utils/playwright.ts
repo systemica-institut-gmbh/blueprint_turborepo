@@ -1,8 +1,8 @@
 import type { Page } from "playwright-chromium";
 
 interface DynamicMargin {
-  top: string;
-  bottom: string;
+  top: number;
+  bottom: number;
 }
 
 /**
@@ -133,14 +133,14 @@ export async function calculateDynamicMargins(
     ]);
 
     return {
-      top: `${headerHeight}px`,
-      bottom: `${footerHeight}px`,
+      top: headerHeight,
+      bottom: footerHeight,
     };
   } catch (error) {
     console.warn("Failed to calculate dynamic margins, using defaults:", error);
     return {
-      top: "0px",
-      bottom: "0px",
+      top: 0,
+      bottom: 0,
     };
   }
 }
