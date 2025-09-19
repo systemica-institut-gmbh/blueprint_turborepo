@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
-import type { BrandingData, BrandingOverrides } from "../interfaces";
+import type { brandingData, BrandingOverrides } from "../interfaces";
 
 export const getBrandingForUser = async (
   userId?: string
@@ -10,8 +10,8 @@ export const getBrandingForUser = async (
       return null;
     }
 
-    const { EmailBrandingModel } = await import("../models/emailBranding");
-    const doc = await EmailBrandingModel.findOne({ userId }).lean();
+    const { emailBrandingModel } = await import("../models/emailBranding");
+    const doc = await emailBrandingModel.findOne({ userId }).lean();
 
     if (!doc) {
       return undefined;
@@ -39,9 +39,9 @@ export const upsertBrandingForUser = async (
   }
 
   try {
-    const { EmailBrandingModel } = await import("../models/emailBranding");
+    const { emailBrandingModel } = await import("../models/emailBranding");
 
-    await EmailBrandingModel.updateOne(
+    await emailBrandingModel.updateOne(
       { userId },
       {
         $set: data,
@@ -75,8 +75,8 @@ export const getBrandingDocument = async (
   userId: string
 ): Promise<ServiceResponse> => {
   try {
-    const { EmailBrandingModel } = await import("../models/emailBranding");
-    const doc = await EmailBrandingModel.findOne({ userId }).lean();
+    const { emailBrandingModel } = await import("../models/emailBranding");
+    const doc = await emailBrandingModel.findOne({ userId }).lean();
 
     if (!doc) {
       return {
@@ -104,9 +104,9 @@ export const deleteBrandingForUser = async (
   mongoSession.startTransaction();
 
   try {
-    const { EmailBrandingModel } = await import("../models/emailBranding");
+    const { emailBrandingModel } = await import("../models/emailBranding");
 
-    const result = await EmailBrandingModel.deleteOne({ userId }).session(mongoSession);
+    const result = await emailBrandingModel.deleteOne({ userId }).session(mongoSession);
 
     if (result.deletedCount === 0) {
       return {

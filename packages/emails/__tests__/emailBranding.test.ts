@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, mock, beforeAll } from "bun:test";
-import type { BrandingData } from "../src/interfaces";
+import type { brandingData } from "../src/interfaces";
 
 // Mock mongoose
 const mockSchema = {
@@ -65,7 +65,7 @@ mock.module('mongoose', () => ({
 let EmailBrandingModel: any;
 beforeAll(async () => {
   const module = await import('../src/models/emailBranding');
-  EmailBrandingModel = module.EmailBrandingModel;
+  EmailBrandingModel = module.emailBrandingModel;
 });
 
 describe("EmailBranding Model", () => {
@@ -82,7 +82,7 @@ describe("EmailBranding Model", () => {
   });
 
   it("should define EmailBranding interface correctly", () => {
-    const brandingData: BrandingData = {
+    const brandingData: brandingData = {
       logoSrc: "test-logo.png",
       logoAlt: "Test Logo",
       senderFooterName: "Test Company",

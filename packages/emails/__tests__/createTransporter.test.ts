@@ -1,6 +1,6 @@
 // Set up mocks before any imports
 import { describe, it, expect, beforeEach, beforeAll, mock } from 'bun:test';
-import type { BrandingData } from '../src/interfaces';
+import type { brandingData } from '../src/interfaces';
 
 // Default config for tests
 const defaultConfig = {
@@ -182,7 +182,7 @@ describe('createTransport', () => {
   });
 
   it('should handle branding options', () => {
-    const branding: BrandingData = {
+    const branding: brandingData = {
       logoSrc: 'logo.png',
       logoHref: 'https://example.com/logo.png',
     };

@@ -1,5 +1,5 @@
 import type { EmailTemplateConfig, EmailModuleOptions, EmailConfigOptions } from '../types/config';
-import type { BrandingData } from '../interfaces/branding';
+import type { brandingData } from '../interfaces/branding';
 
 
 export {
@@ -18,5 +18,5 @@ export type {
   EmailTemplateConfig,
   EmailConfigOptions,
   EmailModuleOptions,
-  BrandingData
+  brandingData
 };

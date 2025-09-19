@@ -1,8 +1,8 @@
 import fs from "fs/promises";
 import path from "path";
 import { htmlToText } from "html-to-text";
-import { type SmtpTemplate } from "../interfaces/smtpInterface";
-import type { BrandingData } from "../interfaces";
+import { type SmtpTemplate } from "../interfaces/email";
+import type { brandingData } from "../interfaces";
 import { getConfig } from "../configs";
 
 const staticEmailCache: Map<string, string> = new Map();
@@ -118,7 +118,7 @@ export const renderEmailTemplate = async (
     disableTemplateCache?: boolean; 
     messageIdSeed?: string;
     messageIdDomain?: string;
-    brandingOverrides?: BrandingData;
+    brandingOverrides?: brandingData;
   } = {}
 ): Promise<{ 
   html: string; 

@@ -1,5 +1,5 @@
 // import path from "path";
-import type { BrandingData } from "../interfaces/branding";
+import type { brandingData } from "../interfaces/branding";
 import type { EmailTemplateConfig } from "../types/config";
 import path from "path";
 
@@ -304,7 +304,7 @@ export function getConfig(): EmailTemplateConfig & { debug: boolean; emailFromAl
  * This function does NOT mutate global branding state.
  */
 export function resolveBranding(
-  branding?: Partial<BrandingData> | null,
+  branding?: Partial<brandingData> | null,
   base?: any
 ): { headerData: any; footerData: any; closingData: any } {
   const baseConfig = base ?? getConfig();

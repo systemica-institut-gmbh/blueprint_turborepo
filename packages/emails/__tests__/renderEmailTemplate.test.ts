@@ -1,6 +1,6 @@
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
 import renderEmailTemplate from "../src/processors/renderEmailTemplate";
-import type { SmtpTemplate } from "../src/interfaces/smtpInterface";
+import type { SmtpTemplate } from "../src/interfaces/email";
 
 // Mock fs
 const mockReadFile = mock(async () => '');

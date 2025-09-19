@@ -1,7 +1,7 @@
 import nodemailer from "nodemailer";
 import { htmlToText } from "html-to-text";
 import SMTPTransport from "nodemailer/lib/smtp-transport";
-import type { BrandingData } from "../interfaces";
+import type { brandingData } from "../interfaces";
 import { getConfig, setCustomBranding, clearCustomBranding } from "../configs";
 
 let transporter: nodemailer.Transporter | null = null;
@@ -10,7 +10,7 @@ export function resetTransporter(): void {
   transporter = null;
 }
 
-export const createTransport = (branding?: BrandingData | null): nodemailer.Transporter => {
+export const createTransport = (branding?: brandingData | null): nodemailer.Transporter => {
   if (process.env.NODE_ENV === "test") {
     transporter = null;
   }

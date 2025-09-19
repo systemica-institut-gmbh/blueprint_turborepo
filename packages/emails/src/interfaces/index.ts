@@ -1,2 +1,2 @@
-export * from "./smtpInterface";
+export * from "./email";
 export * from "./branding";

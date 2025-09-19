@@ -1,4 +1,4 @@
-export interface BrandingData {
+export interface brandingData {
   // Logo properties
   logoSrc?: string;
   logoHref?: string;
@@ -37,4 +37,4 @@ export interface BrandingData {
   senderWebAddress?: string;
 }
 
-export type BrandingOverrides = BrandingData | null;
+export type BrandingOverrides = brandingData | null;
