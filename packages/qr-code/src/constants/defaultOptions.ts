@@ -1,4 +1,4 @@
-import type { GenerateQrCodeOptions } from "../interfaces";
+import type { GenerateQrCodeOptions } from "../interfaces/options";
 
 export const defaultQrCodeOptions: Partial<GenerateQrCodeOptions> = {
   margin: 4,

@@ -1,7 +1,7 @@
 import { toDataURL } from "qrcode";
 import type { GenerateQrCodeOptions } from "../interfaces/options";
 import { defaultQrCodeOptions } from "../constants/defaultOptions";
-import { getUtf8ByteLength } from "@repo/utils/bytes/getUtf8ByteLength";
+import { getUtf8ByteLength } from "../utils/getUtf8ByteLength";
 
 const MAX_TEXT_BYTES = 4096;
 
@@ -27,7 +27,9 @@ export const generateBasicQrCodeProcessor = async (
 
     const textSize = getUtf8ByteLength(text);
     if (textSize > MAX_TEXT_BYTES) {
-      throw new Error(`Text too large for QR code (max ${MAX_TEXT_BYTES} bytes, got ${textSize})`);
+      throw new Error(
+        `Text too large for QR code (max ${MAX_TEXT_BYTES} bytes, got ${textSize})`,
+      );
     }
 
     // Merge default options with provided options

@@ -25,7 +25,8 @@
     "paths": {
       "@repo/shared/*": ["../shared/src/*"],
       "@repo/utils/*": ["../utils/src/*"]
-    }
+    },
+    "baseUrl": "."
   },
   "include": ["src"]
 }
