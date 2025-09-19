@@ -18,8 +18,8 @@
       "@repo/file-storage/*": ["../../../packages/file-storage/src/*"],
       "@repo/clients/*": ["../../../packages/clients/src/*"],
       "@repo/seeders/*": ["../../../packages/seeders/src/*"],
-      "@repo/email": ["../../../packages/email/src/index.ts"],
-      "@repo/email/*": ["../../../packages/email/src/*"],
+      "@repo/emails": ["../../../packages/emails/src/index.ts"],
+      "@repo/emails/*": ["../../../packages/emails/src/*"],
     }
   },
   "exclude": ["node_modules"]
