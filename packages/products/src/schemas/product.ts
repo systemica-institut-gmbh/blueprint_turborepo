@@ -49,7 +49,7 @@ export const tierSchema = z
               });
             }
           }
-        })
+        }),
       )
       .optional(),
   })
@@ -349,8 +349,8 @@ export const updateProductSchema = z
                   });
                 }
               }
-            })
-        )
+            }),
+        ),
       ),
   })
   .partial();
@@ -371,7 +371,7 @@ export const getAllProductsSchema = z.object({
           status: z.array(z.boolean()),
           type: z.array(z.enum(ProductTypeEnum)),
         })
-        .partial()
+        .partial(),
     )
     .optional(),
 });

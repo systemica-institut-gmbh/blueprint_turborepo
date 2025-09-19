@@ -8,7 +8,7 @@ import { defaultTotpConfig } from "../../configs";
 export const generateTotpProcessor = async (
   email: string,
   config?: Partial<ITotpConfig>,
-  qrCodeOptions?: QRCodeToDataURLOptions
+  qrCodeOptions?: QRCodeToDataURLOptions,
 ): Promise<ITotpResponse> => {
   // Generate TOTP secret
   if (!email || typeof email !== "string") {

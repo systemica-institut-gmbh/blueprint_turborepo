@@ -11,7 +11,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "Creditor Name",
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000", backgroundColor: "#ffffff" }
+      { dotColor: "#000000", backgroundColor: "#ffffff" },
     );
 
     expect(epcQrCode).toBeDefined();
@@ -28,7 +28,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "Creditor Name",
         iban: "DE89 3704 0044 0532 0130 00",
       },
-      { dotColor: "#000000", backgroundColor: "#ffffff" }
+      { dotColor: "#000000", backgroundColor: "#ffffff" },
     );
 
     expect(epcQrCode).toBeDefined();
@@ -45,7 +45,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "Creditor Name",
         iban: "DE12345678901234567890",
       },
-      { dotColor: "#000000", backgroundColor: "#ffffff" }
+      { dotColor: "#000000", backgroundColor: "#ffffff" },
     );
     expect(epcQrCode).rejects.toBeDefined();
   });
@@ -59,7 +59,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "Creditor Name",
         iban: "DE12 3456 7890 1234 5678 90",
       },
-      { dotColor: "#000000", backgroundColor: "#ffffff" }
+      { dotColor: "#000000", backgroundColor: "#ffffff" },
     );
     expect(epcQrCode).rejects.toBeDefined();
   });
@@ -73,7 +73,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "ACME GmbH",
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000" }
+      { dotColor: "#000000" },
     );
 
     expect(epcQrCode).rejects.toBeDefined();
@@ -88,7 +88,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "ACME GmbH",
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000" }
+      { dotColor: "#000000" },
     );
 
     expect(epcQrCode).rejects.toBeDefined();
@@ -103,7 +103,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "X".repeat(71),
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000" }
+      { dotColor: "#000000" },
     );
 
     expect(epcQrCode).rejects.toBeDefined();
@@ -118,7 +118,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "ACME GmbH",
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000" }
+      { dotColor: "#000000" },
     );
 
     expect(epcQrCode).rejects.toBeDefined();
@@ -133,7 +133,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "ACME GmbH",
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000" }
+      { dotColor: "#000000" },
     );
 
     expect(epcQrCode).rejects.toBeDefined();
@@ -148,7 +148,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "ACME GmbH",
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000" }
+      { dotColor: "#000000" },
     );
 
     expect(epcQrCode).rejects.toBeDefined();
@@ -161,7 +161,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "ACME GmbH",
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000" }
+      { dotColor: "#000000" },
     );
 
     expect(epcQrCode2).rejects.toBeDefined();
@@ -176,7 +176,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "ACME GmbH",
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000" }
+      { dotColor: "#000000" },
     );
 
     expect(epcQrCode).rejects.toBeDefined();
@@ -191,7 +191,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "ACME GmbH",
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000" }
+      { dotColor: "#000000" },
     );
     expect(epcQrCode).toBeDefined();
   });
@@ -205,7 +205,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "ACME GmbH",
         iban: "de89 3704 0044 0532 0130 00",
       },
-      { dotColor: "#000000" }
+      { dotColor: "#000000" },
     );
     expect(epcQrCode).toBeDefined();
   });
@@ -222,7 +222,7 @@ describe("generateEpcQrCodeProcessor", () => {
       {
         dotColor: "#000000",
         backgroundColor: "#ffffff",
-      }
+      },
     );
 
     expect(blackQrCode).toBeDefined();
@@ -239,7 +239,7 @@ describe("generateEpcQrCodeProcessor", () => {
       {
         dotColor: "#ffffff",
         backgroundColor: "#000000",
-      }
+      },
     );
 
     expect(whiteQrCode).toBeDefined();
@@ -255,7 +255,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "a".repeat(70), // Max creditor name length
         iban: "DE89370400440532013000".repeat(10), // Standard IBAN length
       },
-      { dotColor: "#000000" }
+      { dotColor: "#000000" },
     );
 
     expect(epcQrCode).rejects.toBeDefined();
@@ -270,7 +270,7 @@ describe("generateEpcQrCodeProcessor", () => {
         creditorName: "a".repeat(20), // Shorter creditor name
         iban: "DE89370400440532013000",
       },
-      { dotColor: "#000000" }
+      { dotColor: "#000000" },
     );
 
     expect(epcQrCode).toBeDefined();

@@ -26,16 +26,14 @@ const MAX_PAYLOAD_SIZE = 331; // in byte
  */
 export const generateEpcQrCodeProcessor = async (
   payload: ValidateEpcQrCodePayload,
-  options: GenerateQrCodeOptions
+  options: GenerateQrCodeOptions,
 ): Promise<string> => {
   try {
     const parsedPayload = validateEpcQrCode.parse(payload);
 
     const payloadSize = getUtf8ByteLength(parsedPayload);
     if (payloadSize > MAX_PAYLOAD_SIZE) {
-      throw new Error(
-        `EPC QR payload exceeds ${MAX_PAYLOAD_SIZE} bytes (got ${payloadSize})`
-      );
+      throw new Error(`EPC QR payload exceeds ${MAX_PAYLOAD_SIZE} bytes (got ${payloadSize})`);
     }
 
     const { paymentAmount, reference, bic, creditorName, iban } = parsedPayload;

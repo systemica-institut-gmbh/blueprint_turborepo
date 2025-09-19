@@ -32,12 +32,10 @@ import {
 
 import { createTransporter } from "@repo/shared/processors/email/createTransporter";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
-import { baseRoleTypes } from "@repo/shared/constants/roles";
-// import { bullMQ } from "@repo/shared/configs/bullMQ/bullMQ";
+import { baseRoleTypes } from "../constants/role";
 
 import { getConfig } from "../configs";
 import { File } from "@repo/file-storage/models";
-// import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
 import { type CookieOptions } from "hono/utils/cookie";
 import type {
@@ -72,7 +70,7 @@ const authConfig = getConfig();
  */
 export const emailSigninService = async (
   email: string,
-  session: Session<ExtendedSession>
+  session: Session<ExtendedSession>,
 ): Promise<ServiceResponse> => {
   try {
     const user = await User.findOne({ email });
@@ -144,7 +142,7 @@ export const emailSigninService = async (
 export const firstFactorSigninService = async (
   payload: ValidateFactorSigninPayload,
   session: Session<ExtendedSession>,
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   try {
     if (!session.get("email") || !session.get("authMethods")) {
@@ -199,7 +197,7 @@ export const firstFactorSigninService = async (
         recoveryOption = authDetail.password?.recoveryOption;
         const isPasswordValid = await bcrypt.compare(
           payload.authFactorData.password,
-          authDetail.password?.hash
+          authDetail.password?.hash,
         );
         if (isPasswordValid) {
           isValid = true;
@@ -235,7 +233,7 @@ export const firstFactorSigninService = async (
         const isPasskeyValid = await verifyPasskeyResponseProcessor(
           passkeyDetails,
           payload.authFactorData.passkeyResponse,
-          session.get("secrets")?.passkeyChallenge ?? ""
+          session.get("secrets")?.passkeyChallenge ?? "",
         );
         if (isPasskeyValid) {
           // Clear the passkeyChallenge from session after successful verification
@@ -253,7 +251,7 @@ export const firstFactorSigninService = async (
     if (!isValid) {
       session.set(
         "firstFactorAttempts",
-        (session.get("firstFactorAttempts") || 0) + 1
+        (session.get("firstFactorAttempts") || 0) + 1,
       );
       const attempts = session.get("firstFactorAttempts") || 0;
 
@@ -270,7 +268,7 @@ export const firstFactorSigninService = async (
         const nextMethod = session
           .get("authMethods")
           ?.methods.find(
-            (method: { isCompleted: boolean }) => !method.isCompleted
+            (method: { isCompleted: boolean }) => !method.isCompleted,
           );
 
         if (nextMethod) {
@@ -313,7 +311,7 @@ export const firstFactorSigninService = async (
         const nextMethod = session
           .get("authMethods")
           ?.methods.find(
-            (method: { isCompleted: boolean }) => !method.isCompleted
+            (method: { isCompleted: boolean }) => !method.isCompleted,
           );
 
         if (nextMethod) {
@@ -334,7 +332,7 @@ export const firstFactorSigninService = async (
       const nextMethod = session
         .get("authMethods")
         ?.methods.find(
-          (method: { isCompleted: boolean }) => !method.isCompleted
+          (method: { isCompleted: boolean }) => !method.isCompleted,
         );
       if (nextMethod) {
         session.set("authMethods", {
@@ -366,13 +364,13 @@ export const firstFactorSigninService = async (
     const accessToken = await authConfig.createToken(
       { jwtPayload: accessTokenPayload },
       authConfig.algorithm,
-      authConfig.accessTokenExpiresIn
+      authConfig.accessTokenExpiresIn,
     );
 
     const refreshToken = await authConfig.createToken(
       { jwtPayload: refreshTokenPayload },
       authConfig.algorithm,
-      authConfig.refreshTokenExpiresIn
+      authConfig.refreshTokenExpiresIn,
     );
 
     setCookie(c, "refreshToken", refreshToken, {
@@ -424,7 +422,7 @@ export const firstFactorSigninService = async (
 export const secondFactorSigninService = async (
   payload: ValidateFactorSigninPayload,
   session: Session<ExtendedSession>,
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   try {
     if (!session.get("email") || !session.get("authMethods")) {
@@ -445,7 +443,7 @@ export const secondFactorSigninService = async (
       };
     }
     const userDetail = await UserDetails.findOne({ user: user._id }).populate(
-      "avatar"
+      "avatar",
     );
 
     const secondFactorAttempts = session.get("secondFactorAttempts") || 0;
@@ -477,7 +475,7 @@ export const secondFactorSigninService = async (
           .recoveryOption;
         const isPasswordValid = await bcrypt.compare(
           payload.authFactorData.password,
-          (authDetail.password as unknown as Password).hash
+          (authDetail.password as unknown as Password).hash,
         );
         if (isPasswordValid) {
           isValid = true;
@@ -512,7 +510,7 @@ export const secondFactorSigninService = async (
         const isPasskeyValid = await verifyPasskeyResponseProcessor(
           passkeyDetails,
           payload.authFactorData.passkeyResponse,
-          session.get("secrets")?.passkeyChallenge ?? ""
+          session.get("secrets")?.passkeyChallenge ?? "",
         );
         if (isPasskeyValid) {
           // Clear the passkeyChallenge from session after successful verification
@@ -530,7 +528,7 @@ export const secondFactorSigninService = async (
     if (!isValid) {
       session.set(
         "secondFactorAttempts",
-        (session.get("secondFactorAttempts") || 0) + 1
+        (session.get("secondFactorAttempts") || 0) + 1,
       );
       const attempts = session.get("secondFactorAttempts") || 0;
 
@@ -547,7 +545,7 @@ export const secondFactorSigninService = async (
         const nextMethod = session
           .get("authMethods")
           ?.methods.find(
-            (method: { isCompleted: boolean }) => !method.isCompleted
+            (method: { isCompleted: boolean }) => !method.isCompleted,
           );
 
         if (nextMethod) {
@@ -588,13 +586,13 @@ export const secondFactorSigninService = async (
     const accessToken = await authConfig.createToken(
       { jwtPayload: accessTokenPayload },
       authConfig.algorithm,
-      authConfig.accessTokenExpiresIn
+      authConfig.accessTokenExpiresIn,
     );
 
     const refreshToken = await authConfig.createToken(
       { jwtPayload: refreshTokenPayload },
       authConfig.algorithm,
-      authConfig.refreshTokenExpiresIn
+      authConfig.refreshTokenExpiresIn,
     );
 
     setCookie(c, "refreshToken", refreshToken, {
@@ -638,7 +636,7 @@ export const secondFactorSigninService = async (
 export const accountRecoveryService = async (
   payload: ValidateAccountRecoveryPayload,
   session: Session<ExtendedSession>,
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   try {
     if (!session.get("email") || !session.get("authMethods")) {
@@ -659,7 +657,7 @@ export const accountRecoveryService = async (
     }
 
     const userDetail = await UserDetails.findOne({ user: user._id }).populate(
-      "avatar"
+      "avatar",
     );
 
     const authDetail = await AuthDetail.findOne({ user: user._id });
@@ -672,7 +670,7 @@ export const accountRecoveryService = async (
 
     const isValid = await validateRecoveryPhraseProcessor(
       authDetail,
-      payload.recoveryCodes
+      payload.recoveryCodes,
     );
 
     if (!isValid) {
@@ -693,7 +691,7 @@ export const accountRecoveryService = async (
 
     const newRecoveryCodes = await regenerateRecoveryCodesProcessor(
       authDetail,
-      payload.length
+      payload.length,
     );
 
     authDetail.recoveryCodes = newRecoveryCodes.join("-");
@@ -714,13 +712,13 @@ export const accountRecoveryService = async (
     const accessToken = await authConfig.createToken(
       { jwtPayload: accessTokenPayload },
       authConfig.algorithm,
-      authConfig.accessTokenExpiresIn
+      authConfig.accessTokenExpiresIn,
     );
 
     const refreshToken = await authConfig.createToken(
       { jwtPayload: refreshTokenPayload },
       authConfig.algorithm,
-      authConfig.refreshTokenExpiresIn
+      authConfig.refreshTokenExpiresIn,
     );
 
     setCookie(c, "refreshToken", refreshToken, {
@@ -753,12 +751,12 @@ export const accountRecoveryService = async (
 
 export const getAccountRecoveryCodesService = async (
   length: number,
-  session: Session<ExtendedSession>
+  session: Session<ExtendedSession>,
 ): Promise<ServiceResponse> => {
   try {
     const recoveryCodes = Array.from(
       { length: length },
-      () => crypto.randomBytes(2).toString("hex").toUpperCase() // 4-character hex code
+      () => crypto.randomBytes(2).toString("hex").toUpperCase(), // 4-character hex code
     );
 
     const hyphenatedRecoveryCodes = recoveryCodes.join("-");
@@ -781,13 +779,13 @@ export const getAccountRecoveryCodesService = async (
 export const signupService = async (
   payload: ValidateSignupPayload,
   session: Session<ExtendedSession>,
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   const mongoSession = await mongoose.startSession();
   mongoSession.startTransaction();
   try {
     const existingUser = await User.findOne({ email: payload.email }).session(
-      mongoSession
+      mongoSession,
     );
 
     // Already fully registered → Block signup
@@ -799,7 +797,7 @@ export const signupService = async (
     }
 
     const role = await Role.findOne({ roleType: baseRoleTypes.USER }).session(
-      mongoSession
+      mongoSession,
     );
 
     if (!role) {
@@ -831,6 +829,7 @@ export const signupService = async (
     }
 
     const userId = user._id;
+    console.log(userId);
 
     const userDetail = new UserDetails({
       user: userId,
@@ -909,13 +908,13 @@ export const signupService = async (
     const accessToken = await authConfig.createToken(
       { jwtPayload: accessTokenPayload },
       authConfig.algorithm,
-      authConfig.accessTokenExpiresIn
+      authConfig.accessTokenExpiresIn,
     );
 
     const refreshToken = await authConfig.createToken(
       { jwtPayload: refreshTokenPayload },
       authConfig.algorithm,
-      authConfig.refreshTokenExpiresIn
+      authConfig.refreshTokenExpiresIn,
     );
 
     setCookie(c, "refreshToken", refreshToken, {
@@ -956,7 +955,7 @@ export const signupService = async (
  */
 export const initiateOtpService = async (
   email: string,
-  session: Session<ExtendedSession>
+  session: Session<ExtendedSession>,
 ): Promise<ServiceResponse> => {
   try {
     const secret = speakeasy.generateSecret({ length: 20 });
@@ -1007,7 +1006,7 @@ export const initiateOtpService = async (
  */
 export const verifyOtpService = async (
   otp: string,
-  session: Session<ExtendedSession>
+  session: Session<ExtendedSession>,
 ): Promise<ServiceResponse> => {
   try {
     if (!session.get("secrets")?.emailOtp) {
@@ -1048,7 +1047,7 @@ export const verifyOtpService = async (
 export const googleFlowService = async (
   googleCode: string,
   session: Session<ExtendedSession>,
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   try {
     const googleAuthClient = await getGoogleAuthClientProcessor();
@@ -1072,7 +1071,7 @@ export const googleFlowService = async (
     await verifyGoogleIdTokenProcessor(googleAuthClient, id_token);
     const googleUserProfile = await getGoogleUserProfileProcessor(
       googleAuthClient,
-      tokens
+      tokens,
     );
 
     // get Email, First Name, Last Name and Birthdate from userProfile.
@@ -1121,13 +1120,13 @@ export const googleFlowService = async (
         const accessToken = await authConfig.createToken(
           { jwtPayload: accessTokenPayload },
           authConfig.algorithm,
-          authConfig.accessTokenExpiresIn
+          authConfig.accessTokenExpiresIn,
         );
 
         const refreshToken = await authConfig.createToken(
           { jwtPayload: refreshTokenPayload },
           authConfig.algorithm,
-          authConfig.refreshTokenExpiresIn
+          authConfig.refreshTokenExpiresIn,
         );
 
         setCookie(c, "refreshToken", refreshToken, {
@@ -1215,7 +1214,7 @@ interface GoogleSignupOptions {
 }
 
 export const googleAuthRedirectService = async (
-  options: GoogleSignupOptions = {}
+  options: GoogleSignupOptions = {},
 ): Promise<ServiceResponse> => {
   try {
     const defaultScopes = [
@@ -1255,7 +1254,7 @@ export const googleAuthRedirectService = async (
 export const forgotPasswordService = async (
   email: string,
   session: Session<ExtendedSession>,
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   try {
     // Find the user by email
@@ -1340,7 +1339,7 @@ export const forgotPasswordService = async (
 export const resetPasswordService = async (
   payload: ValidateResetPasswordPayload,
   session: Session<ExtendedSession>,
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   const mongoSession = await mongoose.startSession();
   mongoSession.startTransaction();
@@ -1466,7 +1465,7 @@ export const resetPasswordService = async (
  */
 export const disable2FAService = async (
   payload: ValidateDisable2FAPayload,
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   // Check if the user already exists
   const userData = await User.findOne({ _id: payload.id })
@@ -1528,12 +1527,12 @@ export const disable2FAService = async (
         $set: {
           tfaEnabled: false,
           authMethods: authDetail.authMethods.filter(
-            (method) => method !== AuthMethod.TOTP
+            (method) => method !== AuthMethod.TOTP,
           ),
           authDetailUpdatedAt: new Date(),
         },
         $unset: { totp: "" }, // Remove the TOTP reference
-      }
+      },
     );
   } else {
     return {
@@ -1555,13 +1554,13 @@ export const disable2FAService = async (
   const accessToken = await authConfig.createToken(
     { jwtPayload: accessTokenPayload },
     authConfig.algorithm,
-    authConfig.accessTokenExpiresIn
+    authConfig.accessTokenExpiresIn,
   );
 
   const refreshToken = await authConfig.createToken(
     { jwtPayload: refreshTokenPayload },
     authConfig.algorithm,
-    authConfig.refreshTokenExpiresIn
+    authConfig.refreshTokenExpiresIn,
   );
 
   setCookie(c, "refreshToken", refreshToken, {
@@ -1593,7 +1592,7 @@ export const disable2FAService = async (
  * @throws {Error} - Throws an error if the user does not exist.
  */
 export const updateAuthPreferenceService = async (
-  payload: ValidateUpdateAuthPreferencePayload
+  payload: ValidateUpdateAuthPreferencePayload,
 ): Promise<ServiceResponse> => {
   const authDetail = await AuthDetail.findOne({ user: payload.userId });
 
@@ -1615,7 +1614,7 @@ export const updateAuthPreferenceService = async (
 
 export const refreshAccessTokenService = async (
   session: Session<ExtendedSession>,
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   try {
     const refreshTokenCookie = getCookie(c, "refreshToken");
@@ -1627,7 +1626,7 @@ export const refreshAccessTokenService = async (
     }
     const payload = await authConfig.verifyToken(
       refreshTokenCookie,
-      authConfig.algorithm
+      authConfig.algorithm,
     );
 
     if (!payload) {
@@ -1656,7 +1655,7 @@ export const refreshAccessTokenService = async (
           },
         },
         authConfig.algorithm,
-        authConfig?.refreshTokenExpiresIn
+        authConfig?.refreshTokenExpiresIn,
       );
     }
 
@@ -1677,13 +1676,13 @@ export const refreshAccessTokenService = async (
       };
     }
     const userDetail = await UserDetails.findOne({ user: user._id }).populate(
-      "avatar"
+      "avatar",
     );
 
     const accessToken = await authConfig.createToken(
       { jwtPayload: payload },
       authConfig.algorithm,
-      authConfig.accessTokenExpiresIn
+      authConfig.accessTokenExpiresIn,
     );
 
     return {
@@ -1710,7 +1709,7 @@ export const refreshAccessTokenService = async (
 };
 
 export const changeCurrentAuthMethodService = async (
-  session: Session<ExtendedSession>
+  session: Session<ExtendedSession>,
 ): Promise<ServiceResponse> => {
   try {
     const sessionAuthMethods = session.get("authMethods");
@@ -1753,7 +1752,7 @@ export const changeCurrentAuthMethodService = async (
 
 export const logoutService = async (
   session: Session<ExtendedSession>,
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   try {
     // Clear the refresh token cookie

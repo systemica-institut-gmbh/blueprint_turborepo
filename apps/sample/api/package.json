@@ -1,13 +1,16 @@
 {
   "name": "api",
+  "type": "module",
   "scripts": {
     "dev": "nodemon --watch src --watch ../../packages --exec bun run src/index.ts",
-    "start": "bun run src/index.ts"
+    "start": "bun run src/index.ts",
+    "format": "prettier -w .",
+    "format:check": "prettier -c ."
   },
   "dependencies": {
     "@hono/zod-validator": "^0.7.2",
-    "@scalar/hono-api-reference": "^0.9.13",
-    "hono": "^4.9.2",
+    "@scalar/hono-api-reference": "^0.9.16",
+    "hono": "^4.9.5",
     "hono-openapi": "^0.4.8",
     "hono-rate-limiter": "^0.4.2",
     "hono-sessions-redis": "^1.1.1",
@@ -18,7 +21,7 @@
   },
   "devDependencies": {
     "@types/bun": "^1.2.21",
-    "tsx": "^4.7.1",
-    "typescript": "^5.8.3"
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2"
   }
 }

@@ -77,7 +77,7 @@ src/
 
 ```typescript
 import { authenticateUser } from "@repo/auth/middlewares";
-import { RoleEnum } from "@repo/shared/enums/roles";
+import { RoleEnum } from "@repo/auth/constants";
 
 // Allow unauthenticated access (optional authentication)
 app.get(
@@ -86,7 +86,7 @@ app.get(
   (c) => {
     const user = c.get("user"); // Will be undefined if not authenticated
     return c.json({ user });
-  }
+  },
 );
 
 // Require specific roles
@@ -95,7 +95,7 @@ app.get(
   authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
   (c) => {
     return c.json({ message: "Admin content" });
-  }
+  },
 );
 
 // Exclude specific roles (negative roles)
@@ -104,7 +104,7 @@ app.get(
   authenticateUser({ negRoles: [RoleEnum.SUPPORT] }),
   (c) => {
     return c.json({ message: "Available to all except support" });
-  }
+  },
 );
 
 // Allow all authenticated users (any role)

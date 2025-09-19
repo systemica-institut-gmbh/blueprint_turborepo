@@ -1,10 +1,10 @@
-import { type App } from "@repo/shared/hono/app";
+import { type App } from "@repo/configs/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 
 import { authenticateUser } from "@repo/auth/middlewares";
 
-import { RoleEnum } from "@repo/shared/enums/roles";
+import { RoleEnum } from "@repo/auth/constants";
 
 import {
   clientSchema,
@@ -27,7 +27,7 @@ export const registerClientsRoutes = (app: App) => {
   app.use(
     describeRoute({
       tags: ["Clients"],
-    })
+    }),
   );
 
   app.post(
@@ -45,7 +45,7 @@ export const registerClientsRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.get(
@@ -63,7 +63,7 @@ export const registerClientsRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.get(
@@ -81,7 +81,7 @@ export const registerClientsRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.patch(
@@ -101,7 +101,7 @@ export const registerClientsRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.patch(
@@ -120,12 +120,12 @@ export const registerClientsRoutes = (app: App) => {
       const { status, ...rest } = await updateClientDetailsService(
         id,
         payload,
-        user
+        user,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.delete(
@@ -143,6 +143,6 @@ export const registerClientsRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 };

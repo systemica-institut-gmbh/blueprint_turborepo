@@ -7,6 +7,11 @@
     "jsx": "react-jsx",
     "jsxImportSource": "hono/jsx",
     "outDir": "./dist",
+    "module": "Preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
     "paths": {
       "@repo/shared/*": ["../../../packages/shared/src/*"],
       "@repo/users/*": ["../../../packages/users/src/*"],
@@ -17,7 +22,11 @@
       "@repo/contact-form/*": ["../../../packages/contact-form/src/*"],
       "@repo/file-storage/*": ["../../../packages/file-storage/src/*"],
       "@repo/clients/*": ["../../../packages/clients/src/*"],
-      "@repo/seeders/*": ["../../../packages/seeders/src/*"]
+      "@repo/encryption/*": ["../../../packages/encryption/src/*"],
+      "@repo/seeders/*": ["../../../packages/seeders/src/*"],
+      "@repo/utils/*": ["../../../packages/utils/src/*"],
+      "@repo/configs/*": ["../../../packages/configs/src/*"],
+      "@repo/middleware/*": ["../../../packages/middleware/src/*"]
     }
   },
   "exclude": ["node_modules"]

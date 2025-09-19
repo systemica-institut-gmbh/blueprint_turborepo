@@ -26,7 +26,7 @@ export const validateEpcQrCode = z.object({
         const isValid = isValidIBAN(val);
         return isValid;
       },
-      { message: "Invalid IBAN" }
+      { message: "Invalid IBAN" },
     ),
 });
 

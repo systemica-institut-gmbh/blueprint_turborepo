@@ -52,7 +52,7 @@ export const getCookiePolicyService = async (): Promise<ServiceResponse> => {
  */
 export const setCookieService = async (
   payload: CookiePayload,
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   try {
     const now = new Date();
@@ -77,7 +77,7 @@ export const setCookieService = async (
         secure: process.env.NODE_ENV === "production",
         sameSite: "strict",
         maxAge: 1000 * 60 * 60 * 24 * 365, // 1 year
-      }
+      },
     );
 
     let xsrfToken: string | null = null;
@@ -110,7 +110,7 @@ export const setCookieService = async (
             secure: process.env.NODE_ENV === "production",
             sameSite: "strict",
             maxAge: XSRF_TOKEN_MAX_AGE,
-          }
+          },
         );
       } else {
         xsrfToken = previousToken;
@@ -129,7 +129,7 @@ export const setCookieService = async (
           acceptedAt: now,
           updatedAt: now,
         },
-        { upsert: true, new: true }
+        { upsert: true, new: true },
       );
     }
 
@@ -144,7 +144,7 @@ export const setCookieService = async (
 };
 
 export const getUserCookieConsentService = async (
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   try {
     const cookieConsent = await CookieConsent.findOne({
@@ -181,7 +181,7 @@ export const getUserCookieConsentService = async (
  */
 export const deleteCookieService = async (
   cookieDetails: CookieByNamePayload,
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   try {
     const { name } = cookieDetails;
@@ -204,7 +204,7 @@ export const deleteCookieService = async (
  * @returns {Promise<ServiceResponse>} The result of the cookie deletion operation.
  */
 export const deleteAllCookiesService = async (
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   try {
     const cookies = c.req.header("cookie");
@@ -228,14 +228,14 @@ export const deleteAllCookiesService = async (
 
     const currentDate = new Date();
     const expiresAt = new Date(
-      currentDate.getTime() + aMonthMaxAgeInMs
+      currentDate.getTime() + aMonthMaxAgeInMs,
     ).toISOString(); // ISO format expiration
 
     setCookie(
       c,
       "cookieConsent",
       JSON.stringify({ consent: false, expiresAt }),
-      cookieOptions
+      cookieOptions,
     );
 
     return {

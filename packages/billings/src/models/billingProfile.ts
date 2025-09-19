@@ -72,7 +72,7 @@ const schema = new Schema(
       },
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export type BillingProfile = InferSchemaType<typeof schema>;

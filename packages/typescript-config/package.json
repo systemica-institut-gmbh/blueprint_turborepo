@@ -3,6 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
+  "scripts": {
+    "format": "prettier -w .",
+    "format:check": "prettier -c ."
+  },
   "publishConfig": {
     "access": "public"
   }

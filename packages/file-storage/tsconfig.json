@@ -13,6 +13,7 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,
+    "types": ["bun"],
 
     // Best practices
     "strict": true,
@@ -24,6 +25,12 @@
     // Some stricter flags (disabled by default)
     "noUnusedLocals": false,
     "noUnusedParameters": false,
-    "noPropertyAccessFromIndexSignature": false
+    "noPropertyAccessFromIndexSignature": false,
+    "paths": {
+      "@repo/encryption": ["../encryption/src/index.ts"],
+      "@repo/encryption/*": ["../encryption/src/*"],
+      "@repo/shared/*": ["../shared/src/*"],
+      "@repo/utils/*": ["../utils/src/*"]
+    }
   }
 }

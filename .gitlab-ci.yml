@@ -1,0 +1,33 @@
+stages:
+  - refactor
+
+variables:
+  DOCKER_REGISTRY: "registry.rrfo.de/rrfoorg/devops/agents/agents"
+  MODULES: "scan"
+  RUNNER_SCRIPT_TIMEOUT: "6h"
+
+.refactor_template: &refactor_template
+  stage: refactor
+  image: registry.rrfo.de/rrfoorg/devops/agents/agents:v0.13.0
+  variables:
+    GIT_STRATEGY: clone
+    GIT_DEPTH: 0
+    RUNNER_SCRIPT_TIMEOUT: "6h"
+    GIT_SUBMODULE_STRATEGY: recursive
+  before_script:
+    - setup-git.sh
+  script:
+    - refactor.sh "$PROJECT_PATH" "$MODULES"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: manual
+    - if: $CI_PIPELINE_SOURCE == "trigger"
+      when: manual
+  needs: []
+
+# Full monorepo refactoring
+refactor-turborepo:
+  <<: *refactor_template
+  variables:
+    PROJECT_PATH: "."
+

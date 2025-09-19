@@ -45,7 +45,7 @@ export async function exampleInitializeClient(): Promise<OPConnect> {
  */
 export async function exampleGetVault(
   client: OPConnect,
-  vaultName: string
+  vaultName: string,
 ): Promise<string> {
   try {
     const vaultId = await getVault(client, vaultName);
@@ -66,7 +66,7 @@ export async function exampleCreateLoginItem(
   title: string,
   username: string,
   password: string,
-  url?: string
+  url?: string,
 ): Promise<FullItem> {
   try {
     // Create the login item structure
@@ -76,7 +76,7 @@ export async function exampleCreateLoginItem(
     const createdItem = await createItem(
       client,
       vaultId,
-      loginItem as FullItem
+      loginItem as FullItem,
     );
     console.log(`✅ Created login item "${title}" with ID: ${createdItem.id}`);
     return createdItem;
@@ -94,7 +94,7 @@ export async function exampleCreateApiCredential(
   vaultId: string,
   title: string,
   apiToken: string,
-  notes?: string
+  notes?: string,
 ): Promise<FullItem> {
   try {
     // Create the API credential item structure
@@ -103,7 +103,7 @@ export async function exampleCreateApiCredential(
     // Create the item in 1Password
     const createdItem = await createItem(client, vaultId, apiItem as FullItem);
     console.log(
-      `✅ Created API credential "${title}" with ID: ${createdItem.id}`
+      `✅ Created API credential "${title}" with ID: ${createdItem.id}`,
     );
     return createdItem;
   } catch (error) {
@@ -119,7 +119,7 @@ export async function exampleCreateSecureNote(
   client: OPConnect,
   vaultId: string,
   title: string,
-  noteContent: string
+  noteContent: string,
 ): Promise<FullItem> {
   try {
     // Create the secure note item structure
@@ -141,7 +141,7 @@ export async function exampleCreateSecureNote(
 export async function exampleGetItemByTitle(
   client: OPConnect,
   vaultId: string,
-  itemTitle: string
+  itemTitle: string,
 ): Promise<FullItem> {
   try {
     const item = await getItemByTitle(client, vaultId, itemTitle);
@@ -160,7 +160,7 @@ export async function exampleUpdateItemTitle(
   client: OPConnect,
   vaultId: string,
   itemTitle: string,
-  newTitle: string
+  newTitle: string,
 ): Promise<FullItem> {
   try {
     // First get the existing item to get its ID
@@ -188,7 +188,7 @@ export async function exampleUpdateItemTitle(
 export async function exampleDeleteItem(
   client: OPConnect,
   vaultId: string,
-  itemTitle: string
+  itemTitle: string,
 ): Promise<void> {
   try {
     await deleteItem(client, vaultId, itemTitle);
@@ -217,7 +217,7 @@ export async function exampleWorkflow(): Promise<void> {
       "Example Website",
       "john.doe@example.com",
       "SecurePassword123!",
-      "https://example.com"
+      "https://example.com",
     );
 
     await exampleCreateApiCredential(
@@ -225,21 +225,21 @@ export async function exampleWorkflow(): Promise<void> {
       vaultId,
       "GitHub API Token",
       "ghp_1234567890abcdef",
-      "Personal access token for GitHub API"
+      "Personal access token for GitHub API",
     );
 
     await exampleCreateSecureNote(
       client,
       vaultId,
       "Important Notes",
-      "This is a secure note with sensitive information."
+      "This is a secure note with sensitive information.",
     );
 
     // Retrieve and display an item
     const loginItem = await exampleGetItemByTitle(
       client,
       vaultId,
-      "Example Website"
+      "Example Website",
     );
     console.log("Retrieved login item:", JSON.stringify(loginItem, null, 2));
 

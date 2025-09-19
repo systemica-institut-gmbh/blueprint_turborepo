@@ -51,7 +51,7 @@ Use the `authenticateUser` middleware from `@repo/auth` for protected routes:
 
 ```typescript
 import { authenticateUser } from "@repo/auth/middlewares";
-import { RoleEnum } from "@repo/shared/enums/roles";
+import { RoleEnum } from "@repo/auth/constants";
 
 // Specific roles
 app.get(
@@ -163,7 +163,7 @@ For async operations using BullMQ:
 
 - Shared config: `apps/sample/.env` (core settings)
 - API overrides: `apps/sample/api/.env` (API-specific)
-- Environment loading via `@repo/shared/utils/env/loadConfig`
+- Environment loading via `@repo/utils/env/loadConfig`
 - Never commit actual .env files, use .env.example as template
 
 ## **Docker & Development:**
@@ -206,7 +206,7 @@ Use workspace aliases defined in package.json:
 
 ```typescript
 // packages/users/src/routes/users.ts
-import { App } from "@repo/shared/hono/app";
+import { App } from "@repo/configs/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 import { authenticateUser } from "@repo/auth/middlewares";
@@ -232,7 +232,7 @@ export const registerUsersRoutes = (app: App) => {
 
 ```typescript
 // Using BullMQ for async email processing
-import { initBullMQ } from "@repo/shared/configs/bullMQ";
+import { initBullMQ } from "@repo/configs/bullMQ";
 import { workerNames } from "@repo/shared/constants/worker";
 
 const bull = initBullMQ();
