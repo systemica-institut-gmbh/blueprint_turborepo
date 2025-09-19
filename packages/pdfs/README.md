@@ -278,7 +278,6 @@ interface InvoiceContentVariables {
     firstName?: string;
     surName?: string;
     streetAddress?: string;
-    houseNumber?: string;
     postalCode?: string;
     city?: string;
     country?: string;
@@ -289,7 +288,6 @@ interface InvoiceContentVariables {
     firstName?: string;
     surName?: string;
     streetAddress?: string;
-    houseNumber?: string;
     postalCode?: string;
     city?: string;
     country?: string;

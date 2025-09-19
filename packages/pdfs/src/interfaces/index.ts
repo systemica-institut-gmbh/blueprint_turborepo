@@ -41,7 +41,6 @@ export interface InvoiceContentVariables {
     firstName?: string;
     surName?: string;
     streetAddress?: string;
-    houseNumber?: string;
     postalCode?: string;
     city?: string;
     country?: string;
@@ -52,7 +51,6 @@ export interface InvoiceContentVariables {
     firstName?: string;
     surName?: string;
     streetAddress?: string;
-    houseNumber?: string;
     postalCode?: string;
     city?: string;
     country?: string;
@@ -95,7 +93,6 @@ export interface CreditNoteContentVariables {
     firstName?: string;
     surName?: string;
     streetAddress?: string;
-    houseNumber?: string;
     postalCode?: string;
     city?: string;
     country?: string;
@@ -106,7 +103,6 @@ export interface CreditNoteContentVariables {
     firstName?: string;
     surName?: string;
     streetAddress?: string;
-    houseNumber?: string;
     postalCode?: string;
     city?: string;
     country?: string;
@@ -147,7 +143,6 @@ export interface StandardContentVariables {
     firstName?: string;
     surName?: string;
     streetAddress?: string;
-    houseNumber?: string;
     postalCode?: string;
     city?: string;
   };
@@ -178,7 +173,6 @@ export interface PaymentReminderContentVariables {
     firstName?: string;
     surName?: string;
     streetAddress?: string;
-    houseNumber?: string;
     postalCode?: string;
     city?: string;
   };

@@ -13,9 +13,9 @@
       </div>
     {% endif %}
 
-    {% if formData.shippingAddress.streetAddress and formData.shippingAddress.houseNumber %}
+    {% if formData.shippingAddress.streetAddress %}
       <div class="text-primary">
-        {{ formData.shippingAddress.streetAddress }} {{ formData.shippingAddress.houseNumber }}
+        {{ formData.shippingAddress.streetAddress }}
       </div>
     {% endif %}
 
