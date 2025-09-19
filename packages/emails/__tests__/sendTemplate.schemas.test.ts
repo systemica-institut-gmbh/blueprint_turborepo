@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test';
-import { sendTemplateEmailSchema, sendEmailSchema } from '../src/schemas/sendTemplate';
+import { sendTemplateEmailSchema, sendEmailSchema } from '../src/schemas/email';
 
 describe('SendTemplate Schema', () => {
   describe('sendTemplateEmailSchema', () => {
@@ -137,7 +137,6 @@ describe('SendTemplate Schema', () => {
         cc: 'cc@example.com',
         bcc: ['bcc1@example.com', 'bcc2@example.com'],
         replyTo: 'reply@example.com',
-        senderName: 'John Doe',
         subject: 'Test Subject',
         html: '<p>Hello</p>',
         text: 'Hello',

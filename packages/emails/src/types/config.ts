@@ -25,7 +25,7 @@ export interface EmailConfigOptional {
   servername?: string;
   messageIdDomain?: string;
   htmlToTextOptions?: {
-    wordwrap?: number;
+    wordwrap?: number | false | null;
     preserveNewlines?: boolean;
     selectors?: Array<{ selector: string; format: string }>;
   };
@@ -72,7 +72,10 @@ export interface EmailTemplateConfig {
     senderStreetAddress: string;
     senderPlace: string;
     senderPostCode: string;
+    // Preferred casing
     senderVatOrTaxId: string;
+    // Backward-compat casing used in some modules
+    senderVATorTaxID?: string;
     senderTelephone: string;
     senderEmailAddress: string;
     senderWebAddress: string;

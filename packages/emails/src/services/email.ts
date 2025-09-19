@@ -2,8 +2,10 @@ import { renderEmailTemplate } from "../processors/renderEmailTemplate";
 import { sendEmailProcessor } from "../processors/sendEmail";
 import { createTransport } from "../processors/createTransporter";
 import { getBrandingForUser } from "./branding";
-import type { SendEmailBody } from "../schemas/sendTemplate";
+import type { SendEmailBody } from "../schemas/email";
 import { Readable } from 'stream';
+import type { Attachment } from "nodemailer/lib/mailer";
+import { getConfig } from "../configs";
 
 // Header sanitization helpers (prevent header injection)
 const CRLF_RE = /\r|\n/g;
@@ -32,7 +34,6 @@ interface SendMailWithAttachmentsParams {
   userId?: string;
   body: SendEmailBody;
   defaultFrom?: string;
-  senderName?: string;
 }
 
 interface SendMailResult {
@@ -43,7 +44,7 @@ interface SendMailResult {
 }
 
 export async function sendMailWithAttachments(params: SendMailWithAttachmentsParams): Promise<SendMailResult> {
-  const { userId, body, senderName } = params;
+  const { userId, body } = params;
   const debug = String(process.env.SMTP_DEBUG || "").toLowerCase() === "true";
 
   // Fetch branding for the user
@@ -55,6 +56,11 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
   let text: string | undefined = body.text;
 
   if (body.template) {
+    // Determine domain to use for deterministic CIDs: prefer fromAddress domain, then configured messageIdDomain
+    const cfg = getConfig();
+    const fromDomain = (body as any).fromAddress?.split?.("@")[1];
+    const messageIdDomain = fromDomain || cfg.messageIdDomain;
+
     const rendered = await renderEmailTemplate(
       {
         contentFileName: body.template.contentFileName,
@@ -62,28 +68,28 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
         contentData: body.template.contentData,
         greetingsData: body.template.greetingsData,
       } as any,
-      { brandingOverrides: userBranding || undefined }
+      { brandingOverrides: userBranding || undefined, messageIdSeed: body.messageIdSeed, messageIdDomain }
     );
     html = rendered.html;
     text = rendered.text;
-
-    // If template provided inline assets, attach them with deterministic CIDs
-    const seed = (body as any).messageIdSeed || "inline";
+    // Map deterministic inline content IDs onto sender-provided attachments by filename
     if (Array.isArray((rendered as any).inline) && (rendered as any).inline.length > 0) {
-      const inlineList = (rendered as any).inline as Array<{
-        cid?: string; filename: string; content: string | Buffer; contentType: string
-      }>;
-      const inlineAttachments = inlineList.map((item, idx) => ({
-        filename: item.filename,
-        content: item.content,
-        contentType: (item as any).contentType,
-        cid: item.cid || `${String(seed)}-${idx}`,
-        contentDisposition: "inline" as const,
-      }));
-      const existing = ((body as any).attachments as any[]) || [];
-      (body as any).attachments = [...existing, ...inlineAttachments];
-      if (debug) {
-        console.info("[Email] inline attachments appended:", inlineAttachments.length);
+      const inlineList = (rendered as any).inline as Array<{ filename: string; contentId: string }>;
+      const mapByFilename = new Map<string, string>(inlineList.map(i => [i.filename, i.contentId]));
+      if (Array.isArray((body as any).attachments)) {
+        (body as any).attachments = (body as any).attachments.map((att: any) => {
+          // Back-compat: map contentId/content-id to Nodemailer 'cid'
+          if (!att.cid) {
+            att.cid = att.contentId || att['content-id'] || att['Content-ID'] || att['Content-Id'] || att['content-ID'];
+          }
+          // Derive key: prefer explicit filename; else try to extract from path
+          const name = att?.filename || (typeof att?.path === 'string' ? (att.path.split('?')[0].split('#')[0].split('/').pop() || '') : '');
+          if (name && !att.cid && mapByFilename.has(name)) {
+            att.cid = mapByFilename.get(name);
+            att.contentDisposition = att.contentDisposition || 'inline';
+          }
+          return att;
+        });
       }
     }
   }
@@ -92,21 +98,21 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
   const downloadFile = async (url: string): Promise<{ content: Buffer; contentType: string }> => {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
-    
+
     try {
-      const response = await fetch(url, { 
+      const response = await fetch(url, {
         method: "GET",
         redirect: "follow",
-        signal: controller.signal 
+        signal: controller.signal
       });
-      
+
       if (!response.ok) {
         throw new Error(`HTTP ${response.status} ${response.statusText}`);
       }
-      
+
       const buffer = Buffer.from(await response.arrayBuffer());
       const contentType = response.headers.get('content-type') || 'application/octet-stream';
-      
+
       return { content: buffer, contentType };
     } finally {
       clearTimeout(timeoutId);
@@ -114,16 +120,16 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
   };
 
   // Process attachments - download remote files and convert to inline content
-  const attachmentsAny = (body as any).attachments as Array<{ 
-    path?: string; 
-    filename: string; 
+  const attachmentsAny = (body as any).attachments as Array<{
+    path?: string;
+    filename: string;
     contentType?: string;
     contentDisposition?: string;
     content?: Buffer | string;
   }> | undefined;
-  
+
   const skipUrlValidation = process.env.EMAIL_SKIP_URL_VALIDATION === 'true';
-  
+
   if (debug) {
     const count = Array.isArray(attachmentsAny) ? attachmentsAny.length : 0;
     console.info(`[Email] Processing ${count} attachments, URL validation ${skipUrlValidation ? 'disabled' : 'enabled'}`);
@@ -139,8 +145,8 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
     const remote: RemoteAttachment[] = attachmentsAny
       .map((att: { path?: unknown }, idx: number) => ({ idx, path: att?.path as unknown }))
       .filter((x: { idx: number; path: unknown }) => isHttpsUrl(x.path))
-      .map((x: { idx: number; path: unknown }) => ({ 
-        idx: x.idx, 
+      .map((x: { idx: number; path: unknown }) => ({
+        idx: x.idx,
         path: (x.path as string).trim(),
         originalPath: x.path as string
       }));
@@ -160,34 +166,34 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
 
             try {
               // Try HEAD first
-              let res = await fetch(path, { 
-                method: "HEAD", 
+              let res = await fetch(path, {
+                method: "HEAD",
                 redirect: "follow",
-                signal: controller.signal 
+                signal: controller.signal
               });
-              
+
               clearTimeout(timeoutId);
-              
+
               // If HEAD not allowed, retry with GET
               if (res.status === 405) {
                 const getController = new AbortController();
                 const getTimeoutId = setTimeout(() => getController.abort(), 10000);
-                
+
                 try {
-                  res = await fetch(path, { 
-                    method: "GET", 
+                  res = await fetch(path, {
+                    method: "GET",
                     redirect: "follow",
-                    signal: getController.signal 
+                    signal: getController.signal
                   });
                 } finally {
                   clearTimeout(getTimeoutId);
                 }
               }
-              
+
               const ok = res.ok;
-              return { 
-                path: originalPath, 
-                ok, 
+              return {
+                path: originalPath,
+                ok,
                 status: res.status,
                 message: ok ? 'OK' : `HTTP ${res.status} ${res.statusText}`.trim()
               };
@@ -197,10 +203,10 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
             }
           } catch (error) {
             const message = error instanceof Error ? error.message : 'Unknown error';
-            return { 
-              path: originalPath, 
-              ok: false, 
-              status: 0, 
+            return {
+              path: originalPath,
+              ok: false,
+              status: 0,
               message: message
             };
           }
@@ -217,39 +223,58 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
     }
   }
 
-  // Process attachments - download remote files
+  // Process attachments - download remote files in parallel
   if (Array.isArray(attachmentsAny) && attachmentsAny.length > 0) {
+    const tasks: Promise<void>[] = [];
     for (let i = 0; i < attachmentsAny.length; i++) {
       const attachment = attachmentsAny[i];
       if (!attachment) continue;
-      
       const attachmentPath = attachment.path;
-      if (typeof attachmentPath === 'string' && 
-          (attachmentPath.startsWith('http://') || attachmentPath.startsWith('https://'))) {
-        try {
-          const { content, contentType } = await downloadFile(attachmentPath);
-          // Replace URL with actual content
-          attachment.content = content;
-          attachment.contentType = attachment.contentType || contentType;
-          delete attachment.path; // Remove path since we're using content directly
-          
-          if (debug) {
-            const filename = attachment.filename || 'unnamed';
-            console.info(`[Email] Downloaded attachment: ${filename} (${content.length} bytes)`);
+      if (typeof attachmentPath === 'string' && (attachmentPath.startsWith('http://') || attachmentPath.startsWith('https://'))) {
+        tasks.push((async () => {
+          try {
+            const { content, contentType } = await downloadFile(attachmentPath);
+            // Replace URL with actual content
+            attachment.content = content;
+            attachment.contentType = attachment.contentType || contentType;
+            delete (attachment as any).path; // Remove path since we're using content directly
+
+            if (debug) {
+              const filename = attachment.filename || 'unnamed';
+              console.info(`[Email] Downloaded attachment: ${filename} (${content.length} bytes)`);
+            }
+          } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+            const path = attachmentPath || 'unknown path';
+            console.error(`[Email] Failed to download attachment from ${path}:`, error);
+            throw new Error(`Failed to download attachment from ${path}: ${errorMessage}`);
           }
-        } catch (error) {
-          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-          const path = attachmentPath || 'unknown path';
-          console.error(`[Email] Failed to download attachment from ${path}:`, error);
-          throw new Error(`Failed to download attachment from ${path}: ${errorMessage}`);
-        }
+        })());
       }
+    }
+
+    if (tasks.length > 0) {
+      await Promise.all(tasks);
     }
   }
 
   // Create transporter with user branding
   const transporter = createTransport(userBranding || undefined);
 
+  // Normalize attachments
+  const normalizedAttachments: Attachment[] = ((body as any).attachments || []).map((att: any): Attachment => ({
+    filename: att.filename,
+    ...(att.content ? { content: att.content } : att.path ? { path: att.path } : {}),
+    contentType: att.contentType,
+    encoding: att.encoding,
+    // Ensure Nodemailer sees the Content-ID via 'cid'
+    cid: att.cid || att.contentId || att['content-id'] || att['Content-ID'] || att['Content-Id'] || att['content-ID'],
+    contentDisposition: att.contentDisposition as "inline" | "attachment" | undefined,
+  }));
+
+  // Separate inline vs regular attachments for proper MIME structuring
+  const inlineAttachments = normalizedAttachments.filter(a => !!a.cid || a.contentDisposition === 'inline');
+  const regularAttachments = normalizedAttachments.filter(a => !inlineAttachments.includes(a));
 
   // Prepare email parameters with proper typing
   const mailParams = {
@@ -257,26 +282,20 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
     cc: body.cc,
     bcc: body.bcc,
     replyTo: body.replyTo,
-    senderName: body.senderName || senderName,
+    senderName: (body as any).senderName,
+    fromAlias: (body as any).fromAlias,
+    fromAddress: (body as any).fromAddress,
     subject: body.subject,
     text,
     html,
     headers: sanitizeHeaders(body.headers),
-    attachments: body.attachments?.map(att => ({
-      filename: att.filename,
-      content: att.content,
-      path: att.path,
-      contentType: att.contentType,
-      encoding: att.encoding,
-      cid: att.cid,
-      contentDisposition: att.contentDisposition,
-    })),
+    attachments: regularAttachments,
     ics: body.ics,
-    messageId: body.messageIdSeed,
-    // from: params.defaultFrom ? (senderName ? 
-    //   `${senderName} <${params.defaultFrom}>` : 
-    //   params.defaultFrom
-    // ) : undefined,
+    // messageId is generated by the SMTP layer; messageIdSeed is only for deterministic CIDs
+    alternatives: [
+      ...(text ? [{ contentType: 'text/plain; charset=UTF-8', content: text }] : []),
+      ...(html ? [{ contentType: 'text/html; charset=UTF-8', content: html, related: inlineAttachments }] : []),
+    ],
   };
 
   if (debug) {

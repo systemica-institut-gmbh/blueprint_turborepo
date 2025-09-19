@@ -1,12 +1,31 @@
-import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
-import { 
-  createTransport, 
-  verifyTransporter, 
-  sendEmail, 
-  sendEmailProcessor,
-  sendEmailWithTransport,
-  renderEmailTemplate 
-} from '../src/index';
+import { describe, it, expect, beforeAll } from 'bun:test';
+import { mock } from 'bun:test';
+
+// Mock auth middleware BEFORE importing the index, to avoid pulling in users model via routes
+mock.module("@repo/auth/middlewares", () => ({
+  authenticateUser: mock(() => async (_c: any, next: any) => {
+    await next();
+  })
+}));
+
+let createTransport: any;
+let verifyTransporter: any;
+let sendEmail: any;
+let sendEmailProcessor: any;
+let sendEmailWithTransport: any;
+let renderEmailTemplate: any;
+
+beforeAll(async () => {
+  const mod = await import('../src/index');
+  ({
+    createTransport,
+    verifyTransporter,
+    sendEmail,
+    sendEmailProcessor,
+    sendEmailWithTransport,
+    renderEmailTemplate,
+  } = mod as any);
+});
 
 describe('Email Package Exports', () => {
   it('should export transport functions', () => {

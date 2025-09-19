@@ -87,27 +87,24 @@ export async function getEmailTemplateCacheSnapshot(): Promise<{
 }
 
 /**
- * Generates a deterministic CID for an inline asset
- * @param seed - A seed value to make the CID deterministic
- * @param filename - The filename of the asset
- * @param index - Optional index for uniqueness
- * @returns A deterministic CID string
+ * Generates a deterministic Content-ID token for an inline asset.
+ * Do NOT include the "cid:" URI scheme in the return value; the HTML should reference it as src="cid:<contentId>".
  */
-
-function generateCid(seed: string, filename: string, index: number = 0): string {
+function generateContentId(seed: string, filename: string, domain: string, index: number = 0): string {
   // Create a simple hash of seed + filename + index
   let hash = 0;
   const str = `${seed}|${filename}|${index}`;
-  
+
   for (let i = 0; i < str.length; i++) {
     const char = str.charCodeAt(i);
     hash = ((hash << 5) - hash) + char;
     hash = hash & hash; // Convert to 32bit integer
   }
-  
+
   // Use first 8 chars of hex representation for brevity
   const hex = Math.abs(hash).toString(16).padStart(8, '0').slice(0, 8);
-  return `cid:${filename}-${hex}@inline`;
+  // Return only the token, Nodemailer will set this as the Content-ID header value
+  return `${filename}-${hex}@${domain}`;
 }
 
 /**
@@ -120,12 +117,13 @@ export const renderEmailTemplate = async (
   options: { 
     disableTemplateCache?: boolean; 
     messageIdSeed?: string;
+    messageIdDomain?: string;
     brandingOverrides?: BrandingData;
   } = {}
 ): Promise<{ 
   html: string; 
   text: string; 
-  inline: Array<{ cid: string; filename: string; content: string | Buffer; contentType: string }> 
+  inline: Array<{ contentId: string; filename: string; content?: string | Buffer; contentType?: string }>
 }> => {
   const { disableTemplateCache = false, messageIdSeed = "default-seed" } = options;
   const config = getConfig();
@@ -225,9 +223,11 @@ export const renderEmailTemplate = async (
   html = html.replace(/{{\s*[A-Za-z0-9_]+\s*}}/g, "");
   html = html.replace(/{{{\s*[A-Za-z0-9_]+\s*}}}/g, "");
 
-  // After HTML is rendered, find all cid: references and generate deterministic CIDs
+  // After HTML is rendered, find all cid: references and generate deterministic Content-IDs
   const cidMap = new Map<string, string>();
   const seed = String(options.messageIdSeed || "default-seed");
+  // Prefer explicit messageIdDomain from options, then configured domain, then last-resort localhost
+  const domain = String(options.messageIdDomain || config.messageIdDomain || "localhost");
   
   // Find all cid: references in the HTML
   const cidPattern = /(src=["'])cid:([^"']+)(["'])/gi;
@@ -238,17 +238,16 @@ export const renderEmailTemplate = async (
   while ((match = cidPattern.exec(html)) !== null) {
     const [fullMatch, prefix, filename, suffix] = match;
     if (filename && !cidMap.has(filename)) {
-      cidMap.set(filename, generateCid(seed, filename, index++));
+      cidMap.set(filename, generateContentId(seed, filename, domain, index++));
     }
   }
   
-  // Second pass: replace cid: references with deterministic CIDs
+  // Second pass: replace cid: references with deterministic Content-IDs (keeping the cid: scheme in HTML)
   let processedHtml = html;
   for (const [filename, cid] of cidMap.entries()) {
-    processedHtml = processedHtml.replace(
-      new RegExp(`(src=["'])cid:${filename.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(["'])`, 'gi'),
-      `$1${cid}$2`
-    );
+    const escaped = filename.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+    const re = new RegExp(`(src=["'])cid:${escaped}(["'])`, 'gi');
+    processedHtml = processedHtml.replace(re, `$1cid:${cid}$2`);
   }
 
   // Convert HTML to plain text
@@ -257,11 +256,13 @@ export const renderEmailTemplate = async (
     wordwrap: 130
   });
 
-  // Return empty inline array since we're not actually handling inline assets
+  // Build inline candidates list from discovered references
+  const inline = Array.from(cidMap.entries()).map(([filename, contentId]) => ({ filename, contentId }));
+
   return { 
     html: processedHtml, 
     text, 
-    inline: [] 
+    inline 
   };
 };
 

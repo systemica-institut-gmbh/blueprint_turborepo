@@ -1,6 +1,6 @@
 # Email Package
 
-A robust SMTP email client for the Blueprint Turborepo, built on Nodemailer with support for connection pooling, rate limiting, secure delivery, and template-based emails. The package provides a clean API for sending emails with support for custom branding, HTML templates, and attachments.
+A robust SMTP email client for the Blueprint Turborepo, built on Nodemailer with support for connection pooling, rate limiting, secure delivery, and template-based emails. The package provides a clean API for sending emails with support for custom branding, HTML templates, inline assets, and attachments.
 
 ## 📋 Table of Contents
 
@@ -23,7 +23,9 @@ A robust SMTP email client for the Blueprint Turborepo, built on Nodemailer with
 - **Error Handling**: Comprehensive error handling with retry logic
 - **Debugging**: Built-in debug logging via `SMTP_DEBUG` environment variable
 - **HTML to Text**: Automatic conversion of HTML emails to plain text
-- **Testing**: Comprehensive test suite using Bun's test runner
+- **Inline assets**: Deterministic CID generation for inline images/assets
+- **ICS support**: Add calendar invites both inline and as attachments
+- **Testing**: Test suite using Bun's test runner
 
 ## 🚀 Installation
 
@@ -35,25 +37,20 @@ bun install
 ## 🚀 Quick Start
 
 ```typescript
-import { createTransport } from "@repo/email";
+import { sendEmail, verifyTransporter } from "@repo/email";
 
-// Create a transporter instance with default configuration
-const transporter = createTransport();
+// (Optional) verify SMTP connection
+await verifyTransporter();
 
-// Send a simple email
-try {
-  const info = await transporter.sendMail({
-    from: 'sender@example.com',
-    to: 'recipient@example.com',
-    subject: 'Hello',
-    text: 'Hello world',
-    html: '<b>Hello world</b>'
-  });
-  
-  console.log('Message sent:', info.messageId);
-} catch (error) {
-  console.error('Error sending email:', error);
-}
+// Send a simple email (text and/or HTML)
+const messageId = await sendEmail({
+  to: 'recipient@example.com',
+  subject: 'Hello',
+  text: 'Hello world',
+  html: '<b>Hello world</b>'
+});
+
+console.log('Message sent:', messageId);
 ```
 
 ### Using Email Templates
@@ -63,7 +60,7 @@ import { renderEmailTemplate, sendEmail } from "@repo/email";
 
 // Render email template with data
 const { html, text } = await renderEmailTemplate({
-  contentFileName: 'welcome',
+  contentFileName: 'welcomeUser',
   baseData: { emailSubject: 'Welcome!' },
   contentData: { userName: 'John Doe' }
 });
@@ -81,69 +78,123 @@ await sendEmail({
 
 ### Environment Variables
 
+These map directly to `src/configs/config.ts` via `getConfig()`.
+
 ```env
-# Required Settings
-SMTP_HOST=smtp.example.com       # SMTP server hostname
-SMTP_PORT=587                    # SMTP port (587 for TLS, 465 for SSL)
-SMTP_USER=user                   # SMTP username
-SMTP_PASSWORD=password           # SMTP password
-EMAIL_FROM="Name <from@example.com>"  # Default sender
+# SMTP basics
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USER=user@example.com
+SMTP_PASSWORD=secret
+
+# Default From identity
+EMAIL_SENDER_NAME="Your App"
+EMAIL_FROM_ALIAS="Your App"        # optional; defaults to EMAIL_SENDER_NAME
+EMAIL_FROM_ADDRESS=user@example.com # optional; defaults to SMTP_USER
 
 # Security
-SMTP_SECURE=false                # Use SSL (true for port 465)
-SMTP_REQUIRE_TLS=true            # Require TLS
-SMTP_TLS_MIN_VERSION=TLSv1.2     # Minimum TLS version
-SMTP_REJECT_UNAUTHORIZED=true    # Verify SSL certificate
+SMTP_SECURE=false                   # true for port 465, otherwise false
+SMTP_REQUIRE_TLS=true
+SMTP_TLS_MIN_VERSION=TLSv1.2
+SMTP_REJECT_UNAUTHORIZED=true
 
-# Connection Pooling
-SMTP_POOL=true                   # Enable connection pooling
-SMTP_MAX_CONNECTIONS=5           # Max connections in pool
-SMTP_MAX_MESSAGES=100            # Max messages per connection
+# Connection Pooling and Limits
+SMTP_POOL=true                      # default: enabled in non-test envs
+SMTP_MAX_CONNECTIONS=5
+SMTP_MAX_MESSAGES=100
+SMTP_RATE_LIMIT=5
+SMTP_RATE_DELTA=1000
 
-# Rate Limiting
-SMTP_RATE_LIMIT=5                # Max messages per rateDelta
-SMTP_RATE_DELTA=1000             # Time window in ms for rate limiting
+# Timeouts (ms)
+SMTP_CONNECTION_TIMEOUT=30000
+SMTP_GREETING_TIMEOUT=30000
+SMTP_SOCKET_TIMEOUT=30000
 
-# Timeouts (milliseconds)
-SMTP_CONNECTION_TIMEOUT=30000    # Connection timeout
-SMTP_GREETING_TIMEOUT=30000      # SMTP greeting timeout
-SMTP_SOCKET_TIMEOUT=30000        # Socket timeout
+# Message-ID domain
+SMTP_MESSAGE_ID_DOMAIN=example.com
+
+# HTML->Text options
+SMTP_WORDWRAP=120
+SMTP_PRESERVE_NEWLINES=false
 
 # Debugging
-SMTP_DEBUG=false                 # Enable debug logging
+SMTP_DEBUG=false
+
+# Optional validation/processing flags
+SMTP_VERIFY_ON_SEND=false
+EMAIL_SKIP_URL_VALIDATION=false
+
+# Branding defaults (optional)
+EMAIL_LOGO_SRC=
+EMAIL_LOGO_HREF=
+EMAIL_LOGO_ALT=
+EMAIL_SENDER_FOOTER_NAME=
+EMAIL_SENDER_STREET_ADDRESS=
+EMAIL_SENDER_PLACE=
+EMAIL_SENDER_POST_CODE=
+EMAIL_SENDER_VAT_OR_TAX_ID=
+EMAIL_SENDER_TELEPHONE=
+EMAIL_SENDER_EMAIL_ADDRESS=
+EMAIL_SENDER_WEB_ADDRESS=
+EMAIL_SENDER_CLOSING_NAME=
 ```
 
-### Configuration File
+### Programmatic Configuration
 
-For more advanced configuration, you can use a configuration object:
+A legacy configuration registry exists in `src/configs/config.ts`. Use these helpers:
 
 ```typescript
-import { setConfig } from "@repo/email/configs";
+import { addConfig, updateConfig, setConfig, getConfig } from "@repo/email/configs";
 
-setConfig({
-  emailHost: 'smtp.example.com',
-  emailPort: '587',
-  emailUser: 'user',
-  emailPassword: 'password',
-  emailFrom: 'sender@example.com',
-  // ... other options
+// 1) Add a new named config profile
+addConfig("myProfile");
+
+// 2) Update that profile with overrides (deep-merged with defaults)
+updateConfig("myProfile", {
+  emailHost: "smtp.example.com",
+  emailPort: "587",
+  emailUser: "user@example.com",
+  emailPassword: "secret",
+  cssVariables: { "--primary-color": "#123456" }
 });
+
+// 3) Switch active profile
+setConfig("myProfile");
+
+// 4) Read the effective config (env vars still take precedence)
+const cfg = getConfig();
 ```
 
 ## 🔧 Advanced Usage
 
 ### Custom Branding
 
-Customize the appearance of your emails with branding:
+Customize the appearance of your emails. The `createTransport(branding?)` function accepts a subset of `BrandingData` to override header/footer/closing placeholders used during template rendering.
 
 ```typescript
-import { createTransport } from "@repo/email";
+import { createTransport, sendEmail, renderEmailTemplate } from "@repo/email";
 
-const transporter = createTransport({
-  companyName: 'Acme Inc',
-  logoUrl: 'https://example.com/logo.png',
-  // ... other branding options
-});
+const branding = {
+  logoSrc: "https://example.com/logo.png",
+  logoHref: "https://example.com",
+  senderFooterName: "Acme Inc",
+  senderClosingName: "Acme Team",
+};
+
+// Create transporter with branding overrides
+const transporter = createTransport(branding);
+
+// Or pass branding to renderEmailTemplate via options
+const { html, text } = await renderEmailTemplate(
+  {
+    contentFileName: "welcomeUser",
+    baseData: { emailSubject: "Welcome!" },
+    contentData: { userName: "John" },
+  },
+  { brandingOverrides: branding }
+);
+
+await sendEmail({ to: "user@example.com", subject: "Welcome!", html, text });
 ```
 
 ### Template System
@@ -160,7 +211,7 @@ src/templates/
 └── welcome.html          # Example email template
 ```
 
-Example template (`welcome.html`):
+Example template (`welcomeUser.html`):
 ```html
 <!--@layout base.html-->
 <!--@var {string} userName -->
@@ -169,23 +220,9 @@ Example template (`welcome.html`):
 <p>Thank you for joining our service.</p>
 ```
 
-### Error Handling
+### Error Handling & Retries
 
-Handle different types of email sending errors:
-
-```typescript
-try {
-  await transporter.sendMail({ /* ... */ });
-} catch (error) {
-  if (error.code === 'ECONNECTION') {
-    console.error('Connection error:', error.message);
-  } else if (error.responseCode === 421) {
-    console.error('Server busy, retrying...');
-  } else {
-    console.error('Failed to send email:', error);
-  }
-}
-```
+`sendEmail` and the higher-level service logic perform transient error detection and retries with exponential backoff for common SMTP 4xx conditions.
 
 ### Debugging
 
@@ -194,46 +231,45 @@ Enable debug logging by setting `SMTP_DEBUG=true` in your environment. This will
 - Email sending process and responses
 - Any errors or warnings
 
-### Testing
+### ICS Calendar Invites
 
-When writing tests, you can use the mock transport:
+`sendEmail` supports ICS content passed in `ics`, which will be included both as an inline alternative and as an attachment:
 
 ```typescript
-import { createTransport } from "@repo/email";
-
-// In your test setup
-const mockTransporter = createTransport({
-  // Test configuration
+await sendEmail({
+  to: 'recipient@example.com',
+  subject: 'Meeting invite',
+  html: '<p>Please join</p>',
+  ics: Buffer.from('BEGIN:VCALENDAR...END:VCALENDAR', 'utf-8')
 });
+```
 
-// Mock the sendMail method
-mockTransporter.sendMail = jest.fn().mockResolvedValue({
-  messageId: 'test-message-id',
-  response: '250 OK: Message sent'
-});
+### Testing
 
-## 🧪 Testing
-
-The package includes a comprehensive test suite using Bun's test runner. To run the tests:
+Tests use Bun's native test runner.
 
 ```bash
-# Install test dependencies
+# Install dependencies
 bun install
 
 # Run all tests
 bun test
 
+# Watch mode
+bun test --watch
 
-# Run specific test file
-bun test ./src/__tests__/my-test.test.ts
+# Coverage
+bun test --coverage
+
+# Run a specific file
+bun test ./__tests__/emailsServices.test.ts
 ```
 
 ### Test Structure
 
-- **Unit Tests**: Test individual functions and components
-- **Integration Tests**: Test email sending with a test SMTP server
-- **Template Tests**: Verify template rendering and variable substitution
-- **Error Handling**: Test error scenarios and edge cases
+- Unit tests for processors (`createTransporter`, `renderEmailTemplate`, `sendEmail`)
+- Service tests for branding and email composition
+- Schema tests for request payload validation
 
 
 ## 🏗️ Architecture
@@ -401,95 +437,65 @@ clearEmailCache();
 
 ## 🎨 Branding System
 
-The branding system allows per-user customization stored in MongoDB with the `EmailBranding` model.
+The branding system allows per-user customization stored in MongoDB with the `EmailBranding` model (see `src/models/emailBranding.ts`).
 
 ### Branding Data Structure
 
 ```typescript
 interface BrandingData {
-  # Logo configuration
-  logoSrc?: string;              # Logo image URL
-  logoHref?: string;             # Logo click destination
-  logoAlt?: string;              # Logo alt text
-  
-  # Footer information
-  senderFooterName?: string;     # Company name in footer
-  senderStreetAddress?: string;  # Street address
-  senderPlace?: string;          # City
-  senderPostCode?: string;       # Postal code
-  senderVATorTaxID?: string;     # Tax ID
-  senderTelephone?: string;      # Phone number
-  senderEmailAddress?: string;   # Contact email
-  senderWebAddress?: string;     # Website URL
-  
-  # Email closing
-  senderClosingName?: string;    # Signature line
+  // Logo configuration
+  logoSrc?: string;
+  logoHref?: string;
+  logoAlt?: string;
+
+  // Footer information
+  senderFooterName?: string;
+  senderStreetAddress?: string;
+  senderPlace?: string;
+  senderPostCode?: string;
+  senderVATorTaxID?: string; // legacy casing also supported
+  senderVatOrTaxId?: string; // preferred casing internally
+  senderTelephone?: string;
+  senderEmailAddress?: string;
+  senderWebAddress?: string;
+
+  // Email closing
+  senderClosingName?: string;
 }
 ```
 
 ### Branding Override Priority
 
-1. **User-specific branding** (from MongoDB)
-2. **Environment variable defaults**
-3. **Hard-coded fallbacks**
+1. User-specific branding (from MongoDB via `src/services/branding.ts`)
+2. Environment variable defaults (see Configuration)
+3. Code defaults (`configs.default`)
 
 ### Branding Integration
 
-Branding is automatically applied during:
-- Template rendering (affects header, footer, closing components)
-- Transport creation (affects sender information)
-- Email composition (affects display names and signatures)
+Branding is applied during:
+- Template rendering (header/footer/closing components)
+- Transport creation (default From identity)
+- High-level email composition
 
-## 🧪 Testing
+## 📦 Public API
 
-The package includes comprehensive tests covering all functionality with Vitest.
+Exports from `src/index.ts`:
 
-### Running Tests
-
-```bash
-
-# Run all tests with coverage
-bun  test
-
-# Run specific test directory
-bun test src/models/__test__/
-bun test src/routes/__test__/
-
-# Run specific test file
-bun test src/models/__test__/EmailBranding.test.ts
-bun test src/routes/__test__/sendEmail.test.ts
-
-
-
-```
+- `createTransport(branding?)`
+- `verifyTransporter()`
+- `sendEmail(params)`
+- `sendEmailProcessor(...)` and `sendEmailWithTransport(...)`
+- `renderEmailTemplate(template, options?)`
+- `clearEmailCache()`
+- `getEmailTemplateCacheSnapshot()`
 
 ### Test Coverage
 
-- **108 tests** across 13 test files with 100% pass rate
-- **Core Tests** (4 tests): Package exports and interface validations
-- **Configuration** (18 tests): Configuration management, environment variables, and branding resolution
-- **Schema Validation** (35 tests):
-  - Branding schema (11 tests)
-  - Email template schema (24 tests)
-- **API Routes** (8 tests):
-  - SMTP health checks (2 tests)
-  - Branding management (3 tests)
-  - Email sending (3 tests)
-- **Services** (22 tests):
-  - Branding service (10 tests)
-  - Email service (12 tests)
-- **Models** (3 tests): EmailBranding model and interface validation
-- **Processors** (9 tests):
-  - Transport creation (4 tests)
-  - Template rendering (4 tests)
-  - Email sending (5 tests)
-- **Type Definitions** (2 tests): HTML to text type definitions
-- **Template Tests** (3 tests): Template rendering, branding integration, fallback handling
-- **Send Email Tests** (7 tests): Email sending, attachments, ICS alternatives, error handling
-- **Route Tests** (10+ tests): API endpoints, authentication, validation, health checks
-- **Template Tests** (3 tests): Template rendering, branding integration, fallback handling
-- **Send Email Tests** (7 tests): Email sending, attachments, ICS alternatives, error handling
-- **Route Tests** (10+ tests): API endpoints, authentication, validation, health checks
+Generate coverage using Bun's runner:
+
+```bash
+bun test --coverage
+```
 
 ## 🏗️ Architecture
 
@@ -528,13 +534,9 @@ bun test src/routes/__test__/sendEmail.test.ts
 
 ### Dependencies
 
-- **nodemailer**: SMTP email sending with transport pooling
-- **html-to-text**: HTML to plain text conversion
-- **hono**: Web framework with OpenAPI integration
-- **zod**: Runtime schema validation
-- **mongoose**: MongoDB ODM for branding storage
-- **vitest**: Testing framework with mocking support
-- **Redis**: Optional template caching layer
+- nodemailer: SMTP email sending with transport pooling
+- html-to-text: HTML to plain text conversion
+- hono, zod, mongoose: Used in routes/services/models within the monorepo
 
 ## 🔧 Environment Variables
 

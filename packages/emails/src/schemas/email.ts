@@ -39,7 +39,7 @@ export const sendEmailSchema = z
     cc: addressLikeSchema.optional(),
     bcc: addressLikeSchema.optional(),
     replyTo: addressLikeSchema.optional(),
-    senderName: z.string().optional(),
+    fromAlias: z.string().optional(),
     subject: z.string().min(1),
     template: z
       .object({

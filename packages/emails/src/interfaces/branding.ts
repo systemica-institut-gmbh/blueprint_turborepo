@@ -29,6 +29,8 @@ export interface BrandingData {
   senderStreetAddress?: string;
   senderPlace?: string;
   senderPostCode?: string;
+  // Preferred casing
+  senderVatOrTaxId?: string;
   senderVATorTaxID?: string;
   senderTelephone?: string;
   senderEmailAddress?: string;

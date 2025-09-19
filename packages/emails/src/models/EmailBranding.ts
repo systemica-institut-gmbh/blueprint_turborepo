@@ -1,5 +1,5 @@
 import mongoose, { Schema, type Document, type Model } from "mongoose";
-import type { BrandingData } from "./../interfaces/branding";
+import type { BrandingData } from "../interfaces/branding";
 
 export interface EmailBranding extends BrandingData {
   userId: mongoose.Types.ObjectId | string;

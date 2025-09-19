@@ -2,7 +2,7 @@ import { type App } from "@repo/shared/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 import { authenticateUser } from "@repo/auth/middlewares";
-import { sendEmailSchema } from "../schemas/sendTemplate";
+import { sendEmailSchema } from "../schemas/email";
 import { verifyTransporter } from "../processors/createTransporter";
 import { sendMailWithAttachments } from "../services/email";
 
@@ -26,7 +26,11 @@ export const registerEmailRoutes = (app: App) => {
     authenticateUser({ roles: [-1] }),
     async (c) => {
       const result = await verifyTransporter();
-      return c.json(result, result.success ? 200 : 500);
+      if (result.success) {
+        return c.json(result, 200);
+      }
+      // Return 500 with the verifier's message for clarity in tests/monitoring
+      return c.json({ success: false, message: result.message }, 500);
     }
   );
 
@@ -52,11 +56,12 @@ export const registerEmailRoutes = (app: App) => {
       const result = await sendMailWithAttachments({ 
         userId, 
         body, 
-        senderName: body.senderName,
         defaultFrom: process.env.DEFAULT_FROM_EMAIL
       });
 
-      return c.json(result, result.status as any); // Type assertion for Hono's status code type
+      const { status, ...rest } = result as any;
+      c.status(status as any);
+      return c.json(rest);
     }
   );
 };

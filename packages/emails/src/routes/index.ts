@@ -1,8 +1,8 @@
 import type { App } from "@repo/shared/hono/app";
 import { describeRoute } from "hono-openapi";
-import { registerEmailRoutes as registerEmailApiRoutes } from "./email.routes";
+import { registerEmailRoutes as registerEmailApiRoutes } from "./email";
 // import {emailRoutes} from "./email.routes";
-import { registerBrandingRoutes } from "./branding.routes";
+import { registerBrandingRoutes } from "./branding";
 
 /**
  * Registers all email-related routes

@@ -177,6 +177,42 @@ describe("sendEmailWithTransport", () => {
     expect(emailOptions.headers).toHaveProperty("X-Custom-Header", "Test Value");
   });
 
+  it("should sanitize header values to prevent injection", async () => {
+    await sendEmailWithTransport(mockTransporter, {
+      to: "test@example.com",
+      subject: "Test Headers",
+      text: "Body",
+      headers: {
+        "X-Injection": "bad\r\nInjected: yes\u0000"
+      }
+    });
+
+    const firstCall = sendMailMock.mock.calls[0];
+    const emailOptions = firstCall?.[0] as any;
+    expect(emailOptions.headers).toBeDefined();
+    expect(emailOptions.headers["X-Injection"]).toBe("badInjected: yes");
+  });
+
+  it("should add ICS as alternative and attachment when provided", async () => {
+    await sendEmailWithTransport(mockTransporter, {
+      to: "test@example.com",
+      subject: "Calendar",
+      html: "<p>Meet</p>",
+      ics: "BEGIN:VCALENDAR...END:VCALENDAR"
+    });
+
+    const firstCall = sendMailMock.mock.calls[0];
+    const emailOptions = firstCall?.[0] as any;
+    // alternatives includes calendar part
+    const alternatives = emailOptions.alternatives || [];
+    const hasCalendarAlt = alternatives.some((a: any) => String(a.contentType).toLowerCase().includes("text/calendar"));
+    expect(hasCalendarAlt).toBe(true);
+    // attachments include .ics file
+    const attachments = emailOptions.attachments || [];
+    const hasIcs = attachments.some((a: any) => String(a.contentType || "").includes("application/ics"));
+    expect(hasIcs).toBe(true);
+  });
+
   it("should verify transporter if SMTP_VERIFY_ON_SEND is true", async () => {
     process.env.SMTP_VERIFY_ON_SEND = "true";
     sendMailMock.mockResolvedValueOnce({

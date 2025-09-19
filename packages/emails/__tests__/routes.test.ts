@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeAll, afterEach, mock } from 'bun:test';
 import { Hono } from "hono";
-// We'll dynamically import registerEmailRoutes after mocks are configured
-let registerEmailRoutes: typeof import("../src/routes/index").registerEmailRoutes;
+// We'll dynamically import the concrete route modules after mocks are configured.
+let registerEmailApiRoutes: (app: App) => void;
+let registerBrandingRoutes: (app: App) => void;
 
 import type { App } from "@repo/shared/hono/app";
 import mongoose from "mongoose";
@@ -160,11 +161,15 @@ mock.module("@repo/auth/middlewares", () => ({
 
 describe("Email API Routes", () => {
   beforeAll(async () => {
-    // Dynamically import the routes module AFTER mocks are set up
-    const mod = await import("../src/routes/index");
-    registerEmailRoutes = mod.registerEmailRoutes;
+    // Dynamically import route modules AFTER mocks are set up to avoid cycles
+    const emailMod = await import("../src/routes/email");
+    const brandingMod = await import("../src/routes/branding");
+    registerEmailApiRoutes = emailMod.registerEmailRoutes as any;
+    registerBrandingRoutes = brandingMod.registerBrandingRoutes as any;
+
     // Register routes after all mocks are set up
-    registerEmailRoutes(app);
+    registerEmailApiRoutes(app);
+    registerBrandingRoutes(app);
   });
 
   afterEach(() => {
@@ -205,61 +210,23 @@ describe("Email API Routes", () => {
       expect(mockTransport.verifyTransporter).toHaveBeenCalled();
     });
 
-    // it("should return 503 if transporter verification fails", async () => {
-    //   // Mock console.error to suppress error output in tests
-    //   const originalConsoleError = console.error;
-    //   console.error = mock(() => {});
-      
-    //   try {
-    //     const testError = new Error("SMTP connection failed");
-    //     // Set up the mock to reject
-    //     mockTransport.verifyTransporter.mockImplementationOnce(() => 
-    //       Promise.reject(testError)
-    //     );
-        
-    //     const res = await app.request("/smtp-health", {
-    //       method: "GET",
-    //       headers: {
-    //         "x-access-token": "test-token"
-    //       }
-    //     });
+    it("should return 500 if transporter verification fails", async () => {
+      // Arrange: make verifyTransporter report failure
+      mockTransport.verifyTransporter.mockResolvedValueOnce({
+        success: false,
+        message: 'SMTP connection failed'
+      });
 
-    //     expect(res.status).toBe(500);
-    //     const body = await res.json() as { success: boolean; error: { message: string; code: string } };
-        
-    //     // Verify the response structure
-    //     expect(body).toBeDefined();
-    //     expect(body.success).toBe(false);
-    //     expect(body.error).toBeDefined();
-    //     expect(typeof body.error.message).toBe('string');
-    //     expect(typeof body.error.code).toBe('string');
-        
-    //     // Check the structure of the error response
-    //     expect(body).toMatchObject({
-    //       success: false,
-    //       data: {
-    //         timestamp: expect.any(String),
-    //         responseTime: expect.any(String)
-    //       },
-    //       error: {
-    //         code: "SMTP_CONNECTION_ERROR",
-    //         message: "Failed to establish SMTP connection",
-    //         details: expect.stringContaining("SMTP connection failed")
-    //       }
-    //     });
-        
-    //     // Verify the timestamp exists and is a valid value
-    //     expect(body.data?.timestamp).toBeDefined();
-    //     // Check if timestamp is either a string or a Date object
-    //     const timestamp = body.data?.timestamp;
-    //     expect(timestamp !== null && typeof timestamp === 'object' || typeof timestamp === 'string').toBe(true);
-        
-    //     expect(mockTransport.verifyTransporter).toHaveBeenCalled();
-    //   } finally {
-    //     // Restore original console.error
-    //     console.error = originalConsoleError;
-    //   }
-    // });
+      const res = await app.request("/smtp-health", {
+        method: "GET",
+        headers: { "x-access-token": "test-token" }
+      });
+
+      expect(res.status).toBe(500);
+      const body = await res.json() as { success: boolean; message: string };
+      expect(body).toMatchObject({ success: false, message: 'SMTP connection failed' });
+      expect(mockTransport.verifyTransporter).toHaveBeenCalled();
+    });
   });
 
   describe("Branding Routes", () => {
@@ -339,13 +306,14 @@ describe("Email API Routes", () => {
       });
 
       expect(res.status).toBe(200);
-      const body = await res.json() as SendEmailResponse;
+      const body = await res.json() as Omit<SendEmailResponse, 'status'>;
       expect(body).toMatchObject({
-        status: 200,
         success: true,
         message: "Email sent successfully",
         messageId: "test-message-id-123"
       });
+      // ensure no redundant status field in body
+      expect((body as any).status).toBeUndefined();
       expect(mockSendMailService.sendMailWithAttachments).toHaveBeenCalled();
     });
 

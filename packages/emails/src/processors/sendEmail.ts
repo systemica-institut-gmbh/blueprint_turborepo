@@ -3,9 +3,10 @@ import type { Attachment } from "nodemailer/lib/mailer";
 import { createTransport } from "./createTransporter";
 import { v4 as uuidv4 } from "uuid";
 import { htmlToText } from "html-to-text";
+import type { HtmlToTextOptions } from "html-to-text";
 import { promises as dns } from "dns";
 import net from "net";
-import { getConfig, setCustomBranding } from "../configs";
+import { getConfig } from "../configs";
 
 const sanitizeHeaderValue = (value: string): string => {
   if (typeof value !== 'string') return '';
@@ -104,10 +105,12 @@ export const sendEmailWithTransport = async (
     ics?: string | Buffer;
     headers?: Record<string, string>;
     senderName?: string;
+    fromAlias?: string;
+    fromAddress?: string;
   }
 ): Promise<string> => {
   const config = getConfig();
-  const messageIdDomain = config.messageIdDomain || "psyscreen.de";
+  let resolvedMessageIdDomain: string | undefined;
   let finalMessageId: string | undefined;
 
   const debug = config.debug || false;
@@ -136,19 +139,7 @@ export const sendEmailWithTransport = async (
   }
 
   try {
-    const messageId = params.messageId || `<${uuidv4()}@${messageIdDomain}>`;
-    finalMessageId = messageId;
-
-    const headers: Record<string, string> = {
-      Date: new Date().toUTCString(),
-      "Message-ID": messageId,
-      ...(params.headers ? sanitizeHeaders(params.headers) : {}),
-    };
-
-    const sanitizedHeaders = sanitizeHeaders(headers);
-
-    const { to, cc, bcc, replyTo } = params;
-
+    // Determine From address early to compute message-id domain if not provided
     const parseAddress = (val?: string): { name?: string; address?: string } => {
       if (!val) return {};
       const match = val.match(/^(.*)<([^>]+)>\s*$/);
@@ -161,27 +152,39 @@ export const sendEmailWithTransport = async (
       return { address: val.trim() };
     };
 
-    // Use config value for 'from'
     const configFrom = config.emailFrom;
     const defaultFromParsed = parseAddress(configFrom);
+    // Allow overriding the from address per request
+    const fromAddress = (params as any).fromAddress || defaultFromParsed.address!;
+    const fromDomain = fromAddress?.split("@")[1];
+    resolvedMessageIdDomain = config.messageIdDomain || fromDomain || undefined;
 
-    // Get senderName from request or fallback to config's name
+    const messageId = params.messageId || `<${uuidv4()}@${resolvedMessageIdDomain || 'localhost'}>`;
+    finalMessageId = messageId;
+
+    const headers: Record<string, string> = {
+      Date: new Date().toUTCString(),
+      "Message-ID": messageId,
+      ...(params.headers ? sanitizeHeaders(params.headers) : {}),
+    };
+
+    const sanitizedHeaders = sanitizeHeaders(headers);
+
+    const { to, cc, bcc, replyTo } = params;
+
+    // Determine display name (alias) with overrides
+    const explicitAlias = (params as any).fromAlias;
     const senderName = (params as any).senderName;
-    const fromAddress = defaultFromParsed.address!;
-    const displayName = senderName || defaultFromParsed.name;
+    const displayName = explicitAlias || senderName || defaultFromParsed.name;
 
     const normalizedFrom = displayName
       ? `"${displayName}" <${fromAddress}>`
       : fromAddress;
       
-    // Apply custom branding if needed
-    if (config.customBranding) {
-      setCustomBranding(config.customBranding);
-    }
 
     // Log all attachments for debugging
     if (debug) {
-      console.log('[DEBUG] Processing attachments:', JSON.stringify(params.attachments, null, 2));
+      console.info('[DEBUG] Processing attachments:', JSON.stringify(params.attachments, null, 2));
     }
 
     // SSRF guard: validate remote attachment URLs (HTTPS only + no private/loopback/link-local IPs)
@@ -261,16 +264,17 @@ export const sendEmailWithTransport = async (
       }
     }
 
-    const attachments: Attachment[] = [
-      ...(params.attachments || []).map((att: any): Attachment => ({
-        filename: att.filename,
-        ...(att.content ? { content: att.content } : att.path ? { path: att.path } : {}),
-        contentType: att.contentType,
-        encoding: att.encoding,
-        cid: att.cid,
-        contentDisposition: att.contentDisposition as "inline" | "attachment" | undefined,
-      })),
-    ];
+    // Normalize attachments and split inline vs regular
+    const normalizedAttachments: Attachment[] = (params.attachments || []).map((att: any): Attachment => ({
+      filename: att.filename,
+      ...(att.content ? { content: att.content } : att.path ? { path: att.path } : {}),
+      contentType: att.contentType,
+      encoding: att.encoding,
+      cid: att.cid,
+      contentDisposition: att.contentDisposition as "inline" | "attachment" | undefined,
+    }));
+    const inlineAttachments = normalizedAttachments.filter(a => !!a.cid || a.contentDisposition === 'inline');
+    const regularAttachments = normalizedAttachments.filter(a => !inlineAttachments.includes(a));
 
     if (params.ics) {
       const icsContent = params.ics;
@@ -289,7 +293,7 @@ export const sendEmailWithTransport = async (
       });
 
       // Add ICS as an attachment (for clients that need to download the .ics file)
-      attachments.push({
+      regularAttachments.push({
         filename: icsFilename,
         content: icsContent,
         contentType: 'application/ics; name="event.ics"',
@@ -314,23 +318,28 @@ export const sendEmailWithTransport = async (
       ...addressToArray(bcc as any),
     ].filter(Boolean);
 
+    // Normalize html to a string for plain-text generation only when possible
+    const htmlString =
+      typeof params.html === 'string'
+        ? params.html
+        : (params.html && Buffer.isBuffer(params.html))
+          ? params.html.toString('utf8')
+          : undefined;
+
     const textPart =
       params.text ??
-      (params.html
-        ? htmlToText(params.html, config.htmlToTextOptions || { wordwrap: 120 })
+      (htmlString
+        ? htmlToText(htmlString, { wordwrap: 120 })
         : undefined);
 
-    // Build canonical multipart/alternative when any alternative is present
+    // Build alternatives only if not already provided; otherwise pass-through existing alternatives
     const hasIncomingAlternatives = Array.isArray(params.alternatives) && params.alternatives.length > 0;
     const alternativesCanonical = hasIncomingAlternatives
-      ? [
-          // Order matters: text/plain first, then text/html, then any additional alternatives
+      ? undefined
+      : [
           ...(textPart ? [{ contentType: 'text/plain; charset=UTF-8', content: textPart }] : []),
-          ...(params.html ? [{ contentType: 'text/html; charset=UTF-8', content: params.html }] : []),
-          ...((params.alternatives as any[]) || [])
-        ]
-      : undefined;
-      console.log(params.html);
+          ...(params.html ? [{ contentType: 'text/html; charset=UTF-8', content: params.html, related: inlineAttachments.length ? inlineAttachments : undefined }] : []),
+        ];
 
     const mailOptions: SendMailOptions = {
       from: normalizedFrom,
@@ -341,7 +350,7 @@ export const sendEmailWithTransport = async (
       subject: sanitizeHeaderValue(params.subject || ''),
       text: hasIncomingAlternatives ? undefined : textPart,
       html: hasIncomingAlternatives ? undefined : params.html,
-      attachments,
+      attachments: hasIncomingAlternatives ? regularAttachments : normalizedAttachments,
       alternatives: alternativesCanonical
         ? alternativesCanonical.map((alt: any) => ({
             ...alt,
@@ -355,9 +364,6 @@ export const sendEmailWithTransport = async (
       envelope: { from: fromAddress, to: envelopeTo },
     };
 
-    if (config.verifyOnSend) {
-      await t.verify();
-    }
 
     const info = await t.sendMail(mailOptions);
     const accepted = Array.isArray((info as any)?.accepted) ? (info as any).accepted : [];
@@ -401,7 +407,17 @@ export const sendEmailWithTransport = async (
       : `to=${toList.length} recipient(s), cc=${ccList.length} recipient(s), bcc=${bccList.length} recipient(s)`;
     const errorMsg = `Failed to send email. SMTP host=${host}, Message-ID=${msgId}, ${recipSummary}. Error: ${String((error as any)?.message || error)}`;
     console.error(errorMsg);
-    throw new Error(errorMsg);
+    // Preserve original error metadata (e.g., statusCode/code) so callers can classify transients
+    const original: any = error;
+    const wrapped = new Error(errorMsg);
+    if (original && (original.statusCode != null || original.code != null)) {
+      (wrapped as any).statusCode = original.statusCode ?? original.code;
+      (wrapped as any).code = original.code ?? original.statusCode;
+    }
+    try {
+      (wrapped as any).cause = original;
+    } catch {}
+    throw wrapped;
   }
 };
 export const sendEmail = async (
@@ -409,6 +425,8 @@ export const sendEmail = async (
     ics?: string | Buffer;
     headers?: Record<string, string>;
     senderName?: string;
+    fromAlias?: string;
+    fromAddress?: string;
   }
 ): Promise<string> => {
   const config = getConfig();
@@ -421,11 +439,15 @@ export const sendEmailProcessor = async (
     ics?: string | Buffer;
     headers?: Record<string, string>;
     senderName?: string;
+    fromAlias?: string;
+    fromAddress?: string;
   }) | { transporter: Transporter },
   arg2?: SendMailOptions & {
     ics?: string | Buffer;
     headers?: Record<string, string>;
     senderName?: string;
+    fromAlias?: string;
+    fromAddress?: string;
   }
 ): Promise<string> => {
   if (arg2) {

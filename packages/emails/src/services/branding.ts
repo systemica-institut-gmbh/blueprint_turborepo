@@ -10,7 +10,7 @@ export const getBrandingForUser = async (
       return null;
     }
 
-    const { EmailBrandingModel } = await import("../models/EmailBranding");
+    const { EmailBrandingModel } = await import("../models/emailBranding");
     const doc = await EmailBrandingModel.findOne({ userId }).lean();
 
     if (!doc) {
@@ -39,7 +39,7 @@ export const upsertBrandingForUser = async (
   }
 
   try {
-    const { EmailBrandingModel } = await import("../models/EmailBranding");
+    const { EmailBrandingModel } = await import("../models/emailBranding");
 
     await EmailBrandingModel.updateOne(
       { userId },
@@ -57,6 +57,7 @@ export const upsertBrandingForUser = async (
     return {
       status: 200,
       message: "Branding updated successfully",
+      success: true,
     };
   } catch (error) {
     if (shouldManageSession) {
@@ -74,19 +75,21 @@ export const getBrandingDocument = async (
   userId: string
 ): Promise<ServiceResponse> => {
   try {
-    const { EmailBrandingModel } = await import("../models/EmailBranding");
+    const { EmailBrandingModel } = await import("../models/emailBranding");
     const doc = await EmailBrandingModel.findOne({ userId }).lean();
 
     if (!doc) {
       return {
         status: 404,
         message: "Branding document not found",
+        success: false,
       };
     }
 
     return {
       status: 200,
       message: "Branding document retrieved successfully",
+      success: true,
       branding: doc,
     };
   } catch (error) {
@@ -101,7 +104,7 @@ export const deleteBrandingForUser = async (
   mongoSession.startTransaction();
 
   try {
-    const { EmailBrandingModel } = await import("../models/EmailBranding");
+    const { EmailBrandingModel } = await import("../models/emailBranding");
 
     const result = await EmailBrandingModel.deleteOne({ userId }).session(mongoSession);
 
@@ -109,6 +112,7 @@ export const deleteBrandingForUser = async (
       return {
         status: 404,
         message: "Branding not found for user",
+        success: false,
       };
     }
 
@@ -117,6 +121,7 @@ export const deleteBrandingForUser = async (
     return {
       status: 200,
       message: "Branding deleted successfully",
+      success: true,
     };
   } catch (error) {
     await mongoSession.abortTransaction();

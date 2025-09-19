@@ -44,7 +44,7 @@ const mockDeleteOne = mock(() => ({
 }));
 
 // Mock the EmailBrandingModel
-mock.module('../src/models/EmailBranding', () => ({
+mock.module('../src/models/emailBranding', () => ({
   EmailBrandingModel: {
     findOne: mockFindOne,
     updateOne: mockUpdateOne,
@@ -73,7 +73,7 @@ const mockDeleteBrandingForUser = mock(async () => ({
 }));
 
 // Mock the EmailBrandingModel
-mock.module('../src/models/EmailBranding', () => ({
+mock.module('../src/models/emailBranding', () => ({
   EmailBrandingModel: {
     findOne: mockFindOne,
     updateOne: mockUpdateOne,

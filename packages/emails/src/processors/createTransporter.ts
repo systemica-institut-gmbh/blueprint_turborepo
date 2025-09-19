@@ -69,6 +69,7 @@ export const createTransport = (branding?: BrandingData | null): nodemailer.Tran
       ...(config.connectionTimeout !== undefined ? { connectionTimeout: config.connectionTimeout } : {}),
       ...(config.greetingTimeout !== undefined ? { greetingTimeout: config.greetingTimeout } : {}),
       ...(config.socketTimeout !== undefined ? { socketTimeout: config.socketTimeout } : {}),
+      ...(config.keepAlive !== undefined ? { keepAlive: config.keepAlive as any } : {}),
       ...(Object.keys(tlsOptions).length > 0 ? { tls: tlsOptions } : {}),
       debug: enableDebug,
       // Use a simple boolean logger for now to avoid type issues
@@ -88,7 +89,7 @@ export const createTransport = (branding?: BrandingData | null): nodemailer.Tran
         const data = mail.data as { html?: string; text?: string };
         if (data?.html && !data.text) {
           const config = getConfig();
-          data.text = htmlToText(data.html, config.htmlToTextOptions || { wordwrap: 120 });
+          data.text = htmlToText(data.html,  { wordwrap: 120 });
         }
       } catch (error) {
         console.error("Error compiling email:", error);
@@ -125,16 +126,18 @@ export const createTransport = (branding?: BrandingData | null): nodemailer.Tran
 export interface TransporterVerification {
   success: boolean;
   message: string;
+  status?: number;
 }
 
 export async function verifyTransporter(): Promise<TransporterVerification> {
   try {
     const t = createTransport();
     await t.verify();
-    return { success: true, message: 'SMTP connection verified successfully' };
+    return { success: true, status: 200, message: 'SMTP connection verified successfully' };
   } catch (error) {
     return { 
-      success: false, 
+      success: false,
+      status: 500,
       message: error instanceof Error ? error.message : 'Failed to verify SMTP connection' 
     };
   }
