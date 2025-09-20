@@ -16,10 +16,6 @@ export const configs: FileApiConfigs = {
     auth: { type: "none" },
     defaultScopes: {},
     apiKey: process.env.FILEAPI_API_KEY,
-    websocket: {
-      enabled: true,
-      statsCheck: true,
-    },
   },
 };
 
@@ -128,14 +124,6 @@ async function performHealthCheck(opts?: {
     throw new Error(`Health check failed: ${res.status}`);
 
   return res.data;
-}
-
-// Internal authentication function - not exported
-async function authenticateWithApiKeyInternal(
-  apiKey: string,
-  opts?: { signal?: AbortSignal },
-): Promise<string> {
-  return authenticateWithApiKey(apiKey, opts);
 }
 
 export async function checkHealth(opts?: {
@@ -249,35 +237,4 @@ async function getFreshToken(opts?: { signal?: AbortSignal }): Promise<string> {
     throw new Error("No API key configured for authentication");
   }
   return authenticateWithApiKey(apiKey, opts);
-}
-
-// WebSocket configuration helpers
-export function isWebSocketEnabled(): boolean {
-  return currentConfig.websocket?.enabled ?? true;
-}
-
-export function isWebSocketStatsEnabled(): boolean {
-  return isWebSocketEnabled() && (currentConfig.websocket?.statsCheck ?? true);
-}
-
-export function setWebSocketConfig(config: {
-  enabled?: boolean;
-  statsCheck?: boolean;
-}): void {
-  currentConfig = {
-    ...currentConfig,
-    websocket: {
-      ...currentConfig.websocket,
-      ...config,
-    },
-  };
-}
-
-// Authentication configuration helpers
-export function isAuthenticationConfigured(): boolean {
-  return Boolean(currentConfig.apiKey);
-}
-
-export function getApiKeyFromConfig(): string | undefined {
-  return currentConfig.apiKey;
 }

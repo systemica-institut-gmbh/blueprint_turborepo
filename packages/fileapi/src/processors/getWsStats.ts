@@ -1,10 +1,15 @@
-import { getFileApi, isWebSocketStatsEnabled } from "../configs/fileapi.ts";
+import { getFileApi, getConfig } from "../configs/fileapi.ts";
 
 export async function getWsStats(opts?: {
   signal?: AbortSignal;
 }): Promise<Record<string, unknown>> {
-  // Check if websocket stats functionality is enabled
-  if (!isWebSocketStatsEnabled()) {
+  const cfg = getConfig();
+
+  // Check if websocket functionality is enabled via config
+  const websocketConfig = cfg.websocket as
+    | { enabled?: boolean; statsCheck?: boolean }
+    | undefined;
+  if (!websocketConfig?.enabled || !websocketConfig?.statsCheck) {
     throw new Error("WebSocket stats check is not enabled in configuration");
   }
 

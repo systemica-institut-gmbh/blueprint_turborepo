@@ -2,15 +2,6 @@
 export * from "./types/fileapi.ts";
 export * from "./configs/fileapi.ts";
 
-// WebSocket utilities are also available for configuration
-export {
-  isWebSocketEnabled,
-  isWebSocketStatsEnabled,
-  setWebSocketConfig,
-  isAuthenticationConfigured,
-  getApiKeyFromConfig,
-} from "./configs/fileapi.ts";
-
 // Processors
 export * from "./processors/createTask.ts";
 export * from "./processors/createProcessorTask.ts";
