@@ -3,7 +3,7 @@ import type {
   StandardContentVariables,
   CreditNoteContentVariables,
   PaymentReminderContentVariables,
-} from "../../../interfaces";
+} from "../../src/interfaces";
 
 export const formDataInvoice = {
   contentFileName: "invoice" as const,

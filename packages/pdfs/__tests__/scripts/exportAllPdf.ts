@@ -3,8 +3,8 @@ import type {
   InvoiceContentVariables,
   PaymentReminderContentVariables,
   StandardContentVariables,
-} from "../interfaces";
-import { exportPdf, renderPdfTemplate } from "../processors";
+} from "../../src/interfaces";
+import { exportPdf, renderPdfTemplate } from "../../src/processors";
 import fs from "fs";
 
 const handleInvoice = async (filename?: string) => {

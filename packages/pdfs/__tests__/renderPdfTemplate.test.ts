@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { renderPdfTemplate } from "../renderPdfTemplate";
+import { renderPdfTemplate } from "../src/processors/renderPdfTemplate";
 import {
   formDataInvoice,
   formDataStandard,

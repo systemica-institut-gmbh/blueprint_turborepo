@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach } from "bun:test";
 import { mock } from "bun:test";
 import { chromium } from "playwright-chromium";
-import { exportPdf, __testOnly } from "../exportPdf";
+import { exportPdf, __testOnly } from "../src/processors/exportPdf";
 import { formDataInvoice } from "./mocks/testData.mock";
-import { getConfig } from "../../configs";
+import { getConfig } from "../src/configs";
 
 // Mock PDFDocument with getPageCount method
 const mockPDFDocInstance = {
