@@ -1,4 +1,4 @@
-import { getFileApi, getConfig } from "../configs/fileapiConfig.ts";
+import { getFileApi, getConfig } from "../configs/fileapi.ts";
 
 export async function createTask(
   input: {

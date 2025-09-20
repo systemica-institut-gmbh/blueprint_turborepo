@@ -72,11 +72,16 @@ export interface CreateTaskOptions {
   processing_options?: Record<string, unknown>;
 }
 
-// Runtime config types for fileapiConfig
+// Runtime config types for fileapi
 export type FileApiRuntimeConfig = {
   service?: { baseUrl?: string; requestTimeoutMs?: number };
   auth?: AuthConfig;
   defaultScopes?: Record<string, unknown>;
+  websocket?: {
+    enabled?: boolean;
+    statsCheck?: boolean;
+  };
+  apiKey?: string; // Stored API key for automatic token refresh
   [key: string]: unknown;
 };
 

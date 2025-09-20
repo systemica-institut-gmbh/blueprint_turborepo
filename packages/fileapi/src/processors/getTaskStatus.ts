@@ -1,4 +1,4 @@
-import { getFileApi } from "../configs/fileapiConfig.ts";
+import { getFileApi } from "../configs/fileapi.ts";
 
 export async function getTaskStatus(
   taskId: string,
