@@ -37,13 +37,16 @@ bun install
 ## 🚀 Quick Start
 
 ```typescript
-import { sendEmail, verifyTransporter } from "@repo/email";
+import { createTransport, sendEmailProcessor, verifyTransporter } from "@repo/email";
 
 // (Optional) verify SMTP connection
 await verifyTransporter();
 
+// Create a transporter (singleton-friendly)
+const transporter = createTransport();
+
 // Send a simple email (text and/or HTML)
-const messageId = await sendEmail({
+const messageId = await sendEmailProcessor(transporter, {
   to: 'recipient@example.com',
   subject: 'Hello',
   text: 'Hello world',
@@ -56,17 +59,18 @@ console.log('Message sent:', messageId);
 ### Using Email Templates
 
 ```typescript
-import { renderEmailTemplate, sendEmail } from "@repo/email";
+import { createTransport, renderEmailTemplateProcessor, sendEmailProcessor } from "@repo/email";
 
 // Render email template with data
-const { html, text } = await renderEmailTemplate({
+const { html, text } = await renderEmailTemplateProcessor({
   contentFileName: 'welcomeUser',
   baseData: { emailSubject: 'Welcome!' },
   contentData: { userName: 'John Doe' }
 });
 
 // Send the rendered template
-await sendEmail({
+const transporter = createTransport();
+await sendEmailProcessor(transporter, {
   to: 'user@example.com',
   subject: 'Welcome to our service!',
   html,
@@ -172,7 +176,7 @@ const cfg = getConfig();
 Customize the appearance of your emails. The `createTransport(branding?)` function accepts a subset of `BrandingData` to override header/footer/closing placeholders used during template rendering.
 
 ```typescript
-import { createTransport, sendEmail, renderEmailTemplate } from "@repo/email";
+import { createTransport, sendEmailProcessor, renderEmailTemplateProcessor } from "@repo/email";
 
 const branding = {
   logoSrc: "https://example.com/logo.png",
@@ -194,7 +198,7 @@ const { html, text } = await renderEmailTemplateProcessor(
   { brandingOverrides: branding }
 );
 
-await sendEmail({ to: "user@example.com", subject: "Welcome!", html, text });
+await sendEmailProcessor(transporter, { to: "user@example.com", subject: "Welcome!", html, text });
 ```
 
 ### Template System
@@ -222,7 +226,7 @@ Example template (`welcomeUser.html`):
 
 ### Error Handling & Retries
 
-`sendEmail` and the higher-level service logic perform transient error detection and retries with exponential backoff for common SMTP 4xx conditions.
+The sending layer performs transient error detection and retries with exponential backoff for common SMTP 4xx conditions.
 
 ### Debugging
 
@@ -233,16 +237,57 @@ Enable debug logging by setting `SMTP_DEBUG=true` in your environment. This will
 
 ### ICS Calendar Invites
 
-`sendEmail` supports ICS content passed in `ics`, which will be included both as an inline alternative and as an attachment:
+ICS content is supported via the `ics` field and will be included both as an inline alternative and as an attachment:
 
 ```typescript
-await sendEmail({
+import { createTransport, sendEmailProcessor } from "@repo/email";
+
+const transporter = createTransport();
+await sendEmailProcessor(transporter, {
   to: 'recipient@example.com',
   subject: 'Meeting invite',
   html: '<p>Please join</p>',
   ics: Buffer.from('BEGIN:VCALENDAR...END:VCALENDAR', 'utf-8')
 });
 ```
+
+### Inline Assets (deterministic CIDs)
+
+The renderer detects `src="cid:filename.ext"` references in your HTML and generates deterministic Content-IDs based on a `messageIdSeed` and domain. It also returns an `inline` list so you can map your attachments correctly:
+
+```typescript
+import { renderEmailTemplateProcessor, createTransport, sendEmailProcessor } from "@repo/email";
+
+const { html, text, inline } = await renderEmailTemplateProcessor({
+  contentFileName: 'welcomeUser',
+  baseData: { emailSubject: 'Welcome!' },
+  contentData: {},
+}, {
+  messageIdSeed: 'my-seed',
+  messageIdDomain: 'example.com',
+});
+
+// Map returned inline content IDs to attachments by filename
+const attachments = inline.map(i => ({
+  filename: i.filename,
+  cid: i.contentId,            // critical for inline images
+  contentType: i.contentType,  // best-effort guess
+  // content/path must be provided by you if needed
+}));
+
+const transporter = createTransport();
+await sendEmailProcessor(transporter, {
+  to: 'user@example.com',
+  subject: 'Hello',
+  html,
+  text,
+  attachments,
+});
+```
+
+Notes:
+- The content ID token is deterministic per filename and seed/domain, making previews repeatable.
+- If you also use the higher-level service in `src/services/email.ts`, it auto-maps returned inline CIDs to your attachments by filename.
 
 ### Testing
 
@@ -254,12 +299,6 @@ bun install
 
 # Run all tests
 bun test
-
-# Watch mode
-bun test --watch
-
-# Coverage
-bun test --coverage
 
 # Run a specific file
 bun test ./__tests__/emailsServices.test.ts
@@ -427,17 +466,14 @@ Templates are cached at multiple levels for performance:
 - **Cache Keys**: `email:tpl:{absolute-file-path}`
 - **Cache Bypass**: Use `{ disableTemplateCache: true }` to bypass caching
 
-**Cache Management:**
-```typescript
-import { clearEmailCache } from "@repo/email";
+You can bypass the in-memory template cache during development by either:
 
-// Clear memory cache
-clearEmailCache();
-```
+- Passing `{ disableTemplateCache: true }` to `renderEmailTemplateProcessor(...)`
+- Setting environment variable `EMAIL_TEMPLATE_CACHE_DISABLE=true`
 
 ## 🎨 Branding System
 
-The branding system allows per-user customization stored in MongoDB with the `EmailBranding` model (see `src/models/emailBranding.ts`).
+The branding system allows per-user customization stored in MongoDB with the `emailBranding` model (see `src/models/branding.ts`).
 
 ### Branding Data Structure
 
@@ -483,11 +519,40 @@ Exports from `src/index.ts`:
 
 - `createTransport(branding?)`
 - `verifyTransporter()`
-- `sendEmail(params)`
-- `sendEmailProcessor(...)`
-- `renderEmailTemplate(template, options?)`
-- `clearEmailCache()`
-- `getEmailTemplateCacheSnapshot()`
+- `sendEmailProcessor(transporter, params)`
+- `renderEmailTemplateProcessor(template, options?)`
+- `registerEmailRoutes(app)`
+
+### High-level Service API
+
+If you prefer not to manage the transporter or MIME structure directly, you can use the high-level service which composes templates, maps deterministic inline CIDs to attachments, and handles retries:
+
+```typescript
+import { sendMailWithAttachments } from "@repo/email/services";
+
+const result = await sendMailWithAttachments({
+  userId: "user123",            // optional, used to fetch branding
+  body: {
+    to: "recipient@example.com",
+    subject: "Welcome",
+    template: {
+      contentFileName: "welcomeUser",
+      baseData: { emailSubject: "Welcome" },
+      contentData: { userName: "John" },
+      greetingsData: { recipientGreetingName: "John" },
+    },
+    // Inline attachments will be auto-mapped by filename to deterministic CIDs
+    attachments: [
+      { filename: "logo.png", path: "https://example.com/logo.png" },
+    ],
+  },
+});
+
+if (!result.success) {
+  console.error(result.message);
+}
+console.log("Message-ID:", result.messageId);
+```
 
 ### Test Coverage
 
@@ -562,7 +627,7 @@ bun test --coverage
 
 | Variable | Description | Default | Required |
 |----------|-------------|---------|----------|
-| `SMTP_POOL` | Enable connection pooling | false | 
+| `SMTP_POOL` | Enable connection pooling | true (non-test), false (test) | 
 | `SMTP_MAX_CONNECTIONS` | Max concurrent connections | 5 | 
 | `SMTP_MAX_MESSAGES` | Max messages per connection | 100 | 
 | `SMTP_RATE_LIMIT` | Messages per rateDelta period | unlimited | 
@@ -580,13 +645,12 @@ bun test --coverage
 
 | Variable | Description | Default | Required |
 |----------|-------------|---------|----------|
-| `EMAIL_TEMPLATE_CACHE_TTL` | Template cache TTL (seconds) | 0 (no expiry) | 
 | `EMAIL_TEMPLATE_CACHE_DEBUG` | Enable cache debugging | false | 
 | **Message Configuration** |
-| `SMTP_MESSAGE_ID_DOMAIN` | Domain for message IDs | "psyscreen.de" | 
+| `SMTP_MESSAGE_ID_DOMAIN` | Domain for message IDs | "localhost" (if not set) | 
 | `SMTP_DEBUG` | Enable SMTP debugging | false | 
 | `SMTP_VERIFY_ON_SEND` | Verify transport before sending | false | 
-| `SMTP_WORDWRAP` | Text wrapping column | 120 | 
+| `SMTP_WORDWRAP` | Text wrapping column | 130 | 
 | `SMTP_PRESERVE_NEWLINES` | Preserve newlines in text | false | 
 | **Branding Defaults** |
 | `EMAIL_LOGO_*` | Logo configuration | - | 
