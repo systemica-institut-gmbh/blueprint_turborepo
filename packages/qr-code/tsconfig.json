@@ -1,18 +1,15 @@
 {
+  "extends": "@repo/typescript-config/base.json",
   "compilerOptions": {
-    // Environment setup & latest features
-    "lib": ["ESNext"],
-    "target": "ESNext",
-    "module": "Preserve",
-    "moduleDetection": "force",
-    "jsx": "react-jsx",
-    "allowJs": true,
-
-    // Bundler mode
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true,
-    "noEmit": true,
+    // Build setup
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": true,
+    "declarationMap": true,
+    "composite": false,
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "verbatimModuleSyntax": false,
 
     // Best practices
     "strict": true,
@@ -29,5 +26,6 @@
       "@repo/shared/*": ["../shared/src/*"],
       "@repo/utils/*": ["../utils/src/*"]
     }
-  }
+  },
+  "include": ["src"]
 }

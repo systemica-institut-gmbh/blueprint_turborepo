@@ -1,7 +1,7 @@
 // Use require to avoid naming conflicts with local package
 import { toDataURL } from "qrcode";
 import { validateEpcQrCode, type ValidateEpcQrCodePayload } from "../schemas";
-import { getUtf8ByteLength } from "@repo/utils/bytes/getUtf8ByteLength";
+import { getUtf8ByteLength } from "../utils/getUtf8ByteLength";
 import type { GenerateQrCodeOptions } from "../interfaces";
 import { defaultQrCodeOptions } from "../constants";
 
@@ -33,9 +33,7 @@ export const generateEpcQrCodeProcessor = async (
 
     const payloadSize = getUtf8ByteLength(parsedPayload);
     if (payloadSize > MAX_PAYLOAD_SIZE) {
-      throw new Error(
-        `EPC QR payload exceeds ${MAX_PAYLOAD_SIZE} bytes (got ${payloadSize})`,
-      );
+      throw new Error(`EPC QR payload exceeds ${MAX_PAYLOAD_SIZE} bytes (got ${payloadSize})`);
     }
 
     const { paymentAmount, reference, bic, creditorName, iban } = parsedPayload;
