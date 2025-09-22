@@ -7,7 +7,7 @@ import { Readable } from "stream";
 import { promises as dns } from "dns";
 import net from "net";
 import { getConfig } from "../configs";
-import type { SmtpTemplate } from "../interfaces/email";
+import type { smtpTemplate } from "../interfaces/email";
 
 const sanitizeHeaderValue = (value: string): string => {
   if (typeof value !== 'string') return '';
@@ -115,7 +115,7 @@ type ExtendedSendMailOptions = SendMailOptions & {
   senderName?: string;
   fromAlias?: string;
   fromAddress?: string;
-  template?: SmtpTemplate;
+  template?: smtpTemplate;
 };
 
 /**

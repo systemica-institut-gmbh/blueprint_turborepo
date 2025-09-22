@@ -9,7 +9,7 @@ export const sendTemplateEmailSchema = z.object({
   contentData: z.record(z.string(), z.any()).optional(),
 });
 
-export type SendTemplateEmailBody = z.infer<typeof sendTemplateEmailSchema>;
+export type sendTemplateEmailBody = z.infer<typeof sendTemplateEmailSchema>;
 
 const attachmentSchema = z.object({
   filename: z.string().min(1).optional(),
@@ -61,4 +61,4 @@ export const sendEmailSchema = z
     path: ["template"],
   });
 
-export type SendEmailBody = z.infer<typeof sendEmailSchema>;
+export type sendEmailBody = z.infer<typeof sendEmailSchema>;

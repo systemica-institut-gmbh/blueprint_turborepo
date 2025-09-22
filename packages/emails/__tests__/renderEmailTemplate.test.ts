@@ -1,6 +1,6 @@
 import { describe, it, expect, mock, beforeEach, beforeAll } from 'bun:test';
 let renderEmailTemplateProcessor: (tpl: any, opts?: any) => Promise<{ html: string; text: string; inline: any[] }>;
-import type { SmtpTemplate } from "../src/interfaces/email";
+import type { smtpTemplate } from "../src/interfaces/email";
 
 // Mock fs
 const mockReadFile = mock(async () => '');
@@ -127,7 +127,7 @@ describe("renderEmailTemplateProcessor", () => {
   });
 
   it("should render basic email template structure", async () => {
-    const template: SmtpTemplate = {
+    const template: smtpTemplate = {
       contentFileName: "test",
       baseData: { emailSubject: "Test Subject" },
       greetingsData: { recipientGreetingName: "John Doe" },
@@ -147,7 +147,7 @@ describe("renderEmailTemplateProcessor", () => {
   });
 
   it("should handle branding overrides in config", async () => {
-    const template: SmtpTemplate = {
+    const template: smtpTemplate = {
       contentFileName: "test",
       baseData: { emailSubject: "Test Subject" },
       greetingsData: { recipientGreetingName: "John Doe" },
@@ -170,7 +170,7 @@ describe("renderEmailTemplateProcessor", () => {
   });
 
   it("should handle missing template files", async () => {
-    const template: SmtpTemplate = {
+    const template: smtpTemplate = {
       contentFileName: "nonExistentTemplate",
       baseData: { emailSubject: "Missing File Test" },
       greetingsData: { recipientGreetingName: "Test" },
@@ -188,7 +188,7 @@ describe("renderEmailTemplateProcessor", () => {
   });
 
   it("should return inline assets array", async () => {
-    const template: SmtpTemplate = {
+    const template: smtpTemplate = {
       contentFileName: "test",
       baseData: { emailSubject: "Test Subject" },
       greetingsData: { recipientGreetingName: "John" },

@@ -1,19 +1,19 @@
-export interface EmailMessage {
+export interface emailMessage {
   [key: string]: string;
 }
 
-export interface BaseData {
+export interface baseData {
   emailSubject: string;
 }
 
-export interface GreetingsData {
+export interface greetingsData {
   recipientGreetingName: string;
 }
 
 // Define the type for template
-export interface SmtpTemplate {
+export interface smtpTemplate {
   contentFileName: string;
-  baseData: BaseData;
-  greetingsData: GreetingsData;
-  contentData: EmailMessage;
+  baseData: baseData;
+  greetingsData: greetingsData;
+  contentData: emailMessage;
 }

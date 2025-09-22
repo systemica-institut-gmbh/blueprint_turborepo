@@ -1,5 +1,5 @@
 // Base email configuration that must be provided
-export interface EmailConfigBase {
+export interface emailConfigBase {
   emailHost: string;
   emailPort: number;
   emailUser: string;
@@ -9,7 +9,7 @@ export interface EmailConfigBase {
 }
 
 // Optional configuration with sensible defaults
-export interface EmailConfigOptional {
+export interface emailConfigOptional {
   pool?: boolean;
   maxConnections?: number;
   maxMessages?: number;
@@ -34,27 +34,27 @@ export interface EmailConfigOptional {
 }
 
 // Complete email configuration
-export type EmailConfig = EmailConfigBase & EmailConfigOptional;
+export type emailConfig = emailConfigBase & emailConfigOptional;
 
 // Validation result type
-export interface ConfigValidationResult {
+export interface configValidationResult {
   isValid: boolean;
   errors: string[];
 }
 
 // Configuration options for the email module
-export interface EmailModuleOptions {
+export interface emailModuleOptions {
   // If true, the module will throw an error if validation fails
   strictMode?: boolean;
   // If true, the module will log warnings for non-critical issues
   verbose?: boolean;
   // Custom validation function
-  validate?: (config: EmailConfig) => ConfigValidationResult;
+  validate?: (config: emailConfig) => configValidationResult;
   // Environment variables prefix (default: 'EMAIL_')
   envPrefix?: string;
 }
 
-export interface EmailTemplateConfig {
+export interface emailTemplateConfig {
   // Template and Styling
   templateFolderPath: string;
   cssVariables: Record<string, string>;
@@ -124,7 +124,7 @@ export interface EmailTemplateConfig {
   [key: string]: any;
 }
 
-export interface EmailConfigOptions {
-  env?: Partial<EmailTemplateConfig>;
-  customBranding?: Partial<EmailTemplateConfig>;
+export interface emailConfigOptions {
+  env?: Partial<emailTemplateConfig>;
+  customBranding?: Partial<emailTemplateConfig>;
 }

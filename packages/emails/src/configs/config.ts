@@ -1,6 +1,6 @@
 // import path from "path";
 import type { brandingData } from "../interfaces/branding";
-import type { EmailTemplateConfig } from "../types/config";
+import type { emailTemplateConfig } from "../types/config";
 import path from "path";
 
 // Legacy configuration system (maintained for backward compatibility)
@@ -159,7 +159,7 @@ function resolveConfigChain(key: string, seen: Set<string> = new Set()): Record<
   return merged;
 }
 
-export function getConfig(): EmailTemplateConfig & { debug: boolean; emailFromAlias?: string; emailFromAddress?: string } {
+export function getConfig(): emailTemplateConfig & { debug: boolean; emailFromAlias?: string; emailFromAddress?: string } {
   const resolved = resolveConfigChain(currentConfigKey);
   const alias = (process.env.EMAIL_FROM_ALIAS ?? process.env.EMAIL_SENDER_NAME) || resolved.emailFromAlias;
   const address = (process.env.EMAIL_FROM_ADDRESS ?? process.env.SMTP_USER) || resolved.emailFromAddress || resolved.emailUser;

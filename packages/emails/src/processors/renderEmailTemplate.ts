@@ -2,7 +2,7 @@ import fs from "fs/promises";
 import path from "path";
 import Handlebars from "handlebars";
 import { htmlToText } from "html-to-text";
-import { type SmtpTemplate } from "../interfaces/email";
+import { type smtpTemplate } from "../interfaces/email";
 import type { brandingData } from "../interfaces";
 import { getConfig } from "../configs";
 
@@ -142,7 +142,7 @@ async function loadAllTemplates(
  */
 function prepareTemplateData(
   config: ReturnType<typeof getConfig>,
-  template: SmtpTemplate,
+  template: smtpTemplate,
   brandingOverrides?: brandingData
 ): {
   headerData: Record<string, any>;
@@ -304,7 +304,7 @@ function processCids(
  * Components expect: header={{logoSrc}}, greeting={{greetingText}}, etc.
  */
 export const renderEmailTemplateProcessor = async (
-  template: SmtpTemplate,
+  template: smtpTemplate,
   options: { 
     disableTemplateCache?: boolean; 
     messageIdSeed?: string;

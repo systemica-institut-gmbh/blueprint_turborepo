@@ -10,7 +10,7 @@ import { registerBrandingRoutes } from "./branding";
  */
 export const registerEmailRoutes = (app: App) => {
   // Apply email tag to all routes
-  app.use(describeRoute({ tags: ["email"] }));
+  app.use(describeRoute({ tags: ["emails"] }));
 
   // Register email API routes
   registerEmailApiRoutes(app);

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, mock } from 'bun:test';
-import type { BrandingOverrides } from '../src/interfaces/branding';
+import type { brandingOverrides } from '../src/interfaces/branding';
 
 // Mock dependencies at the top level (avoid module mocks that leak across files)
 const sendMailSpy = mock((options: any) => Promise.resolve({
@@ -10,7 +10,7 @@ const sendMailSpy = mock((options: any) => Promise.resolve({
   response: '250 OK'
 }));
 
-const mockGetBrandingForUser = mock<(userId?: string) => Promise<{ branding: BrandingOverrides | null } | null>>(() => Promise.resolve({ branding: null }));
+const mockGetBrandingForUser = mock<(userId?: string) => Promise<{ branding: brandingOverrides | null } | null>>(() => Promise.resolve({ branding: null }));
 
 // Provide a transporter with sendMail; mimic createTransport export
 const createTransportExport = {

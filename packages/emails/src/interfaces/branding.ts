@@ -37,4 +37,4 @@ export interface brandingData {
   senderWebAddress?: string;
 }
 
-export type BrandingOverrides = brandingData | null;
+export type brandingOverrides = brandingData | null;

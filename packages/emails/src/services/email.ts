@@ -2,7 +2,7 @@ import { renderEmailTemplateProcessor } from "../processors/renderEmailTemplate"
 import { sendEmailProcessor } from "../processors/sendEmail";
 import { createTransport } from "../processors/createTransporter";
 import { getBrandingForUser } from "./branding";
-import type { SendEmailBody } from "../schemas/email";
+import type { sendEmailBody } from "../schemas/email";
 import type { Attachment } from "nodemailer/lib/mailer";
 import { getConfig } from "../configs";
 
@@ -31,7 +31,7 @@ const sanitizeHeaders = (input: unknown): Record<string, string> | undefined => 
 
 interface SendMailWithAttachmentsParams {
   userId?: string;
-  body: SendEmailBody;
+  body: sendEmailBody;
   defaultFrom?: string;
 }
 
