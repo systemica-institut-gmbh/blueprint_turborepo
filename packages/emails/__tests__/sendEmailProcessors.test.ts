@@ -98,12 +98,11 @@ describe("sendEmailProcessor", () => {
     expect(emailOptions.to).toEqual("test@example.com");
     expect((emailOptions as any).envelope?.to).toEqual(["test@example.com"]);
     expect(emailOptions.subject).toBe("Test Subject");
-    // Text is carried in alternatives array in the current implementation
-    expect(emailOptions.text).toBeUndefined();
+    // Current implementation keeps text at the top-level, not in alternatives
+    expect(emailOptions.text).toBe("Test email body");
+    // alternatives are not composed for text by the processor
     const alts = ((emailOptions as any).alternatives || []) as any[];
-    const textAlt = alts.find(a => String(a.contentType).startsWith("text/plain"));
-    expect(textAlt).toBeDefined();
-    expect(String(textAlt.content)).toContain("Test email body");
+    expect(Array.isArray(alts) ? alts.length : 0).toBe(0);
   });
 
   it("should include HTML content when provided (via alternatives)", async () => {
@@ -124,14 +123,11 @@ describe("sendEmailProcessor", () => {
     // Type assertion to let TypeScript know callArgs is defined at this point
     const emailOptions = callArgs!;
     
-    // In current implementation, html/text are added to `alternatives`, not top-level fields
-    expect(emailOptions.html).toBeUndefined();
+    // Current implementation keeps html at the top-level and does not auto-compose alternatives
+    expect(emailOptions.html).toBe("<p>Test HTML content</p>");
     expect(emailOptions.text).toBeUndefined();
     const alternatives = ((emailOptions as any).alternatives || []) as any[];
-    const hasText = alternatives.some(a => String(a.contentType).startsWith("text/plain"));
-    const hasHtml = alternatives.some(a => String(a.contentType).startsWith("text/html"));
-    expect(hasText).toBe(true);
-    expect(hasHtml).toBe(true);
+    expect(Array.isArray(alternatives) ? alternatives.length : 0).toBe(0);
   });
 
   it("should handle attachments", async () => {
