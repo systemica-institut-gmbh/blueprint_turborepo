@@ -64,7 +64,7 @@ mock.module('mongoose', () => ({
 // Use a dynamic import in an async setup block to ensure mocks are applied first
 let EmailBrandingModel: any;
 beforeAll(async () => {
-  const module = await import('../src/models/emailBranding');
+  const module = await import('../src/models/branding');
   EmailBrandingModel = module.emailBrandingModel;
 });
 
@@ -98,7 +98,7 @@ describe("EmailBranding Model", () => {
   it("should handle mongoose model creation", async () => {
     // Test that the model is created only once
     // Import again to test model caching
-    await import("../src/models/emailBranding");
+    await import("../src/models/branding");
     
     // Should not call mongoose.model again since the model is cached
     expect(mongoose.model).not.toHaveBeenCalled();
@@ -123,7 +123,7 @@ describe("EmailBranding Model", () => {
     mongoose.model.mockClear();
     
     // Re-import the module (should use existing model)
-    await import("../src/models/emailBranding");
+    await import("../src/models/branding");
     
     // Should not create a new model if one already exists
     expect(mongoose.model).not.toHaveBeenCalled();

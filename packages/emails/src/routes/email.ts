@@ -12,7 +12,7 @@ export const registerEmailRoutes = (app: App) => {
   app.get(
     "/health",
     describeRoute({
-      summary: "Email service health check",
+      summary: "Package health check",
     }),
     (c) => c.json({ status: "ok" })
   );
@@ -20,7 +20,7 @@ export const registerEmailRoutes = (app: App) => {
   app.get(
     "/smtp-health",
     describeRoute({
-      summary: "SMTP connectivity health check",
+      summary: "SMTP connectivity check",
       security: [{ bearerAuth: [] }],
     }),
     authenticateUser({ roles: [-1] }),
@@ -35,9 +35,9 @@ export const registerEmailRoutes = (app: App) => {
   );
 
   app.post(
-    "/send-with-attachments",
+    "/send",
     describeRoute({
-      summary: "Send an email with attachments",
+      summary: "Send email",
     }),
     authenticateUser({ roles: [-1] }),
     zValidator("json", sendEmailSchema),

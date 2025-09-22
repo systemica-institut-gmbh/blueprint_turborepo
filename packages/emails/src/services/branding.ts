@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
 import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
-import type { brandingData, BrandingOverrides } from "../interfaces";
 
 export const getBrandingForUser = async (
   userId?: string
@@ -10,8 +9,8 @@ export const getBrandingForUser = async (
       return null;
     }
 
-    const { emailBrandingModel } = await import("../models/emailBranding");
-    const doc = await emailBrandingModel.findOne({ userId }).lean();
+    const { brandingModel } = await import("../models/branding");
+    const doc = await brandingModel.findOne({ userId }).lean();
 
     if (!doc) {
       return undefined;
@@ -39,9 +38,9 @@ export const upsertBrandingForUser = async (
   }
 
   try {
-    const { emailBrandingModel } = await import("../models/emailBranding");
+    const { brandingModel } = await import("../models/branding");
 
-    await emailBrandingModel.updateOne(
+    await brandingModel.updateOne(
       { userId },
       {
         $set: data,
@@ -75,8 +74,8 @@ export const getBrandingDocument = async (
   userId: string
 ): Promise<ServiceResponse> => {
   try {
-    const { emailBrandingModel } = await import("../models/emailBranding");
-    const doc = await emailBrandingModel.findOne({ userId }).lean();
+    const { brandingModel } = await import("../models/branding");
+    const doc = await brandingModel.findOne({ userId }).lean();
 
     if (!doc) {
       return {
@@ -104,9 +103,9 @@ export const deleteBrandingForUser = async (
   mongoSession.startTransaction();
 
   try {
-    const { emailBrandingModel } = await import("../models/emailBranding");
+    const { brandingModel } = await import("../models/branding");
 
-    const result = await emailBrandingModel.deleteOne({ userId }).session(mongoSession);
+    const result = await brandingModel.deleteOne({ userId }).session(mongoSession);
 
     if (result.deletedCount === 0) {
       return {

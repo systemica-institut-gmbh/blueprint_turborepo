@@ -1,13 +1,13 @@
 import mongoose, { Schema, type Document, type Model } from "mongoose";
 import type { brandingData } from "../interfaces/branding";
 
-export interface emailBranding extends brandingData {
+export interface branding extends brandingData {
   userId: mongoose.Types.ObjectId | string;
   createdAt: Date;
   updatedAt: Date;
 }
 
-const emailBrandingSchema = new Schema<emailBranding>(
+const brandingSchema = new Schema<branding>(
   {
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true, unique: true },
     logoSrc: { type: String },
@@ -26,5 +26,5 @@ const emailBrandingSchema = new Schema<emailBranding>(
   { timestamps: true }
 );
 
-export const emailBrandingModel: Model<emailBranding> =
-  mongoose.models.emailBranding || mongoose.model<emailBranding>("emailBranding", emailBrandingSchema);
+export const brandingModel: Model<branding> =
+  mongoose.models.branding || mongoose.model<branding>("branding", brandingSchema);

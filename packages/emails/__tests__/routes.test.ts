@@ -296,7 +296,7 @@ describe("Email API Routes", () => {
         html: "<h1>Hello World</h1>"
       };
 
-      const res = await app.request("/send-with-attachments", {
+      const res = await app.request("/send", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -324,7 +324,7 @@ describe("Email API Routes", () => {
         html: "<h1>Hello World</h1>"
       };
 
-      const res = await app.request("/send-with-attachments", {
+      const res = await app.request("/send", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

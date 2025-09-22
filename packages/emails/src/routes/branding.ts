@@ -15,7 +15,7 @@ export const registerBrandingRoutes = (app: App) => {
   app.get(
     "/branding",
     describeRoute({
-      summary: "Get current user's email branding"}),
+      summary: "Get user branding"}),
     authenticateUser({ roles: [-1] }),
     async (c) => {
         const user = c.get("user");
@@ -29,7 +29,7 @@ export const registerBrandingRoutes = (app: App) => {
   app.put(
     "/branding",
     describeRoute({
-      summary: "Create or update current user's email branding"}),
+      summary: "Create or update user branding"}),
     authenticateUser({ roles: [-1] }),
     zValidator("json", upsertBrandingSchema),
     async (c) => {
@@ -45,7 +45,7 @@ export const registerBrandingRoutes = (app: App) => {
   app.delete(
     "/branding",
     describeRoute({
-      summary: "Delete current user's email branding"}),
+      summary: "Delete user branding"}),
     authenticateUser({ roles: [-1] }),
     async (c) => {
         const user = c.get("user");
