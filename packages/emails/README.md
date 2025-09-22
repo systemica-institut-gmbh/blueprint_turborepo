@@ -185,7 +185,7 @@ const branding = {
 const transporter = createTransport(branding);
 
 // Or pass branding to renderEmailTemplate via options
-const { html, text } = await renderEmailTemplate(
+const { html, text } = await renderEmailTemplateProcessor(
   {
     contentFileName: "welcomeUser",
     baseData: { emailSubject: "Welcome!" },
@@ -484,7 +484,7 @@ Exports from `src/index.ts`:
 - `createTransport(branding?)`
 - `verifyTransporter()`
 - `sendEmail(params)`
-- `sendEmailProcessor(...)` and `sendEmailWithTransport(...)`
+- `sendEmailProcessor(...)`
 - `renderEmailTemplate(template, options?)`
 - `clearEmailCache()`
 - `getEmailTemplateCacheSnapshot()`

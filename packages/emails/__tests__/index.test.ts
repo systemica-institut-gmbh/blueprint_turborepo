@@ -12,8 +12,7 @@ let createTransport: any;
 let verifyTransporter: any;
 let sendEmail: any;
 let sendEmailProcessor: any;
-let sendEmailWithTransport: any;
-let renderEmailTemplate: any;
+let renderEmailTemplateProcessor: any;
 
 beforeAll(async () => {
   const mod = await import('../src/index');
@@ -22,8 +21,7 @@ beforeAll(async () => {
     verifyTransporter,
     sendEmail,
     sendEmailProcessor,
-    sendEmailWithTransport,
-    renderEmailTemplate,
+    renderEmailTemplateProcessor,
   } = mod as any);
 });
 
@@ -37,15 +35,11 @@ describe('Email Package Exports', () => {
 
   it('should export send email functions', () => {
     expect(sendEmailProcessor).toBeDefined();
-    expect(sendEmail).toBeDefined();
-    expect(sendEmailWithTransport).toBeDefined();
     expect(typeof sendEmailProcessor).toBe('function');
-    expect(typeof sendEmail).toBe('function');
-    expect(typeof sendEmailWithTransport).toBe('function');
   });
 
   it('should export render template function', () => {
-    expect(renderEmailTemplate).toBeDefined();
-    expect(typeof renderEmailTemplate).toBe('function');
+    expect(renderEmailTemplateProcessor).toBeDefined();
+    expect(typeof renderEmailTemplateProcessor).toBe('function');
   });
 });

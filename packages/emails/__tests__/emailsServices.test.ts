@@ -19,6 +19,19 @@ const createTransportExport = {
 
 mock.module('../src/services/branding', () => ({ getBrandingForUser: mockGetBrandingForUser }));
 mock.module('../src/processors/createTransporter', () => createTransportExport);
+mock.module('../src/processors/renderEmailTemplate', () => ({
+  __esModule: true,
+  renderEmailTemplateProcessor: mock(async (_tpl: any, _opts?: any) => ({
+    html: '<html><body><p>Rendered</p></body></html>',
+    text: 'Rendered',
+    inline: [],
+  })),
+  default: mock(async (_tpl: any, _opts?: any) => ({
+    html: '<html><body><p>Rendered</p></body></html>',
+    text: 'Rendered',
+    inline: [],
+  })),
+}));
 
 let sendMailWithAttachments: (args: any) => Promise<{
   status: number;
@@ -142,7 +155,7 @@ describe('SendMail', () => {
           to: 'test@example.com',
           subject: 'Test Email',
           template: {
-            contentFileName: 'test.html',
+            contentFileName: 'test',
             baseData: {},
             contentData: {},
             greetingsData: {}

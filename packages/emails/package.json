@@ -12,8 +12,9 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "nodemailer": "^6.9.13",
-    "html-to-text": "^9.0.5"
+    "handlebars": "^4.7.8",
+    "html-to-text": "^9.0.5",
+    "nodemailer": "^6.9.13"
   },
   "devDependencies": {
     "@types/bun": "latest",

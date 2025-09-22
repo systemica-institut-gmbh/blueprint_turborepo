@@ -1,9 +1,8 @@
-import { renderEmailTemplate } from "../processors/renderEmailTemplate";
+import { renderEmailTemplateProcessor } from "../processors/renderEmailTemplate";
 import { sendEmailProcessor } from "../processors/sendEmail";
 import { createTransport } from "../processors/createTransporter";
 import { getBrandingForUser } from "./branding";
 import type { SendEmailBody } from "../schemas/email";
-import { Readable } from 'stream';
 import type { Attachment } from "nodemailer/lib/mailer";
 import { getConfig } from "../configs";
 
@@ -61,14 +60,20 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
     const fromDomain = (body as any).fromAddress?.split?.("@")[1];
     const messageIdDomain = fromDomain || cfg.messageIdDomain;
 
-    const rendered = await renderEmailTemplate(
+    const rendered = await renderEmailTemplateProcessor(
       {
         contentFileName: body.template.contentFileName,
-        baseData: body.template.baseData,
+        baseData: { emailSubject: body.subject, ...(body.template.baseData || {}) },
         contentData: body.template.contentData,
         greetingsData: body.template.greetingsData,
       } as any,
-      { brandingOverrides: userBranding || undefined, messageIdSeed: body.messageIdSeed, messageIdDomain }
+      {
+        brandingOverrides: userBranding || undefined,
+        messageIdSeed: body.messageIdSeed,
+        messageIdDomain,
+        // Allow disabling template cache in development for live edits
+        disableTemplateCache: String(process.env.EMAIL_TEMPLATE_CACHE_DISABLE || '').toLowerCase() === 'true',
+      }
     );
     html = rendered.html;
     text = rendered.text;
@@ -259,7 +264,7 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
   }
 
   // Create transporter with user branding
-  const transporter = createTransport(userBranding || undefined);
+  const transporter = createTransport();
 
   // Normalize attachments
   const normalizedAttachments: Attachment[] = ((body as any).attachments || []).map((att: any): Attachment => ({

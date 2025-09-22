@@ -1,29 +1,10 @@
 import nodemailer from "nodemailer";
 import { htmlToText } from "html-to-text";
 import SMTPTransport from "nodemailer/lib/smtp-transport";
-import type { brandingData } from "../interfaces";
-import { getConfig, setCustomBranding, clearCustomBranding } from "../configs";
+import { getConfig } from "../configs";
 
-let transporter: nodemailer.Transporter | null = null;
-
-export function resetTransporter(): void {
-  transporter = null;
-}
-
-export const createTransport = (branding?: brandingData | null): nodemailer.Transporter => {
-  if (process.env.NODE_ENV === "test") {
-    transporter = null;
-  }
-
-  if (!transporter) {
+export const createTransport = (): nodemailer.Transporter => {
     const config = getConfig();
-    
-    // Apply branding overrides if provided
-    if (branding && Object.keys(branding).length > 0) {
-      setCustomBranding(branding);
-    } else {
-      clearCustomBranding();
-    }
 
     const { emailHost: host, emailPort, emailUser: user, emailPassword: pass, emailFrom } = config;
     const port = Number(emailPort);
@@ -82,13 +63,12 @@ export const createTransport = (branding?: brandingData | null): nodemailer.Tran
       dnsTimeout: 10000, // 10 seconds default
     };
 
-    transporter = nodemailer.createTransport(transportOptions, { from: emailFrom });
+    const transporter = nodemailer.createTransport(transportOptions, { from: emailFrom });
 
     transporter.use("compile", (mail, callback) => {
       try {
         const data = mail.data as { html?: string; text?: string };
         if (data?.html && !data.text) {
-          const config = getConfig();
           data.text = htmlToText(data.html,  { wordwrap: 120 });
         }
       } catch (error) {
@@ -104,23 +84,9 @@ export const createTransport = (branding?: brandingData | null): nodemailer.Tran
         ...transportOptions,
         auth: { user },
         emailFrom,
-        config: {
-          ...config,
-          emailPassword: '***', // Hide password in logs
-          auth: undefined, // Remove auth from config
-        },
       });
     }
-  }
-
-  // Set custom branding if provided
-  if (branding) {
-    setCustomBranding(branding);
-  } else {
-    clearCustomBranding();
-  }
-  
-  return transporter;
+    return transporter;
 };
 
 export interface TransporterVerification {

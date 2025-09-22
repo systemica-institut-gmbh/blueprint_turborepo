@@ -1,6 +1,5 @@
 // Set up mocks before any imports
 import { describe, it, expect, beforeEach, beforeAll, mock } from 'bun:test';
-import type { brandingData } from '../src/interfaces';
 
 // Default config for tests
 const defaultConfig = {
@@ -41,32 +40,21 @@ mock.module('nodemailer', () => ({
   },
 }));
 
-// Mock the configs module
+// Mock the configs module (correct path)
 const mockGetConfig = mock(() => ({ ...defaultConfig }));
-const mockSetCustomBranding = mock();
-const mockClearCustomBranding = mock();
-
-mock.module('../src/configs/config', () => ({
+mock.module('../src/configs', () => ({
   __esModule: true,
   getConfig: mockGetConfig,
-  setCustomBranding: mockSetCustomBranding,
-  clearCustomBranding: mockClearCustomBranding,
-  default: {
-    getConfig: mockGetConfig,
-    setCustomBranding: mockSetCustomBranding,
-    clearCustomBranding: mockClearCustomBranding,
-  },
+  default: { getConfig: mockGetConfig },
 }));
 
 // Now import the module after all mocks are set up
 let createTransport: any;
-let resetTransporter: any;
 
 beforeAll(async () => {
   // Import the module dynamically after mocks are set up
   const module = await import('../src/processors/createTransporter');
   createTransport = module.createTransport;
-  resetTransporter = module.resetTransporter;
 });
 
 interface TransportOptions {
@@ -93,14 +81,9 @@ interface TransportOptions {
 
 describe('createTransport', () => {
   beforeEach(() => {
-    // Reset the singleton transporter to ensure a clean state for each test
-    resetTransporter();
-
     // Reset all mocks
     mockGetConfig.mockClear();
     mockCreateTransport.mockClear();
-    mockSetCustomBranding.mockClear();
-    mockClearCustomBranding.mockClear();
     mockTransport.use.mockClear();
     mockTransport.verify.mockClear();
     mockTransport.sendMail.mockClear();
@@ -179,55 +162,5 @@ describe('createTransport', () => {
         expect(() => createTransport()).toThrow('Invalid from email address in configuration.');
       });
     });
-  });
-
-  it('should handle branding options', () => {
-    const branding: brandingData = {
-      logoSrc: 'logo.png',
-      logoHref: 'https://example.com/logo.png',
-    };
-
-    // Reset mocks before testing
-    mockSetCustomBranding.mockClear();
-    mockClearCustomBranding.mockClear();
-    mockCreateTransport.mockClear();
-
-    // Test with branding
-    createTransport(branding);
-    
-    // Verify branding was set and no clear was called
-    expect(mockSetCustomBranding).toHaveBeenCalledWith(branding);
-    expect(mockClearCustomBranding).not.toHaveBeenCalled();
-    expect(mockCreateTransport).toHaveBeenCalled();
-
-    // Reset mocks for next test case
-    mockSetCustomBranding.mockClear();
-    mockClearCustomBranding.mockClear();
-    mockCreateTransport.mockClear();
-    
-    // Test without branding (should clear any existing branding)
-    createTransport();
-    
-    // Verify clear was called and no set was called
-    expect(mockClearCustomBranding).toHaveBeenCalled();
-    expect(mockSetCustomBranding).not.toHaveBeenCalled();
-    
-    // Reset mocks for the next test case
-    mockClearCustomBranding.mockClear();
-    mockSetCustomBranding.mockClear();
-    
-    // Test with branding
-    createTransport(branding);
-    expect(mockSetCustomBranding).toHaveBeenCalledWith(branding);
-    expect(mockClearCustomBranding).not.toHaveBeenCalled();
-
-    // Reset mocks
-    mockSetCustomBranding.mockClear();
-    mockClearCustomBranding.mockClear();
-
-    // Test with null branding
-    createTransport(null);
-    expect(mockClearCustomBranding).toHaveBeenCalled();
-    expect(mockSetCustomBranding).not.toHaveBeenCalled();
   });
 });

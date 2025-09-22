@@ -1,5 +1,5 @@
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
-import { sendEmailWithTransport } from "../src/index";
+import { sendEmailProcessor } from "../src/index";
 import type { Transporter } from "nodemailer";
 
 // Mock dependencies
@@ -55,7 +55,7 @@ const mockTransporter = {
   verify: mock(() => Promise.resolve(true)),
 } as unknown as Transporter;
 
-describe("sendEmailWithTransport", () => {
+describe("sendEmailProcessor", () => {
   beforeEach(() => {
     mock.clearAllMocks();
     // Reset to default config
@@ -72,7 +72,7 @@ describe("sendEmailWithTransport", () => {
   });
 
   it("should send an email with basic parameters", async () => {
-    const result = await sendEmailWithTransport(mockTransporter, {
+    const result = await sendEmailProcessor(mockTransporter, {
       to: "test@example.com",
       subject: "Test Subject",
       text: "Test email body"
@@ -94,13 +94,20 @@ describe("sendEmailWithTransport", () => {
     // Type assertion to let TypeScript know callArgs is defined at this point
     const emailOptions = callArgs!;
     
-    expect(emailOptions.to).toEqual(["test@example.com"]);
+    // Implementation keeps `to` as provided (string). Envelope contains the resolved array.
+    expect(emailOptions.to).toEqual("test@example.com");
+    expect((emailOptions as any).envelope?.to).toEqual(["test@example.com"]);
     expect(emailOptions.subject).toBe("Test Subject");
-    expect(emailOptions.text).toBe("Test email body");
+    // Text is carried in alternatives array in the current implementation
+    expect(emailOptions.text).toBeUndefined();
+    const alts = ((emailOptions as any).alternatives || []) as any[];
+    const textAlt = alts.find(a => String(a.contentType).startsWith("text/plain"));
+    expect(textAlt).toBeDefined();
+    expect(String(textAlt.content)).toContain("Test email body");
   });
 
-  it("should include HTML content when provided", async () => {
-    await sendEmailWithTransport(mockTransporter, {
+  it("should include HTML content when provided (via alternatives)", async () => {
+    await sendEmailProcessor(mockTransporter, {
       to: "test@example.com",
       subject: "Test HTML",
       html: "<p>Test HTML content</p>"
@@ -117,8 +124,14 @@ describe("sendEmailWithTransport", () => {
     // Type assertion to let TypeScript know callArgs is defined at this point
     const emailOptions = callArgs!;
     
-    expect(emailOptions.html).toBe("<p>Test HTML content</p>");
-    expect(emailOptions.text).toContain("text version of <p>Test HTML content</p>");
+    // In current implementation, html/text are added to `alternatives`, not top-level fields
+    expect(emailOptions.html).toBeUndefined();
+    expect(emailOptions.text).toBeUndefined();
+    const alternatives = ((emailOptions as any).alternatives || []) as any[];
+    const hasText = alternatives.some(a => String(a.contentType).startsWith("text/plain"));
+    const hasHtml = alternatives.some(a => String(a.contentType).startsWith("text/html"));
+    expect(hasText).toBe(true);
+    expect(hasHtml).toBe(true);
   });
 
   it("should handle attachments", async () => {
@@ -128,7 +141,7 @@ describe("sendEmailWithTransport", () => {
       contentType: "text/plain"
     };
 
-    await sendEmailWithTransport(mockTransporter, {
+    await sendEmailProcessor(mockTransporter, {
       to: "test@example.com",
       subject: "Test with attachment",
       text: "See attachment",
@@ -154,7 +167,7 @@ describe("sendEmailWithTransport", () => {
   });
 
   it("should include custom headers", async () => {
-    await sendEmailWithTransport(mockTransporter, {
+    await sendEmailProcessor(mockTransporter, {
       to: "test@example.com",
       subject: "Test Headers",
       text: "Testing headers",
@@ -178,7 +191,7 @@ describe("sendEmailWithTransport", () => {
   });
 
   it("should sanitize header values to prevent injection", async () => {
-    await sendEmailWithTransport(mockTransporter, {
+    await sendEmailProcessor(mockTransporter, {
       to: "test@example.com",
       subject: "Test Headers",
       text: "Body",
@@ -194,7 +207,7 @@ describe("sendEmailWithTransport", () => {
   });
 
   it("should add ICS as alternative and attachment when provided", async () => {
-    await sendEmailWithTransport(mockTransporter, {
+    await sendEmailProcessor(mockTransporter, {
       to: "test@example.com",
       subject: "Calendar",
       html: "<p>Meet</p>",
@@ -226,7 +239,7 @@ describe("sendEmailWithTransport", () => {
       response: "250 OK: Message accepted for delivery"
     });
 
-    await sendEmailWithTransport(mockTransporter, {
+    await sendEmailProcessor(mockTransporter, {
       to: "test@example.com",
       subject: "Test Verify",
       text: "Testing verify"

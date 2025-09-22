@@ -1,18 +1,22 @@
-import { describe, it, expect, mock, beforeEach } from 'bun:test';
-import renderEmailTemplate from "../src/processors/renderEmailTemplate";
+import { describe, it, expect, mock, beforeEach, beforeAll } from 'bun:test';
+let renderEmailTemplateProcessor: (tpl: any, opts?: any) => Promise<{ html: string; text: string; inline: any[] }>;
 import type { SmtpTemplate } from "../src/interfaces/email";
 
 // Mock fs
 const mockReadFile = mock(async () => '');
 const mockAccess = mock(async () => undefined);
 
-// Mock fs/promises
+// Mock fs/promises with default export
 const mockFsPromises = {
   readFile: mockReadFile,
   access: mockAccess
 };
 
-mock.module("fs/promises", () => mockFsPromises);
+mock.module("fs/promises", () => ({
+  __esModule: true,
+  default: mockFsPromises,
+  ...mockFsPromises,
+}));
 
 // Mock config module
 const mockGetConfig = mock(() => ({
@@ -44,7 +48,13 @@ mock.module("html-to-text", () => ({
   htmlToText: mockHtmlToText
 }));
 
-describe("renderEmailTemplate", () => {
+describe("renderEmailTemplateProcessor", () => {
+  beforeAll(async () => {
+    // Import after mocks are registered
+    const mod = await import("../src/processors/renderEmailTemplate");
+    renderEmailTemplateProcessor = mod.default;
+  });
+
   beforeEach(() => {
     // Reset all mocks
     mockGetConfig.mockClear();
@@ -55,49 +65,50 @@ describe("renderEmailTemplate", () => {
     // Mock file reads - simplified to test basic functionality
     (mockReadFile as any).mockImplementation(async (filePath: any) => {
       const pathStr = String(filePath);
+      const norm = pathStr.replace(/\\/g, '/');
       
       // Base template
-      if (pathStr.includes("base.html")) {
+      if (norm.includes("base.html")) {
         return `<html><head></head><body>{{> logo}}{{{greeting}}}{{{content}}}{{{closing}}}{{> footer}}</body></html>`;
       }
       
       // Component templates  
-      if (pathStr.includes("components/header.html")) {
+      if (norm.includes("components/header.html")) {
         return `<div class="header">{{logoSrc}}</div>`;
       }
-      if (pathStr.includes("components/footer.html")) {
+      if (norm.includes("components/footer.html")) {
         return `<div class="footer">{{senderFooterName}}</div>`;
       }
-      if (pathStr.includes("components/greeting.html")) {
+      if (norm.includes("components/greeting.html")) {
         return `<div class="greeting">Hello {{recipientGreetingName}},</div>`;
       }
-      if (pathStr.includes("components/closing.html")) {
+      if (norm.includes("components/closing.html")) {
         return `<div class="closing">{{senderClosingName}}</div>`;
       }
       
       // Content templates
-      if (pathStr.includes("contents/test.html")) {
+      if (norm.includes("contents/test.html")) {
         return `<div class="content">This is a {{variable}}.</div>`;
       }
       
       // Fallback templates (same content)
-      if (pathStr.includes("templates/")) {
-        if (pathStr.includes("base.html")) {
+      if (norm.includes("templates/")) {
+        if (norm.includes("base.html")) {
           return `<html><head></head><body>{{> logo}}{{{greeting}}}{{{content}}}{{{closing}}}{{> footer}}</body></html>`;
         }
-        if (pathStr.includes("header.html")) {
+        if (norm.includes("header.html")) {
           return `<div class="header">{{logoSrc}}</div>`;
         }
-        if (pathStr.includes("footer.html")) {
+        if (norm.includes("footer.html")) {
           return `<div class="footer">{{senderFooterName}}</div>`;
         }
-        if (pathStr.includes("greeting.html")) {
+        if (norm.includes("greeting.html")) {
           return `<div class="greeting">Hello {{recipientGreetingName}},</div>`;
         }
-        if (pathStr.includes("closing.html")) {
+        if (norm.includes("closing.html")) {
           return `<div class="closing">{{senderClosingName}}</div>`;
         }
-        if (pathStr.includes("contents")) {
+        if (norm.includes("contents")) {
           return `<div class="content"></div>`;
         }
       }
@@ -123,7 +134,7 @@ describe("renderEmailTemplate", () => {
       contentData: { variable: "test value" },
     };
 
-    const result = await renderEmailTemplate(template);
+    const result = await renderEmailTemplateProcessor(template);
 
     // Test basic structure
     expect(result).toHaveProperty('html');
@@ -148,7 +159,7 @@ describe("renderEmailTemplate", () => {
       senderFooterName: "Custom Footer",
     };
 
-    const result = await renderEmailTemplate(template, {
+    const result = await renderEmailTemplateProcessor(template, {
       brandingOverrides,
     });
 
@@ -166,7 +177,7 @@ describe("renderEmailTemplate", () => {
       contentData: { variable: "test" },
     };
 
-    const result = await renderEmailTemplate(template);
+    const result = await renderEmailTemplateProcessor(template);
     
     // Should not throw and return valid structure
     expect(result).toHaveProperty('html');
@@ -184,7 +195,7 @@ describe("renderEmailTemplate", () => {
       contentData: { variable: "test" },
     };
 
-    const result = await renderEmailTemplate(template);
+    const result = await renderEmailTemplateProcessor(template);
     
     expect(result.inline).toBeDefined();
     expect(Array.isArray(result.inline)).toBe(true);
