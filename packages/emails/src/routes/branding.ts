@@ -10,7 +10,7 @@ import {
 } from "../services/branding";
 
 export const registerBrandingRoutes = (app: App) => {
-  app.use(describeRoute({ tags: ["email"] }));
+  app.use(describeRoute({ tags: ["emails"] }));
 
   app.get(
     "/branding",

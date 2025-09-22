@@ -7,7 +7,7 @@ import { verifyTransporter } from "../processors/createTransporter";
 import { sendMailWithAttachments } from "../services/email";
 
 export const registerEmailRoutes = (app: App) => {
-  app.use(describeRoute({ tags: ["email"] }));
+  app.use(describeRoute({ tags: ["emails"] }));
 
   app.get(
     "/health",
