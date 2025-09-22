@@ -1,3 +1,12 @@
+import type {
+  ContentFileName,
+  InvoiceContentVariables,
+  CreditNoteContentVariables,
+  PaymentReminderContentVariables,
+  LetterContentVariables,
+} from "../schemas";
+
+
 export type TemplateCache = {
   baseHtml: string;
   logoHtml: string;
@@ -18,184 +27,14 @@ export interface CachedAsset {
   createdAt: number;
   expiresAt: number;
 }
-
-type InvoicePaymentMethod = "SEPA" | "invoiceSettled";
-export interface InvoiceContentVariables {
-  logoUrl?: string;
-  sellerDetails?: {
-    companyName?: string;
-    streetAddress?: string;
-    postalCode?: string;
-    city?: string;
-    phone?: string;
-    country?: string;
-    vatId?: string;
-    bank?: string;
-    iban?: string;
-    bic?: string;
-    paymentMethod?: InvoicePaymentMethod;
-    invoiceQrCode?: string;
-  };
-  buyerDetails?: {
-    companyName?: string;
-    firstName?: string;
-    surName?: string;
-    streetAddress?: string;
-    postalCode?: string;
-    city?: string;
-    country?: string;
-    vatId?: string;
-  };
-  shippingAddress?: {
-    companyName?: string;
-    firstName?: string;
-    surName?: string;
-    streetAddress?: string;
-    postalCode?: string;
-    city?: string;
-    country?: string;
-  };
-  invoiceDetails: {
-    invoiceNumber: string;
-    invoiceDate: string;
-    dueDays?: string;
-    contact?: string[] | string;
-    clientNumber?: string;
-    orderNumber?: string;
-  };
-  invoiceLineItems: Array<{
-    description: string;
-    quantity: string;
-    unitPrice: string;
-    discount: string;
-    vat: string;
-    lineTotal: string;
-  }>;
-}
-export interface CreditNoteContentVariables {
-  logoUrl?: string;
-  sellerDetails?: {
-    companyName?: string;
-    streetAddress?: string;
-    postalCode?: string;
-    city?: string;
-    phone?: string;
-    country?: string;
-    vatId?: string;
-    bank?: string;
-    iban?: string;
-    bic?: string;
-    paymentMethod?: "creditNote";
-    invoiceQrCode?: string;
-  };
-  buyerDetails?: {
-    companyName?: string;
-    firstName?: string;
-    surName?: string;
-    streetAddress?: string;
-    postalCode?: string;
-    city?: string;
-    country?: string;
-    vatId?: string;
-  };
-  shippingAddress?: {
-    companyName?: string;
-    firstName?: string;
-    surName?: string;
-    streetAddress?: string;
-    postalCode?: string;
-    city?: string;
-    country?: string;
-  };
-  creditNoteDetails: {
-    invoiceNumber: string;
-    invoiceDate: string;
-    dueDays?: string;
-    contact?: string[] | string;
-    clientNumber?: string;
-    orderNumber?: string;
-    creditNoteNumber: string;
-  };
-  creditNoteLineItems: Array<{
-    description: string;
-    quantity: string;
-    unitPrice: string;
-    discount: string;
-    vat: string;
-    lineTotal: string;
-  }>;
-}
-export interface StandardContentVariables {
-  contextHead: string;
-  contextBody: string;
-  logoUrl?: string;
-  sellerDetails?: {
-    companyName?: string;
-    streetAddress?: string;
-    postalCode?: string;
-    city?: string;
-    phone?: string;
-    vatId?: string;
-    invoiceQrCode?: string;
-  };
-  buyerDetails?: {
-    companyName?: string;
-    firstName?: string;
-    surName?: string;
-    streetAddress?: string;
-    postalCode?: string;
-    city?: string;
-  };
-  documentType: string;
-  documentReferenceNumber: string;
-  headerDetails: Array<{
-    label: string;
-    value: string;
-  }>;
-}
-export interface PaymentReminderContentVariables {
-  logoUrl?: string;
-  sellerDetails?: {
-    companyName?: string;
-    streetAddress?: string;
-    postalCode?: string;
-    city?: string;
-    phone?: string;
-    vatId?: string;
-    bank?: string;
-    iban?: string;
-    bic?: string;
-    invoiceQrCode?: string;
-    paymentReminderQrCode?: string;
-  };
-  buyerDetails?: {
-    companyName?: string;
-    firstName?: string;
-    surName?: string;
-    streetAddress?: string;
-    postalCode?: string;
-    city?: string;
-  };
-  paymentReminderDetails: {
-    paymentReminderDate: string;
-    invoiceNumber: string;
-    invoiceDate: string;
-    dueDays: string;
-    contact?: string | string[];
-    invoiceTotal: string;
-    paymentReminderTotal?: string;
-    paymenentReminderId?: string;
-    paymentReminderReferenceNumber: string;
-    addPaymentReminderCost?: boolean;
-  };
-}
+// Template parameters interface
 export interface TemplateParams {
-  contentFileName: "invoice" | "paymentReminder" | "creditNote" | "standard";
+  contentFileName: ContentFileName;
   contentVariables:
     | InvoiceContentVariables
-    | PaymentReminderContentVariables
     | CreditNoteContentVariables
-    | StandardContentVariables;
+    | PaymentReminderContentVariables
+    | LetterContentVariables;
 }
 
 export interface CreateProcessorParams {

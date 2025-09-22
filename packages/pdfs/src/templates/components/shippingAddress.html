@@ -1,0 +1,34 @@
+<div style="margin-bottom: 15px;" id="shipping-address">
+  <div class="header-primary">Lieferanschrift</div>
+  <div>
+    {% if formData.shippingDetails.firstname and formData.shippingDetails.surname %}
+      <div class="text-primary">
+        {{ formData.shippingDetails.firstname }} {{ formData.shippingDetails.surname }}
+      </div>
+    {% endif %}
+
+    {% if formData.shippingDetails.company %}
+      <div class="text-primary">
+        {{ formData.shippingDetails.company }}
+      </div>
+    {% endif %}
+
+    {% if formData.shippingDetails.streetAddress %}
+      <div class="text-primary">
+        {{ formData.shippingDetails.streetAddress }}
+      </div>
+    {% endif %}
+
+    {% if formData.shippingDetails.postalCode and formData.shippingDetails.city %}
+      <div class="text-primary">
+        {{ formData.shippingDetails.postalCode }} {{ formData.shippingDetails.city }}
+      </div>
+    {% endif %}
+
+    {% if formData.shippingDetails.country %}
+      <div class="text-primary">
+        {{ formData.shippingDetails.country }}
+      </div>
+    {% endif %}
+  </div>
+</div>

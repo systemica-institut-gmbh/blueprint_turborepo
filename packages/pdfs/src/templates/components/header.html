@@ -16,14 +16,14 @@
     {% include "components/recipient.html" %}
 
     <!-- Shipping Address (conditional) -->
-    {% if formData.shippingAddress %}
-      {% include "components/shipping-address.html" %}
+    {% if formData.shippingDetails %}
+      {% include "components/shippingAddress.html" %}
     {% endif %}
   </div>
 
   <!-- Right Side - Either Invoice Details OR Header Details -->
   <div style="flex: 0 0 70%">
-    {% if formData.documentType or formData.documentReferenceNumber or formData.headerDetails %}
+    {% if formData.letterDetails.letterType or formData.letterDetails.letterNumber or formData.letterDetails.letterVariables %}
       {% include "components/documentInfo.html" %}
     {% elif contentDetails %}
       {% include "components/invoiceDetails.html" %}

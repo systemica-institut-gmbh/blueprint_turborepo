@@ -100,11 +100,11 @@
       <!-- Table Header -->
       <thead>
         <tr style="vertical-align: top">
-          <th lass="content-header text-right width-80" style="line-height: 0.9">POS</th>
+          <th class="content-header text-right width-80" style="line-height: 0.9">POS</th>
           <th class="content-header text-left" style="line-height: 0.9">BESCHREIBUNG</th>
           <th class="content-header text-right width-80" style="line-height: 0.9">MENGE</th>
           <th class="content-header text-right width-100" style="line-height: 0.9">
-            PREIS €<br class="no-spacing" />
+            PREIS {{ formData.paymentDetails.currency }}<br class="no-spacing" />
             <small
               class="no-spacing"
               style="font-weight: var(--font-weight-500); font-size: 7px"
@@ -114,7 +114,7 @@
           <th class="content-header text-right width-80" style="line-height: 0.9">RABATT</th>
           <th class="content-header text-right width-80" style="line-height: 0.9">MWST</th>
           <th class="content-header text-right width-100" style="line-height: 0.9">
-            SUMME €<br class="no-spacing" />
+            SUMME {{ formData.paymentDetails.currency }}<br class="no-spacing" />
             <small
               class="no-spacing"
               style="font-weight: var(--font-weight-500); font-size: 7px"
@@ -126,13 +126,7 @@
 
       <!-- Table Body -->
       <tbody>
-        {% if contentFileName == "creditNote" %}
-          {% set lineItems = formData.creditNoteLineItems %}
-        {% else %}
-          {% set lineItems = formData.invoiceLineItems %}
-        {% endif %}
-
-        {% for item in lineItems %}
+        {% for item in formData.paymentDetails.lineItems %}
           <tr style="vertical-align: top">
             <td style="padding: 0 8px 0 56px; text-align: left">
               {{ loop.index }}
@@ -144,16 +138,16 @@
               {{ item.quantity }}
             </td>
             <td style="padding: 0 8px; text-align: right">
-              {{ item.unitPrice | formatAmount }}
+              {{ item.unitPriceIncludingVat | moneyDecimal }}
             </td>
             <td style="padding: 0 8px; text-align: right">
-              {{ item.discount }}
+              {{ item.discount }}%
             </td>
             <td style="padding: 0 8px; text-align: right">
-              {{ item.vat }}
+              {{ item.vatRate }}%
             </td>
             <td style="padding: 0 56px 0 8px; text-align: right">
-              {{ item.lineTotal | formatAmount }}
+              {{ item.totalIncludingVat | moneyDecimal }}
             </td>
           </tr>
         {% endfor %}
@@ -170,7 +164,7 @@
               color: var(--color-dark-gray);
               font-weight: var(--font-weight-600);
             "
-            >{{ lineItems | calculateInvoiceTotal | formatAmount }} €</span
+            >{{ formData.paymentDetails.lineItems | calculateInvoiceTotal | moneyDecimal(formData.paymentDetails.currency) }}</span
           >
         </div>
       </div>

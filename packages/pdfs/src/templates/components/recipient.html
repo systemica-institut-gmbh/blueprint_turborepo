@@ -1,43 +1,61 @@
 <div style="margin-bottom: 24px">
+  <!-- Sender/Seller Details Header -->
+  {% if contentFileName == "letter" %}
+    {% set senderDetails = formData.senderDetails %}
+  {% else %}
+    {% set senderDetails = formData.sellerDetails %}
+  {% endif %}
+
   <div class="header-primary">
-    {{ formData.sellerDetails.companyName }}
+    {% if senderDetails.company %}
+      {{ senderDetails.company }}
+    {% elif senderDetails.firstname and senderDetails.surname %}
+      {{ senderDetails.firstname }} {{ senderDetails.surname }}
+    {% endif %}
   </div>
 
-  {% if formData.buyerDetails %}
-    <div id="buyer-details">
-      {% if formData.buyerDetails.firstName and formData.buyerDetails.surName %}
+  <!-- Recipient/Buyer Details -->
+  {% if contentFileName == "letter" %}
+    {% set recipientDetails = formData.recipientDetails %}
+  {% else %}
+    {% set recipientDetails = formData.buyerDetails %}
+  {% endif %}
+
+  {% if recipientDetails %}
+    <div id="recipient-details">
+      {% if recipientDetails.firstname and recipientDetails.surname %}
         <div class="text-primary">
-          {{ formData.buyerDetails.firstName }} {{ formData.buyerDetails.surName }}
+          {{ recipientDetails.firstname }} {{ recipientDetails.surname }}
         </div>
       {% endif %}
 
-      {% if formData.buyerDetails.companyName %}
+      {% if recipientDetails.company %}
         <div class="text-primary">
-          {{ formData.buyerDetails.companyName }}
+          {{ recipientDetails.company }}
         </div>
       {% endif %}
 
-      {% if formData.buyerDetails.streetAddress %}
+      {% if recipientDetails.streetAddress %}
         <div class="text-primary">
-          {{ formData.buyerDetails.streetAddress }}
+          {{ recipientDetails.streetAddress }}
         </div>
       {% endif %}
 
-      {% if formData.buyerDetails.postalCode and formData.buyerDetails.city %}
+      {% if recipientDetails.postalCode and recipientDetails.city %}
         <div class="text-primary">
-          {{ formData.buyerDetails.postalCode }} {{ formData.buyerDetails.city }}
+          {{ recipientDetails.postalCode }} {{ recipientDetails.city }}
         </div>
       {% endif %}
 
-      {% if formData.buyerDetails.country %}
+      {% if recipientDetails.country %}
         <div class="text-primary">
-          {{ formData.buyerDetails.country }}
+          {{ recipientDetails.country }}
         </div>
       {% endif %}
 
-      {% if formData.buyerDetails.vatId %}
+      {% if recipientDetails.vatId %}
         <div class="text-primary">
-          {{ formData.buyerDetails.vatId }}
+          {{ recipientDetails.vatId }}
         </div>
       {% endif %}
     </div>

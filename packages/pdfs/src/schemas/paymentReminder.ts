@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { documentDetailsSchema, partySchema } from "./shared";
+import {
+  documentDetailsSchema,
+  partySchema,
+  paymentDetailsSchema,
+} from "./shared";
 import { invoiceDetailsSchema } from "./invoice";
 import { nonEmptyString, optionalNonEmptyString } from "@repo/zod-utils/string";
 import { date } from "@repo/zod-utils/date";
@@ -7,7 +11,7 @@ import { nonNegativeInteger } from "@repo/zod-utils/number";
 import { moneyRounded } from "@repo/zod-utils/currency";
 import { bool } from "@repo/zod-utils/boolean";
 
-const paymentReminderStatusSchema = z.enum(['pending', 'settled', 'waived']);
+const paymentReminderStatusSchema = z.enum(["pending", "settled", "waived"]);
 
 const paymentReminderDetailsSchema = z
   .object({
@@ -27,6 +31,7 @@ export const paymentReminderContentVariablesSchema = z
     sellerDetails: partySchema,
     buyerDetails: partySchema,
     invoiceDetails: invoiceDetailsSchema,
+    paymentDetails: paymentDetailsSchema,
     paymentReminderDetails: paymentReminderDetailsSchema,
   })
   .strict();

@@ -1,13 +1,13 @@
 <main>
   <h1 class="content-header">
-    Zahlungserinnerung zu Rechnung {{paymentReminderDetails.invoiceNumber}}
+    Zahlungserinnerung zu Rechnung {{invoiceDetails.invoiceNumber}}
   </h1>
   <div class="content-body">
     <p style="margin-bottom: 6px">
       Leider konnten wir bisher keinen Zahlungseingang des vollständigen
       Rechnungsbetrags zu Rechnung
       <span style="color: var(--color-dark-gray)">
-        {{paymentReminderDetails.invoiceNumber}}</span
+        {{invoiceDetails.invoiceNumber}}</span
       >
       feststellen. Falls Sie die Rechnung bereits beglichen haben, bitten wir
       Sie die Zahlung nochmals zu prüfen. Beachten Sie unbedingt auch, dass wir aus
@@ -18,7 +18,7 @@
       <p style="margin-bottom: 6px" id="payment-reminder-additional-cost-text">
         Da unsere bisherigen Zahlungserinnerungen wirklos verstrichen sind,
         erheben wir eine zusätzliche Bearbeitungsgebühr (§ 288 BGB) in Höhe von
-        {{ paymentReminderDetails.paymentReminderTotal | formatAmount }} €. Bitte begleichen Sie
+        {{ paymentReminderDetails.paymentReminderTotal | moneyDecimal(formData.paymentDetails.currency) }}. Bitte begleichen Sie
         diese Forderung separat mit der jeweiligen Zahlungsreferenz.
       </p>
     {% endif %}
@@ -26,19 +26,19 @@
       <table style="width: max-content; border-collapse: collapse;">
         <tr>
           <td style="padding: 0; color: var(--color-dark-gray);">
-            Rechnung {{ paymentReminderDetails.invoiceNumber }}
+            Rechnung {{ invoiceDetails.invoiceNumber }}
           </td>
           <td style="padding: 0; text-align: right; min-width: 120px;">
-            {{ paymentReminderDetails.invoiceTotal | formatAmount }} €
+            {{ invoiceDetails.invoiceTotal | moneyDecimal(formData.paymentDetails.currency) }}
           </td>
         </tr>
         {% if paymentReminderDetails.addPaymentReminderCost %}
           <tr>
             <td style="padding: 0; color: var(--color-dark-gray);">
-              Mahnung {{ paymentReminderDetails.paymenentReminderId }}
+              Mahnung {{ paymentReminderDetails.paymentReminderNumber }}
             </td>
             <td style="padding: 0; text-align: right; min-width: 120px;">
-              {{ paymentReminderDetails.paymentReminderTotal | formatAmount }} €
+              {{ paymentReminderDetails.paymentReminderTotal | moneyDecimal(formData.paymentDetails.currency) }}
             </td>
           </tr>
         {% endif %}
@@ -46,16 +46,16 @@
     </div>
     <p style="margin-bottom: 6px">
       Wir bitten um den vollständigen Zahlungseingang unter Angabe der korrekten
-      Zahlungsreferenz bis zum {% if paymentReminderDetails.dueDays %}
+      Zahlungsreferenz bis zum {% if paymentReminderDetails.paymentReminderDueDays %}
       <span style="color: var(--color-dark-gray)"
         >{{ paymentReminderDetails.paymentReminderDate |
-        addDays(paymentReminderDetails.dueDays | int) | formatDate }}</span
+        addDays(paymentReminderDetails.paymentReminderDueDays | int) | formatIsoToDmy }}</span
       >.
       {% endif -%} Bitte verwenden Sie die folgenden Bankdaten.
     </p>
-    {% if sellerDetails.bank or sellerDetails.iban or sellerDetails.bic %}
+    {% if formData.paymentDetails.bankTransfer %}
     <ul style="list-style: none; margin-bottom: 6px; padding: 0">
-      {% if sellerDetails.bank %}
+      {% if formData.paymentDetails.bankTransfer.bank %}
         <li style="margin-bottom: 2px">
           <span
             style="
@@ -66,11 +66,11 @@
           >
             Bank
           </span>
-          {{ sellerDetails.bank }}
+          {{ formData.paymentDetails.bankTransfer.bank }}
         </li>
       {% endif %}
 
-      {% if sellerDetails.iban %}
+      {% if formData.paymentDetails.bankTransfer.iban %}
         <li style="margin-bottom: 2px">
           <span
             style="
@@ -81,11 +81,11 @@
           >
             IBAN
           </span>
-          {{ sellerDetails.iban }}
+          {{ formData.paymentDetails.bankTransfer.iban }}
         </li>
       {% endif %}
 
-      {% if sellerDetails.bic %}
+      {% if formData.paymentDetails.bankTransfer.bic %}
         <li style="margin-bottom: 2px">
           <span
             style="
@@ -96,7 +96,7 @@
           >
             BIC
           </span>
-          {{ sellerDetails.bic }}
+          {{ formData.paymentDetails.bankTransfer.bic }}
         </li>
       {% endif %}
     </ul>
@@ -120,20 +120,20 @@
         justify-content: flex-start;
       "
     >
-      {% if sellerDetails.invoiceQrCode %}
+      {% if formData.documentDetails.qrCode %}
         <div style="width: 11.11%; flex: 0 0 11.11%" id="invoice-qr-code-payment-reminder">
           <img
-            src="{{ sellerDetails.invoiceQrCode }}"
+            src="{{ formData.documentDetails.qrCode }}"
             alt="QR Code"
             style="width: 100%; height: auto"
           />
         </div>
       {% endif %}
 
-      {% if sellerDetails.paymentReminderQrCode and paymentReminderDetails.addPaymentReminderCost %}
+      {% if formData.paymentReminderDetails.paymentReminderQrCode and formData.paymentReminderDetails.addPaymentReminderCost %}
         <div style="width: 11.11%; flex: 0 0 11.11%" id="payment-reminder-qr-code">
           <img
-            src="{{ sellerDetails.paymentReminderQrCode }}"
+            src="{{ formData.paymentReminderDetails.paymentReminderQrCode }}"
             alt="QR Code"
             style="width: 100%; height: auto"
           />

@@ -6,11 +6,10 @@ import type {
   CachedAsset,
   CreateProcessorParams,
 } from "../interfaces";
+import { validateTemplateParams } from "../schemas/validator";
 import { getConfig } from "../configs";
 import nunjucks from "nunjucks";
 import {
-  formatDate,
-  addDays,
   calculateInvoiceTotal,
   getTemplateName,
   validateAndResolvePath,
@@ -18,8 +17,9 @@ import {
   cleanupExpiredEntries,
   evictLeastRecentlyUsed,
   replaceCssVariables,
-  formatAmount,
 } from "../utils";
+import { addDays, formatIsoToDmy } from "@repo/zod-utils/date";
+import { moneyDecimal } from "@repo/zod-utils/currency";
 
 const templateFolder = path.resolve(__dirname, "..", "templates");
 
@@ -28,10 +28,10 @@ const env = nunjucks.configure(templateFolder, {
 });
 
 // Add custom filters
-env.addFilter("formatDate", formatDate);
+env.addFilter("formatIsoToDmy", formatIsoToDmy);
 env.addFilter("addDays", addDays);
 env.addFilter("calculateInvoiceTotal", calculateInvoiceTotal);
-env.addFilter("formatAmount", formatAmount);
+env.addFilter("moneyDecimal", (amount: number, code?: string) => moneyDecimal(amount, code));
 
 // Compiled-assets cache (LRU with TTL) keyed by { templateKey, versionHash }
 const compiledAssetsCache: Map<string, CachedAsset> = new Map();
@@ -48,23 +48,21 @@ const inFlightPromises: Map<
   }>
 > = new Map();
 
-
 /**
- * Validates that all required fields in formData are present.
- *
- * @param {object} formData - The form data to validate.
- * @param {string[]} requiredFields - The list of required fields.
- * @throws {Error} Throws an error if a required field is missing.
+ * Validates template parameters using Zod schemas with comprehensive error handling
+ * @param template - The template parameters to validate
+ * @returns Validated template parameters with proper typing
+ * @throws Error with detailed validation information
  */
-export const validateTemplateFields = (
-  formData: any,
-  requiredFields: string[]
-): void => {
-  requiredFields.forEach((field) => {
-    if (formData[field] === undefined) {
-      throw new Error(`formData.${field} is required.`); // Throw error if field is missing
-    }
-  });
+export const validateAndParseTemplate = (template: unknown) => {
+  try {
+    const validatedTemplate = validateTemplateParams(template);
+    return validatedTemplate;
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Template validation failed:", errorMessage);
+    throw new Error(`Template validation error: ${errorMessage}`);
+  }
 };
 
 export const renderNunjucksTemplate = async (
@@ -379,160 +377,166 @@ export const renderPdfTemplate = async ({
 }: CreateProcessorParams): Promise<RenderPdfResult> => {
   const pdfConfig = getConfig();
 
-  // Resolve the path to the templates directory
-  const fallbackTemplateFolder = path.resolve(__dirname, "..", "templates");
-  let templateFolder = fallbackTemplateFolder;
-
-  if (pdfConfig.templateFolderPath) {
-    templateFolder = pdfConfig.templateFolderPath;
-  } else {
-    templateFolder = fallbackTemplateFolder;
-  }
-  // Validate template contentFileName to prevent path traversal (before other validations)
-  validateTemplateContentFileName(template.contentFileName);
-
-  // Validate required fields for the template
-  validateTemplateFields(template, ["contentFileName", "contentVariables"]);
-
-  // Calculate version hash from content + header + footer + CSS
-  const templateKey = template.contentFileName;
-
-  const filePaths = [
-    "base.html",
-    "components/header.html",
-    "components/footer.html",
-    "components/logo.html",
-    "components/style.css",
-    `contents/${template.contentFileName}.html`,
-  ];
-
-  const versionHash = await calculateVersionHash(filePaths, templateFolder);
-
-  // Get or create compiled assets from cache
-  const compiledAssets = await getOrCreateCompiledAssets(
-    templateKey,
-    versionHash,
-    templateFolder,
-    pdfConfig.cssVariables || {}
-  );
-
-  // Render dynamic variables into cached templates
-  const templateVariables = {
-    contentFileName: template.contentFileName,
-    formData: {
-      ...(template.contentVariables ?? {}),
-    },
-  };
-
-  // Use cached logo template and render with dynamic variables
-  let logoHtml: string;
   try {
-    if (compiledAssets.compiledLogo) {
-      // Render the cached logo template with dynamic variables
-      logoHtml = nunjucks.renderString(
-        compiledAssets.compiledLogo,
-        templateVariables
-      );
+    const validatedTemplate = validateAndParseTemplate(template);
+
+    console.log("validatedTemplate", validatedTemplate);
+
+    // Resolve the path to the templates directory
+    const fallbackTemplateFolder = path.resolve(__dirname, "..", "templates");
+    let templateFolder = fallbackTemplateFolder;
+
+    if (pdfConfig.templateFolderPath) {
+      templateFolder = pdfConfig.templateFolderPath;
     } else {
-      // Fallback to direct rendering if cached version not available
-      const logoRender = await renderNunjucksTemplate(
-        validateAndResolvePath("components/logo.html", templateFolder),
-        templateVariables
-      );
-      logoHtml = logoRender.html;
+      templateFolder = fallbackTemplateFolder;
     }
-  } catch (err) {
-    const errorMsg = `Error rendering logo component: ${err instanceof Error ? err.message : err}`;
-    console.error(errorMsg);
-    throw err;
-  }
 
-  // Use cached header template and render with dynamic variables
-  let headerHtml: string;
-  try {
-    if (compiledAssets.compiledHeader) {
-      // Render the cached header template with dynamic variables
-      headerHtml = nunjucks.renderString(
-        compiledAssets.compiledHeader,
-        templateVariables
-      );
-    } else {
-      // Fallback to direct rendering if cached version not available
-      const headerRender = await renderNunjucksTemplate(
-        validateAndResolvePath("components/header.html", templateFolder),
-        templateVariables
-      );
-      headerHtml = headerRender.html;
-    }
-  } catch (err) {
-    const errorMsg = `Error rendering header component: ${err instanceof Error ? err.message : err}`;
-    console.error(errorMsg);
-    throw err;
-  }
+    // Validate template contentFileName to prevent path traversal
+    validateTemplateContentFileName(validatedTemplate.contentFileName);
 
-  // Use cached footer template and render with dynamic variables
-  let footerHtml: string;
-  try {
-    if (compiledAssets.compiledFooter) {
-      // Render the cached footer template with dynamic variables
-      footerHtml = nunjucks.renderString(
-        compiledAssets.compiledFooter,
-        templateVariables
-      );
-    } else {
-      // Fallback to direct rendering if cached version not available
-      const footerRender = await renderNunjucksTemplate(
-        validateAndResolvePath("components/footer.html", templateFolder),
-        templateVariables
-      );
-      footerHtml = footerRender.html;
-    }
-  } catch (err) {
-    const errorMsg = `Error rendering footer component: ${err instanceof Error ? err.message : err}`;
-    console.error(errorMsg);
-    throw err;
-  }
+    // Calculate version hash from content + header + footer + CSS
+    const templateKey = validatedTemplate.contentFileName;
 
-  // Create footer variations based on formData conditions
-  const footerVariations = createFooterVariations(
-    footerHtml,
-    template.contentVariables || {},
-    pdfConfig.cssVariables || {}
-  );
+    const filePaths = [
+      "base.html",
+      "components/header.html",
+      "components/footer.html",
+      "components/logo.html",
+      "components/style.css",
+      `contents/${validatedTemplate.contentFileName}.html`,
+    ];
 
-  // Render the content template dynamically (no caching)
-  let contextHtml: string;
-  try {
-    const templateName = getTemplateName(template.contentFileName);
+    const versionHash = await calculateVersionHash(filePaths, templateFolder);
 
-    const contentRender = await renderNunjucksTemplate(
-      validateAndResolvePath(`contents/${templateName}.html`, templateFolder),
-      { ...templateVariables, ...template.contentVariables }
+    // Get or create compiled assets from cache
+    const compiledAssets = await getOrCreateCompiledAssets(
+      templateKey,
+      versionHash,
+      templateFolder,
+      pdfConfig.cssVariables || {}
     );
-    contextHtml = contentRender.html;
-  } catch (err) {
-    const errorMsg = `Error rendering content component: ${err instanceof Error ? err.message : err}`;
-    console.error(errorMsg);
-    throw err;
+
+    // Render dynamic variables into cached templates using schema data
+    const templateVariables = {
+      contentFileName: validatedTemplate.contentFileName,
+      formData: validatedTemplate.contentVariables,
+    };
+
+    // Use cached logo template and render with dynamic variables
+    let logoHtml: string;
+    try {
+      if (compiledAssets.compiledLogo) {
+        // Render the cached logo template with dynamic variables
+        logoHtml = nunjucks.renderString(
+          compiledAssets.compiledLogo,
+          templateVariables
+        );
+      } else {
+        // Fallback to direct rendering if cached version not available
+        const logoRender = await renderNunjucksTemplate(
+          validateAndResolvePath("components/logo.html", templateFolder),
+          templateVariables
+        );
+        logoHtml = logoRender.html;
+      }
+    } catch (err) {
+      const errorMsg = `Error rendering logo component: ${err instanceof Error ? err.message : err}`;
+      console.error(errorMsg);
+      throw err;
+    }
+
+    // Use cached header template and render with dynamic variables
+    let headerHtml: string;
+    try {
+      if (compiledAssets.compiledHeader) {
+        // Render the cached header template with dynamic variables
+        headerHtml = nunjucks.renderString(
+          compiledAssets.compiledHeader,
+          templateVariables
+        );
+      } else {
+        // Fallback to direct rendering if cached version not available
+        const headerRender = await renderNunjucksTemplate(
+          validateAndResolvePath("components/header.html", templateFolder),
+          templateVariables
+        );
+        headerHtml = headerRender.html;
+      }
+    } catch (err) {
+      const errorMsg = `Error rendering header component: ${err instanceof Error ? err.message : err}`;
+      console.error(errorMsg);
+      throw err;
+    }
+
+    // Use cached footer template and render with dynamic variables
+    let footerHtml: string;
+    try {
+      if (compiledAssets.compiledFooter) {
+        // Render the cached footer template with dynamic variables
+        footerHtml = nunjucks.renderString(
+          compiledAssets.compiledFooter,
+          templateVariables
+        );
+      } else {
+        // Fallback to direct rendering if cached version not available
+        const footerRender = await renderNunjucksTemplate(
+          validateAndResolvePath("components/footer.html", templateFolder),
+          templateVariables
+        );
+        footerHtml = footerRender.html;
+      }
+    } catch (err) {
+      const errorMsg = `Error rendering footer component: ${err instanceof Error ? err.message : err}`;
+      console.error(errorMsg);
+      throw err;
+    }
+
+    // Create footer variations based on formData conditions
+    const footerVariations = createFooterVariations(
+      footerHtml,
+      validatedTemplate.contentVariables,
+      pdfConfig.cssVariables || {}
+    );
+
+    // Render the content template dynamically (no caching)
+    let contextHtml: string;
+    try {
+      const templateName = getTemplateName(validatedTemplate.contentFileName);
+
+      const contentRender = await renderNunjucksTemplate(
+        validateAndResolvePath(`contents/${templateName}.html`, templateFolder),
+        { ...templateVariables, ...validatedTemplate.contentVariables }
+      );
+      contextHtml = contentRender.html;
+    } catch (err) {
+      const errorMsg = `Error rendering content component: ${err instanceof Error ? err.message : err}`;
+      console.error(errorMsg);
+      throw new Error(`Content rendering failed: ${errorMsg}`);
+    }
+
+    // Assemble the final HTML using placeholders from compiled SSR
+    const html = compiledAssets.compiledSsr
+      .replace(/{{header}}/g, headerHtml)
+      .replace(/{{context}}/g, contextHtml);
+
+    // Inject CSS into html head (CSS is already processed and cached)
+    const htmlWithStyle = html.replace(
+      /<head>/g,
+      `<head><style>${compiledAssets.combinedCss}</style>`
+    );
+
+    // Return result - NO final HTML caching as per comments
+    return {
+      htmlContent: htmlWithStyle,
+      footer: footerVariations.fullFooter,
+      headerLogo: logoHtml,
+      footerWithoutFirstPageComponents:
+        footerVariations.footerWithoutFirstPageComponents,
+    };
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error(`PDF template rendering failed:`, errorMessage);
+    throw new Error(`PDF template rendering failed: ${errorMessage}`);
   }
-
-  // Assemble the final HTML using placeholders from compiled SSR
-  const html = compiledAssets.compiledSsr
-    .replace(/{{header}}/g, headerHtml)
-    .replace(/{{context}}/g, contextHtml);
-
-  // Inject CSS into html head (CSS is already processed and cached)
-  const htmlWithStyle = html.replace(
-    /<head>/g,
-    `<head><style>${compiledAssets.combinedCss}</style>`
-  );
-
-  // Return result - NO final HTML caching as per comments
-  return {
-    htmlContent: htmlWithStyle,
-    footer: footerVariations.fullFooter,
-    headerLogo: logoHtml,
-    footerWithoutFirstPageComponents:
-      footerVariations.footerWithoutFirstPageComponents,
-  };
 };

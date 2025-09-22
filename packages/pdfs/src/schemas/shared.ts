@@ -103,10 +103,10 @@ export const bankTransferSchema = bankTransfer({ requireBic: true });
 
 export const paymentDetailsSchema = z
   .object({
-    paymentProcessor: paymentProcessorSchema,
-    paymentMethod: paymentMethodSchema,
+    paymentProcessor: paymentProcessorSchema.optional(),
+    paymentMethod: paymentMethodSchema.optional(),
     currency: currencyCode.optional(),
-    lineItems: paymentLineItemsSchema,
+    lineItems: paymentLineItemsSchema.optional(),
     bankTransfer: bankTransferSchema.optional(),
   })
   .strict()
