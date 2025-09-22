@@ -1,5 +1,6 @@
 // eslint.config.js
 import { config as base } from "./packages/eslint-config/base.js";
+import turboPlugin from "eslint-plugin-turbo";
 
 export default [
   {
@@ -15,6 +16,14 @@ export default [
     ],
   },
   ...base,
+  {
+    plugins: {
+      turbo: turboPlugin,
+    },
+    rules: {
+      "turbo/no-undeclared-env-vars": "off",
+    },
+  },
   // Do NOT override TS parser settings from the shared config.
   // If you need JS-only overrides, scope them to JS files.
   {

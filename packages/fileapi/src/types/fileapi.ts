@@ -1,5 +1,10 @@
 // Core types based on the provided OpenAPI schema (manually crafted)
 
+export type AuthConfig =
+  | { type: "none" }
+  | { type: "apiKey"; apiKey: string }
+  | { type: "bearer"; token: string };
+
 export interface HealthResponse {
   status: "ok" | string;
 }
@@ -66,3 +71,18 @@ export interface CreateTaskOptions {
   // JSON string per API, but we accept object and stringify internally
   processing_options?: Record<string, unknown>;
 }
+
+// Runtime config types for fileapi
+export type FileApiRuntimeConfig = {
+  service?: { baseUrl?: string; requestTimeoutMs?: number };
+  auth?: AuthConfig;
+  defaultScopes?: Record<string, unknown>;
+  websocket?: Record<string, unknown>; // WebSocket configuration
+  apiKey?: string; // API key for automatic token refresh
+  [key: string]: unknown;
+};
+
+export type FileApiConfigs = { default: FileApiRuntimeConfig } & Record<
+  string,
+  FileApiRuntimeConfig
+>;

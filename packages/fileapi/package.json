@@ -1,18 +1,22 @@
 {
   "name": "fileapi",
-  "module": "src/index.ts",
+  "module": "dist/index.js",
   "type": "module",
   "private": true,
   "scripts": {
-    "build": "tsc",
-    "dev": "tsc --watch",
+    "build": "bun build ./src/index.ts --format=esm --outdir=dist",
+    "dev": "bun build ./src/index.ts --watch --format=esm --outdir=dist",
+    "types": "tsc -p tsconfig.json --emitDeclarationOnly --declaration --outDir dist",
     "test": "bun test",
     "format": "prettier -w .",
     "format:check": "prettier -c .",
     "lint": "eslint src/"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
   },
   "devDependencies": {
     "@types/bun": "latest",
