@@ -2,8 +2,7 @@ import type { SendMailOptions, Transporter } from "nodemailer";
 import type { Attachment } from "nodemailer/lib/mailer";
 import { createTransport } from "./createTransporter";
 import { v4 as uuidv4 } from "uuid";
-import { htmlToText } from "html-to-text";
-import { Readable } from "stream";
+// (htmlToText, Readable) no longer needed in this module after refactor
 import { promises as dns } from "dns";
 import net from "net";
 import { getConfig } from "../configs";
@@ -126,8 +125,8 @@ async function prepareBodyAndAttachments(
   params: SendMailOptions & { ics?: string | Buffer },
   debug: boolean
 ): Promise<{
-  text?: string | Buffer;
-  html?: string | Buffer;
+  text?: SendMailOptions['text'];
+  html?: SendMailOptions['html'];
   attachments: Attachment[];
   alternatives?: SendMailOptions['alternatives'];
 }> {
@@ -159,89 +158,43 @@ async function prepareBodyAndAttachments(
       }
     }
   }
+  // 2. Start from caller-provided body and attachments without restructuring
+  const attachments: Attachment[] = Array.isArray(params.attachments) ? (params.attachments as Attachment[]) : [];
 
-  // 2. Normalize attachments and split inline vs regular
-  const normalizedAttachments: Attachment[] = (params.attachments || []).map((att: any): Attachment => ({
-    filename: att.filename,
-    ...(att.content ? { content: att.content } : att.path ? { path: att.path } : {}),
-    contentType: att.contentType,
-    encoding: att.encoding,
-    // Accept multiple ways callers may specify Content-ID and normalize to Nodemailer 'cid'
-    cid: att.cid || att.contentId || att['content-id'] || att['Content-ID'] || att['Content-Id'] || att['content-ID'],
-    contentDisposition: att.contentDisposition as "inline" | "attachment" | undefined,
-  }));
-  const inlineAttachments = normalizedAttachments.filter(a => !!a.cid || a.contentDisposition === 'inline');
-  const regularAttachments = normalizedAttachments.filter(a => !inlineAttachments.includes(a));
-
-  // 3. Handle ICS calendar events
+  // 3. Handle ICS calendar events by appending, not restructuring existing parts
   if (params.ics) {
-    params.alternatives = params.alternatives || [];
-    params.alternatives.push({
+    // Ensure alternatives array exists and append text/calendar
+    const alts: any[] = Array.isArray(params.alternatives) ? [...(params.alternatives as any[])] : [];
+    alts.push({
       contentType: 'text/calendar; method=REQUEST; charset=UTF-8',
       content: params.ics,
       headers: {
         'Content-Class': 'urn:content-classes:calendarmessage',
         'Content-Disposition': 'inline',
         'Content-Transfer-Encoding': 'base64',
-      } as Record<string, string>
+      } as Record<string, string>,
     });
-    regularAttachments.push({
+
+    // Also attach the ICS file for client compatibility
+    attachments.push({
       filename: 'event.ics',
       content: params.ics,
       contentType: 'application/ics; name="event.ics"',
       contentDisposition: 'attachment',
       contentTransferEncoding: 'base64',
-      headers: { 'Content-Class': 'urn:content-classes:calendarmessage' } as Record<string, string>
-    });
+      headers: { 'Content-Class': 'urn:content-classes:calendarmessage' } as Record<string, string>,
+    } as any);
+
+    // Replace params.alternatives with augmented list
+    params.alternatives = alts as any;
   }
 
-  // 4. Prepare body parts (text, html, alternatives)
-  const htmlString = typeof params.html === 'string' ? params.html : (params.html && Buffer.isBuffer(params.html)) ? params.html.toString('utf8') : undefined;
-  const textPart = params.text ?? (htmlString ? htmlToText(htmlString, { wordwrap: 120 }) : undefined);
-
-  // Unified logic for alternatives.
-  // Start with any pre-existing alternatives (e.g., from ICS processing).
-  const alternatives: Attachment[] = params.alternatives ? [...params.alternatives] : [];
-
-  // Add text and html parts, but only if not already present in the alternatives.
-  // This prevents duplicating body parts if they were somehow added before.
-  const hasTextPart = alternatives.some(a => a.contentType?.startsWith('text/plain'));
-  const hasHtmlPart = alternatives.some(a => a.contentType?.startsWith('text/html'));
-
-  if (textPart && !hasTextPart) {
-    // Prepend text part so it's the first alternative, which is standard practice.
-    // Only allow string, Buffer, or Readable for content
-    if (
-      typeof textPart === 'string' ||
-      Buffer.isBuffer(textPart) ||
-      textPart instanceof Readable
-    ) {
-      alternatives.unshift({ contentType: 'text/plain; charset=UTF-8', content: textPart });
-    } else {
-      // Fallback: convert to string if possible
-      alternatives.unshift({ contentType: 'text/plain; charset=UTF-8', content: String(textPart) });
-    }
-  }
-
-  if (params.html && !hasHtmlPart) {
-    const htmlContent = params.html;
-    let htmlAlternative: Attachment;
-    if (typeof htmlContent === 'string' || Buffer.isBuffer(htmlContent) || htmlContent instanceof Readable) {
-      htmlAlternative = { contentType: 'text/html; charset=UTF-8', content: htmlContent };
-    } else {
-      // Handle AttachmentLike object for html
-      htmlAlternative = { ...(htmlContent as Attachment), contentType: 'text/html; charset=UTF-8' };
-    }
-    alternatives.push(htmlAlternative);
-  }
-
+  // 4. Return body exactly as provided (service composes text/html/alternatives and related inline parts)
   return {
-    // Let Nodemailer use the alternatives array. Setting text/html here would be redundant and ignored.
-    text: undefined,
-    html: undefined,
-    // Use regular (non-inline) attachments, which includes any generated ICS file
-    attachments: regularAttachments,
-    alternatives: alternatives.length > 0 ? alternatives as Attachment[] : undefined,
+    text: params.text,
+    html: params.html,
+    attachments,
+    alternatives: params.alternatives,
   };
 }
 

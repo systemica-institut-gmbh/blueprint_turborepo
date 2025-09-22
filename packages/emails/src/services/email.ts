@@ -40,6 +40,7 @@ interface SendMailResult {
   messageId: string;
   success: boolean;
   message?: string;
+  inline?: Array<{ filename: string; contentId: string; contentType?: string }>;
 }
 
 export async function sendMailWithAttachments(params: SendMailWithAttachmentsParams): Promise<SendMailResult> {
@@ -54,6 +55,7 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
   let html: string | undefined = body.html;
   let text: string | undefined = body.text;
 
+  let renderedInline: Array<{ filename: string; contentId: string; contentType?: string }> | undefined;
   if (body.template) {
     // Determine domain to use for deterministic CIDs: prefer fromAddress domain, then configured messageIdDomain
     const cfg = getConfig();
@@ -79,7 +81,8 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
     text = rendered.text;
     // Map deterministic inline content IDs onto sender-provided attachments by filename
     if (Array.isArray((rendered as any).inline) && (rendered as any).inline.length > 0) {
-      const inlineList = (rendered as any).inline as Array<{ filename: string; contentId: string }>;
+      const inlineList = (rendered as any).inline as Array<{ filename: string; contentId: string; contentType?: string }>;
+      renderedInline = inlineList;
       const mapByFilename = new Map<string, string>(inlineList.map(i => [i.filename, i.contentId]));
       if (Array.isArray((body as any).attachments)) {
         (body as any).attachments = (body as any).attachments.map((att: any) => {
@@ -343,7 +346,8 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
         status: 200,
         messageId,
         success: true,
-        message: 'Email sent successfully'
+        message: 'Email sent successfully',
+        inline: renderedInline,
       };
     } catch (err: unknown) {
       const isTransient = isTransientError(err);
