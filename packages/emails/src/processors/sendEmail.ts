@@ -2,7 +2,6 @@ import type { SendMailOptions, Transporter } from "nodemailer";
 import type { Attachment } from "nodemailer/lib/mailer";
 import { createTransport } from "./createTransporter";
 import { v4 as uuidv4 } from "uuid";
-// (htmlToText, Readable) no longer needed in this module after refactor
 import { promises as dns } from "dns";
 import net from "net";
 import { getConfig } from "../configs";
@@ -64,7 +63,12 @@ const isSafeRemoteUrl = async (urlStr: string): Promise<boolean> => {
     if (ipType === 6) return !isPrivateIPv6(host);
 
     // Perform DNS lookup to resolve IP and check for private addresses
-    const records = await dns.lookup(host, { all: true });
+    const records = await Promise.race([
+      dns.lookup(host, { all: true }),
+      new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('DNS lookup timeout')), 5000)
+      )
+    ]) as { address: string; family: 4 | 6 }[];
     if (!Array.isArray(records) || records.length === 0) return false;
     
     for (const rec of records) {

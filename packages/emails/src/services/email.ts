@@ -11,6 +11,9 @@ const CRLF_RE = /\r|\n/g;
 const PERCENT_CRLF_RE = /%0d|%0a/gi;
 const HEADER_NAME_RE = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/; // RFC 7230 token
 
+// File download security limits
+const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
+
 const sanitizeHeaderValue = (val: unknown): string | undefined => {
   if (val == null) return undefined;
   const asString = Array.isArray(val) ? val.join(", ") : String(val);
@@ -118,7 +121,17 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
         throw new Error(`HTTP ${response.status} ${response.statusText}`);
       }
 
+      // const buffer = Buffer.from(await response.arrayBuffer());
+      
+      const contentLength = response.headers.get('content-length');
+      if (contentLength && parseInt(contentLength) > MAX_FILE_SIZE) {
+        throw new Error(`File too large: ${contentLength} bytes (max: ${MAX_FILE_SIZE})`);
+      }
+
       const buffer = Buffer.from(await response.arrayBuffer());
+      if (buffer.length > MAX_FILE_SIZE) {
+        throw new Error(`Downloaded file exceeds size limit: ${buffer.length} bytes`);
+      }
       const contentType = response.headers.get('content-type') || 'application/octet-stream';
 
       return { content: buffer, contentType };

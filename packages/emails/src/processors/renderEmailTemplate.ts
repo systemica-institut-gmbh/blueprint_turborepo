@@ -6,6 +6,7 @@ import { type smtpTemplate } from "../interfaces/email";
 import type { brandingData } from "../interfaces";
 import { getConfig } from "../configs";
 
+const MAX_CACHE_SIZE = 100;
 const staticEmailCache: Map<string, string> = new Map();
 const compiledTemplateCache: Map<string, Handlebars.TemplateDelegate> = new Map();
 
@@ -36,6 +37,15 @@ async function getStaticEmailFile(filePath: string, useCache: boolean = true): P
   try {
     const content = await fs.readFile(filePath, "utf8");
     if (CACHE_DEBUG) console.info(`[TplCache] MISS -> disk: ${filePath}`);
+    
+    // Cache eviction: Remove oldest entry if cache is full
+    if (staticEmailCache.size >= MAX_CACHE_SIZE) {
+      const firstKey = staticEmailCache.keys().next().value;
+      if (firstKey) {
+        staticEmailCache.delete(firstKey);
+      }
+    }
+    
     staticEmailCache.set(filePath, content);
     return content;
   } catch (error) {
@@ -108,8 +118,9 @@ async function loadAllTemplates(
 }> {
   // Security: Sanitize contentFileName to prevent path traversal attacks.
   // It should be a simple name, not a path.
-  if (contentFileName.includes('/') || contentFileName.includes('\\') || contentFileName.includes('..')) {
-    throw new Error(`Invalid contentFileName: ${contentFileName}. Path traversal is not allowed.`);
+  const sanitized = path.basename(contentFileName);
+  if (sanitized !== contentFileName || sanitized.includes('.') || sanitized.includes('%')) {
+    throw new Error(`Invalid contentFileName: ${contentFileName}. Only simple filenames allowed.`);
   }
 
   const loadTemplateWithFallback = async (primaryPath: string, fallbackPath: string): Promise<string> => {
@@ -215,6 +226,15 @@ function assembleAndRenderHtml(
   let compiledBaseTemplate = compiledTemplateCache.get(templates.baseTemplate);
   if (!compiledBaseTemplate) {
     compiledBaseTemplate = handlebars.compile(templates.baseTemplate);
+    
+    // Cache eviction: Remove oldest entry if cache is full
+    if (compiledTemplateCache.size >= MAX_CACHE_SIZE) {
+      const firstKey = compiledTemplateCache.keys().next().value;
+      if (firstKey) {
+        compiledTemplateCache.delete(firstKey);
+      }
+    }
+    
     compiledTemplateCache.set(templates.baseTemplate, compiledBaseTemplate);
   }
 

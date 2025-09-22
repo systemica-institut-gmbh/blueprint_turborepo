@@ -2,9 +2,13 @@
 import type { brandingData } from "../interfaces/branding";
 import type { emailTemplateConfig } from "../types/config";
 import path from "path";
+import type { configNode, configRegistry, customBrandingData } from "../types/config";
+
+// Define more specific types for configuration
+
 
 // Legacy configuration system (maintained for backward compatibility)
-export const configs: Record<string, any> = {
+export const configs: configRegistry = {
   default: {
     // Global debug switch for the emails package
     // Set via env SMTP_DEBUG=true|1|yes to enable verbose logs
@@ -87,7 +91,7 @@ export const configs: Record<string, any> = {
 
 let currentConfig = configs.default;
 let currentConfigKey: string = "default";
-let customBranding: Record<string, any> | null = null;
+let customBranding: customBrandingData | null = null;
 
 export function setConfig(configKey: keyof typeof configs): void {
   if (configs[configKey]) {
@@ -98,7 +102,7 @@ export function setConfig(configKey: keyof typeof configs): void {
   }
 }
 
-export function setCustomBranding(brandingData: Record<string, any>): void {
+export function setCustomBranding(brandingData: customBrandingData): void {
   customBranding = brandingData;
 }
 
@@ -133,9 +137,20 @@ function formatFrom(alias?: string, address?: string): string | undefined {
 
 // Resolve a config by key, supporting optional `extends` (string or string[]) field.
 // Merge order: default -> ...parents (in order) -> self
-function resolveConfigChain(key: string, seen: Set<string> = new Set()): Record<string, any> {
+function resolveConfigChain(key: string, seen: Set<string> = new Set()): configNode {
+  // Add current key to seen set to detect circular dependencies
+  if (seen.has(key)) {
+    throw new Error(`Circular config extension detected: ${Array.from(seen).join(" -> ")} -> ${key}`);
+  }
+  seen.add(key);
+
   const baseDefault = configs.default || {};
   const node = configs[key] || {};
+
+  // Validate that the config exists
+  if (key !== 'default' && !configs[key]) {
+    throw new Error(`Config "${key}" not found`);
+  }
 
   const parents = Array.isArray(node.extends)
     ? node.extends
@@ -144,19 +159,32 @@ function resolveConfigChain(key: string, seen: Set<string> = new Set()): Record<
     : [];
 
   let merged = { ...baseDefault };
-  for (const p of parents) {
-    if (seen.has(p)) {
-      throw new Error(`Circular config extension detected: ${Array.from(seen).join(" -> ")} -> ${p}`);
+  
+  // Process parent configurations
+  for (const parentKey of parents) {
+    if (!configs[parentKey]) {
+      throw new Error(`Config extends "${parentKey}" not found for key "${key}"`);
     }
-    seen.add(p);
-    if (!configs[p]) {
-      throw new Error(`Config extends "${p}" not found for key "${key}"`);
-    }
-    const resolvedParent = resolveConfigChain(p, seen);
+    
+    // Create a new seen set for each parent to avoid false positives
+    const parentSeen = new Set(seen);
+    const resolvedParent = resolveConfigChain(parentKey, parentSeen);
     merged = deepMerge(merged, resolvedParent);
   }
-  merged = deepMerge(merged, node);
+  
+  // Remove extends property from the final merged config to avoid confusion
+  const { extends: _, ...nodeWithoutExtends } = node;
+  merged = deepMerge(merged, nodeWithoutExtends);
+  
   return merged;
+}
+
+export function validateConfig(config: any): void {
+  const required = ['emailHost', 'emailPort', 'emailUser', 'emailPassword'];
+  const missing = required.filter(key => !config[key]);
+  if (missing.length > 0) {
+    throw new Error(`Missing required config: ${missing.join(', ')}`);
+  }
 }
 
 export function getConfig(): emailTemplateConfig & { debug: boolean; emailFromAlias?: string; emailFromAddress?: string } {
@@ -305,8 +333,12 @@ export function getConfig(): emailTemplateConfig & { debug: boolean; emailFromAl
  */
 export function resolveBranding(
   branding?: Partial<brandingData> | null,
-  base?: any
-): { headerData: any; footerData: any; closingData: any } {
+  base?: emailTemplateConfig
+): { 
+  headerData: emailTemplateConfig['headerData']; 
+  footerData: emailTemplateConfig['footerData']; 
+  closingData: emailTemplateConfig['closingData']; 
+} {
   const baseConfig = base ?? getConfig();
   const b = branding ?? {};
 
@@ -338,11 +370,34 @@ export function resolveBranding(
   return { headerData, footerData, closingData };
 }
 
+/**
+ * Validate configuration structure to prevent common issues
+ */
+function validateConfigStructure(configKey: string, config: configNode): void {
+  // Check for self-reference in extends
+  if (config.extends) {
+    const parents = Array.isArray(config.extends) ? config.extends : [config.extends];
+    if (parents.includes(configKey)) {
+      throw new Error(`Config "${configKey}" cannot extend itself`);
+    }
+  }
+  
+  // Validate required fields if this is a complete config (not just extending)
+  if (!config.extends && configKey !== 'default') {
+    const requiredFields = ['emailHost', 'emailPort', 'emailUser', 'emailPassword'];
+    const missingFields = requiredFields.filter(field => !config[field] && !process.env[`SMTP_${field.replace('email', '').toUpperCase()}`]);
+    
+    if (missingFields.length > 0) {
+      console.warn(`Config "${configKey}" is missing required fields: ${missingFields.join(', ')}. These should be provided via environment variables or config.`);
+    }
+  }
+}
+
 export function addConfig(configKey: string): void {
   configs[configKey] = {};
 }
 
-export function updateConfig(configKey: string, config: Record<string, any>): void {
+export function updateConfig(configKey: string, config: Partial<emailTemplateConfig>): void {
   if (configs[configKey]) {
     const updatedConfig = {
       ...configs.default,
@@ -382,6 +437,9 @@ export function updateConfig(configKey: string, config: Record<string, any>): vo
       };
     }
 
+    // Validate the updated configuration
+    validateConfigStructure(configKey, updatedConfig);
+    
     configs[configKey] = updatedConfig;
   } else {
     throw new Error(`Config "${configKey}" not found. Use addConfig first.`);

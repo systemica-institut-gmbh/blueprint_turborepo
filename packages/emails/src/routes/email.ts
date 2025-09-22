@@ -5,6 +5,8 @@ import { authenticateUser } from "@repo/auth/middlewares";
 import { sendEmailSchema } from "../schemas/email";
 import { verifyTransporter } from "../processors/createTransporter";
 import { sendMailWithAttachments } from "../services/email";
+import { rateLimiter } from "@repo/shared/middleware/rateLimit";
+
 
 export const registerEmailRoutes = (app: App) => {
   app.use(describeRoute({ tags: ["emails"] }));
@@ -39,6 +41,7 @@ export const registerEmailRoutes = (app: App) => {
     describeRoute({
       summary: "Send email",
     }),
+    rateLimiter,
     authenticateUser({ roles: [-1] }),
     zValidator("json", sendEmailSchema),
     async (c) => {

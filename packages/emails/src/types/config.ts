@@ -128,3 +128,29 @@ export interface emailConfigOptions {
   env?: Partial<emailTemplateConfig>;
   customBranding?: Partial<emailTemplateConfig>;
 }
+
+
+export interface configNode {
+  extends?: string | string[];
+  [key: string]: any;
+}
+
+export interface configRegistry {
+  [key: string]: configNode;
+}
+
+export interface customBrandingData {
+  logoSrc?: string;
+  logoHref?: string;
+  logoAlt?: string;
+  senderFooterName?: string;
+  senderStreetAddress?: string;
+  senderPlace?: string;
+  senderPostCode?: string;
+  senderVatOrTaxId?: string;
+  senderVATorTaxID?: string;
+  senderTelephone?: string;
+  senderEmailAddress?: string;
+  senderWebAddress?: string;
+  senderClosingName?: string;
+}

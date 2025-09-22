@@ -1,7 +1,6 @@
 import type { App } from "@repo/shared/hono/app";
 import { describeRoute } from "hono-openapi";
 import { registerEmailRoutes as registerEmailApiRoutes } from "./email";
-// import {emailRoutes} from "./email.routes";
 import { registerBrandingRoutes } from "./branding";
 
 /**
@@ -14,8 +13,6 @@ export const registerEmailRoutes = (app: App) => {
 
   // Register email API routes
   registerEmailApiRoutes(app);
-  // app.route("", emailRoutes);
-
   
   // Register branding routes
   registerBrandingRoutes(app);

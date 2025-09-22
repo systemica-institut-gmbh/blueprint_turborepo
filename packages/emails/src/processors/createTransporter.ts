@@ -79,10 +79,12 @@ export const createTransport = (): nodemailer.Transporter => {
     });
 
     if (enableDebug) {
-      const config = getConfig();
       console.info("[SMTP] Transporter configured:", {
         ...transportOptions,
-        auth: { user },
+        auth: { 
+          user: transportOptions.auth?.user, 
+          pass: '[REDACTED]' 
+        },
         emailFrom,
       });
     }
