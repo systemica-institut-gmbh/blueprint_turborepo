@@ -1,33 +1,33 @@
 <div style="margin-bottom: 15px;" id="shipping-address">
   <div class="header-primary">Lieferanschrift</div>
   <div>
-    {% if formData.shippingDetails.firstname and formData.shippingDetails.surname %}
+    {% if shippingDetails.firstname and shippingDetails.surname %}
       <div class="text-primary">
-        {{ formData.shippingDetails.firstname }} {{ formData.shippingDetails.surname }}
+        {{ shippingDetails.firstname }} {{ shippingDetails.surname }}
       </div>
     {% endif %}
 
-    {% if formData.shippingDetails.company %}
+    {% if shippingDetails.company %}
       <div class="text-primary">
-        {{ formData.shippingDetails.company }}
+        {{ shippingDetails.company }}
       </div>
     {% endif %}
 
-    {% if formData.shippingDetails.streetAddress %}
+    {% if shippingDetails.streetAddress %}
       <div class="text-primary">
-        {{ formData.shippingDetails.streetAddress }}
+        {{ shippingDetails.streetAddress }}
       </div>
     {% endif %}
 
-    {% if formData.shippingDetails.postalCode and formData.shippingDetails.city %}
+    {% if shippingDetails.postalCode and shippingDetails.city %}
       <div class="text-primary">
-        {{ formData.shippingDetails.postalCode }} {{ formData.shippingDetails.city }}
+        {{ shippingDetails.postalCode }} {{ shippingDetails.city }}
       </div>
     {% endif %}
 
-    {% if formData.shippingDetails.country %}
+    {% if shippingDetails.country %}
       <div class="text-primary">
-        {{ formData.shippingDetails.country }}
+        {{ shippingDetails.country }}
       </div>
     {% endif %}
   </div>

@@ -1,9 +1,9 @@
 <div style="margin-bottom: 24px">
   <!-- Sender/Seller Details Header -->
   {% if contentFileName == "letter" %}
-    {% set senderDetails = formData.senderDetails %}
+    {% set senderDetails = senderDetails %}
   {% else %}
-    {% set senderDetails = formData.sellerDetails %}
+    {% set senderDetails = sellerDetails %}
   {% endif %}
 
   <div class="header-primary">
@@ -16,9 +16,9 @@
 
   <!-- Recipient/Buyer Details -->
   {% if contentFileName == "letter" %}
-    {% set recipientDetails = formData.recipientDetails %}
+    {% set recipientDetails = recipientDetails %}
   {% else %}
-    {% set recipientDetails = formData.buyerDetails %}
+    {% set recipientDetails = buyerDetails %}
   {% endif %}
 
   {% if recipientDetails %}

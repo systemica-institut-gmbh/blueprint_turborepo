@@ -47,9 +47,9 @@
       {% include "components/footerAddon.html" %}
     
       {% if contentFileName == "letter" %}
-        {% set sellerDetails = formData.senderDetails %}
+        {% set sellerDetails = senderDetails %}
       {% else %}
-        {% set sellerDetails = formData.sellerDetails %}
+        {% set sellerDetails = sellerDetails %}
       {% endif %}
 
       {% if sellerDetails.company or sellerDetails.streetAddress or sellerDetails.postalCode or sellerDetails.city or sellerDetails.vatId %}
@@ -110,10 +110,10 @@
       {% endif %}
     </div>
 
-    {% if formData.documentDetails.qrCode and contentFileName != "paymentReminder" %}
+    {% if documentDetails.qrCode and contentFileName != "paymentReminder" %}
       <div style="width: 11.11%; flex: 0 0 11.11%" class="qr-container">
         <img
-          src="{{ formData.documentDetails.qrCode }}"
+          src="{{ documentDetails.qrCode }}"
           alt="QR Code"
           style="width: 100%; height: auto"
         />

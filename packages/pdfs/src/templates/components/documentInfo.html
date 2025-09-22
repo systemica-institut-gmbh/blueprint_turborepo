@@ -1,13 +1,13 @@
 <div style="display: flex; flex-direction: column; align-items: flex-start" id="document-info">
-  {% if formData.letterDetails.letterType and formData.letterDetails.letterNumber %}
+  {% if letterDetails.letterType and letterDetails.letterNumber %}
     <div class="header-primary">
-      {{ formData.letterDetails.letterType }} {{ formData.letterDetails.letterNumber }}
+      {{ letterDetails.letterType }} {{ letterDetails.letterNumber }}
     </div>
   {% endif %}
 
-  {% if formData.letterDetails.letterVariables and formData.letterDetails.letterVariables.length > 0 %}
+  {% if letterDetails.letterVariables and letterDetails.letterVariables.length > 0 %}
     <div style="margin-bottom: 16px">
-      {% for detail in formData.letterDetails.letterVariables %}
+      {% for detail in letterDetails.letterVariables %}
         {% if detail.label and detail.value %}
           <div class="text-primary">
             <span style="width: 150px; display: inline-block;">
@@ -22,16 +22,16 @@
     </div>
   {% endif %}
 
-  {% if formData.documentDetails.contact %}
+  {% if documentDetails.contact %}
     <div class="text-primary" style="display: flex; align-items: flex-start">
       <span style="width: 150px; display: inline-block">Bei Fragen</span>
       <div style="display: flex; flex-direction: column; margin-left: 2px">
-        {% if formData.documentDetails.contact is iterable and formData.documentDetails.contact is not string %}
-          {% for contact in formData.documentDetails.contact %}
+        {% if documentDetails.contact is iterable and documentDetails.contact is not string %}
+          {% for contact in documentDetails.contact %}
             <span class="text-primary">{{ contact }}</span>
           {% endfor %}
         {% else %}
-          <span>{{ formData.documentDetails.contact }}</span>
+          <span>{{ documentDetails.contact }}</span>
         {% endif %}
       </div>
     </div>

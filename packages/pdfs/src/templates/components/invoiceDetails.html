@@ -1,11 +1,11 @@
 <div style="display: flex; flex-direction: column; align-items: flex-start">
   <div class="header-primary">
     {% if contentFileName == "paymentReminder" %}
-      Zahlungserinnerung {{ formData.paymentReminderDetails.paymentReminderNumber }}
+      Zahlungserinnerung {{ paymentReminderDetails.paymentReminderNumber }}
     {% elseif contentFileName == "creditNote" %}
-      Rechnungskorrektur zu {{ formData.invoiceDetails.invoiceNumber }}
+      Rechnungskorrektur zu {{ invoiceDetails.invoiceNumber }}
     {% else %}
-      Rechnung {{ formData.invoiceDetails.invoiceNumber }}
+      Rechnung {{ invoiceDetails.invoiceNumber }}
     {% endif %}
   </div>
 
@@ -15,49 +15,49 @@
         <span style="width: 150px; display: inline-block">Rechnungsnummer</span>
         <span>
           {% if contentFileName == "creditNote" %}
-            {{ formData.creditNoteDetails.creditNoteNumber }}
+            {{ creditNoteDetails.creditNoteNumber }}
           {% else %}
-            {{ formData.invoiceDetails.invoiceNumber }}
+            {{ invoiceDetails.invoiceNumber }}
           {% endif %}
         </span>
       </div>
     {% elif contentFileName == "paymentReminder" %}
       <div class="text-primary">
         <span style="width: 150px; display: inline-block">Mahnungsdatum</span>
-        <span>{{ formData.paymentReminderDetails.paymentReminderDate | formatIsoToDmy }}</span>
+        <span>{{ paymentReminderDetails.paymentReminderDate | formatIsoToDmy }}</span>
       </div>
     {% endif %}
 
     <div class="text-primary">
       <span style="width: 150px; display: inline-block">Rechnungsdatum</span>
-      <span>{{ formData.invoiceDetails.invoiceDate | formatIsoToDmy }}</span>
+      <span>{{ invoiceDetails.invoiceDate | formatIsoToDmy }}</span>
     </div>
 
-    {% if formData.invoiceDetails.clientNumber %}
+    {% if invoiceDetails.clientNumber %}
       <div class="text-primary">
         <span style="width: 150px; display: inline-block">Kundennummer</span>
-        <span>{{ formData.invoiceDetails.clientNumber }}</span>
+        <span>{{ invoiceDetails.clientNumber }}</span>
       </div>
     {% endif %}
 
-    {% if formData.invoiceDetails.orderNumber %}
+    {% if invoiceDetails.orderNumber %}
       <div class="text-primary">
         <span style="width: 150px; display: inline-block">Bestellungsnummer</span>
-        <span>{{ formData.invoiceDetails.orderNumber }}</span>
+        <span>{{ invoiceDetails.orderNumber }}</span>
       </div>
     {% endif %}
   </div>
 
-  {% if formData.documentDetails.contact %}
+  {% if documentDetails.contact %}
     <div class="text-primary" style="display: flex; align-items: flex-start">
       <span style="width: 150px; display: inline-block">Bei Fragen</span>
       <div style="display: flex; flex-direction: column; margin-left: 2px">
-        {% if formData.documentDetails.contact is iterable and formData.documentDetails.contact is not string %}
-          {% for contact in formData.documentDetails.contact %}
+        {% if documentDetails.contact is iterable and documentDetails.contact is not string %}
+          {% for contact in documentDetails.contact %}
             <span class="text-primary">{{ contact }}</span>
           {% endfor %}
         {% else %}
-          <span>{{ formData.documentDetails.contact }}</span>
+          <span>{{ documentDetails.contact }}</span>
         {% endif %}
       </div>
     </div>

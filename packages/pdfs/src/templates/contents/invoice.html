@@ -104,7 +104,7 @@
           <th class="content-header text-left" style="line-height: 0.9">BESCHREIBUNG</th>
           <th class="content-header text-right width-80" style="line-height: 0.9">MENGE</th>
           <th class="content-header text-right width-100" style="line-height: 0.9">
-            PREIS {{ formData.paymentDetails.currency }}<br class="no-spacing" />
+            PREIS {{ paymentDetails.currency }}<br class="no-spacing" />
             <small
               class="no-spacing"
               style="font-weight: var(--font-weight-500); font-size: 7px"
@@ -114,7 +114,7 @@
           <th class="content-header text-right width-80" style="line-height: 0.9">RABATT</th>
           <th class="content-header text-right width-80" style="line-height: 0.9">MWST</th>
           <th class="content-header text-right width-100" style="line-height: 0.9">
-            SUMME {{ formData.paymentDetails.currency }}<br class="no-spacing" />
+            SUMME {{ paymentDetails.currency }}<br class="no-spacing" />
             <small
               class="no-spacing"
               style="font-weight: var(--font-weight-500); font-size: 7px"
@@ -126,7 +126,7 @@
 
       <!-- Table Body -->
       <tbody>
-        {% for item in formData.paymentDetails.lineItems %}
+        {% for item in paymentDetails.lineItems %}
           <tr style="vertical-align: top">
             <td style="padding: 0 8px 0 56px; text-align: left">
               {{ loop.index }}
@@ -164,7 +164,7 @@
               color: var(--color-dark-gray);
               font-weight: var(--font-weight-600);
             "
-            >{{ formData.paymentDetails.lineItems | calculateInvoiceTotal | moneyDecimal(formData.paymentDetails.currency) }}</span
+            >{{ paymentDetails.lineItems | calculateInvoiceTotal | moneyDecimal(paymentDetails.currency) }}</span
           >
         </div>
       </div>

@@ -319,7 +319,6 @@ const buildCompiledAssets = async (
  */
 const createFooterVariations = (
   footerTemplate: string,
-  formData: any,
   cssVariables: Record<string, string>
 ): { fullFooter: string; footerWithoutFirstPageComponents: string } => {
   let fullFooter = footerTemplate;
@@ -328,21 +327,14 @@ const createFooterVariations = (
   // Define first-page-only components based on formData conditions
   const firstPageOnlyComponents = [];
 
-  // Add QR code if invoiceQrCode exists in formData
-  if (formData?.sellerDetails?.invoiceQrCode) {
-    firstPageOnlyComponents.push({
-      pattern: /<div[^>]*class="qr-container"[^>]*>[\s\S]*?<\/div>/gi,
-    });
-  }
+  firstPageOnlyComponents.push({
+    pattern: /<div[^>]*class="qr-container"[^>]*>[\s\S]*?<\/div>/gi,
+  });
 
-  // Add payment details if paymentMethod is present
-  if (formData?.sellerDetails?.paymentMethod) {
-    firstPageOnlyComponents.push({
-      pattern: /<div[^>]*class="payment-details"[^>]*>[\s\S]*?<\/div>/gi,
-    });
-  }
+  firstPageOnlyComponents.push({
+    pattern: /<div[^>]*class="payment-details"[^>]*>[\s\S]*?<\/div>/gi,
+  });
 
-  // Apply replacements to create footer without first-page-only components
   firstPageOnlyComponents.forEach(({ pattern }) => {
     footerWithoutFirstPageComponents = footerWithoutFirstPageComponents.replace(
       pattern,
@@ -379,8 +371,6 @@ export const renderPdfTemplate = async ({
 
   try {
     const validatedTemplate = validateAndParseTemplate(template);
-
-    console.log("validatedTemplate", validatedTemplate);
 
     // Resolve the path to the templates directory
     const fallbackTemplateFolder = path.resolve(__dirname, "..", "templates");
@@ -420,7 +410,7 @@ export const renderPdfTemplate = async ({
     // Render dynamic variables into cached templates using schema data
     const templateVariables = {
       contentFileName: validatedTemplate.contentFileName,
-      formData: validatedTemplate.contentVariables,
+      ...validatedTemplate.contentVariables,
     };
 
     // Use cached logo template and render with dynamic variables
@@ -495,7 +485,6 @@ export const renderPdfTemplate = async ({
     // Create footer variations based on formData conditions
     const footerVariations = createFooterVariations(
       footerHtml,
-      validatedTemplate.contentVariables,
       pdfConfig.cssVariables || {}
     );
 
@@ -506,7 +495,7 @@ export const renderPdfTemplate = async ({
 
       const contentRender = await renderNunjucksTemplate(
         validateAndResolvePath(`contents/${templateName}.html`, templateFolder),
-        { ...templateVariables, ...validatedTemplate.contentVariables }
+        templateVariables
       );
       contextHtml = contentRender.html;
     } catch (err) {

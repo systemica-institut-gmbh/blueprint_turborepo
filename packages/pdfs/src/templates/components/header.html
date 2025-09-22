@@ -3,11 +3,11 @@
   style="display: flex; align-items: flex-start; gap: 40px"
 >
   {% if contentFileName == "paymentReminder" %}
-    {% set contentDetails = formData.paymentReminderDetails %}
+    {% set contentDetails = paymentReminderDetails %}
   {% elseif contentFileName == "creditNote" %}
-    {% set contentDetails = formData.creditNoteDetails %}
+    {% set contentDetails = creditNoteDetails %}
   {% else %}
-    {% set contentDetails = formData.invoiceDetails %}
+    {% set contentDetails = invoiceDetails %}
   {% endif %}
 
   <!-- Left Side - Recipient and Shipping Address -->
@@ -16,14 +16,14 @@
     {% include "components/recipient.html" %}
 
     <!-- Shipping Address (conditional) -->
-    {% if formData.shippingDetails %}
+    {% if shippingDetails %}
       {% include "components/shippingAddress.html" %}
     {% endif %}
   </div>
 
   <!-- Right Side - Either Invoice Details OR Header Details -->
   <div style="flex: 0 0 70%">
-    {% if formData.letterDetails.letterType or formData.letterDetails.letterNumber or formData.letterDetails.letterVariables %}
+    {% if letterDetails.letterType or letterDetails.letterNumber or letterDetails.letterVariables %}
       {% include "components/documentInfo.html" %}
     {% elif contentDetails %}
       {% include "components/invoiceDetails.html" %}
