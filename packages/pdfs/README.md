@@ -19,9 +19,11 @@ This package handles PDF generation with enterprise-level features:
 ```
 src/
 ├── configs/                    # Configuration management
-│   └── index.ts                # PDF generation settings
+│   ├── config.ts               # PDF generation settings and 
+│   └── index.ts                # Barrel file for exports
 ├── interfaces/                 # TypeScript type definitions
-│   └── index.ts                # Core interfaces and types
+│   ├── types.ts                # Core interfaces and types
+│   └── index.ts                # Barrel file for exports
 ├── processors/                 # Core PDF processing logic
 │   ├── exportPdf.ts            # PDF generation with browser pooling
 │   ├── renderPdfTemplate.ts    # Template rendering and caching
