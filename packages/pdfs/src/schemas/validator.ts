@@ -2,19 +2,19 @@ import { z } from "zod";
 import {
   invoiceContentVariablesSchema,
   type InvoiceContentVariables,
-} from "./invoice";
+} from "./documents/invoice";
 import {
   creditNoteContentVariablesSchema,
   type CreditNoteContentVariables,
-} from "./creditNote";
+} from "./documents/creditNote";
 import {
   paymentReminderContentVariablesSchema,
   type PaymentReminderContentVariables,
-} from "./paymentReminder";
+} from "./documents/paymentReminder";
 import {
   letterContentVariablesSchema,
   type LetterContentVariables,
-} from "./letter";
+} from "./documents/letter";
 
 export const contentFileNameSchema = z.enum([
   "invoice",

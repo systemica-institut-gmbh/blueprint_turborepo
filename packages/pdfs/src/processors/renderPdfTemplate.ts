@@ -6,12 +6,11 @@ import type {
   CachedAsset,
   CreateProcessorParams,
 } from "../interfaces";
-import { validateTemplateParams } from "../schemas/validator";
+import { validateTemplateParams } from "../schemas";
 import { getConfig } from "../configs";
 import nunjucks from "nunjucks";
 import {
   calculateInvoiceTotal,
-  getTemplateName,
   validateAndResolvePath,
   validateTemplateContentFileName,
   cleanupExpiredEntries,
@@ -491,7 +490,7 @@ export const renderPdfTemplate = async ({
     // Render the content template dynamically (no caching)
     let contextHtml: string;
     try {
-      const templateName = getTemplateName(validatedTemplate.contentFileName);
+      const templateName = validatedTemplate.contentFileName;
 
       const contentRender = await renderNunjucksTemplate(
         validateAndResolvePath(`contents/${templateName}.html`, templateFolder),

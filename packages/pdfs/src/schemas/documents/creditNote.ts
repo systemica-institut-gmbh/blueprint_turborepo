@@ -4,7 +4,7 @@ import {
   shippingDetailsSchema,
   paymentDetailsSchema,
   partySchema,
-} from "./shared";
+} from "../base";
 import { nonEmptyString } from "@repo/zod-utils/string";
 import { invoiceDetailsSchema } from "./invoice";
 

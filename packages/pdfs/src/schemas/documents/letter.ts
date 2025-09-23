@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { documentDetailsSchema, partySchema } from "./shared";
+import { documentDetailsSchema, partySchema } from "../base";
 import { nonEmptyString } from "@repo/zod-utils/string";
 
 const letterDetailsSchema = z

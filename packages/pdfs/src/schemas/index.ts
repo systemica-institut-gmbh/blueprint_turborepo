@@ -1,9 +1,9 @@
 // Export individual schemas
-export * from "./invoice";
-export * from "./creditNote";
-export * from "./paymentReminder";
-export * from "./letter";
-export * from "./shared";
+export * from "./documents/invoice";
+export * from "./documents/creditNote";
+export * from "./documents/paymentReminder";
+export * from "./documents/letter";
+export * from "./base";
 
 // Export validator functions and types
 export * from "./validator";

@@ -3,7 +3,7 @@ import {
   documentDetailsSchema,
   partySchema,
   paymentDetailsSchema,
-} from "./shared";
+} from "../base";
 import { invoiceDetailsSchema } from "./invoice";
 import { nonEmptyString, optionalNonEmptyString } from "@repo/zod-utils/string";
 import { date } from "@repo/zod-utils/date";

@@ -4,7 +4,7 @@ import {
   shippingDetailsSchema,
   paymentDetailsSchema,
   partySchema,
-} from "./shared";
+} from "../base";
 import { nonEmptyString, optionalNonEmptyString } from "@repo/zod-utils/string";
 import { nonNegativeInteger } from "@repo/zod-utils/number";
 import { moneyRounded } from "@repo/zod-utils/currency";
