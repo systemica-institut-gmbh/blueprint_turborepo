@@ -27,6 +27,7 @@
     "noPropertyAccessFromIndexSignature": false,
     "paths": {
       "@repo/zod-utils/*": ["../zod-utils/src/*"],
+      "@repo/utils/*": ["../utils/src/*"],
     }
   }
 }

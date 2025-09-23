@@ -11,14 +11,13 @@ import { getConfig } from "../configs";
 import nunjucks from "nunjucks";
 import {
   calculateInvoiceTotal,
-  validateAndResolvePath,
-  validateTemplateContentFileName,
   cleanupExpiredEntries,
   evictLeastRecentlyUsed,
-  replaceCssVariables,
 } from "../utils";
 import { addDays, formatIsoToDmy } from "@repo/zod-utils/date";
 import { moneyDecimal } from "@repo/zod-utils/currency";
+import { replaceCssVariables } from "@repo/utils/configUtils";
+import { validateAndResolvePath } from "@repo/utils/path";
 
 const templateFolder = path.resolve(__dirname, "..", "templates");
 
@@ -281,7 +280,6 @@ const buildCompiledAssets = async (
     "logo.html"
   );
 
-  // Convert cssVariables to :root CSS custom properties
   const cssVariablesString = replaceCssVariables(cssVariables);
 
   // Combine CSS variables with style CSS (simple merging)
@@ -380,9 +378,6 @@ export const renderPdfTemplate = async ({
     } else {
       templateFolder = fallbackTemplateFolder;
     }
-
-    // Validate template contentFileName to prevent path traversal
-    validateTemplateContentFileName(validatedTemplate.contentFileName);
 
     // Calculate version hash from content + header + footer + CSS
     const templateKey = validatedTemplate.contentFileName;

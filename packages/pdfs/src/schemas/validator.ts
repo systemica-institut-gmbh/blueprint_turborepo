@@ -32,7 +32,7 @@ export type ContentFileName = z.infer<typeof contentFileNameSchema>;
  * @returns Validated content variables with proper typing
  * @throws Error with detailed validation information
  */
-export function validateContentVariables(
+function validateContentVariables(
   contentFileName: ContentFileName,
   contentVariables: unknown
 ):
