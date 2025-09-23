@@ -62,3 +62,25 @@ export const sendEmailSchema = z
   });
 
 export type sendEmailBody = z.infer<typeof sendEmailSchema>;
+
+export const emailMessageSchema = z.record(z.string(), z.string());
+export const baseDataSchema = z.object({
+  emailSubject: z.string(),
+});
+
+export const greetingsDataSchema = z.object({
+  recipientGreetingName: z.string(),
+});
+
+export const smtpTemplateSchema = z.object({
+  contentFileName: z.string(),
+  baseData: baseDataSchema,
+  greetingsData: greetingsDataSchema,
+  contentData: emailMessageSchema,
+});
+
+export type emailMessage = z.infer<typeof emailMessageSchema>;
+export type baseData = z.infer<typeof baseDataSchema>;
+export type greetingsData = z.infer<typeof greetingsDataSchema>;
+export type smtpTemplate = z.infer<typeof smtpTemplateSchema>;
+

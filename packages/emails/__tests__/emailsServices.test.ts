@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, mock } from 'bun:test';
-import type { brandingOverrides } from '../src/interfaces/branding';
+import type { brandingOverrides } from '../src/schemas/branding';
 
 // Mock dependencies at the top level (avoid module mocks that leak across files)
 const sendMailSpy = mock((options: any) => Promise.resolve({

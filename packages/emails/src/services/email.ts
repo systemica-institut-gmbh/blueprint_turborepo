@@ -30,7 +30,7 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
 
   // Fetch branding for the user
   const brandingResponse = await getBrandingForUser(userId);
-  const userBranding =brandingResponse.branding
+  const userBranding = brandingResponse.branding;
  
   // Build html/text, optionally rendering template
   let html: string | undefined = body.html;
@@ -122,7 +122,7 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
       
       // Content type validation
       const ALLOWED_TYPES = config.allowedContentTypes || ['image/', 'application/pdf', 'text/plain'];
-      if (!ALLOWED_TYPES.some(type => contentType.startsWith(type))) {
+      if (!ALLOWED_TYPES.some((type: string) => contentType.startsWith(type))) {
         throw new Error(`Unsafe content type: ${contentType}`);
       }
 

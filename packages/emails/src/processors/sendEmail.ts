@@ -5,7 +5,7 @@ import { v4 as uuidv4 } from "uuid";
 import { promises as dns } from "dns";
 import net from "net";
 import { getConfig } from "../configs";
-import type { smtpTemplate } from "../interfaces/email";
+import type { smtpTemplate } from "../schemas/email";
 
 const sanitizeHeaderValue = (value: string): string => {
   if (typeof value !== 'string') return '';

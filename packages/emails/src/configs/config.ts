@@ -1,11 +1,8 @@
 // import path from "path";
-import type { brandingData } from "../interfaces/branding";
-import type { emailTemplateConfig } from "../types/config";
+import type { brandingData } from "../schemas/branding";
+import type { emailTemplateConfig } from "../schemas/config";
 import path from "path";
-import type { configNode, configRegistry, customBrandingData } from "../types/config";
-
-// Define more specific types for configuration
-
+import type { configNode, configRegistry, customBrandingData } from "../schemas/config";
 
 // Legacy configuration system (maintained for backward compatibility)
 export const configs: configRegistry = {
