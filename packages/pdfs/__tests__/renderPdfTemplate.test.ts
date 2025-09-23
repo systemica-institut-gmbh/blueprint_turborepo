@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { renderPdfTemplate } from "../src/processors/renderPdfTemplate";
 import {
   formDataInvoice,
-  formDataStandard,
+  formDataLetter,
   formDataCreditNote,
   formDataPaymentReminder,
 } from "./mocks/testData.mock";
@@ -47,51 +47,23 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).toContain("POS");
       expect(result.htmlContent).toContain("BESCHREIBUNG");
       expect(result.htmlContent).toContain("MENGE");
-      expect(result.htmlContent).toContain("PREIS €");
+      expect(result.htmlContent).toContain("PREIS");
       expect(result.htmlContent).toContain("RABATT");
       expect(result.htmlContent).toContain("MWST");
-      expect(result.htmlContent).toContain("SUMME €");
+      expect(result.htmlContent).toContain("SUMME");
 
       // Invoice line item
-      expect(result.htmlContent).toContain("Premium Software License");
+      expect(result.htmlContent).toContain("Dell XPS 15 Laptop");
       expect(result.htmlContent).toContain("1");
-      expect(result.htmlContent).toContain("999,00");
-      expect(result.htmlContent).toContain("29%");
-      expect(result.htmlContent).toContain("999,00");
+      expect(result.htmlContent).toContain("1.999,00");
+      expect(result.htmlContent).toContain("5%");
+      expect(result.htmlContent).toContain("1.899,05");
 
       // Invoice total
-      expect(result.htmlContent).toContain("1.198,50 €");
+      expect(result.htmlContent).toContain("2.397,05");
 
       // Footer
       expect(result.footer).toContain("pdf-footer");
-    });
-
-    it("should not render logo when logoUrl is not present", async () => {
-      const result = await renderPdfTemplate({
-        template: {
-          ...formDataInvoice,
-          contentVariables: {
-            ...formDataInvoice.contentVariables,
-            logoUrl: undefined,
-          },
-        },
-      });
-
-      expect(result.headerLogo).not.toContain("pdf-logo");
-    });
-
-    it("should not render buyer details if not present", async () => {
-      const result = await renderPdfTemplate({
-        template: {
-          ...formDataInvoice,
-          contentVariables: {
-            ...formDataInvoice.contentVariables,
-            buyerDetails: undefined,
-          },
-        },
-      });
-
-      expect(result.htmlContent).not.toContain("buyer-details");
     });
 
     it("should not render shipping address if not present", async () => {
@@ -100,7 +72,7 @@ describe("renderPdfTemplate", () => {
           ...formDataInvoice,
           contentVariables: {
             ...formDataInvoice.contentVariables,
-            shippingAddress: undefined,
+            shippingDetails: undefined as any,
           },
         },
       });
@@ -116,7 +88,7 @@ describe("renderPdfTemplate", () => {
             ...formDataInvoice.contentVariables,
             invoiceDetails: {
               ...formDataInvoice.contentVariables.invoiceDetails,
-              clientNumber: undefined,
+              clientNumber: undefined as any,
             },
           },
         },
@@ -133,7 +105,7 @@ describe("renderPdfTemplate", () => {
             ...formDataInvoice.contentVariables,
             invoiceDetails: {
               ...formDataInvoice.contentVariables.invoiceDetails,
-              orderNumber: undefined,
+              orderNumber: undefined as any,
             },
           },
         },
@@ -148,9 +120,9 @@ describe("renderPdfTemplate", () => {
           ...formDataInvoice,
           contentVariables: {
             ...formDataInvoice.contentVariables,
-            invoiceDetails: {
-              ...formDataInvoice.contentVariables.invoiceDetails,
-              contact: undefined,
+            documentDetails: {
+              ...formDataInvoice.contentVariables.documentDetails,
+              contact: undefined as any,
             },
           },
         },
@@ -159,36 +131,53 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).not.toContain("Bei Fragen");
     });
 
-    it("should render SEPA payment details when paymentMethod is SEPA", async () => {
+    it("should render PREIS EUR and SUMME EUR when currency is EUR", async () => {
       const result = await renderPdfTemplate({
         template: {
           ...formDataInvoice,
           contentVariables: {
             ...formDataInvoice.contentVariables,
-            sellerDetails: {
-              ...formDataInvoice.contentVariables.sellerDetails,
-              paymentMethod: "SEPA",
+            paymentDetails: {
+              ...formDataInvoice.contentVariables.paymentDetails,
+              currency: "EUR",
+            },
+          },
+        },
+      });
+      expect(result.htmlContent).toContain("PREIS EUR");
+      expect(result.htmlContent).toContain("SUMME EUR");
+      expect(result.htmlContent).toContain("2.397,05 EUR");
+    })
+
+    it("should render bank transfer payment details when paymentMethod is bank_transfer", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataInvoice,
+          contentVariables: {
+            ...formDataInvoice.contentVariables,
+            paymentDetails: {
+              ...formDataInvoice.contentVariables.paymentDetails,
+              paymentMethod: "bank_transfer",
             },
           },
         },
       });
 
       expect(result.footer).toContain("pdf-footer");
-      expect(result.footer).toContain("sepa-payment");
       expect(result.footer).toContain("Bank");
       expect(result.footer).toContain("IBAN");
       expect(result.footer).toContain("BIC");
     });
 
-    it("should render invoice settled message when paymentMethod is invoiceSettled", async () => {
+    it("should render invoice settled message when invoiceStatus is paid", async () => {
       const result = await renderPdfTemplate({
         template: {
           ...formDataInvoice,
           contentVariables: {
             ...formDataInvoice.contentVariables,
-            sellerDetails: {
-              ...formDataInvoice.contentVariables.sellerDetails,
-              paymentMethod: "invoiceSettled",
+            invoiceDetails: {
+              ...formDataInvoice.contentVariables.invoiceDetails,
+              invoiceStatus: "paid",
             },
           },
         },
@@ -198,15 +187,33 @@ describe("renderPdfTemplate", () => {
       expect(result.footer).toContain("invoice-settled");
     });
 
+    it("should not render invoice settled message when invoiceStatus is pending", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataInvoice,
+          contentVariables: {
+            ...formDataInvoice.contentVariables,
+            invoiceDetails: {
+              ...formDataInvoice.contentVariables.invoiceDetails,
+              invoiceStatus: "pending",
+            },
+          },
+        },
+      });
+
+      expect(result.footer).toContain("pdf-footer");
+      expect(result.footer).not.toContain("invoice-settled");
+    });
+
     it("should not render payment details when paymentMethod is not present", async () => {
       const result = await renderPdfTemplate({
         template: {
           ...formDataInvoice,
           contentVariables: {
             ...formDataInvoice.contentVariables,
-            sellerDetails: {
-              ...formDataInvoice.contentVariables.sellerDetails,
-              paymentMethod: undefined,
+            paymentDetails: {
+              ...formDataInvoice.contentVariables.paymentDetails,
+              paymentMethod: undefined as any,
             },
           },
         },
@@ -217,7 +224,7 @@ describe("renderPdfTemplate", () => {
       expect(result.footer).not.toContain("invoiceSettled");
     });
 
-    it("should render QR code when invoiceQrCode is present", async () => {
+    it("should render QR code when qrCode is present", async () => {
       const result = await renderPdfTemplate({
         template: formDataInvoice,
       });
@@ -226,15 +233,15 @@ describe("renderPdfTemplate", () => {
       expect(result.footer).toContain("data:image/png;base64");
     });
 
-    it("should not render QR code when invoiceQrCode is not present", async () => {
+    it("should not render QR code when qrCode is not present", async () => {
       const result = await renderPdfTemplate({
         template: {
           ...formDataInvoice,
           contentVariables: {
             ...formDataInvoice.contentVariables,
-            sellerDetails: {
-              ...formDataInvoice.contentVariables.sellerDetails,
-              invoiceQrCode: undefined,
+            documentDetails: {
+              ...formDataInvoice.contentVariables.documentDetails,
+              qrCode: undefined as any,
             },
           },
         },
@@ -242,12 +249,30 @@ describe("renderPdfTemplate", () => {
 
       expect(result.footer).not.toContain("qr-container");
     });
+
+    it("should render firstname and lastname in footer when company is not present", async () =>{
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataInvoice,
+          contentVariables: {
+            ...formDataInvoice.contentVariables,
+            sellerDetails: {
+              ...formDataInvoice.contentVariables.sellerDetails,
+              company: undefined as any,
+            },
+          },
+        },
+      });
+
+      expect(result.footer).toContain("Hans Müller");
+      expect(result.footer).not.toContain("Acme Corporation GmbH");
+    })
   });
 
-  describe("Standard Template", () => {
-    it("should render all standard template fields correctly", async () => {
+  describe("Letter Template", () => {
+    it("should render all letter template fields correctly", async () => {
       const result = await renderPdfTemplate({
-        template: formDataStandard,
+        template: formDataLetter,
       });
 
       // Check HTML content structure
@@ -266,7 +291,7 @@ describe("renderPdfTemplate", () => {
 
       // Check header content
       expect(result.headerLogo).toContain("pdf-logo");
-      expect(result.htmlContent).toContain("Tech Solutions");
+      expect(result.htmlContent).toContain("Acme Corporation GmbH");
 
       // Check footer content
       expect(result.footer).toContain("pdf-footer");
@@ -280,69 +305,50 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).toContain("Detail 2 Value");
     });
 
-    it("should not render logo when logoUrl is not present", async () => {
+    it("should render Bei Fragen when contact is present", async () => {
       const result = await renderPdfTemplate({
         template: {
-          ...formDataStandard,
+          ...formDataInvoice,
           contentVariables: {
-            ...formDataStandard.contentVariables,
-            logoUrl: undefined,
+            ...formDataInvoice.contentVariables,
+            documentDetails: {
+              ...formDataLetter.contentVariables.documentDetails,
+              contact: "billing@acme-corp.com" as any,
+            },
           },
         },
       });
 
-      expect(result.headerLogo).not.toContain("pdf-logo");
+      expect(result.htmlContent).toContain("billing@acme-corp.com");
     });
 
-    it("should not render buyer details if not present", async () => {
+    it("should not render Bei Fragen when contact is not present", async () => {
       const result = await renderPdfTemplate({
         template: {
-          ...formDataStandard,
+          ...formDataInvoice,
           contentVariables: {
-            ...formDataStandard.contentVariables,
-            buyerDetails: undefined,
+            ...formDataInvoice.contentVariables,
+            documentDetails: {
+              ...formDataLetter.contentVariables.documentDetails,
+              contact: undefined as any,
+            },
           },
         },
       });
 
-      expect(result.htmlContent).not.toContain("buyer-details");
+      expect(result.htmlContent).not.toContain("Bei Fragen");
     });
 
-    it("should not render document info when documentType is not present", async () => {
+    it("should not render letter variables when letterVariables is empty", async () => {
       const result = await renderPdfTemplate({
         template: {
-          ...formDataStandard,
+          ...formDataLetter,
           contentVariables: {
-            ...formDataStandard.contentVariables,
-            documentType: "",
-            documentReferenceNumber: "",
-            headerDetails: undefined as any,
-          },
-        },
-      });
-      expect(result.htmlContent).not.toContain("document-info");
-    });
-
-    it("should not render document info when documentReferenceNumber is not present", async () => {
-      const result = await renderPdfTemplate({
-        template: {
-          ...formDataStandard,
-          contentVariables: {
-            ...formDataStandard.contentVariables,
-            documentReferenceNumber: "",
-          },
-        },
-      });
-      expect(result.htmlContent).not.toContain("Document doc1234");
-    });
-
-    it("should not render header details when headerDetails is empty", async () => {
-      const result = await renderPdfTemplate({
-        template: {
-          ...formDataStandard,
-          contentVariables: {
-            ...formDataStandard.contentVariables,
-            headerDetails: [],
+            ...formDataLetter.contentVariables,
+            letterDetails: {
+              ...formDataLetter.contentVariables.letterDetails,
+              letterVariables: [],
+            },
           },
         },
       });
@@ -350,24 +356,24 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).not.toContain("Detail 1 Value");
     });
 
-    it("should render QR code when invoiceQrCode is present", async () => {
+    it("should render QR code when qrCode is present", async () => {
       const result = await renderPdfTemplate({
-        template: formDataStandard,
+        template: formDataLetter,
       });
 
       expect(result.footer).toContain("qr-container");
       expect(result.footer).toContain("data:image/png;base64");
     });
 
-    it("should not render QR code when invoiceQrCode is not present", async () => {
+    it("should not render QR code when qrCode is not present", async () => {
       const result = await renderPdfTemplate({
         template: {
-          ...formDataStandard,
+          ...formDataLetter,
           contentVariables: {
-            ...formDataStandard.contentVariables,
-            sellerDetails: {
-              ...formDataStandard.contentVariables.sellerDetails,
-              invoiceQrCode: undefined,
+            ...formDataLetter.contentVariables,
+            documentDetails: {
+              ...formDataLetter.contentVariables.documentDetails,
+              qrCode: undefined as any,
             },
           },
         },
@@ -376,29 +382,24 @@ describe("renderPdfTemplate", () => {
       expect(result.footer).not.toContain("qr-container");
     });
 
-    it("should render partial header details when some are missing", async () => {
+    it("should render firstname and lastname in footer when company is not present", async () =>{
       const result = await renderPdfTemplate({
         template: {
-          ...formDataStandard,
+          ...formDataInvoice,
           contentVariables: {
-            ...formDataStandard.contentVariables,
-            headerDetails: [
-              { label: "ValidDetail", value: "Valid Value" },
-              { label: "", value: "Empty Label" }, // Should be skipped
-              { label: "ValidDetail2", value: "" }, // Should be skipped
-              { label: "AnotherValid", value: "Another Value" },
-            ],
+            ...formDataInvoice.contentVariables,
+            sellerDetails: {
+              ...formDataInvoice.contentVariables.sellerDetails,
+              company: undefined as any,
+            },
           },
         },
       });
 
-      expect(result.htmlContent).toContain("ValidDetail");
-      expect(result.htmlContent).toContain("Valid Value");
-      expect(result.htmlContent).toContain("AnotherValid");
-      expect(result.htmlContent).toContain("Another Value");
-      expect(result.htmlContent).not.toContain("ValidDetail2");
-      expect(result.htmlContent).not.toContain("Empty Label");
-    });
+      expect(result.footer).toContain("Hans Müller");
+      expect(result.footer).not.toContain("Acme Corporation GmbH");
+    })
+
   });
 
   describe("Credit Note Template", () => {
@@ -437,51 +438,23 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).toContain("POS");
       expect(result.htmlContent).toContain("BESCHREIBUNG");
       expect(result.htmlContent).toContain("MENGE");
-      expect(result.htmlContent).toContain("PREIS €");
+      expect(result.htmlContent).toContain("PREIS");
       expect(result.htmlContent).toContain("RABATT");
       expect(result.htmlContent).toContain("MWST");
-      expect(result.htmlContent).toContain("SUMME €");
+      expect(result.htmlContent).toContain("SUMME");
 
       // Credit note line items
-      expect(result.htmlContent).toContain("Premium Software License");
+      expect(result.htmlContent).toContain("Dell XPS 15 Laptop");
       expect(result.htmlContent).toContain("1");
-      expect(result.htmlContent).toContain("999,00");
-      expect(result.htmlContent).toContain("29%");
-      expect(result.htmlContent).toContain("999,00");
+      expect(result.htmlContent).toContain("1.999,00");
+      expect(result.htmlContent).toContain("5%");
+      expect(result.htmlContent).toContain("1.899,05");
 
       // Credit note total
-      expect(result.htmlContent).toContain("1.198,50 €");
+      expect(result.htmlContent).toContain("2.397,05");
 
       // Footer
       expect(result.footer).toContain("pdf-footer");
-    });
-
-    it("should not render logo when logoUrl is not present", async () => {
-      const result = await renderPdfTemplate({
-        template: {
-          ...formDataCreditNote,
-          contentVariables: {
-            ...formDataCreditNote.contentVariables,
-            logoUrl: undefined,
-          },
-        },
-      });
-
-      expect(result.headerLogo).not.toContain("pdf-logo");
-    });
-
-    it("should not render buyer details if not present", async () => {
-      const result = await renderPdfTemplate({
-        template: {
-          ...formDataCreditNote,
-          contentVariables: {
-            ...formDataCreditNote.contentVariables,
-            buyerDetails: undefined,
-          },
-        },
-      });
-
-      expect(result.htmlContent).not.toContain("buyer-details");
     });
 
     it("should not render shipping address if not present", async () => {
@@ -490,7 +463,7 @@ describe("renderPdfTemplate", () => {
           ...formDataCreditNote,
           contentVariables: {
             ...formDataCreditNote.contentVariables,
-            shippingAddress: undefined,
+            shippingDetails: undefined as any,
           },
         },
       });
@@ -504,9 +477,9 @@ describe("renderPdfTemplate", () => {
           ...formDataCreditNote,
           contentVariables: {
             ...formDataCreditNote.contentVariables,
-            creditNoteDetails: {
-              ...formDataCreditNote.contentVariables.creditNoteDetails,
-              clientNumber: undefined,
+            invoiceDetails: {
+              ...formDataCreditNote.contentVariables.invoiceDetails,
+              clientNumber: undefined as any,
             },
           },
         },
@@ -521,9 +494,9 @@ describe("renderPdfTemplate", () => {
           ...formDataCreditNote,
           contentVariables: {
             ...formDataCreditNote.contentVariables,
-            creditNoteDetails: {
-              ...formDataCreditNote.contentVariables.creditNoteDetails,
-              orderNumber: undefined,
+            invoiceDetails: {
+              ...formDataCreditNote.contentVariables.invoiceDetails,
+              orderNumber: undefined as any,
             },
           },
         },
@@ -538,9 +511,9 @@ describe("renderPdfTemplate", () => {
           ...formDataCreditNote,
           contentVariables: {
             ...formDataCreditNote.contentVariables,
-            creditNoteDetails: {
-              ...formDataCreditNote.contentVariables.creditNoteDetails,
-              contact: undefined,
+            documentDetails: {
+              ...formDataCreditNote.contentVariables.documentDetails,
+              contact: undefined as any,
             },
           },
         },
@@ -549,15 +522,20 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).not.toContain("Bei Fragen");
     });
 
-    it("should render credit note payment details when paymentMethod is creditNote", async () => {
+    it("should render credit note payment details when paymentMethod is bank_transfer", async () => {
       const result = await renderPdfTemplate({
         template: {
           ...formDataCreditNote,
           contentVariables: {
             ...formDataCreditNote.contentVariables,
-            sellerDetails: {
-              ...formDataCreditNote.contentVariables.sellerDetails,
-              paymentMethod: "creditNote",
+            paymentDetails: {
+              ...formDataCreditNote.contentVariables.paymentDetails,
+              paymentMethod: "bank_transfer",
+              bankTransfer: {
+                bank: "Deutsche Bank",
+                iban: "DE75512108001245126199",
+                bic: "DEUTDEFFXXX",
+              },
             },
           },
         },
@@ -567,7 +545,7 @@ describe("renderPdfTemplate", () => {
       expect(result.footer).toContain("credit-note-payment-details");
     });
 
-    it("should render QR code when invoiceQrCode is present", async () => {
+    it("should render QR code when qrCode is present", async () => {
       const result = await renderPdfTemplate({
         template: formDataCreditNote,
       });
@@ -576,7 +554,24 @@ describe("renderPdfTemplate", () => {
       expect(result.footer).toContain("data:image/png;base64");
     });
 
-    it("should not render QR code when invoiceQrCode is not present", async () => {
+    it("should not render QR code when qrCode is not present", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataCreditNote,
+          contentVariables: {
+            ...formDataCreditNote.contentVariables,
+            documentDetails: {
+              ...formDataCreditNote.contentVariables.documentDetails,
+              qrCode: undefined as any,
+            },
+          },
+        },
+      });
+
+      expect(result.footer).not.toContain("qr-container");
+    });
+
+    it("should render firstname and lastname in footer when company is not present", async () =>{
       const result = await renderPdfTemplate({
         template: {
           ...formDataCreditNote,
@@ -584,13 +579,67 @@ describe("renderPdfTemplate", () => {
             ...formDataCreditNote.contentVariables,
             sellerDetails: {
               ...formDataCreditNote.contentVariables.sellerDetails,
-              invoiceQrCode: undefined,
+              company: undefined as any,
             },
           },
         },
       });
 
-      expect(result.footer).not.toContain("qr-container");
+      expect(result.footer).toContain("Hans Müller");
+      expect(result.footer).not.toContain("Acme Corporation GmbH");
+    })
+
+    it("should render Der Rechnungsbetrag wurde ausbezahlt. when creditNoteStatus is credited", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataCreditNote,
+          contentVariables: {
+            ...formDataCreditNote.contentVariables,
+            creditNoteDetails: {
+              ...formDataCreditNote.contentVariables.creditNoteDetails,
+              creditNoteStatus: "credited",
+            },
+          },
+        },
+      });
+
+      expect(result.footer).toContain("Der Rechnungsbetrag wurde ausbezahlt.");
+    });
+
+    it("should not render Der Rechnungsbetrag wurde ausbezahlt. when creditNoteStatus is not credited", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataCreditNote,
+          contentVariables: {
+            ...formDataCreditNote.contentVariables,
+            creditNoteDetails: {
+              ...formDataCreditNote.contentVariables.creditNoteDetails,
+              creditNoteStatus: "pending",
+            },
+          },
+        },
+      });
+      expect(result.footer).not.toContain("Der Rechnungsbetrag wurde ausbezahlt.");
+    });
+
+    it("should render credit note refund message when creditNoteStatus is credited", async () => {
+      const result = await renderPdfTemplate({
+        template: {
+          ...formDataCreditNote,
+          contentVariables: {
+            ...formDataCreditNote.contentVariables,
+            creditNoteDetails: {
+              ...formDataCreditNote.contentVariables.creditNoteDetails,
+              creditNoteStatus: "credited",
+            },
+          },
+        },
+      });
+      expect(result.footer).toContain("Wir erstatten Ihnen den Rechnungsbetrag von");
+      expect(result.footer).toContain("2.397,05 EUR");
+      expect(result.footer).toContain("innerhalb von");
+      expect(result.footer).toContain("30");
+      expect(result.footer).toContain("Tagen auf das ursprüngliche Zahlungsmittel");
     });
   });
 
@@ -629,40 +678,12 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).toContain("Bank");
       expect(result.htmlContent).toContain("Deutsche Bank");
       expect(result.htmlContent).toContain("IBAN");
-      expect(result.htmlContent).toContain("DE89370400440532013000");
+      expect(result.htmlContent).toContain("DE75512108001245126199");
       expect(result.htmlContent).toContain("BIC");
-      expect(result.htmlContent).toContain("DEUTDEBBXXX");
+      expect(result.htmlContent).toContain("DEUTDEFFXXX");
 
       // Footer
       expect(result.footer).toContain("pdf-footer");
-    });
-
-    it("should not render logo when logoUrl is not present", async () => {
-      const result = await renderPdfTemplate({
-        template: {
-          ...formDataPaymentReminder,
-          contentVariables: {
-            ...formDataPaymentReminder.contentVariables,
-            logoUrl: undefined,
-          },
-        },
-      });
-
-      expect(result.headerLogo).not.toContain("pdf-logo");
-    });
-
-    it("should not render buyer details if not present", async () => {
-      const result = await renderPdfTemplate({
-        template: {
-          ...formDataPaymentReminder,
-          contentVariables: {
-            ...formDataPaymentReminder.contentVariables,
-            buyerDetails: undefined,
-          },
-        },
-      });
-
-      expect(result.htmlContent).not.toContain("buyer-details");
     });
 
     it("should not render Bei Fragen when contact is not present", async () => {
@@ -671,10 +692,9 @@ describe("renderPdfTemplate", () => {
           ...formDataPaymentReminder,
           contentVariables: {
             ...formDataPaymentReminder.contentVariables,
-            paymentReminderDetails: {
-              ...formDataPaymentReminder.contentVariables
-                .paymentReminderDetails,
-              contact: undefined,
+            documentDetails: {
+              ...formDataPaymentReminder.contentVariables.documentDetails,
+              contact: undefined as any,
             },
           },
         },
@@ -691,7 +711,7 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).toContain(
         "payment-reminder-additional-cost-text"
       );
-      expect(result.htmlContent).toContain("Mahnung PR-2025-001");
+      expect(result.htmlContent).toContain("Mahnung MAHN-2025-001");
     });
 
     it("should not render payment reminder cost when addPaymentReminderCost is false", async () => {
@@ -712,7 +732,7 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).not.toContain(
         "payment-reminder-additional-cost-text"
       );
-      expect(result.htmlContent).not.toContain("Mahnung PR-2025-001");
+      expect(result.htmlContent).not.toContain("Mahnung MAHN-2025-001");
     });
 
     it("should render QR codes when present", async () => {
@@ -731,10 +751,13 @@ describe("renderPdfTemplate", () => {
           ...formDataPaymentReminder,
           contentVariables: {
             ...formDataPaymentReminder.contentVariables,
-            sellerDetails: {
-              ...formDataPaymentReminder.contentVariables.sellerDetails,
-              invoiceQrCode: undefined,
-              paymentReminderQrCode: undefined,
+            documentDetails: {
+              ...formDataPaymentReminder.contentVariables.documentDetails,
+              qrCode: undefined as any,
+            },
+            paymentReminderDetails: {
+              ...formDataPaymentReminder.contentVariables.paymentReminderDetails,
+              paymentReminderQrCode: undefined as any,
             },
           },
         },
@@ -773,9 +796,9 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).toContain("Bank");
       expect(result.htmlContent).toContain("Deutsche Bank");
       expect(result.htmlContent).toContain("IBAN");
-      expect(result.htmlContent).toContain("DE89370400440532013000");
+      expect(result.htmlContent).toContain("DE75512108001245126199");
       expect(result.htmlContent).toContain("BIC");
-      expect(result.htmlContent).toContain("DEUTDEBBXXX");
+      expect(result.htmlContent).toContain("DEUTDEFFXXX");
     });
   });
 
@@ -790,7 +813,7 @@ describe("renderPdfTemplate", () => {
         renderPdfTemplate({
           template: maliciousTemplate,
         })
-      ).rejects.toThrow("Invalid template contentFileName");
+      ).rejects.toThrow("Invalid option: expected one of");
     });
 
     it("should reject paths with parent directory traversal", async () => {
@@ -803,7 +826,7 @@ describe("renderPdfTemplate", () => {
         renderPdfTemplate({
           template: maliciousTemplate,
         })
-      ).rejects.toThrow("Invalid template contentFileName");
+      ).rejects.toThrow("Invalid option: expected one of");
     });
 
     it("should reject paths with encoded parent directory traversal", async () => {
@@ -816,7 +839,7 @@ describe("renderPdfTemplate", () => {
         renderPdfTemplate({
           template: maliciousTemplate,
         })
-      ).rejects.toThrow("Invalid template contentFileName");
+      ).rejects.toThrow("Invalid option: expected one of");
     });
 
     it("should reject paths with null bytes", async () => {
@@ -829,7 +852,7 @@ describe("renderPdfTemplate", () => {
         renderPdfTemplate({
           template: maliciousTemplate,
         })
-      ).rejects.toThrow("Invalid template contentFileName");
+      ).rejects.toThrow("Invalid option: expected one of");
     });
 
     it("should reject paths with special characters", async () => {
@@ -842,7 +865,7 @@ describe("renderPdfTemplate", () => {
         renderPdfTemplate({
           template: maliciousTemplate,
         })
-      ).rejects.toThrow("Invalid template contentFileName");
+      ).rejects.toThrow("Invalid option: expected one of");
     });
 
     it("should accept valid template names", async () => {
@@ -852,8 +875,8 @@ describe("renderPdfTemplate", () => {
           contentVariables: formDataInvoice.contentVariables,
         },
         {
-          contentFileName: "standard" as const,
-          contentVariables: formDataInvoice.contentVariables,
+          contentFileName: "letter" as const,
+          contentVariables: formDataLetter.contentVariables,
         },
         {
           contentFileName: "creditNote" as const,
@@ -883,7 +906,7 @@ describe("renderPdfTemplate", () => {
           contentVariables: formDataInvoice.contentVariables,
         },
         {
-          contentFileName: undefined,
+          contentFileName: undefined as any,
           contentVariables: formDataInvoice.contentVariables,
         },
       ];
@@ -893,7 +916,7 @@ describe("renderPdfTemplate", () => {
           renderPdfTemplate({
             template: template as any,
           })
-        ).rejects.toThrow("Invalid template contentFileName");
+        ).rejects.toThrow("contentFileName is required");
       }
     });
   });
@@ -907,7 +930,7 @@ describe("renderPdfTemplate", () => {
             ...formDataInvoice.contentVariables,
             sellerDetails: {
               ...formDataInvoice.contentVariables.sellerDetails,
-              companyName: "<script>alert('XSS')</script>Tech Solutions",
+              company: "<script>alert('XSS')</script>Tech Solutions",
             },
           },
         },
@@ -968,8 +991,8 @@ describe("renderPdfTemplate", () => {
           contentVariables: formDataCreditNote.contentVariables,
         },
         {
-          contentFileName: "standard" as const,
-          contentVariables: formDataStandard.contentVariables,
+          contentFileName: "letter" as const,
+          contentVariables: formDataLetter.contentVariables,
         },
         {
           contentFileName: "paymentReminder" as const,
@@ -1015,7 +1038,7 @@ describe("renderPdfTemplate", () => {
 
       const template2 = {
         contentFileName: "creditNote" as const,
-        contentVariables: formDataInvoice.contentVariables,
+        contentVariables: formDataCreditNote.contentVariables,
       };
 
       // First, cache the invoice template

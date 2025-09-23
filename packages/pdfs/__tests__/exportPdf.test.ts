@@ -1,9 +1,30 @@
 import { describe, it, expect, beforeEach } from "bun:test";
 import { mock } from "bun:test";
 import { chromium } from "playwright-chromium";
-import { exportPdf, __testOnly } from "../src/processors/exportPdf";
 import { formDataInvoice } from "./mocks/testData.mock";
 import { getConfig } from "../src/configs";
+
+// Mock the utils module before importing exportPdf
+const mockSetupRequestInterception = mock(async (page: any, templates: any) => Promise.resolve());
+const mockCalculateDynamicMargins = mock(() =>
+  Promise.resolve({ top: "0px", bottom: "0px" })
+);
+const mockEnsurePageReady = mock(async (page: any) => {
+  // Call the actual page methods that the test expects
+  await page.waitForLoadState("networkidle", { timeout: 10000 });
+  await page.evaluateHandle("document.fonts.ready");
+  await page.evaluate(() => Promise.resolve());
+});
+
+// Mock the utils module
+mock.module("../src/utils/playwright", () => ({
+  setupRequestInterception: mockSetupRequestInterception,
+  calculateDynamicMargins: mockCalculateDynamicMargins,
+  ensurePageReady: mockEnsurePageReady,
+}));
+
+// Import after mocking
+import { exportPdf, __testOnly } from "../src/processors/exportPdf";
 
 // Mock PDFDocument with getPageCount method
 const mockPDFDocInstance = {
@@ -43,20 +64,6 @@ const originalImport = (global as any).import;
   }
   return originalImport ? originalImport(moduleName) : Promise.resolve({});
 });
-
-// Mock the utils module before importing exportPdf
-mock.module("../../utils", () => ({
-  setupRequestInterception: mock(() => Promise.resolve()),
-  calculateDynamicMargins: mock(() =>
-    Promise.resolve({ top: "0px", bottom: "0px" })
-  ),
-  ensurePageReady: mock(async (page: any) => {
-    // Call the actual page methods that the test expects
-    await page.waitForLoadState("networkidle", { timeout: 10000 });
-    await page.evaluateHandle("document.fonts.ready");
-    await page.evaluate(() => Promise.resolve());
-  }),
-}));
 
 const createMockPage = (overrides: Partial<any> = {}) => ({
   emulateMedia: mock(),
@@ -117,6 +124,16 @@ const resetAllMocks = () => {
   
   // Reset dynamic import mock
   ((global as any).import as any).mockClear();
+  
+  // Reset utils mocks
+  mockSetupRequestInterception.mockReset();
+  mockCalculateDynamicMargins.mockReset();
+  mockEnsurePageReady.mockReset();
+  
+  // Reset utils mocks to default behavior
+  mockSetupRequestInterception.mockResolvedValue(undefined);
+  mockCalculateDynamicMargins.mockResolvedValue({ top: "0px", bottom: "0px" });
+  mockEnsurePageReady.mockResolvedValue(undefined);
 };
 
 const createRequestInterceptionMock = (shouldBlock: boolean) => 
@@ -153,6 +170,14 @@ describe("exportPdf", () => {
     mockBrowser = createMockBrowser(mockPage);
     mockLaunch = createMockLaunch(mockBrowser);
     chromium.launch = mockLaunch as any;
+    
+    // Ensure the global mocks are reset to default behavior
+    mockSetupRequestInterception.mockReset();
+    mockSetupRequestInterception.mockResolvedValue(undefined);
+    mockCalculateDynamicMargins.mockReset();
+    mockCalculateDynamicMargins.mockResolvedValue({ top: "0px", bottom: "0px" });
+    mockEnsurePageReady.mockReset();
+    mockEnsurePageReady.mockResolvedValue(undefined);
   });
 
   describe("Browser Lifecycle Management Tests", () => {
@@ -330,13 +355,7 @@ describe("exportPdf", () => {
     it("should ensure page readiness before PDF generation", async () => {
       await exportPdf(createTestExportPdfParams());
 
-      expect(mockPage.waitForLoadState).toHaveBeenCalledWith("networkidle", {
-        timeout: 10000,
-      });
-      expect(mockPage.evaluateHandle).toHaveBeenCalledWith(
-        "document.fonts.ready"
-      );
-      expect(mockPage.evaluate).toHaveBeenCalled();
+      expect(mockEnsurePageReady).toHaveBeenCalledWith(mockPage);
     });
   });
 
@@ -405,12 +424,19 @@ describe("exportPdf", () => {
 
   describe("Request Interception and Security Tests", () => {
     it("should throw error when setupRequestInterception blocks HTTP resources", async () => {
-      mock.module("../../utils", () => ({
-        setupRequestInterception: createRequestInterceptionMock(true),
-        calculateDynamicMargins: mock(() =>
-          Promise.resolve({ top: "0px", bottom: "0px" })
-        ),
-      }));
+      // Reset the mock to block HTTP resources
+      mockSetupRequestInterception.mockReset();
+      mockSetupRequestInterception.mockImplementation(async (page: any, templates: any) => {
+        if (templates && true) {
+          for (const [_, template] of Object.entries(templates)) {
+            if (template && /https?:\/\//i.test(template as string)) {
+              throw new Error(
+                "PDF generation failed: External resources are not allowed"
+              );
+            }
+          }
+        }
+      });
 
       await expect(
         exportPdf(createTestExportPdfParams({
@@ -424,12 +450,19 @@ describe("exportPdf", () => {
     });
 
     it("should throw error when setupRequestInterception blocks HTTPS resources", async () => {
-      mock.module("../../utils", () => ({
-        setupRequestInterception: createRequestInterceptionMock(true),
-        calculateDynamicMargins: mock(() =>
-          Promise.resolve({ top: "0px", bottom: "0px" })
-        ),
-      }));
+      // Reset the mock to block HTTPS resources
+      mockSetupRequestInterception.mockReset();
+      mockSetupRequestInterception.mockImplementation(async (page: any, templates: any) => {
+        if (templates && true) {
+          for (const [_, template] of Object.entries(templates)) {
+            if (template && /https?:\/\//i.test(template as string)) {
+              throw new Error(
+                "PDF generation failed: External resources are not allowed"
+              );
+            }
+          }
+        }
+      });
 
       await expect(
         exportPdf(createTestExportPdfParams({
@@ -446,14 +479,9 @@ describe("exportPdf", () => {
       const dataUrl =
         "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChAI9jU77zgAAAABJRU5ErkJggg==";
 
-      const mockSetupRequestInterception = mock(() => Promise.resolve());
-
-      mock.module("../../utils", () => ({
-        setupRequestInterception: mockSetupRequestInterception,
-        calculateDynamicMargins: mock(() =>
-          Promise.resolve({ top: "0px", bottom: "0px" })
-        ),
-      }));
+      // Reset the mock to track calls
+      mockSetupRequestInterception.mockReset();
+      mockSetupRequestInterception.mockResolvedValue(undefined);
 
       await exportPdf(createTestExportPdfParams({
         renderResult: createTestRenderResult({
@@ -475,31 +503,28 @@ describe("exportPdf", () => {
       const inlineCSS = "<style>body { background-color: #f0f0f0; }</style>";
       const inlineScript = "<script>console.log('inline script');</script>";
 
-      mock.module("../../utils", () => ({
-        setupRequestInterception: mock(async (page, templates) => {
-          if (templates) {
-            for (const [_, template] of Object.entries(templates)) {
-              if (template && /https?:\/\//i.test(template as string)) {
-                throw new Error(
-                  "PDF generation failed: External resources are not allowed"
-                );
-              }
+      // Reset the mock to allow inline resources
+      mockSetupRequestInterception.mockReset();
+      mockSetupRequestInterception.mockImplementation(async (page: any, templates: any) => {
+        if (templates) {
+          for (const [_, template] of Object.entries(templates)) {
+            if (template && /https?:\/\//i.test(template as string)) {
+              throw new Error(
+                "PDF generation failed: External resources are not allowed"
+              );
             }
           }
+        }
 
-          page.route = mock(async (_pattern: string, handler: any) => {
-            const mockRoute = {
-              request: () => ({ url: () => "file://inline-resource" }),
-              continue: mock(() => Promise.resolve()),
-              abort: mock(() => Promise.resolve()),
-            };
-            await handler(mockRoute);
-          });
-        }),
-        calculateDynamicMargins: mock(() =>
-          Promise.resolve({ top: "0px", bottom: "0px" })
-        ),
-      }));
+        page.route = mock(async (_pattern: string, handler: any) => {
+          const mockRoute = {
+            request: () => ({ url: () => "file://inline-resource" }),
+            continue: mock(() => Promise.resolve()),
+            abort: mock(() => Promise.resolve()),
+          };
+          await handler(mockRoute);
+        });
+      });
 
       await expect(
         exportPdf(createTestExportPdfParams({
@@ -516,7 +541,9 @@ describe("exportPdf", () => {
       const mockLaunch = createMockLaunch(mockBrowser);
       chromium.launch = mockLaunch as any;
 
-      const mockSetupRequestInterception = mock(async (page, templates) => {
+      // Reset the mock to track calls
+      mockSetupRequestInterception.mockReset();
+      mockSetupRequestInterception.mockImplementation(async (page: any, templates: any) => {
         page.route = mock(async (_pattern: string, handler: any) => {
           const mockRoute = {
             request: () => ({ url: () => "file://inline" }),
@@ -526,13 +553,6 @@ describe("exportPdf", () => {
           await handler(mockRoute);
         });
       });
-
-      mock.module("../../utils", () => ({
-        setupRequestInterception: mockSetupRequestInterception,
-        calculateDynamicMargins: mock(() =>
-          Promise.resolve({ top: "0px", bottom: "0px" })
-        ),
-      }));
 
       await exportPdf(createTestExportPdfParams());
 
@@ -554,14 +574,9 @@ describe("exportPdf", () => {
       const interceptionError = new Error("Request interception setup failed");
       interceptionError.name = "RequestInterceptionError" as any;
 
-      mock.module("../../utils", () => ({
-        setupRequestInterception: mock(async () => {
-          throw interceptionError;
-        }),
-        calculateDynamicMargins: mock(() =>
-          Promise.resolve({ top: "0px", bottom: "0px" })
-        ),
-      }));
+      // Reset the mock to throw an error
+      mockSetupRequestInterception.mockReset();
+      mockSetupRequestInterception.mockRejectedValue(interceptionError);
 
       await expect(
         exportPdf(createTestExportPdfParams())
@@ -575,19 +590,8 @@ describe("exportPdf", () => {
       const mockPage = createMockPage({ emulateMedia: mockEmulateMedia });
 
       const mockBrowser = createMockBrowser(mockPage);
-
-      mock.module("playwright-chromium", () => ({
-        chromium: {
-          launch: mock(() => Promise.resolve(mockBrowser)),
-        },
-      }));
-
-      mock.module("../../utils", () => ({
-        setupRequestInterception: mock(() => Promise.resolve()),
-        calculateDynamicMargins: mock(() =>
-          Promise.resolve({ top: "0px", bottom: "0px" })
-        ),
-      }));
+      const mockLaunch = createMockLaunch(mockBrowser);
+      chromium.launch = mockLaunch as any;
 
       await exportPdf(createTestExportPdfParams());
 
@@ -599,19 +603,8 @@ describe("exportPdf", () => {
       const mockPage = createMockPage({ setContent: mockSetContent });
 
       const mockBrowser = createMockBrowser(mockPage);
-
-      mock.module("playwright-chromium", () => ({
-        chromium: {
-          launch: mock(() => Promise.resolve(mockBrowser)),
-        },
-      }));
-
-      mock.module("../../utils", () => ({
-        setupRequestInterception: mock(() => Promise.resolve()),
-        calculateDynamicMargins: mock(() =>
-          Promise.resolve({ top: "0px", bottom: "0px" })
-        ),
-      }));
+      const mockLaunch = createMockLaunch(mockBrowser);
+      chromium.launch = mockLaunch as any;
 
       const testHtml = `
       <html>
@@ -644,14 +637,14 @@ describe("exportPdf", () => {
 
     it("should handle media emulation failures", async () => {
       const emulationError = new Error("Media emulation failed");
-      mockPage.emulateMedia = mock(() => Promise.reject(emulationError));
-      mockPage.setContent = mock(() => Promise.resolve());
+      const mockPageWithError = createMockPage({
+        emulateMedia: mock(() => Promise.reject(emulationError)),
+        setContent: mock(() => Promise.resolve()),
+      });
 
-      mock.module("playwright-chromium", () => ({
-        chromium: {
-          launch: mock(() => Promise.resolve(mockBrowser)),
-        },
-      }));
+      const mockBrowser = createMockBrowser(mockPageWithError);
+      const mockLaunch = createMockLaunch(mockBrowser);
+      chromium.launch = mockLaunch as any;
 
       await expect(
         exportPdf(createTestExportPdfParams())
@@ -665,10 +658,16 @@ describe("exportPdf", () => {
       );
       const mockSetUserAgent = mock(() => Promise.resolve());
 
-      mockPage.emulateMedia = mockEmulateMedia;
-      mockPage.setContent = mock(() => Promise.resolve());
-      mockPage.pdf = mockPdf;
-      mockPage.setUserAgent = mockSetUserAgent;
+      const mockPage = createMockPage({
+        emulateMedia: mockEmulateMedia,
+        setContent: mock(() => Promise.resolve()),
+        pdf: mockPdf,
+        setUserAgent: mockSetUserAgent,
+      });
+
+      const mockBrowser = createMockBrowser(mockPage);
+      const mockLaunch = createMockLaunch(mockBrowser);
+      chromium.launch = mockLaunch as any;
 
       // Mock different environment scenarios
       const environments = [
@@ -676,12 +675,6 @@ describe("exportPdf", () => {
         { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" },
         { userAgent: "Mozilla/5.0 (X11; Linux x86_64)" },
       ];
-
-      mock.module("playwright-chromium", () => ({
-        chromium: {
-          launch: mock(() => Promise.resolve(mockBrowser)),
-        },
-      }));
 
       for (const env of environments) {
         mockEmulateMedia.mockClear();

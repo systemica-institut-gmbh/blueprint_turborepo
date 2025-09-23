@@ -66,7 +66,7 @@ const formData: InvoiceContentVariables = {
     },
   },
   invoiceDetails: {
-    invoiceStatus: "pending",
+    invoiceStatus: "paid",
     invoiceNumber: "INV-2025-091",
     invoiceDate: "2025-09-21",
     invoiceDueDays: 30,
