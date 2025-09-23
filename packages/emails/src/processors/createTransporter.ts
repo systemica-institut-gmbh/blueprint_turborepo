@@ -60,7 +60,7 @@ export const createTransport = (): nodemailer.Transporter => {
       disableUrlAccess: true,
       ...(config.servername ? { name: config.servername } : {}),
       ...(config.requireTLS !== undefined ? { requireTLS: config.requireTLS } : {}),
-      dnsTimeout: 10000, // 10 seconds default
+      dnsTimeout: config.dnsTimeout || 10000, // Configurable DNS timeout, default 10 seconds
     };
 
     const transporter = nodemailer.createTransport(transportOptions, { from: emailFrom });
@@ -79,14 +79,9 @@ export const createTransport = (): nodemailer.Transporter => {
     });
 
     if (enableDebug) {
-      console.info("[SMTP] Transporter configured:", {
-        ...transportOptions,
-        auth: { 
-          user: transportOptions.auth?.user, 
-          pass: '[REDACTED]' 
-        },
-        emailFrom,
-      });
+      const sanitized = { ...transportOptions };
+      if (sanitized.auth) sanitized.auth = { user: sanitized.auth.user, pass: '[REDACTED]' };
+      console.info("[SMTP] Transporter configured:", { ...sanitized, emailFrom });
     }
     return transporter;
 };

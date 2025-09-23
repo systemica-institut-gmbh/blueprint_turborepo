@@ -72,10 +72,8 @@ export interface emailTemplateConfig {
     senderStreetAddress: string;
     senderPlace: string;
     senderPostCode: string;
-    // Preferred casing
+    // Tax identification
     senderVatOrTaxId: string;
-    // Backward-compat casing used in some modules
-    senderVATorTaxID?: string;
     senderTelephone: string;
     senderEmailAddress: string;
     senderWebAddress: string;
@@ -104,7 +102,26 @@ export interface emailTemplateConfig {
   connectionTimeout?: number;
   greetingTimeout?: number;
   socketTimeout?: number;
+  dnsTimeout?: number;
   
+  // Recipient Settings
+  maxRecipients?: number;
+  
+  // Template Settings
+  maxTemplateSize?: number;
+  
+  // Attachment Settings
+  maxAttachmentSize?: number;
+  allowedContentTypes?: string[];
+  maxConcurrentDownloads?: number;
+  downloadTimeout?: number;
+  // Retry configuration
+  retryConfig?: {
+    maxAttempts?: number;
+    baseDelayMs?: number;
+    maxDelayMs?: number;
+    jitterFactor?: number; // 0-1, where 0 means no jitter, 1 means full jitter
+  };
   // Security Settings
   secure?: boolean;
   requireTLS?: boolean;
@@ -148,7 +165,6 @@ export interface customBrandingData {
   senderPlace?: string;
   senderPostCode?: string;
   senderVatOrTaxId?: string;
-  senderVATorTaxID?: string;
   senderTelephone?: string;
   senderEmailAddress?: string;
   senderWebAddress?: string;

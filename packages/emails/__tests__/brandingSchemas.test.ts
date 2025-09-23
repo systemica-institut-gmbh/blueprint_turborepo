@@ -12,7 +12,7 @@ describe('Branding Schema', () => {
         senderStreetAddress: '123 Main St',
         senderPlace: 'New York, NY',
         senderPostCode: '10001',
-        senderVATorTaxID: 'VAT123456',
+        senderVatOrTaxId: 'VAT123456',
         senderTelephone: '+1-555-123-4567',
         senderEmailAddress: 'contact@example.com',
         senderWebAddress: 'https://example.com',
@@ -78,7 +78,7 @@ describe('Branding Schema', () => {
         senderStreetAddress: '123 Street',
         senderPlace: 'City, State',
         senderPostCode: '12345',
-        senderVATorTaxID: 'TAX123',
+        senderVatOrTaxId: 'TAX123',
         senderTelephone: '555-1234',
         senderWebAddress: 'www.example.com',
         senderClosingName: 'Sender Name'

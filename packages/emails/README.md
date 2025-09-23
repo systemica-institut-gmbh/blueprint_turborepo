@@ -489,8 +489,7 @@ interface BrandingData {
   senderStreetAddress?: string;
   senderPlace?: string;
   senderPostCode?: string;
-  senderVATorTaxID?: string; // legacy casing also supported
-  senderVatOrTaxId?: string; // preferred casing internally
+  senderVatOrTaxId?: string;
   senderTelephone?: string;
   senderEmailAddress?: string;
   senderWebAddress?: string;

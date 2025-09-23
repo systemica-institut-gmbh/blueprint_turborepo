@@ -4,9 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "bun test",
-    "test:watch": "bun test --watch",
-    "test:coverage": "bun test --coverage"
+    "test": "bun test"
   },
   "peerDependencies": {
     "typescript": "^5"

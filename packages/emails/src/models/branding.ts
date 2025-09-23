@@ -17,7 +17,7 @@ const brandingSchema = new Schema<branding>(
     senderStreetAddress: { type: String },
     senderPlace: { type: String },
     senderPostCode: { type: String },
-    senderVATorTaxID: { type: String },
+    senderVatOrTaxId: { type: String },
     senderTelephone: { type: String },
     senderEmailAddress: { type: String },
     senderWebAddress: { type: String },

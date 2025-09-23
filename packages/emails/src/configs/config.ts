@@ -13,6 +13,14 @@ export const configs: configRegistry = {
     // Global debug switch for the emails package
     // Set via env SMTP_DEBUG=true|1|yes to enable verbose logs
     debug: false,
+    
+    // Retry configuration with jitter for transient failures
+    retryConfig: {
+      maxAttempts: process.env.EMAIL_MAX_RETRY_ATTEMPTS ? parseInt(process.env.EMAIL_MAX_RETRY_ATTEMPTS, 10) : 3,
+      baseDelayMs: process.env.EMAIL_RETRY_BASE_DELAY_MS ? parseInt(process.env.EMAIL_RETRY_BASE_DELAY_MS, 10) : 15000,
+      maxDelayMs: process.env.EMAIL_RETRY_MAX_DELAY_MS ? parseInt(process.env.EMAIL_RETRY_MAX_DELAY_MS, 10) : 60000,
+      jitterFactor: process.env.EMAIL_RETRY_JITTER_FACTOR ? parseFloat(process.env.EMAIL_RETRY_JITTER_FACTOR) : 0.5
+    },
     templateFolderPath: path.resolve(__dirname, "..", "templates"),
     cssVariables: {
       "--primary-color": "#ea4343",
@@ -48,9 +56,7 @@ export const configs: configRegistry = {
       senderStreetAddress: process.env.EMAIL_SENDER_STREET_ADDRESS ,
       senderPlace: process.env.EMAIL_SENDER_PLACE ,
       senderPostCode: process.env.EMAIL_SENDER_POST_CODE ,
-      // Populate both preferred and legacy casing for VAT/Tax ID
       senderVatOrTaxId: process.env.EMAIL_SENDER_VAT_OR_TAX_ID ,
-      senderVATorTaxID: process.env.EMAIL_SENDER_VAT_OR_TAX_ID ,
       senderTelephone: process.env.EMAIL_SENDER_TELEPHONE ,
       senderEmailAddress: process.env.EMAIL_SENDER_EMAIL_ADDRESS ,
       senderWebAddress: process.env.EMAIL_SENDER_WEB_ADDRESS
@@ -73,6 +79,13 @@ export const configs: configRegistry = {
     connectionTimeout: process.env.SMTP_CONNECTION_TIMEOUT,
     greetingTimeout: process.env.SMTP_GREETING_TIMEOUT,
     socketTimeout: process.env.SMTP_SOCKET_TIMEOUT,
+    dnsTimeout: process.env.SMTP_DNS_TIMEOUT,
+    maxRecipients: process.env.SMTP_MAX_RECIPIENTS,
+    maxTemplateSize: process.env.EMAIL_MAX_TEMPLATE_SIZE,
+    maxAttachmentSize: process.env.EMAIL_MAX_ATTACHMENT_SIZE,
+    allowedContentTypes: process.env.EMAIL_ALLOWED_CONTENT_TYPES?.split(',').map(t => t.trim()),
+    maxConcurrentDownloads: process.env.EMAIL_MAX_CONCURRENT_DOWNLOADS,
+    downloadTimeout: process.env.EMAIL_DOWNLOAD_TIMEOUT,
     tlsMinVersion: process.env.SMTP_TLS_MIN_VERSION,
     rejectUnauthorized: process.env.SMTP_REJECT_UNAUTHORIZED,
     servername: process.env.SMTP_HOST,
@@ -231,14 +244,6 @@ export function getConfig(): emailTemplateConfig & { debug: boolean; emailFromAl
       senderVatOrTaxId: String(
         process.env.EMAIL_SENDER_VAT_OR_TAX_ID
           ?? resolved?.footerData?.senderVatOrTaxId
-          ?? resolved?.footerData?.senderVATorTaxID
-          ?? ""
-      ),
-      // Keep legacy key too for backward compatibility
-      senderVATorTaxID: String(
-        process.env.EMAIL_SENDER_VAT_OR_TAX_ID
-          ?? resolved?.footerData?.senderVATorTaxID
-          ?? resolved?.footerData?.senderVatOrTaxId
           ?? ""
       ),
       senderTelephone: String(process.env.EMAIL_SENDER_TELEPHONE ?? resolved?.footerData?.senderTelephone ?? ""),
@@ -265,6 +270,11 @@ export function getConfig(): emailTemplateConfig & { debug: boolean; emailFromAl
     connectionTimeout: num(process.env.SMTP_CONNECTION_TIMEOUT, resolved.connectionTimeout),
     greetingTimeout: num(process.env.SMTP_GREETING_TIMEOUT, resolved.greetingTimeout),
     socketTimeout: num(process.env.SMTP_SOCKET_TIMEOUT, resolved.socketTimeout),
+    dnsTimeout: num(process.env.SMTP_DNS_TIMEOUT, resolved.dnsTimeout),
+    maxRecipients: num(process.env.SMTP_MAX_RECIPIENTS, resolved.maxRecipients),
+    maxTemplateSize: num(process.env.EMAIL_MAX_TEMPLATE_SIZE, resolved.maxTemplateSize),
+    maxAttachmentSize: num(process.env.EMAIL_MAX_ATTACHMENT_SIZE, resolved.maxAttachmentSize),
+    allowedContentTypes: process.env.EMAIL_ALLOWED_CONTENT_TYPES?.split(',').map(t => t.trim()) || resolved.allowedContentTypes,
     tlsMinVersion: process.env.SMTP_TLS_MIN_VERSION || resolved.tlsMinVersion,
     rejectUnauthorized: exists(process.env.SMTP_REJECT_UNAUTHORIZED)
       ? ["true", "1", "yes"].includes(String(process.env.SMTP_REJECT_UNAUTHORIZED).toLowerCase())
@@ -301,17 +311,8 @@ export function getConfig(): emailTemplateConfig & { debug: boolean; emailFromAl
         senderStreetAddress: customBranding.senderStreetAddress || baseConfig.footerData.senderStreetAddress,
         senderPlace: customBranding.senderPlace || baseConfig.footerData.senderPlace,
         senderPostCode: customBranding.senderPostCode || baseConfig.footerData.senderPostCode,
-        // Preferred casing
         senderVatOrTaxId:
           customBranding.senderVatOrTaxId
-            || customBranding.senderVATorTaxID
-            || baseConfig.footerData.senderVatOrTaxId
-            || baseConfig.footerData.senderVATorTaxID,
-        // Legacy casing (kept for backward compatibility)
-        senderVATorTaxID:
-          customBranding.senderVATorTaxID
-            || customBranding.senderVatOrTaxId
-            || baseConfig.footerData.senderVATorTaxID
             || baseConfig.footerData.senderVatOrTaxId,
         senderTelephone: customBranding.senderTelephone || baseConfig.footerData.senderTelephone,
         senderEmailAddress: customBranding.senderEmailAddress || baseConfig.footerData.senderEmailAddress,
@@ -355,8 +356,7 @@ export function resolveBranding(
     ...(b.senderStreetAddress !== undefined ? { senderStreetAddress: b.senderStreetAddress } : {}),
     ...(b.senderPlace !== undefined ? { senderPlace: b.senderPlace } : {}),
     ...(b.senderPostCode !== undefined ? { senderPostCode: b.senderPostCode } : {}),
-    // Support both preferred and legacy casing for overrides
-    ...(b.senderVATorTaxID !== undefined ? { senderVATorTaxID: b.senderVATorTaxID } : {}),
+    ...(b.senderVatOrTaxId !== undefined ? { senderVatOrTaxId: b.senderVatOrTaxId } : {}),
     ...(b.senderTelephone !== undefined ? { senderTelephone: b.senderTelephone } : {}),
     ...(b.senderEmailAddress !== undefined ? { senderEmailAddress: b.senderEmailAddress } : {}),
     ...(b.senderWebAddress !== undefined ? { senderWebAddress: b.senderWebAddress } : {}),

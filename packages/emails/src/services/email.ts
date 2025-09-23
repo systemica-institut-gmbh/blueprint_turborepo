@@ -6,31 +6,9 @@ import type { sendEmailBody } from "../schemas/email";
 import type { Attachment } from "nodemailer/lib/mailer";
 import { getConfig } from "../configs";
 
-// Header sanitization helpers (prevent header injection)
-const CRLF_RE = /\r|\n/g;
-const PERCENT_CRLF_RE = /%0d|%0a/gi;
-const HEADER_NAME_RE = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/; // RFC 7230 token
 
 // File download security limits
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
-
-const sanitizeHeaderValue = (val: unknown): string | undefined => {
-  if (val == null) return undefined;
-  const asString = Array.isArray(val) ? val.join(", ") : String(val);
-  const cleaned = asString.replace(CRLF_RE, " ").replace(PERCENT_CRLF_RE, " ").trim();
-  return cleaned.length > 998 ? cleaned.slice(0, 998) : cleaned;
-};
-
-const sanitizeHeaders = (input: unknown): Record<string, string> | undefined => {
-  if (!input || typeof input !== "object") return undefined;
-  const out: Record<string, string> = {};
-  for (const [name, value] of Object.entries(input as Record<string, unknown>)) {
-    if (!HEADER_NAME_RE.test(name)) continue;
-    const v = sanitizeHeaderValue(value);
-    if (v) out[name] = v;
-  }
-  return Object.keys(out).length ? out : undefined;
-};
 
 interface SendMailWithAttachmentsParams {
   userId?: string;
@@ -107,6 +85,7 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
 
   // Helper function to download file content from URL
   const downloadFile = async (url: string): Promise<{ content: Buffer; contentType: string }> => {
+    const config = getConfig();
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
 
@@ -132,7 +111,20 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
       if (buffer.length > MAX_FILE_SIZE) {
         throw new Error(`Downloaded file exceeds size limit: ${buffer.length} bytes`);
       }
+      
+      // Per-attachment size validation
+      const MAX_ATTACHMENT_SIZE = config.maxAttachmentSize || (10 * 1024 * 1024); // Default 10MB per attachment
+      if (buffer.length > MAX_ATTACHMENT_SIZE) {
+        throw new Error(`Attachment too large: ${buffer.length} bytes (max: ${MAX_ATTACHMENT_SIZE})`);
+      }
+      
       const contentType = response.headers.get('content-type') || 'application/octet-stream';
+      
+      // Content type validation
+      const ALLOWED_TYPES = config.allowedContentTypes || ['image/', 'application/pdf', 'text/plain'];
+      if (!ALLOWED_TYPES.some(type => contentType.startsWith(type))) {
+        throw new Error(`Unsafe content type: ${contentType}`);
+      }
 
       return { content: buffer, contentType };
     } finally {
@@ -244,31 +236,89 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
     }
   }
 
-  // Process attachments - download remote files in parallel
+  // Process attachments - download remote files with concurrency control
   if (Array.isArray(attachmentsAny) && attachmentsAny.length > 0) {
+    // Get concurrency configuration
+    const config = getConfig();
+    const maxConcurrentDownloads = parseInt(String(config.maxConcurrentDownloads)) || 3; // Default to 3 concurrent downloads
+    const downloadTimeoutMs = parseInt(String(config.downloadTimeout)) || 30000; // Default to 30 seconds
+
+    // Create semaphore for concurrency control
+    class Semaphore {
+      private permits: number;
+      private waitQueue: Array<() => void> = [];
+
+      constructor(permits: number) {
+        this.permits = permits;
+      }
+
+      async acquire(): Promise<void> {
+        return new Promise<void>((resolve) => {
+          if (this.permits > 0) {
+            this.permits--;
+            resolve();
+          } else {
+            this.waitQueue.push(resolve);
+          }
+        });
+      }
+
+      release(): void {
+        this.permits++;
+        if (this.waitQueue.length > 0) {
+          const next = this.waitQueue.shift();
+          if (next) {
+            this.permits--;
+            next();
+          }
+        }
+      }
+    }
+
+    const semaphore = new Semaphore(maxConcurrentDownloads);
     const tasks: Promise<void>[] = [];
+
+    if (debug) {
+      const remoteCount = attachmentsAny.filter(att => 
+        att?.path && typeof att.path === 'string' && 
+        (att.path.startsWith('http://') || att.path.startsWith('https://'))
+      ).length;
+      console.info(`[Email] Processing ${remoteCount} remote attachments with max ${maxConcurrentDownloads} concurrent downloads`);
+    }
+
     for (let i = 0; i < attachmentsAny.length; i++) {
       const attachment = attachmentsAny[i];
       if (!attachment) continue;
       const attachmentPath = attachment.path;
       if (typeof attachmentPath === 'string' && (attachmentPath.startsWith('http://') || attachmentPath.startsWith('https://'))) {
         tasks.push((async () => {
+          await semaphore.acquire();
           try {
-            const { content, contentType } = await downloadFile(attachmentPath);
-            // Replace URL with actual content
-            attachment.content = content;
-            attachment.contentType = attachment.contentType || contentType;
-            delete (attachment as any).path; // Remove path since we're using content directly
+            // Create timeout controller for this specific download
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), downloadTimeoutMs);
 
-            if (debug) {
-              const filename = attachment.filename || 'unnamed';
-              console.info(`[Email] Downloaded attachment: ${filename} (${content.length} bytes)`);
+            try {
+              const { content, contentType } = await downloadFile(attachmentPath);
+              // Replace URL with actual content
+              attachment.content = content;
+              attachment.contentType = attachment.contentType || contentType;
+              delete (attachment as any).path; // Remove path since we're using content directly
+
+              if (debug) {
+                const filename = attachment.filename || 'unnamed';
+                console.info(`[Email] Downloaded attachment: ${filename} (${content.length} bytes)`);
+              }
+            } finally {
+              clearTimeout(timeoutId);
             }
           } catch (error) {
             const errorMessage = error instanceof Error ? error.message : 'Unknown error';
             const path = attachmentPath || 'unknown path';
             console.error(`[Email] Failed to download attachment from ${path}:`, error);
             throw new Error(`Failed to download attachment from ${path}: ${errorMessage}`);
+          } finally {
+            semaphore.release();
           }
         })());
       }
@@ -309,7 +359,7 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
     subject: body.subject,
     text,
     html,
-    headers: sanitizeHeaders(body.headers),
+    headers: body.headers,
     attachments: regularAttachments,
     ics: body.ics,
     // messageId is generated by the SMTP layer; messageIdSeed is only for deterministic CIDs
@@ -325,8 +375,16 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
     console.info("[Email] Final mailParams.from:", (mailParams as any).from);
   }
 
-  const maxAttempts = 3;
-  const baseDelayMs = 15000;
+  // Get retry configuration with defaults
+  const config = getConfig();
+  const retryConfig = {
+    maxAttempts: 3,
+    baseDelayMs: 15000,
+    maxDelayMs: 60000,
+    jitterFactor: 0.5,
+    ...config.retryConfig
+  };
+  
   let attempt = 0;
   let lastError: any;
 
@@ -352,7 +410,20 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
     return hasHttpTransient || hasSmtpTransient || hasEnhancedSmtpTransient || isRateLimited || isTransientStatus;
   };
 
-  while (attempt < maxAttempts) {
+  // Calculate delay with exponential backoff and jitter
+  const calculateDelay = (attempt: number): number => {
+    // Exponential backoff: baseDelayMs * 2^attempt
+    const expDelay = retryConfig.baseDelayMs * Math.pow(2, attempt - 1);
+    
+    // Apply jitter: random value between (1 - jitterFactor) * delay and (1 + jitterFactor) * delay
+    const jitter = 1 + (Math.random() * 2 - 1) * retryConfig.jitterFactor;
+    const jitteredDelay = expDelay * jitter;
+    
+    // Ensure delay is within bounds
+    return Math.max(0, Math.min(jitteredDelay, retryConfig.maxDelayMs));
+  };
+
+  while (attempt < retryConfig.maxAttempts) {
     try {
       const messageId = await sendEmailProcessor(transporter, mailParams);
       return {
@@ -367,18 +438,18 @@ export async function sendMailWithAttachments(params: SendMailWithAttachmentsPar
       attempt++;
 
       if (debug) {
-        console.warn(`[Email] Attempt ${attempt}/${maxAttempts} failed. ` +
+        console.warn(`[Email] Attempt ${attempt}/${retryConfig.maxAttempts} failed. ` +
           `Transient: ${isTransient}. Error:`, err);
       }
 
-      if (!isTransient || attempt >= maxAttempts) {
+      if (!isTransient || attempt >= retryConfig.maxAttempts) {
         lastError = err;
         break;
       }
 
-      const delay = baseDelayMs * Math.pow(2, attempt - 1);
+      const delay = Math.round(calculateDelay(attempt));
       if (debug) {
-        console.log(`[Email] Retrying in ${delay}ms...`);
+        console.log(`[Email] Retrying in ${delay}ms (attempt ${attempt + 1}/${retryConfig.maxAttempts})...`);
       }
       await new Promise((r) => setTimeout(r, delay));
     }

@@ -63,10 +63,12 @@ const isSafeRemoteUrl = async (urlStr: string): Promise<boolean> => {
     if (ipType === 6) return !isPrivateIPv6(host);
 
     // Perform DNS lookup to resolve IP and check for private addresses
+    const config = getConfig();
+    const DNS_TIMEOUT = config.dnsTimeout || 5000;
     const records = await Promise.race([
       dns.lookup(host, { all: true }),
       new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('DNS lookup timeout')), 5000)
+        setTimeout(() => reject(new Error('DNS lookup timeout')), DNS_TIMEOUT)
       )
     ]) as { address: string; family: 4 | 6 }[];
     if (!Array.isArray(records) || records.length === 0) return false;
@@ -295,6 +297,12 @@ export const sendEmailProcessor = async (
     // Prevent SMTP EENVELOPE errors by ensuring at least one resolved recipient
     if (envelopeTo.length === 0) {
       throw new Error("No recipients defined. Please provide at least one address in the 'to', 'cc', or 'bcc' fields.");
+    }
+
+    // Validate recipient count to prevent performance issues
+    const MAX_RECIPIENTS = config.maxRecipients || 100;
+    if (envelopeTo.length > MAX_RECIPIENTS) {
+      throw new Error(`Too many recipients: ${envelopeTo.length} (max: ${MAX_RECIPIENTS})`);
     }
 
     const mailOptions: SendMailOptions = {
