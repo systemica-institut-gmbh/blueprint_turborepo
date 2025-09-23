@@ -23,15 +23,15 @@
   {% endif %}
 
   {% if documentDetails.contact %}
-    <div class="text-primary" style="display: flex; align-items: flex-start">
-      <span style="width: 150px; display: inline-block">Bei Fragen</span>
-      <div style="display: flex; flex-direction: column; margin-left: 2px">
+    <div class="text-primary">
+      <span style="width: 150px; display: inline-block;">Bei Fragen</span>
+      <div style="display: inline-block; margin-left: 16px; vertical-align: top;">
         {% if documentDetails.contact is iterable and documentDetails.contact is not string %}
           {% for contact in documentDetails.contact %}
-            <span class="text-primary">{{ contact }}</span>
+            <div class="text-primary">{{ contact }}</div>
           {% endfor %}
         {% else %}
-          <span>{{ documentDetails.contact }}</span>
+          <div>{{ documentDetails.contact }}</div>
         {% endif %}
       </div>
     </div>
