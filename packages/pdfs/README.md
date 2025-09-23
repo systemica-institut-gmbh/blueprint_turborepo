@@ -1,69 +1,72 @@
 # @repo/pdfs
 
-PDF generation package for the Blueprint Turborepo application. This package provides comprehensive PDF generation functionality with advanced template rendering, browser pooling, intelligent caching, and support for multiple document types including invoices, credit notes, payment reminders, and standard documents.
+Enterprise-grade PDF generation package for the Blueprint Turborepo application. Provides comprehensive PDF generation functionality with advanced template rendering, browser pooling, intelligent caching, and support for multiple document types including invoices, credit notes, payment reminders, and letters.
 
-## Purpose
+## Overview
 
-This package handles PDF generation and provides:
+This package handles PDF generation with enterprise-level features:
 
-- **Template-based PDF Generation**: Dynamic PDF creation using Nunjucks templates
-- **Multi-document Support**: Invoice, Credit Note, Payment Reminder, and Standard document types
+- **Template-based PDF Generation**: Dynamic PDF creation using Nunjucks templates with Zod validation
+- **Multi-document Support**: Invoice, Credit Note, Payment Reminder, and Letter document types
 - **Advanced Browser Management**: Playwright-based browser pooling with automatic recycling
 - **Intelligent Caching**: LRU cache with TTL for compiled templates and assets
 - **Multi-page Document Handling**: Automatic page combination with different headers/footers
 - **Security Features**: Request interception, path traversal prevention, and XSS protection
 - **Performance Optimization**: Browser/page pooling, template caching, and concurrent request handling
 
-## Structure
+## Architecture
 
 ```
 src/
-├── configs/              # Configuration settings
-│   └── index.ts            # PDF generation config
-├── interfaces/           # TypeScript types
-│   └── index.ts            # PDF interfaces
-├── processors/           # Core PDF logic
-│   ├── __test__/           # Test files
-│   │   ├── exportPdf.test.ts         # PDF generation tests
-│   │   ├── renderPdfTemplate.test.ts # Template rendering tests
-│   │   └── mocks/                    # Test data
-│   │       └── testData.mock.ts        # Mock data
-│   ├── exportPdf.ts       # PDF generation
-│   ├── renderPdfTemplate.ts # Template rendering
-│   ├── mergePdf.ts        # PDF merging
-│   └── index.ts
-├── scripts/              # Example scripts
-│   ├── script.ts           # Main script
-│   ├── scriptInvoice.ts    # Invoice example
-│   ├── scriptCreditNote.ts # Credit note example
-│   ├── scriptPaymentReminder.ts # Payment reminder example
-│   └── scriptStandard.ts  # Standard document example
-├── templates/            # HTML templates
-│   ├── base.html           # Base template
-│   ├── components/         # Template components
-│   │   ├── documentInfo.html   # Document info
+├── configs/                    # Configuration management
+│   └── index.ts                # PDF generation settings
+├── interfaces/                 # TypeScript type definitions
+│   └── index.ts                # Core interfaces and types
+├── processors/                 # Core PDF processing logic
+│   ├── exportPdf.ts            # PDF generation with browser pooling
+│   ├── renderPdfTemplate.ts    # Template rendering and caching
+│   ├── mergePdf.ts             # PDF merging functionality
+│   └── index.ts                # Processor exports
+├── schemas/                    # Zod validation schemas
+│   ├── invoice.ts              # Invoice content validation
+│   ├── creditNote.ts           # Credit note validation
+│   ├── paymentReminder.ts      # Payment reminder validation
+│   ├── letter.ts               # Letter validation
+│   ├── shared.ts               # Shared validation schemas
+│   ├── validator.ts            # Schema validation functions
+│   └── index.ts                # Schema exports
+├── templates/                  # Nunjucks HTML templates
+│   ├── base.html               # Base template structure
+│   ├── components/             # Reusable template components
+│   │   ├── documentInfo.html   # Document information display
 │   │   ├── footer.html         # Footer component
 │   │   ├── header.html         # Header component
-│   │   ├── invoiceDetails.html # Invoice details
+│   │   ├── invoiceDetails.html # Invoice details display
 │   │   ├── logo.html           # Logo component
-│   │   ├── recipient.html      # Recipient info
-│   │   ├── shipping-address.html # Shipping address
-│   │   └── style.css           # Styles
-│   └── contents/           # Document content
-│       ├── invoice.html          # Invoice content
-│       ├── paymentReminder.html  # Payment reminder content
-│       └── standard.html         # Standard content
-└── utils/                # Helper functions
-    ├── helpers.ts          # General helpers
-    ├── playwright.ts       # Browser utilities
-    ├── security.ts         # Security utilities
-    └── index.ts
+│   │   ├── recipient.html      # Recipient information
+│   │   ├── shippingAddress.html # Shipping address component
+│   │   └── style.css           # Global styles
+│   └── contents/               # Document content templates
+│       ├── invoice.html        # Invoice content
+│       ├── paymentReminder.html # Payment reminder content
+│       └── letter.html         # Letter content
+└── utils/                      # Utility functions
+    ├── helpers.ts              # General helper functions
+    ├── playwright.ts           # Browser automation utilities
+    ├── security.ts             # Security validation functions
+    └── index.ts                # Utility exports
 ```
 
-## Key Features
+## Installation
+
+```bash
+bun install
+```
+
+## Core Features
 
 ### Browser Management
-- **Browser Pooling**: Reuses Playwright browser instances for performance
+- **Browser Pooling**: Reuses Playwright browser instances for optimal performance
 - **Page Pooling**: Maintains a pool of browser pages to avoid creation overhead
 - **Automatic Recycling**: Recycles browsers based on age (1 hour) or usage count (1000 PDFs)
 - **Resource Cleanup**: Automatic cleanup of browser resources and memory management
@@ -82,19 +85,41 @@ src/
 
 ### Document Types
 - **Invoice**: Full invoice generation with payment details and QR codes
-- **Credit Note**: Credit note generation with reference to original invoices (uses invoice template)
+- **Credit Note**: Credit note generation with reference to original invoices
 - **Payment Reminder**: Payment reminder with bank details and QR codes
-- **Standard**: Generic document template for custom content
+- **Letter**: Generic letter template for custom correspondence
 
-## Installation
+## Usage
 
-```bash
-bun install
+### Basic PDF Generation
+
+```typescript
+import { renderPdfTemplate, exportPdf } from "@repo/pdfs/processors";
+
+// 1. Render template
+const renderResult = await renderPdfTemplate({
+  template: {
+    contentFileName: "invoice",
+    contentVariables: {
+      // ... invoice data
+    }
+  }
+});
+
+// 2. Generate PDF
+const pdfBuffer = await exportPdf({
+  template: {
+    contentFileName: "invoice",
+    contentVariables: {
+      // ... invoice data
+    }
+  },
+  pdfFormat: "portrait",
+  renderResult
+});
 ```
 
-## Basic Usage
-
-### Generate Invoice PDF
+### Invoice Generation
 
 ```typescript
 import { renderPdfTemplate, exportPdf } from "@repo/pdfs/processors";
@@ -103,103 +128,301 @@ const invoiceData = {
   template: {
     contentFileName: "invoice" as const,
     contentVariables: {
+      documentDetails: {
+        logoUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...",
+        contact: ["billing@acme-corp.com", "+49 30 1234567"],
+        qrCode: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg..."
+      },
       sellerDetails: {
-        companyName: "Acme Corporation",
-        streetAddress: "123 Business St",
-        postalCode: "12345",
-        city: "Business City",
+        company: "Acme Corporation GmbH",
+        firstname: "Hans",
+        surname: "Müller",
+        streetAddress: "Friedrichstrasse 123",
+        postalCode: "10117",
+        city: "Berlin",
         country: "Germany",
-        vatId: "DE123456789",
-        bank: "Deutsche Bank",
-        iban: "DE89370400440532013000",
-        bic: "DEUTDEFF",
-        paymentMethod: "SEPA",
-        invoiceQrCode: "data:image/png;base64,..."
+        vatId: "DE276543210"
       },
       buyerDetails: {
-        companyName: "Client Corp",
-        firstName: "John",
-        surName: "Doe",
-        streetAddress: "456 Client Ave",
-        city: "Client City",
-        postalCode: "67890",
-        country: "Germany"
+        company: "Globex AG",
+        firstname: "Sophie",
+        surname: "Keller",
+        streetAddress: "Bahnhofstrasse 10",
+        postalCode: "8001",
+        city: "Zürich",
+        country: "Switzerland",
+        vatId: "CHE105839201"
+      },
+      shippingDetails: {
+        company: "Globex AG",
+        firstname: "Sophie",
+        surname: "Keller",
+        streetAddress: "Bahnhofstrasse 10",
+        postalCode: "8001",
+        city: "Zürich",
+        country: "Switzerland"
+      },
+      paymentDetails: {
+        paymentMethod: "bank_transfer",
+        currency: "EUR",
+        lineItems: [
+          {
+            description: "Dell XPS 15 Laptop",
+            quantity: 1,
+            unitPriceIncludingVat: 1999.0,
+            discount: 5,
+            vatRate: 19,
+            totalIncludingVat: 1899.05
+          },
+          {
+            description: "Dell Docking Station",
+            quantity: 2,
+            unitPriceIncludingVat: 249.0,
+            discount: 0,
+            vatRate: 19,
+            totalIncludingVat: 498.0
+          }
+        ],
+        bankTransfer: {
+          bank: "Deutsche Bank",
+          iban: "DE75512108001245126199",
+          bic: "DEUTDEFFXXX"
+        }
       },
       invoiceDetails: {
-        invoiceNumber: "INV-2024-001",
-        invoiceDate: "2024-01-15",
-        dueDate: "2024-02-15",
-        clientNumber: "CLIENT-001",
-        orderNumber: "ORDER-001",
-        contact: "billing@acme.com"
-      },
-      invoiceLineItems: [
-        {
-          position: "1",
-          description: "Premium Software License",
-          quantity: "1",
-          unitPrice: "999.00",
-          discount: "0%",
-          vatRate: "19%",
-          lineTotal: "999.00"
-        }
-      ]
+        invoiceStatus: "paid",
+        invoiceNumber: "INV-2025-001",
+        invoiceDate: "2025-09-21",
+        invoiceDueDays: 30,
+        clientNumber: "C-45891",
+        orderNumber: "ORD-88421"
+      }
     }
   },
   pdfFormat: "portrait" as const
 };
 
-// Render template
-const renderResult = await renderPdfTemplate({
-  template: invoiceData.template
-});
-
-// Generate PDF
+const renderResult = await renderPdfTemplate(invoiceData);
 const pdfBuffer = await exportPdf({
   template: invoiceData.template,
   pdfFormat: invoiceData.pdfFormat,
   renderResult
 });
-
-// pdfBuffer contains the generated PDF as Buffer
 ```
 
-### Generate Standard Document PDF
+### Letter Generation
 
 ```typescript
-const standardData = {
+const letterData = {
   template: {
-    contentFileName: "standard" as const,
+    contentFileName: "letter" as const,
     contentVariables: {
-      logoUrl: "data:image/png;base64,...",
-      sellerDetails: {
-        companyName: "Tech Solutions",
-        streetAddress: "789 Tech Blvd",
-        city: "Tech City",
-        postalCode: "11111",
-        country: "Germany"
+      documentDetails: {
+        logoUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUh...",
+        contact: ["billing@acme-corp.com", "+49 30 1234567"],
+        qrCode: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg..."
       },
-      documentType: "Certificate",
-      documentReferenceNumber: "CERT-2024-001",
-      headerDetails: [
-        { label: "Issue Date", value: "2024-01-15" },
-        { label: "Valid Until", value: "2025-01-15" },
-        { label: "Certificate Type", value: "SSL Certificate" }
-      ],
-      contentHeading: "SSL Certificate",
-      contentBody: "This certificate validates the security of your website..."
+      senderDetails: {
+        company: "Acme Corporation GmbH",
+        firstname: "Hans",
+        surname: "Müller",
+        streetAddress: "Friedrichstrasse 123",
+        postalCode: "10117",
+        city: "Berlin",
+        country: "Germany",
+        vatId: "DE276543210"
+      },
+      recipientDetails: {
+        company: "Musterfirma AG",
+        firstname: "Vijay",
+        surname: "Ambaliya",
+        streetAddress: "42A India, Gujarat",
+        postalCode: "10115",
+        city: "Berlin",
+        country: "Germany",
+        vatId: "DE276543211"
+      },
+      letterDetails: {
+        letterType: "Dokumententyp",
+        letterNumber: "DOC-1",
+        letterVariables: [
+          { label: "DocumentDetails1", value: "Detail 1 Value" },
+          { label: "DocumentDetails2", value: "Detail 2 Value" },
+          { label: "DocumentDetails3", value: "Detail 3 Value" },
+          { label: "DocumentDetails4", value: "Detail 4 Value" }
+        ],
+        contextHead: "This is content heading",
+        contextBody: "This is content body"
+      }
     }
   },
   pdfFormat: "portrait" as const
 };
 
-const renderResult = await renderPdfTemplate({
-  template: standardData.template
-});
+const renderResult = await renderPdfTemplate(letterData);
 const pdfBuffer = await exportPdf({
-  template: standardData.template,
-  pdfFormat: standardData.pdfFormat,
+  template: letterData.template,
+  pdfFormat: letterData.pdfFormat,
   renderResult
+});
+```
+
+### Credit Note Generation
+
+```typescript
+const creditNoteData = {
+  template: {
+    contentFileName: "creditNote" as const,
+    contentVariables: {
+      documentDetails: {
+        logoUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...",
+        contact: ["billing@acme-corp.com", "+49 30 1234567"],
+        qrCode: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg..."
+      },
+      sellerDetails: {
+        company: "Acme Corporation GmbH",
+        firstname: "Hans",
+        surname: "Müller",
+        streetAddress: "Friedrichstrasse 123",
+        postalCode: "10117",
+        city: "Berlin",
+        country: "Germany",
+        vatId: "DE276543210"
+      },
+      buyerDetails: {
+        company: "Globex AG",
+        firstname: "Sophie",
+        surname: "Keller",
+        streetAddress: "Bahnhofstrasse 10",
+        postalCode: "8001",
+        city: "Zürich",
+        country: "Switzerland",
+        vatId: "CHE105839201"
+      },
+      paymentDetails: {
+        currency: "EUR",
+        lineItems: [
+          {
+            description: "Dell XPS 15 Laptop",
+            quantity: 1,
+            unitPriceIncludingVat: 1999.0,
+            discount: 5,
+            vatRate: 19,
+            totalIncludingVat: 1899.05
+          }
+        ]
+      },
+      invoiceDetails: {
+        invoiceNumber: "INV-2025-001",
+        invoiceDate: "2025-08-30",
+        invoiceDueDays: 30,
+        clientNumber: "CLI-20456",
+        orderNumber: "ORD-88991"
+      },
+      creditNoteDetails: {
+        creditNoteStatus: "pending",
+        creditNoteNumber: "CN-2025-001"
+      }
+    }
+  },
+  pdfFormat: "portrait" as const
+};
+
+const renderResult = await renderPdfTemplate(creditNoteData);
+const pdfBuffer = await exportPdf({
+  template: creditNoteData.template,
+  pdfFormat: creditNoteData.pdfFormat,
+  renderResult
+});
+```
+
+### Payment Reminder Generation
+
+```typescript
+const paymentReminderData = {
+  template: {
+    contentFileName: "paymentReminder" as const,
+    contentVariables: {
+      documentDetails: {
+        logoUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...",
+        contact: ["billing@acme-corp.com", "+49 30 1234567"],
+        qrCode: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg..."
+      },
+      sellerDetails: {
+        company: "Acme Corporation GmbH",
+        firstname: "Hans",
+        surname: "Müller",
+        streetAddress: "Friedrichstrasse 123",
+        postalCode: "10117",
+        city: "Berlin",
+        country: "Germany",
+        vatId: "DE276543210"
+      },
+      buyerDetails: {
+        company: "Globex AG",
+        firstname: "Sophie",
+        surname: "Keller",
+        streetAddress: "Bahnhofstrasse 10",
+        postalCode: "8001",
+        city: "Zürich",
+        country: "Switzerland",
+        vatId: "CHE105839201"
+      },
+      invoiceDetails: {
+        invoiceStatus: "pending",
+        invoiceNumber: "INV-2025-001",
+        invoiceDate: "2025-09-21",
+        invoiceTotal: 367.89,
+        invoiceDueDays: 30,
+        clientNumber: "C-45891",
+        orderNumber: "ORD-88421"
+      },
+      paymentDetails: {
+        currency: "EUR",
+        bankTransfer: {
+          bank: "Deutsche Bank",
+          iban: "DE75512108001245126199",
+          bic: "DEUTDEFFXXX"
+        }
+      },
+      paymentReminderDetails: {
+        paymentReminderStatus: "pending",
+        paymentReminderNumber: "MAHN-2025-001",
+        paymentReminderDate: "2025-01-15",
+        paymentReminderTotal: 50.0,
+        paymentReminderDueDays: 20,
+        paymentReminderQrCode: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...",
+        addPaymentReminderCost: true
+      }
+    }
+  },
+  pdfFormat: "portrait" as const
+};
+
+const renderResult = await renderPdfTemplate(paymentReminderData);
+const pdfBuffer = await exportPdf({
+  template: paymentReminderData.template,
+  pdfFormat: paymentReminderData.pdfFormat,
+  renderResult
+});
+```
+
+### PDF Merging
+
+```typescript
+import { mergePdf } from "@repo/pdfs/processors";
+
+const mergedPdf = await mergePdf({
+  inputFilePaths: ["invoice1.pdf", "invoice2.pdf"],
+  outputFilePath: "merged.pdf",
+  outputType: "buffer",
+  originalFilenameAnnotations: ["Invoice 1", "Invoice 2"],
+  annotationStyle: {
+    x: 70,
+    y: 750,
+    fontSize: 10,
+    color: "#666666"
+  }
 });
 ```
 
@@ -227,11 +450,6 @@ const pdfConfig = {
     displayHeaderFooter: true
   },
   
-  // Browser Settings
-  BROWSER: {
-    HEADLESS: true
-  },
-  
   // Cache Configuration
   CACHE: {
     MAX_SIZE: 100,                         // LRU cache size
@@ -251,110 +469,280 @@ const pdfConfig = {
 };
 ```
 
-## Template Variables
+## Type Definitions
 
-### Invoice Template Variables
+### Core Interfaces
 
+```typescript
+interface TemplateParams {
+  contentFileName: "invoice" | "creditNote" | "paymentReminder" | "letter";
+  contentVariables: InvoiceContentVariables | CreditNoteContentVariables | 
+                   PaymentReminderContentVariables | LetterContentVariables;
+}
+
+interface RenderPdfResult {
+  htmlContent: string;
+  footer: string;
+  header?: string;
+  headerLogo: string;
+  footerWithoutFirstPageComponents?: string;
+}
+
+interface MergePdfProcessorParams {
+  inputFilePaths: string[] | string;
+  outputFilePath: string;
+  outputType?: "base64" | "file" | "buffer";
+  originalFilenameAnnotations?: string[];
+  annotationStyle?: FilenameAnnotationStyle;
+}
+```
+
+### Document Content Variables
+
+#### Invoice Content Variables
 ```typescript
 interface InvoiceContentVariables {
-  contentFileName: "invoice";
-  logoUrl?: string;
-  sellerDetails?: {
-    companyName?: string;
-    streetAddress?: string;
-    postalCode?: string;
-    city?: string;
-    phone?: string;
-    country?: string;
-    vatId?: string;
-    bank?: string;
-    iban?: string;
-    bic?: string;
-    paymentMethod?: "SEPA" | "invoiceSettled";
-    invoiceQrCode?: string;
+  documentDetails: {
+    logoUrl: string; // Base64 encoded image
+    contact?: string | string[];
+    qrCode?: string; // Base64 encoded QR code
   };
-  buyerDetails?: {
-    companyName?: string;
-    firstName?: string;
-    surName?: string;
-    streetAddress?: string;
-    postalCode?: string;
-    city?: string;
+  sellerDetails: {
+    company?: string;
+    firstname?: string;
+    surname?: string;
+    streetAddress: string;
+    postalCode: string;
+    city: string;
     country?: string;
     vatId?: string;
   };
-  shippingAddress?: {
-    companyName?: string;
-    firstName?: string;
-    surName?: string;
-    streetAddress?: string;
-    postalCode?: string;
-    city?: string;
+  buyerDetails: {
+    company?: string;
+    firstname?: string;
+    surname?: string;
+    streetAddress: string;
+    postalCode: string;
+    city: string;
+    country?: string;
+    vatId?: string;
+  };
+  shippingDetails?: {
+    company?: string;
+    firstname?: string;
+    surname?: string;
+    streetAddress: string;
+    postalCode: string;
+    city: string;
     country?: string;
   };
-  invoiceDetails?: {
-    invoiceNumber?: string;
-    invoiceDate?: string;
-    dueDate?: string;
+  paymentDetails: {
+    paymentProcessor?: "mollie" | "inhouse";
+    paymentMethod?: "bank_transfer" | "credit_card" | "direct_debit";
+    currency?: string;
+    lineItems?: Array<{
+      description: string;
+      quantity: number;
+      unitPriceIncludingVat: number;
+      discount: number;
+      vatRate: number;
+      totalIncludingVat: number;
+    }>;
+    bankTransfer?: {
+      bank: string;
+      iban: string;
+      bic: string;
+    };
+  };
+  invoiceDetails: {
+    invoiceStatus?: "pending" | "cancelled" | "paid" | "overdue" | "escalated";
+    invoiceNumber: string;
+    invoiceDate: string;
+    invoiceTotal?: number;
+    invoiceDueDays: number;
     clientNumber?: string;
     orderNumber?: string;
-    contact?: string;
   };
-  invoiceLineItems?: Array<{
-    position?: string;
-    description?: string;
-    quantity?: string;
-    unitPrice?: string;
-    discount?: string;
-    vatRate?: string;
-    lineTotal?: string;
-  }>;
 }
 ```
 
-### Standard Template Variables
-
+#### Letter Content Variables
 ```typescript
-interface StandardContentVariables {
-  contentFileName: "standard";
-  logoUrl?: string;
-  sellerDetails?: {
-    companyName?: string;
-    streetAddress?: string;
-    postalCode?: string;
-    city?: string;
-    country?: string;
-    invoiceQrCode?: string;
+interface LetterContentVariables {
+  documentDetails: {
+    logoUrl: string; // Base64 encoded image
+    contact?: string | string[];
+    qrCode?: string; // Base64 encoded QR code
   };
-  buyerDetails?: {
-    companyName?: string;
-    firstName?: string;
-    surName?: string;
-    streetAddress?: string;
-    city?: string;
-    postalCode?: string;
+  senderDetails: {
+    company?: string;
+    firstname?: string;
+    surname?: string;
+    streetAddress: string;
+    postalCode: string;
+    city: string;
     country?: string;
+    vatId?: string;
   };
-  documentType?: string;
-  documentReferenceNumber?: string;
-  headerDetails?: Array<{
-    label: string;
-    value: string;
-  }>;
-  contentHeading?: string;
-  contentBody?: string;
+  recipientDetails: {
+    company?: string;
+    firstname?: string;
+    surname?: string;
+    streetAddress: string;
+    postalCode: string;
+    city: string;
+    country?: string;
+    vatId?: string;
+  };
+  letterDetails: {
+    letterType: string;
+    letterNumber: string;
+    letterVariables: Array<{
+      label: string;
+      value: string;
+    }>;
+    contextHead: string;
+    contextBody: string;
+  };
 }
 ```
 
+#### Credit Note Content Variables
 ```typescript
-// Multi-page handling is automatic
-const renderResult = await renderPdfTemplate(templateData);
-const pdfBuffer = await exportPdf({
-  template: templateData.template,
-  pdfFormat: "portrait",
-  renderResult
-});
-// Returns combined PDF with proper headers/footers
+interface CreditNoteContentVariables {
+  documentDetails: {
+    logoUrl: string; // Base64 encoded image
+    contact?: string | string[];
+    qrCode?: string; // Base64 encoded QR code
+  };
+  sellerDetails: {
+    company?: string;
+    firstname?: string;
+    surname?: string;
+    streetAddress: string;
+    postalCode: string;
+    city: string;
+    country?: string;
+    vatId?: string;
+  };
+  buyerDetails: {
+    company?: string;
+    firstname?: string;
+    surname?: string;
+    streetAddress: string;
+    postalCode: string;
+    city: string;
+    country?: string;
+    vatId?: string;
+  };
+  shippingDetails?: {
+    company?: string;
+    firstname?: string;
+    surname?: string;
+    streetAddress: string;
+    postalCode: string;
+    city: string;
+    country?: string;
+  };
+  paymentDetails: {
+    paymentProcessor?: "mollie" | "inhouse";
+    paymentMethod?: "bank_transfer" | "credit_card" | "direct_debit";
+    currency?: string;
+    lineItems?: Array<{
+      description: string;
+      quantity: number;
+      unitPriceIncludingVat: number;
+      discount: number;
+      vatRate: number;
+      totalIncludingVat: number;
+    }>;
+    bankTransfer?: {
+      bank: string;
+      iban: string;
+      bic: string;
+    };
+  };
+  invoiceDetails: {
+    invoiceStatus?: "pending" | "cancelled" | "paid" | "overdue" | "escalated";
+    invoiceNumber: string;
+    invoiceDate: string;
+    invoiceTotal?: number;
+    invoiceDueDays: number;
+    clientNumber?: string;
+    orderNumber?: string;
+  };
+  creditNoteDetails: {
+    creditNoteStatus: "pending" | "credited";
+    creditNoteNumber: string;
+  };
+}
+```
+
+#### Payment Reminder Content Variables
+```typescript
+interface PaymentReminderContentVariables {
+  documentDetails: {
+    logoUrl: string; // Base64 encoded image
+    contact?: string | string[];
+    qrCode?: string; // Base64 encoded QR code
+  };
+  sellerDetails: {
+    company?: string;
+    firstname?: string;
+    surname?: string;
+    streetAddress: string;
+    postalCode: string;
+    city: string;
+    country?: string;
+    vatId?: string;
+  };
+  buyerDetails: {
+    company?: string;
+    firstname?: string;
+    surname?: string;
+    streetAddress: string;
+    postalCode: string;
+    city: string;
+    country?: string;
+    vatId?: string;
+  };
+  invoiceDetails: {
+    invoiceStatus?: "pending" | "cancelled" | "paid" | "overdue" | "escalated";
+    invoiceNumber: string;
+    invoiceDate: string;
+    invoiceTotal?: number;
+    invoiceDueDays: number;
+    clientNumber?: string;
+    orderNumber?: string;
+  };
+  paymentDetails: {
+    paymentProcessor?: "mollie" | "inhouse";
+    paymentMethod?: "bank_transfer" | "credit_card" | "direct_debit";
+    currency?: string;
+    lineItems?: Array<{
+      description: string;
+      quantity: number;
+      unitPriceIncludingVat: number;
+      discount: number;
+      vatRate: number;
+      totalIncludingVat: number;
+    }>;
+    bankTransfer?: {
+      bank: string;
+      iban: string;
+      bic: string;
+    };
+  };
+  paymentReminderDetails: {
+    paymentReminderStatus: "pending" | "settled" | "waived";
+    paymentReminderNumber: string;
+    paymentReminderDate: string;
+    paymentReminderTotal?: number;
+    paymentReminderDueDays: number;
+    paymentReminderQrCode?: string; // Base64 encoded QR code
+    addPaymentReminderCost: boolean;
+  };
+}
 ```
 
 ## Security Features
@@ -365,7 +753,7 @@ const pdfBuffer = await exportPdf({
 - Prevents external resource loading for security
 
 ### Path Traversal Prevention
-- Validates template file names
+- Validates template file names using Zod schemas
 - Prevents directory traversal attacks
 - Secure path resolution for template files
 
@@ -383,7 +771,7 @@ const pdfBuffer = await exportPdf({
 
 ### Template Caching
 - LRU cache with TTL for compiled templates
-- Version-based cache invalidation
+- Version-based cache invalidation using SHA-256
 - In-flight deduplication for concurrent requests
 
 ### Concurrent Handling
@@ -393,22 +781,22 @@ const pdfBuffer = await exportPdf({
 
 ## Testing
 
-The package includes comprehensive test suites:
-
 ```bash
 # Run all tests
 bun test
 
 # Run specific test suites
-bun test src/processors/__test__/exportPdf.test.ts
-bun test src/processors/__test__/renderPdfTemplate.test.ts
+bun test __tests__/exportPdf.test.ts
+bun test __tests__/renderPdfTemplate.test.ts
 
-# Run with timeout for longer tests
-bun test
+# Run test scripts
+bun run __tests__/scripts/exportInvoice.ts
+bun run __tests__/scripts/exportCreditNote.ts
+bun run __tests__/scripts/exportPaymentReminder.ts
+bun run __tests__/scripts/exportLetter.ts
 ```
 
 ### Test Coverage
-
 - **Browser Lifecycle Tests**: Browser pooling, page management, recycling
 - **PDF Generation Tests**: Core PDF creation, formats, options
 - **Template Rendering Tests**: Template compilation, caching, variables
@@ -416,41 +804,15 @@ bun test
 - **Cache Management Tests**: LRU eviction, TTL expiration, concurrent access
 - **Multi-page Tests**: Page combination, header/footer handling
 
-## Development Scripts
-
-```bash
-# Test invoice generation
-bun run src/scripts/scriptInvoice.ts
-
-# Test credit note generation
-bun run src/scripts/scriptCreditNote.ts
-
-# Test payment reminder generation
-bun run src/scripts/scriptPaymentReminder.ts
-
-# Test standard document generation
-bun run src/scripts/scriptStandard.ts
-
-# Run main test script
-bun run src/scripts/script.ts
-```
-
 ## Dependencies
-
-This package relies on:
 
 - **playwright-chromium** - Browser automation for PDF generation
 - **nunjucks** - Template engine for HTML rendering
 - **pdf-lib** - PDF manipulation and merging
 - **libsodium-wrappers** - Cryptographic hashing for cache keys
-
-## Environment Variables
-
-No specific environment variables are required, but the package integrates with shared configurations from `@repo/shared`.
+- **@repo/zod-utils** - Shared Zod validation utilities
 
 ## Error Handling
-
-The package includes comprehensive error handling:
 
 ```typescript
 try {
@@ -463,10 +825,17 @@ try {
 } catch (error) {
   if (error.message.includes("Failed to generate PDF")) {
     // Handle PDF generation errors
-  } else if (error.message.includes("Invalid template")) {
-    // Handle template validation errors
+  } else if (error.message.includes("PDF template rendering failed")) {
+    // Handle template rendering errors
+  } else if (error.message.includes("Validation failed for")) {
+    // Handle Zod schema validation errors
   } else if (error.message.includes("External resources are not allowed")) {
-    // Handle security policy violations
+    // Handle security policy violations (request interception)
+  } else if (error.message.includes("Invalid template contentFileName")) {
+    // Handle template path traversal prevention
+  } else if (error.message.includes("contentFileName is required") || 
+             error.message.includes("contentVariables is required")) {
+    // Handle missing required parameters
   } else {
     // Handle other errors
   }
@@ -478,10 +847,10 @@ try {
 When adding new templates or features:
 
 1. Add new templates in `src/templates/contents/`
-2. Update interfaces in `src/interfaces/index.ts`
+2. Update schemas in `src/schemas/` with Zod validation
 3. Add processor logic in `src/processors/`
-4. Create test scripts in `src/scripts/`
-5. Add comprehensive tests in `src/processors/__test__/`
+4. Create test scripts in `__tests__/scripts/`
+5. Add comprehensive tests in `__tests__/`
 6. Update configuration if needed in `src/configs/index.ts`
 
 ## Performance Considerations

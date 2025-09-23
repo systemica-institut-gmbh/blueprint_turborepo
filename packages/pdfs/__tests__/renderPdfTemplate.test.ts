@@ -387,7 +387,7 @@ describe("renderPdfTemplate", () => {
         template: {
           ...formDataInvoice,
           contentVariables: {
-            ...formDataInvoice.contentVariables,
+          ...formDataInvoice.contentVariables,
             sellerDetails: {
               ...formDataInvoice.contentVariables.sellerDetails,
               company: undefined as any,
