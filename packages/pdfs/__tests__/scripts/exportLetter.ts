@@ -1,4 +1,4 @@
-import type { LetterContentVariables } from "../../src/schemas";
+import type { LetterContentVariables } from "../../src/schemas/documents/letter";
 import { exportPdf } from "../../src/processors/exportPdf";
 import { renderPdfTemplate } from "../../src/processors/renderPdfTemplate";
 import fs from "fs";

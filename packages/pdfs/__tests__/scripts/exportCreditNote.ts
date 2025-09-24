@@ -1,4 +1,4 @@
-import type { CreditNoteContentVariables } from "../../src/schemas";
+import type { CreditNoteContentVariables } from "../../src/schemas/documents/creditNote";
 import { exportPdf } from "../../src/processors/exportPdf";
 import { renderPdfTemplate } from "../../src/processors/renderPdfTemplate";
 import fs from "fs";

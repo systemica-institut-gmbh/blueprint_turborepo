@@ -1,10 +1,8 @@
-import type {
-  ContentFileName,
-  InvoiceContentVariables,
-  CreditNoteContentVariables,
-  PaymentReminderContentVariables,
-  LetterContentVariables,
-} from "../schemas";
+import type { ContentFileName } from "../schemas/templateParameters";
+import type { InvoiceContentVariables } from "../schemas/documents/invoice";
+import type { CreditNoteContentVariables } from "../schemas/documents/creditNote";
+import type { PaymentReminderContentVariables } from "../schemas/documents/paymentReminder";
+import type { LetterContentVariables } from "../schemas/documents/letter";
 
 export type TemplateCache = {
   baseHtml: string;

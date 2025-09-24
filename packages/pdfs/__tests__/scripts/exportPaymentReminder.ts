@@ -1,4 +1,4 @@
-import type { PaymentReminderContentVariables } from "../../src/schemas";
+import type { PaymentReminderContentVariables } from "../../src/schemas/documents/paymentReminder";
 import { exportPdf } from "../../src/processors/exportPdf";
 import { renderPdfTemplate } from "../../src/processors/renderPdfTemplate";
 import fs from "fs";

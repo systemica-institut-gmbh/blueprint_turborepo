@@ -1,11 +1,11 @@
 import { chromium, type Browser, type Page } from "playwright-chromium";
-import type { RenderPdfProcessorParams, RenderPdfResult } from "../types";
-import { getConfig } from "../configs";
+import type { RenderPdfProcessorParams, RenderPdfResult } from "../types/type";
+import { getConfig } from "../configs/config";
 import {
   setupRequestInterception,
   calculateDynamicMargins,
   ensurePageReady,
-} from "../utils";
+} from "../utils/playwright";
 
 const pdfConfig = getConfig();
 

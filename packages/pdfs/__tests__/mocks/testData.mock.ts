@@ -1,9 +1,7 @@
-import type {
-  CreditNoteContentVariables,
-  InvoiceContentVariables,
-  LetterContentVariables,
-  PaymentReminderContentVariables,
-} from "../../src/schemas";
+import type { CreditNoteContentVariables } from "../../src/schemas/documents/creditNote";
+import type { InvoiceContentVariables } from "../../src/schemas/documents/invoice";
+import type { LetterContentVariables } from "../../src/schemas/documents/letter";
+import type { PaymentReminderContentVariables } from "../../src/schemas/documents/paymentReminder";
 
 export const formDataInvoice = {
   contentFileName: "invoice" as const,

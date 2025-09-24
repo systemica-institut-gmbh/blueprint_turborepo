@@ -1,11 +1,11 @@
 import fs from "fs/promises";
 import path from "path";
 import sodium from "libsodium-wrappers";
-import type { RenderPdfResult, CreateProcessorParams } from "../types";
-import { parseTemplateParams } from "../schemas";
-import { getConfig } from "../configs";
+import type { RenderPdfResult, CreateProcessorParams } from "../types/type";
+import { parseTemplateParams } from "../schemas/templateParameters";
+import { getConfig } from "../configs/config";
 import nunjucks from "nunjucks";
-import { calculateInvoiceTotal } from "../utils";
+import { calculateInvoiceTotal } from "../utils/invoice";
 import { addDays, formatIsoToDmy } from "@repo/zod-utils/date";
 import { moneyDecimal } from "@repo/zod-utils/currency";
 import { replaceCssVariables } from "@repo/utils/configUtils";

@@ -1,4 +1,4 @@
-import type { InvoiceContentVariables } from "../../src/schemas";
+import type { InvoiceContentVariables } from "../../src/schemas/documents/invoice";
 import { exportPdf } from "../../src/processors/exportPdf";
 import { renderPdfTemplate } from "../../src/processors/renderPdfTemplate";
 import fs from "fs";
