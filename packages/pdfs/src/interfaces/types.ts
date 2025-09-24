@@ -14,19 +14,6 @@ export type TemplateCache = {
   styleCss: string;
 };
 
-export interface CachedAsset {
-  data: {
-    compiledSsr: string;
-    compiledHeader?: string;
-    compiledFooter?: string;
-    compiledLogo?: string;
-    combinedCss: string;
-  };
-  lastAccessed: number;
-  createdAt: number;
-  expiresAt: number;
-}
-
 // Template parameters interface
 export interface TemplateParams {
   contentFileName: ContentFileName;

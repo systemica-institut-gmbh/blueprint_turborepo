@@ -1,23 +1,16 @@
 import fs from "fs/promises";
 import path from "path";
 import sodium from "libsodium-wrappers";
-import type {
-  RenderPdfResult,
-  CachedAsset,
-  CreateProcessorParams,
-} from "../interfaces";
+import type { RenderPdfResult, CreateProcessorParams } from "../interfaces";
 import { validateTemplateParams } from "../schemas";
 import { getConfig } from "../configs";
 import nunjucks from "nunjucks";
-import {
-  calculateInvoiceTotal,
-  cleanupExpiredEntries,
-  evictLeastRecentlyUsed,
-} from "../utils";
+import { calculateInvoiceTotal } from "../utils";
 import { addDays, formatIsoToDmy } from "@repo/zod-utils/date";
 import { moneyDecimal } from "@repo/zod-utils/currency";
 import { replaceCssVariables } from "@repo/utils/configUtils";
 import { validateAndResolvePath } from "@repo/utils/path";
+import { CacheManager } from "@repo/utils/cache";
 
 const templateFolder = path.resolve(__dirname, "..", "templates");
 
@@ -29,10 +22,25 @@ const env = nunjucks.configure(templateFolder, {
 env.addFilter("formatIsoToDmy", formatIsoToDmy);
 env.addFilter("addDays", addDays);
 env.addFilter("calculateInvoiceTotal", calculateInvoiceTotal);
-env.addFilter("moneyDecimal", (amount: number, code?: string) => moneyDecimal(amount, code));
+env.addFilter("moneyDecimal", (amount: number, code?: string) =>
+  moneyDecimal(amount, code)
+);
 
 // Compiled-assets cache (LRU with TTL) keyed by { templateKey, versionHash }
-const compiledAssetsCache: Map<string, CachedAsset> = new Map();
+type CompiledAssets = {
+  compiledSsr: string;
+  compiledHeader?: string;
+  compiledFooter?: string;
+  compiledLogo?: string;
+  combinedCss: string;
+};
+
+// Initialize cache with config values
+const pdfConfig = getConfig();
+const compiledAssetsCache = new CacheManager<CompiledAssets>(
+  pdfConfig.CACHE.MAX_SIZE,
+  pdfConfig.CACHE.TTL_MS
+);
 
 // In-flight dedupe: promise map to avoid double builds
 const inFlightPromises: Map<
@@ -154,30 +162,20 @@ const getOrCreateCompiledAssets = async (
   const cacheKey = `${templateKey}:${versionHash}`;
 
   // Clean up expired entries first
-  cleanupExpiredEntries(compiledAssetsCache);
+  compiledAssetsCache.cleanup();
 
   // Check if already cached and not expired
-  if (compiledAssetsCache.has(cacheKey)) {
-    const cachedAsset = compiledAssetsCache.get(cacheKey)!;
-    const now = Date.now();
-    
-    if (now <= cachedAsset.expiresAt) {
-      // Update last accessed time for LRU
-      cachedAsset.lastAccessed = now;
-      console.info(
-        JSON.stringify({
-          templateKey,
-          versionHash,
-          cache: "hit",
-          buildMs: 0,
-        })
-      );
-      return cachedAsset.data;
-    } else {
-      // Entry is expired, remove it
-      compiledAssetsCache.delete(cacheKey);
-      console.info(`Cache entry expired and removed: ${cacheKey}`);
-    }
+  const cachedData = compiledAssetsCache.get(cacheKey);
+  if (cachedData) {
+    console.info(
+      JSON.stringify({
+        templateKey,
+        versionHash,
+        cache: "hit",
+        buildMs: 0,
+      })
+    );
+    return cachedData;
   }
 
   // Check if already in-flight (in-flight dedupe)
@@ -250,9 +248,7 @@ const buildCompiledAssets = async (
   combinedCss: string;
 }> => {
   // Clean up expired entries and evict LRU if needed
-  const pdfConfig = getConfig();
-  cleanupExpiredEntries(compiledAssetsCache);
-  evictLeastRecentlyUsed(compiledAssetsCache, pdfConfig.CACHE.MAX_SIZE);
+  compiledAssetsCache.cleanup();
 
   // Load and compile assets with secure path validation
   const baseHtml = await loadTemplateFile(
@@ -293,17 +289,7 @@ const buildCompiledAssets = async (
     combinedCss: combinedCss,
   };
 
-  // Create cached asset with TTL
-  const now = Date.now();
-  const cachedAsset: CachedAsset = {
-    data: compiledAssets,
-    lastAccessed: now,
-    createdAt: now,
-    expiresAt: now + pdfConfig.CACHE.TTL_MS,
-  };
-
-  // Cache the compiled assets
-  compiledAssetsCache.set(cacheKey, cachedAsset);
+  compiledAssetsCache.set(cacheKey, compiledAssets, pdfConfig.CACHE.TTL_MS);
 
   return compiledAssets;
 };
