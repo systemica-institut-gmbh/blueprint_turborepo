@@ -23,6 +23,7 @@ import { initBullMQ } from "@repo/shared/configs/bullMQ";
 import { initRedisClient } from "@repo/shared/configs/redis";
 import routes from "./routes";
 import { seedInitialDataProcessor } from "@repo/seeders/processors";
+import { exportSampleLetter } from "./scripts/exportSampleLetter";
 
 const app = new Hono();
 
@@ -66,10 +67,7 @@ app.onError((error, c) => {
   } else if (error instanceof ZodError) {
     return c.json({ message: error.message, error }, 400);
   } else {
-    return c.json(
-      { message: error?.message || "Internal server error", error },
-      500
-    );
+    return c.json({ message: error?.message || "Internal server error", error }, 500);
   }
 });
 
@@ -99,6 +97,14 @@ const init = async () => {
 
   // Seed initial data
   await seedInitialDataProcessor();
+
+  // Generate a sample PDF once on startup
+  try {
+    const pdfPath = await exportSampleLetter();
+    console.log(`[pdf] Sample letter exported to: ${pdfPath}`);
+  } catch (err) {
+    console.warn(`[pdf] Sample letter export failed:`, err);
+  }
 
   app.get("/", (c) => {
     return c.json({ message: "Hello World" });
