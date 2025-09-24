@@ -18,30 +18,27 @@ This package handles PDF generation with enterprise-level features:
 
 ```
 src/
+├── index.ts                    # Main package entry point - exports public API
 ├── configs/                    # Configuration management
-│   ├── config.ts               # PDF generation settings and 
-│   └── index.ts                # Barrel file for exports
-├── types/                      # TypeScript type definitions
-│   ├── type.ts                 # Core types and type definitions
-│   └── index.ts                # Barrel file for exports
+│   └── config.ts               # PDF generation settings and configuration
 ├── processors/                 # Core PDF processing logic
 │   ├── exportPdf.ts            # PDF generation with browser pooling
 │   ├── renderPdfTemplate.ts    # Template rendering and caching
-│   ├── mergePdf.ts             # PDF merging functionality
-│   └── index.ts                # Processor exports
+│   └── mergePdf.ts             # PDF merging functionality
 ├── schemas/                    # Zod validation schemas
-│   ├── invoice.ts              # Invoice content validation
-│   ├── creditNote.ts           # Credit note validation
-│   ├── paymentReminder.ts      # Payment reminder validation
-│   ├── letter.ts               # Letter validation
-│   ├── shared.ts               # Shared validation schemas
+│   ├── base.ts                 # Base validation schemas
 │   ├── templateParameters.ts   # Template parameter schemas and validation
-│   └── index.ts                # Schema exports
+│   └── documents/              # Document-specific schemas
+│       ├── invoice.ts          # Invoice content validation
+│       ├── creditNote.ts       # Credit note validation
+│       ├── paymentReminder.ts  # Payment reminder validation
+│       └── letter.ts           # Letter validation
 ├── templates/                  # Nunjucks HTML templates
 │   ├── base.html               # Base template structure
 │   ├── components/             # Reusable template components
 │   │   ├── documentInfo.html   # Document information display
 │   │   ├── footer.html         # Footer component
+│   │   ├── footerAddon.html    # Footer addon component
 │   │   ├── header.html         # Header component
 │   │   ├── invoiceDetails.html # Invoice details display
 │   │   ├── logo.html           # Logo component
@@ -50,13 +47,14 @@ src/
 │   │   └── style.css           # Global styles
 │   └── contents/               # Document content templates
 │       ├── invoice.html        # Invoice content
+│       ├── creditNote.html     # Credit note content
 │       ├── paymentReminder.html # Payment reminder content
 │       └── letter.html         # Letter content
+├── types/                      # TypeScript type definitions
+│   └── type.ts                 # Core types and type definitions
 └── utils/                      # Utility functions
-    ├── helpers.ts              # General helper functions
-    ├── playwright.ts           # Browser automation utilities
-    ├── security.ts             # Security validation functions
-    └── index.ts                # Utility exports
+    ├── invoice.ts              # Invoice calculation utilities
+    └── playwright.ts           # Browser automation utilities
 ```
 
 ## Installation
@@ -93,10 +91,26 @@ bun install
 
 ## Usage
 
+### Import Structure
+
+The package provides a single entry point with all public APIs:
+
+```typescript
+// Import everything from the main package
+import { 
+  renderPdfTemplate, 
+  exportPdf, 
+  mergePdf, 
+} from "@repo/pdfs";
+
+// Or import specific functions
+import { renderPdfTemplate } from "@repo/pdfs";
+```
+
 ### Basic PDF Generation
 
 ```typescript
-import { renderPdfTemplate, exportPdf } from "@repo/pdfs/processors";
+import { renderPdfTemplate, exportPdf } from "@repo/pdfs";
 
 // 1. Render template
 const renderResult = await renderPdfTemplate({
@@ -124,7 +138,7 @@ const pdfBuffer = await exportPdf({
 ### Invoice Generation
 
 ```typescript
-import { renderPdfTemplate, exportPdf } from "@repo/pdfs/processors";
+import { renderPdfTemplate, exportPdf } from "@repo/pdfs";
 
 const invoiceData = {
   template: {
@@ -412,7 +426,7 @@ const pdfBuffer = await exportPdf({
 ### PDF Merging
 
 ```typescript
-import { mergePdf } from "@repo/pdfs/processors";
+import { mergePdf } from "@repo/pdfs";
 
 const mergedPdf = await mergePdf({
   inputFilePaths: ["invoice1.pdf", "invoice2.pdf"],
@@ -433,7 +447,7 @@ const mergedPdf = await mergePdf({
 ### PDF Generation Settings
 
 ```typescript
-// Default configuration in configs/index.ts
+// Default configuration in configs/config.ts
 const pdfConfig = {
   // Browser Management
   MAX_BROWSER_AGE_MS: 60 * 60 * 1000,     // 1 hour browser lifetime
@@ -853,7 +867,8 @@ When adding new templates or features:
 3. Add processor logic in `src/processors/`
 4. Create test scripts in `__tests__/scripts/`
 5. Add comprehensive tests in `__tests__/`
-6. Update configuration if needed in `src/configs/index.ts`
+6. Update configuration if needed in `src/configs/config.ts`
+7. Update main exports in `src/index.ts` if adding new public APIs
 
 ## Performance Considerations
 
