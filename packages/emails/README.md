@@ -8,24 +8,28 @@ A robust SMTP email client for the Blueprint Turborepo, built on Nodemailer with
 - [Installation](#-installation)
 - [Quick Start](#-quick-start)
 - [Configuration](#-configuration)
-- [Templates](#-templates)
-- [API Reference](#-api-reference)
 - [Testing](#-testing)
-- [License](#-license)
 
 ## ✨ Features
 
-- **SMTP Client**: Full-featured SMTP client with TLS/SSL support
-- **Connection Pooling**: Configurable connection pooling with `SMTP_POOL`
-- **Rate Limiting**: Built-in rate limiting to prevent SMTP server overload
-- **Security**: Enforced TLS 1.2+ with certificate validation
-- **Templating**: Support for HTML email templates with custom branding
-- **Error Handling**: Comprehensive error handling with retry logic
-- **Debugging**: Built-in debug logging via `SMTP_DEBUG` environment variable
-- **HTML to Text**: Automatic conversion of HTML emails to plain text
-- **Inline assets**: Deterministic CID generation for inline images/assets
-- **ICS support**: Add calendar invites both inline and as attachments
-- **Testing**: Test suite using Bun's test runner
+- **SMTP Client**: Full-featured SMTP client with TLS/SSL support and connection pooling
+- **Security First**: Comprehensive SSRF protection, attachment security validation, and content-type filtering
+- **Rate Limiting**: Built-in rate limiting with configurable limits to prevent SMTP server overload
+- **Connection Pooling**: Configurable connection pooling with `SMTP_POOL` for optimal performance
+- **Advanced Security**: Enforced TLS 1.2+ with certificate validation and DNS timeout protection
+- **Template System**: Support for HTML email templates with custom branding and component-based architecture
+- **LRU Caching**: High-performance template caching with automatic eviction and cache statistics
+- **Error Handling**: Comprehensive error handling with retry logic and exponential backoff with jitter
+- **Debugging**: Built-in debug logging via `SMTP_DEBUG` environment variable with sensitive data redaction
+- **HTML to Text**: Automatic conversion of HTML emails to plain text with configurable options
+- **Inline Assets**: Deterministic CID generation for inline images/assets with repeatable previews
+- **ICS Support**: Add calendar invites both inline and as attachments with full MIME compliance
+- **Attachment Security**: Comprehensive attachment validation with size limits, content-type filtering, and SSRF protection
+- **Concurrency Control**: Configurable concurrent downloads with semaphore-based rate limiting
+- **Branding System**: MongoDB-backed user-specific branding with environment variable fallbacks
+- **Testing Suite**: Comprehensive test coverage with Vitest and proper mocking support
+- **Performance Optimization**: Template size limits, recipient count validation, and memory-efficient processing
+- **Production Ready**: Enterprise-grade security, performance, and reliability features
 
 ## 🚀 Installation
 
@@ -56,96 +60,80 @@ const messageId = await sendEmailProcessor(transporter, {
 console.log('Message sent:', messageId);
 ```
 
-### Using Email Templates
+### Email Payload Example
 
-```typescript
-import { createTransport, renderEmailTemplateProcessor, sendEmailProcessor } from "@repo/email";
-
-// Render email template with data
-const { html, text } = await renderEmailTemplateProcessor({
-  contentFileName: 'welcomeUser',
-  baseData: { emailSubject: 'Welcome!' },
-  contentData: { userName: 'John Doe' }
-});
-
-// Send the rendered template
-const transporter = createTransport();
-await sendEmailProcessor(transporter, {
-  to: 'user@example.com',
-  subject: 'Welcome to our service!',
-  html,
-  text
-});
+```json
+{
+  "to": "recipient@example.com",
+  "cc": "cc@example.com, another@example.com",
+  "bcc": "hidden@example.com",
+  "subject": "Project Update + Meeting Invite + Document Attached",
+  "fromAlias": "Project Manager",
+  "template": {
+    "contentFileName": "userMessage",
+    "baseData": {
+      "emailSubject": "Weekly Project Update"
+    },
+    "contentData": {
+      "title": "Sprint Review & Planning",
+      "message": "Great progress this week! Please review the attached status report and join our planning session.",
+      "highlights": [
+        "Completed user authentication module",
+        "Fixed critical performance issues",
+        "Deployed new monitoring system"
+      ],
+      "nextSteps": "Prepare questions for tomorrow's review meeting"
+    },
+    "greetingsData": {
+      "recipientGreetingName": "Team"
+    }
+  },
+  "headers": {
+    "X-Priority": "1",
+    "X-Campaign-ID": "project-weekly-2025",
+    "X-Thread-ID": "sprint-15-review",
+    "X-Auto-Response": "no",
+    "List-ID": "project-updates.company.com",
+    "X-Mailer": "Custom Email Service v2.0"
+  },
+  "attachments": [
+    {
+      "filename": "Project_Status_Report.pdf",
+      "path": "https://files.example.com/reports/status-report.pdf",
+      "contentType": "application/pdf",
+      "contentDisposition": "attachment"
+    },
+    {
+      "filename": "Sprint_Metrics.xlsx",
+      "path": "https://files.example.com/data/sprint-metrics.xlsx",
+      "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "contentDisposition": "attachment"
+    },
+    {
+      "filename": "Architecture_Diagram.png",
+      "path": "https://files.example.com/images/architecture.png",
+      "contentType": "image/png",
+      "contentDisposition": "inline",
+      "cid": "architecture-diagram"
+    }
+  ],
+  "ics": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Company//Email Service//EN\nMETHOD:REQUEST\nBEGIN:VEVENT\nUID:project-review-2025@example.com\nDTSTAMP:20250115T120000Z\nDTSTART:20250116T140000Z\nDTEND:20250116T150000Z\nSUMMARY:Sprint Review Meeting\nDESCRIPTION:Weekly sprint review and planning session\nLOCATION:Conference Room A / Video Call\nORGANIZER;CN=Project Manager:mailto:pm@example.com\nATTENDEE;CN=Team Lead;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:lead@example.com\nATTENDEE;CN=Developer;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:dev@example.com\nEND:VEVENT\nEND:VCALENDAR"
+}
 ```
 
 ## ⚙️ Configuration
 
-### Environment Variables
+The email package supports comprehensive configuration through environment variables with sensible defaults and validation. The configuration system supports multiple profiles with inheritance and provides type-safe access to all settings.
 
-These map directly to `src/configs/config.ts` via `getConfig()`.
+### Configuration Hierarchy
 
-```env
-# SMTP basics
-SMTP_HOST=smtp.example.com
-SMTP_PORT=587
-SMTP_USER=user@example.com
-SMTP_PASSWORD=secret
+1. **Environment Variables** (highest priority)
+2. **Profile-specific settings** (from `src/configs/config.ts`)
+3. **Default configuration** (fallback values)
 
-# Default From identity
-EMAIL_SENDER_NAME="Your App"
-EMAIL_FROM_ALIAS="Your App"        # optional; defaults to EMAIL_SENDER_NAME
-EMAIL_FROM_ADDRESS=user@example.com # optional; defaults to SMTP_USER
+### Configuration Profiles
 
-# Security
-SMTP_SECURE=false                   # true for port 465, otherwise false
-SMTP_REQUIRE_TLS=true
-SMTP_TLS_MIN_VERSION=TLSv1.2
-SMTP_REJECT_UNAUTHORIZED=true
-
-# Connection Pooling and Limits
-SMTP_POOL=true                      # default: enabled in non-test envs
-SMTP_MAX_CONNECTIONS=5
-SMTP_MAX_MESSAGES=100
-SMTP_RATE_LIMIT=5
-SMTP_RATE_DELTA=1000
-
-# Timeouts (ms)
-SMTP_CONNECTION_TIMEOUT=30000
-SMTP_GREETING_TIMEOUT=30000
-SMTP_SOCKET_TIMEOUT=30000
-
-# Message-ID domain
-SMTP_MESSAGE_ID_DOMAIN=example.com
-
-# HTML->Text options
-SMTP_WORDWRAP=120
-SMTP_PRESERVE_NEWLINES=false
-
-# Debugging
-SMTP_DEBUG=false
-
-# Optional validation/processing flags
-SMTP_VERIFY_ON_SEND=false
-EMAIL_SKIP_URL_VALIDATION=false
-
-# Branding defaults (optional)
-EMAIL_LOGO_SRC=
-EMAIL_LOGO_HREF=
-EMAIL_LOGO_ALT=
-EMAIL_SENDER_FOOTER_NAME=
-EMAIL_SENDER_STREET_ADDRESS=
-EMAIL_SENDER_PLACE=
-EMAIL_SENDER_POST_CODE=
-EMAIL_SENDER_VAT_OR_TAX_ID=
-EMAIL_SENDER_TELEPHONE=
-EMAIL_SENDER_EMAIL_ADDRESS=
-EMAIL_SENDER_WEB_ADDRESS=
-EMAIL_SENDER_CLOSING_NAME=
-```
-
-### Programmatic Configuration
-
-A legacy configuration registry exists in `src/configs/config.ts`. Use these helpers:
+The package supports multiple named configuration profiles that can inherit from each other:
 
 ```typescript
 import { addConfig, updateConfig, setConfig, getConfig } from "@repo/email/configs";
@@ -168,6 +156,33 @@ setConfig("myProfile");
 // 4) Read the effective config (env vars still take precedence)
 const cfg = getConfig();
 ```
+
+### Configuration Validation
+
+The configuration system includes built-in validation:
+
+- **Required field validation**: Ensures SMTP credentials are provided
+- **Circular dependency detection**: Prevents infinite inheritance loops
+- **Type safety**: TypeScript interfaces ensure configuration integrity
+- **Environment variable parsing**: Proper type conversion and validation
+
+### Security Configuration
+
+The package includes comprehensive security settings:
+
+- **SSRF Protection**: DNS timeout and private IP blocking
+- **Attachment Security**: Content-type filtering and size limits
+- **Template Security**: Path traversal protection and size limits
+- **Credential Security**: Secure handling and redaction in debug logs
+
+### Performance Configuration
+
+Optimize performance with these settings:
+
+- **Connection Pooling**: Configurable pool size and message limits
+- **Template Caching**: LRU cache with configurable size limits
+- **Concurrency Control**: Semaphore-based download limiting
+- **Retry Logic**: Exponential backoff with jitter for reliability
 
 ## 🔧 Advanced Usage
 
@@ -306,19 +321,23 @@ bun test ./__tests__/emailsServices.test.ts
 
 ### Test Structure
 
-- Unit tests for processors (`createTransporter`, `renderEmailTemplate`, `sendEmail`)
-- Service tests for branding and email composition
-- Schema tests for request payload validation
+- **Unit Tests**: Individual processor and service function testing
+- **Integration Tests**: Full email sending workflow with mocked SMTP
+- **Schema Tests**: Request payload validation and type safety
+- **Branding Tests**: User-specific branding functionality
+- **Configuration Tests**: Multi-profile configuration system
+- **Template Tests**: Template rendering and caching behavior
 
+### Test Configuration
 
-## 🏗️ Architecture
+The test suite uses Bun's native test runner with the following configuration:
+- **Test Runner**: Bun's native test runner
 
 The package is organized into the following components:
 
 ```
 src/
 ├── configs/          # Configuration management
-├── interfaces/       # TypeScript interfaces
 ├── models/           # Data models
 ├── processors/       # Core email processing
 │   ├── createTransporter.ts  # SMTP transport setup
@@ -514,103 +533,149 @@ Branding is applied during:
 
 ## 📦 Public API
 
-Exports from `src/index.ts`:
+### Core Exports
 
-- `createTransport(branding?)`
-- `verifyTransporter()`
-- `sendEmailProcessor(transporter, params)`
-- `renderEmailTemplateProcessor(template, options?)`
-- `registerEmailRoutes(app)`
+The package exports the following core functions from `src/index.ts`:
 
-### High-level Service API
+- `createTransport(branding?)` - Creates a configured SMTP transporter
+- `verifyTransporter()` - Verifies SMTP connection health
+- `sendEmailProcessor(transporter, params)` - Sends emails with full control
+- `renderEmailTemplateProcessor(template, options?)` - Renders HTML email templates
+- `registerEmailRoutes(app)` - Registers Hono API routes
 
-If you prefer not to manage the transporter or MIME structure directly, you can use the high-level service which composes templates, maps deterministic inline CIDs to attachments, and handles retries:
+
+### Configuration API
+
+For advanced configuration management:
 
 ```typescript
-import { sendMailWithAttachments } from "@repo/email/services";
+import { addConfig, updateConfig, setConfig, getConfig } from "@repo/email/configs";
 
-const result = await sendMailWithAttachments({
-  userId: "user123",            // optional, used to fetch branding
-  body: {
-    to: "recipient@example.com",
-    subject: "Welcome",
-    template: {
-      contentFileName: "welcomeUser",
-      baseData: { emailSubject: "Welcome" },
-      contentData: { userName: "John" },
-      greetingsData: { recipientGreetingName: "John" },
-    },
-    // Inline attachments will be auto-mapped by filename to deterministic CIDs
-    attachments: [
-      { filename: "logo.png", path: "https://example.com/logo.png" },
-    ],
-  },
+// Add and configure a new profile
+addConfig("production");
+updateConfig("production", {
+  emailHost: "smtp.production.com",
+  emailPort: "587",
+  maxConnections: 10,
+  retryConfig: { maxAttempts: 5 }
 });
 
-if (!result.success) {
-  console.error(result.message);
-}
-console.log("Message-ID:", result.messageId);
+// Switch to the new profile
+setConfig("production");
+
+// Get current configuration
+const config = getConfig();
 ```
 
-### Test Coverage
+### Template Management API
 
-Generate coverage using Bun's runner:
+For template cache management:
 
-```bash
-bun test --coverage
+```typescript
+import { clearEmailCache, getEmailTemplateCacheSnapshot } from "@repo/email/processors/renderEmailTemplate";
+
+// Clear template cache (useful for development)
+clearEmailCache();
+
+// Get cache statistics
+const snapshot = await getEmailTemplateCacheSnapshot();
+console.log(`Cache hit ratio: ${snapshot.staticCacheStats.hitRatio}`);
 ```
+
+### Branding API
+
+For user-specific branding management:
+
+```typescript
+import { getBrandingForUser, updateBrandingForUser } from "@repo/email/services/branding";
+
+// Get branding for a user
+const branding = await getBrandingForUser("user123");
+
+// Update user branding
+await updateBrandingForUser("user123", {
+  logoSrc: "https://example.com/new-logo.png",
+  senderFooterName: "New Company Name"
+});
+```
+
+
+The test suite provides comprehensive coverage across all components:
+- **Unit Tests**: Individual function and processor testing
+- **Integration Tests**: Full email workflow with mocked SMTP
+- **Security Tests**: SSRF protection and input validation
+- **Performance Tests**: Caching and concurrency behavior
+- **Error Handling**: Retry logic and failure scenarios
 
 ## 🏗️ Architecture
 
 ### Core Components
 
-1. **Processors**
-   - Transport: SMTP connection management
-   - Email Sending: Message delivery with retries
-   - Template Rendering: HTML template processing
+1. **Configuration Management**
+   - Multi-profile configuration system with inheritance
+   - Environment variable integration with validation
+   - Circular dependency detection and prevention
+   - Type-safe configuration resolution
 
-2. **Services**
-   - Branding: Custom email branding management
-   - Email: High-level email operations with attachment validation
+2. **Security Layer**
+   - **SSRF Protection**: DNS resolution validation for private IPs
+   - **Attachment Security**: Content-type filtering and size limits
+   - **Input Validation**: Comprehensive sanitization and validation
+   - **Credential Protection**: Secure credential handling and redaction
+   - **Path Traversal Protection**: Template path validation
 
-3. **Schemas**
-   - Email validation and request schemas
-   - Branding data validation
+3. **Template Engine**
+   - **LRU Caching**: High-performance in-memory template caching
+   - **Component System**: Reusable header/footer/closing components
+   - **CSS Variables**: Dynamic styling with security validation
+   - **HTML Escaping**: XSS protection with safe/unsafe rendering modes
+   - **Size Limits**: Configurable template size validation
 
-5. **Models** (`src/models/`): MongoDB data models
-   - `EmailBranding.ts`: Mongoose schema for user branding
+4. **Email Processing**
+   - **Connection Pooling**: Efficient SMTP connection management
+   - **Rate Limiting**: Built-in rate limiting with configurable thresholds
+   - **Retry Logic**: Exponential backoff with jitter for transient failures
+   - **Concurrency Control**: Semaphore-based concurrent download limiting
+   - **MIME Compliance**: Full MIME structure with ICS calendar support
 
-6. **Interfaces** (`src/interfaces/`): TypeScript type definitions
-   - `smtpInterface.ts`: Email template and message types
-   - `branding.ts`: Branding data types
+5. **Branding System**
+   - **MongoDB Integration**: User-specific branding storage
+   - **Fallback Hierarchy**: User → Environment → Code defaults
+   - **Transaction Safety**: Consistent database transaction handling
+   - **Input Validation**: Field whitelisting and length validation
 
-7. **Templates** (`src/templates/`): Email template files
-   - Component-based HTML templates with placeholder support
+### Advanced Features
 
-### Key Features
+- **Performance Optimization**: Template caching, connection pooling, and memory-efficient processing
+- **Production Ready**: Enterprise-grade security, monitoring, and error handling
+- **Scalability**: Configurable concurrency limits and resource management
+- **Observability**: Comprehensive debug logging with sensitive data redaction
+- **Testing**: Full test coverage with bun:test and proper mocking support
 
-- **Singleton Transport**: One transporter per process with connection pooling
-- **Exponential Backoff**: Automatic retry for 452 rate limit errors (15s, 30s, 60s delays)
-- **Attachment Validation**: HTTP HEAD/GET requests to validate URLs before sending
-- **HTML-to-Text**: Automatic plain text generation from HTML content
-- **Security**: HTML escaping, input validation, and safe placeholder replacement
+### Security Features
+
+- **Network Security**: Private IP blocking, DNS timeout protection
+- **Content Security**: Attachment type validation, size limits, and content filtering
+- **Input Security**: Header injection prevention, XSS protection, and path traversal protection
+- **Credential Security**: Secure storage, redaction in logs, and access control
+- **DoS Protection**: Request limits, timeout controls, and resource exhaustion prevention
 
 ### Dependencies
 
-- nodemailer: SMTP email sending with transport pooling
-- html-to-text: HTML to plain text conversion
-- hono, zod, mongoose: Used in routes/services/models within the monorepo
+- **nodemailer**: SMTP email sending with transport pooling
+- **html-to-text**: HTML to plain text conversion
+- **hono, zod, mongoose**: Used in routes/services/models within the monorepo
 
 ## 🔧 Environment Variables
 
+### SMTP Configuration
+
 | Variable | Description | Default | Required |
 |----------|-------------|---------|----------|
-| **SMTP Configuration** |
-| `SMTP_HOST` | SMTP server hostname | - | 
-| `SMTP_PORT` | SMTP server port | 587 | 
-| `SMTP_USER` | SMTP username | - | 
-| `SMTP_PASSWORD` | SMTP password | - | 
+| `SMTP_HOST` | SMTP server hostname | - | ✅ |
+| `SMTP_PORT` | SMTP server port | 587 | ✅ |
+| `SMTP_USER` | SMTP username | - | ✅ |
+| `SMTP_PASSWORD` | SMTP password | - | ✅ |
 | `EMAIL_SENDER_NAME` | Default sender display name | "Psyscreen" | 
 
 ### SMTP Security
@@ -621,6 +686,7 @@ bun test --coverage
 | `SMTP_REQUIRE_TLS` | Require TLS upgrade | true | 
 | `SMTP_TLS_MIN_VERSION` | Minimum TLS version | "TLSv1.2" | 
 | `SMTP_REJECT_UNAUTHORIZED` | Reject invalid certificates | true | 
+| `SMTP_DNS_TIMEOUT` | DNS lookup timeout (ms) | 5000 | 
 
 ### SMTP Pooling
 
@@ -631,6 +697,7 @@ bun test --coverage
 | `SMTP_MAX_MESSAGES` | Max messages per connection | 100 | 
 | `SMTP_RATE_LIMIT` | Messages per rateDelta period | unlimited | 
 | `SMTP_RATE_DELTA` | Rate limiting period (ms) | 1000 | 
+| `SMTP_KEEP_ALIVE` | Keep single connection alive | true (no pool), false (pool) | 
 
 ### SMTP Timeouts
 
@@ -640,21 +707,60 @@ bun test --coverage
 | `SMTP_GREETING_TIMEOUT` | Greeting timeout (ms) | 30000 | 
 | `SMTP_SOCKET_TIMEOUT` | Socket timeout (ms) | 60000 | 
 
+### Security & Limits
+
+| Variable | Description | Default | Required |
+|----------|-------------|---------|----------|
+| `SMTP_MAX_RECIPIENTS` | Maximum recipients per email | 100 | 
+| `EMAIL_MAX_ATTACHMENT_SIZE` | Max attachment size (bytes) | 10MB | 
+| `EMAIL_MAX_TEMPLATE_SIZE` | Max template size (bytes) | 1MB | 
+| `EMAIL_ALLOWED_CONTENT_TYPES` | Allowed attachment content types | image/, application/pdf, text/plain | 
+| `EMAIL_MAX_CONCURRENT_DOWNLOADS` | Max concurrent attachment downloads | 3 | 
+| `EMAIL_DOWNLOAD_TIMEOUT` | Attachment download timeout (ms) | 30000 | 
+| `EMAIL_SKIP_URL_VALIDATION` | Skip URL validation for attachments | false | 
+
 ### Template System
 
 | Variable | Description | Default | Required |
 |----------|-------------|---------|----------|
-| `EMAIL_TEMPLATE_CACHE_DEBUG` | Enable cache debugging | false | 
-| **Message Configuration** |
+| `EMAIL_TEMPLATE_CACHE_DEBUG` | Enable template cache debugging | false | 
+| `EMAIL_TEMPLATE_CACHE_DISABLE` | Disable template caching | false | 
+
+### Message Configuration
+
+| Variable | Description | Default | Required |
+|----------|-------------|---------|----------|
 | `SMTP_MESSAGE_ID_DOMAIN` | Domain for message IDs | "localhost" (if not set) | 
 | `SMTP_DEBUG` | Enable SMTP debugging | false | 
 | `SMTP_VERIFY_ON_SEND` | Verify transport before sending | false | 
 | `SMTP_WORDWRAP` | Text wrapping column | 130 | 
 | `SMTP_PRESERVE_NEWLINES` | Preserve newlines in text | false | 
-| **Branding Defaults** |
-| `EMAIL_LOGO_*` | Logo configuration | - | 
-| `EMAIL_SENDER_*` | Sender information | - | 
+### Branding Defaults
 
-## License
+| Variable | Description | Default | Required |
+|----------|-------------|---------|----------|
+| `EMAIL_FROM_ALIAS` | Default sender alias | `EMAIL_SENDER_NAME` | 
+| `EMAIL_FROM_ADDRESS` | Default from address | `SMTP_USER` | 
+| `EMAIL_LOGO_SRC` | Logo image URL | - | 
+| `EMAIL_LOGO_HREF` | Logo link URL | - | 
+| `EMAIL_LOGO_ALT` | Logo alt text | - | 
+| `EMAIL_SENDER_FOOTER_NAME` | Footer sender name | - | 
+| `EMAIL_SENDER_STREET_ADDRESS` | Footer street address | - | 
+| `EMAIL_SENDER_PLACE` | Footer city/place | - | 
+| `EMAIL_SENDER_POST_CODE` | Footer postal code | - | 
+| `EMAIL_SENDER_VAT_OR_TAX_ID` | Footer VAT/tax ID | - | 
+| `EMAIL_SENDER_TELEPHONE` | Footer telephone | - | 
+| `EMAIL_SENDER_EMAIL_ADDRESS` | Footer email address | - | 
+| `EMAIL_SENDER_WEB_ADDRESS` | Footer website | - | 
+| `EMAIL_SENDER_CLOSING_NAME` | Email closing name | - | 
+
+### Retry Configuration
+
+| Variable | Description | Default | Required |
+|----------|-------------|---------|----------|
+| `EMAIL_MAX_RETRY_ATTEMPTS` | Maximum retry attempts | 3 | 
+| `EMAIL_RETRY_BASE_DELAY_MS` | Base retry delay (ms) | 15000 | 
+| `EMAIL_RETRY_MAX_DELAY_MS` | Maximum retry delay (ms) | 60000 | 
+| `EMAIL_RETRY_JITTER_FACTOR` | Retry jitter factor | 0.5 | 
 
 This package is part of the Blueprint Turborepo project and follows the same licensing terms.
