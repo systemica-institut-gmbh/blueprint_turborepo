@@ -1,21 +1,44 @@
 {
-  "name": "pdfs",
-  "module": "index.ts",
+  "name": "@repo/pdfs",
   "type": "module",
   "private": true,
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --out-dir dist && bun scripts/copy-templates.ts",
+    "dev": "tsup src/index.ts --format esm --dts --sourcemap --watch --out-dir dist & bun --hot scripts/copy-templates.ts"
+  },
   "devDependencies": {
     "@types/bun": "latest",
+    "@types/libsodium-wrappers": "^0.7.14",
     "@types/nunjucks": "^3.2.6",
-    "@types/libsodium-wrappers": "^0.7.14"
+    "rimraf": "^5",
+    "tsup": "^8",
+    "typescript": "^5.6.0"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
+    "@repo/utils": "workspace:*",
+    "@repo/validation": "workspace:*",
     "libsodium-wrappers": "^0.7.15",
     "nunjucks": "^3.2.4",
-    "pdf-lib": "^1.17.1",
+    "pdf-lib": "1.3.1",
     "playwright-chromium": "^1.55.0"
   }
 }
