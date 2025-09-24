@@ -26,7 +26,7 @@
     "noUnusedParameters": false,
     "noPropertyAccessFromIndexSignature": false,
     "paths": {
-      "@repo/zod-utils/*": ["../zod-utils/src/*"],
+      "@repo/validation/*": ["../validation/src/*"],
       "@repo/utils/*": ["../utils/src/*"],
     }
   }

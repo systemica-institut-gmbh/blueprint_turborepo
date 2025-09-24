@@ -5,7 +5,7 @@ import {
   paymentDetailsSchema,
   partySchema,
 } from "../base";
-import { nonEmptyString } from "@repo/zod-utils/string";
+import { nonEmptyString } from "@repo/validation/zod/string";
 import { invoiceDetailsSchema } from "./invoice";
 
 export const creditNoteStatusSchema = z.enum(['pending', 'credited']);

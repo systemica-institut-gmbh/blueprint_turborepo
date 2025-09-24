@@ -5,11 +5,11 @@ import {
   paymentDetailsSchema,
 } from "../base";
 import { invoiceDetailsSchema } from "./invoice";
-import { nonEmptyString, optionalNonEmptyString } from "@repo/zod-utils/string";
-import { date } from "@repo/zod-utils/date";
-import { nonNegativeInteger } from "@repo/zod-utils/number";
-import { moneyRounded } from "@repo/zod-utils/currency";
-import { bool } from "@repo/zod-utils/boolean";
+import { nonEmptyString, optionalNonEmptyString } from "@repo/validation/zod/string";
+import { date } from "@repo/validation/zod/date";
+import { nonNegativeInteger } from "@repo/validation/zod/number";
+import { moneyRounded } from "@repo/validation/zod/currency";
+import { bool } from "@repo/validation/zod/boolean";
 
 const paymentReminderStatusSchema = z.enum(["pending", "settled", "waived"]);
 

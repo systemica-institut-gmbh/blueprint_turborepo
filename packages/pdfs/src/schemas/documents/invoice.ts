@@ -5,10 +5,10 @@ import {
   paymentDetailsSchema,
   partySchema,
 } from "../base";
-import { nonEmptyString, optionalNonEmptyString } from "@repo/zod-utils/string";
-import { nonNegativeInteger } from "@repo/zod-utils/number";
-import { moneyRounded } from "@repo/zod-utils/currency";
-import { date } from "@repo/zod-utils/date";
+import { nonEmptyString, optionalNonEmptyString } from "@repo/validation/zod/string";
+import { nonNegativeInteger } from "@repo/validation/zod/number";
+import { moneyRounded } from "@repo/validation/zod/currency";
+import { date } from "@repo/validation/zod/date";
 
 const invoiceStatusSchema = z.enum(['pending', 'cancelled', 'paid', 'overdue', 'escalated']);
 

@@ -1,5 +1,5 @@
 {
-  "name": "zod-utils",
+  "name": "validation",
   "module": "index.ts",
   "type": "module",
   "private": true,

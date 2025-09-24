@@ -3,13 +3,13 @@ import {
   optionalNonEmptyString,
   nonEmptyString,
   stringOrStringArray,
-} from "@repo/zod-utils/string";
-import { postalCodeDach } from "@repo/zod-utils/postalCode";
-import { base64Image } from "@repo/zod-utils/base64";
-import { currencyCode, moneyRounded } from "@repo/zod-utils/currency";
-import { positiveInteger } from "@repo/zod-utils/number";
-import { percent0to100 } from "@repo/zod-utils/percentage";
-import { bankTransfer } from "@repo/zod-utils/bank";
+} from "@repo/validation/zod/string";
+import { postalCodeDach } from "@repo/validation/zod/postalCode";
+import { base64Image } from "@repo/validation/zod/base64";
+import { currencyCode, moneyRounded } from "@repo/validation/zod/currency";
+import { positiveInteger } from "@repo/validation/zod/number";
+import { percent0to100 } from "@repo/validation/zod/percentage";
+import { bankTransfer } from "@repo/validation/zod/bank";
 
 export const partySchema = z
   .object({
