@@ -1,8 +1,8 @@
 import fs from "fs/promises";
 import path from "path";
 import sodium from "libsodium-wrappers";
-import type { RenderPdfResult, CreateProcessorParams } from "../interfaces";
-import { validateTemplateParams } from "../schemas";
+import type { RenderPdfResult, CreateProcessorParams } from "../types";
+import { parseTemplateParams } from "../schemas";
 import { getConfig } from "../configs";
 import nunjucks from "nunjucks";
 import { calculateInvoiceTotal } from "../utils";
@@ -62,7 +62,7 @@ const inFlightPromises: Map<
  */
 export const validateAndParseTemplate = (template: unknown) => {
   try {
-    const validatedTemplate = validateTemplateParams(template);
+    const validatedTemplate = parseTemplateParams(template);
     return validatedTemplate;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);

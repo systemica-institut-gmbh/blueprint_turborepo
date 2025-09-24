@@ -5,5 +5,5 @@ export * from "./documents/paymentReminder";
 export * from "./documents/letter";
 export * from "./base";
 
-// Export validator functions and types
-export * from "./validator";
+// Export template parameters
+export * from "./templateParameters";

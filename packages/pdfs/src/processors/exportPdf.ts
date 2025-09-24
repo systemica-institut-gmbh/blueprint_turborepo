@@ -1,5 +1,5 @@
 import { chromium, type Browser, type Page } from "playwright-chromium";
-import type { RenderPdfProcessorParams, RenderPdfResult } from "../interfaces";
+import type { RenderPdfProcessorParams, RenderPdfResult } from "../types";
 import { getConfig } from "../configs";
 import {
   setupRequestInterception,

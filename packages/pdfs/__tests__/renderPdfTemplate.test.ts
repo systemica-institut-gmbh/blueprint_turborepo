@@ -813,7 +813,7 @@ describe("renderPdfTemplate", () => {
         renderPdfTemplate({
           template: maliciousTemplate,
         })
-      ).rejects.toThrow("Invalid option: expected one of");
+      ).rejects.toThrow("Template validation error");
     });
 
     it("should reject paths with parent directory traversal", async () => {
@@ -826,7 +826,7 @@ describe("renderPdfTemplate", () => {
         renderPdfTemplate({
           template: maliciousTemplate,
         })
-      ).rejects.toThrow("Invalid option: expected one of");
+      ).rejects.toThrow("Template validation error");
     });
 
     it("should reject paths with encoded parent directory traversal", async () => {
@@ -839,7 +839,7 @@ describe("renderPdfTemplate", () => {
         renderPdfTemplate({
           template: maliciousTemplate,
         })
-      ).rejects.toThrow("Invalid option: expected one of");
+      ).rejects.toThrow("Template validation error");
     });
 
     it("should reject paths with null bytes", async () => {
@@ -852,7 +852,7 @@ describe("renderPdfTemplate", () => {
         renderPdfTemplate({
           template: maliciousTemplate,
         })
-      ).rejects.toThrow("Invalid option: expected one of");
+      ).rejects.toThrow("Template validation error");
     });
 
     it("should reject paths with special characters", async () => {
@@ -865,7 +865,7 @@ describe("renderPdfTemplate", () => {
         renderPdfTemplate({
           template: maliciousTemplate,
         })
-      ).rejects.toThrow("Invalid option: expected one of");
+      ).rejects.toThrow("Template validation error");
     });
 
     it("should accept valid template names", async () => {
@@ -916,7 +916,7 @@ describe("renderPdfTemplate", () => {
           renderPdfTemplate({
             template: template as any,
           })
-        ).rejects.toThrow("contentFileName is required");
+        ).rejects.toThrow("Template validation error");
       }
     });
   });

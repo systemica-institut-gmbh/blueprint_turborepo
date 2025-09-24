@@ -14,22 +14,22 @@ export type TemplateCache = {
   styleCss: string;
 };
 
-// Template parameters interface
-export interface TemplateParams {
+// Template parameters type
+export type TemplateParams = {
   contentFileName: ContentFileName;
   contentVariables:
     | InvoiceContentVariables
     | CreditNoteContentVariables
     | PaymentReminderContentVariables
     | LetterContentVariables;
-}
+};
 
-export interface CreateProcessorParams {
+export type CreateProcessorParams = {
   pdfFormat?: "portrait" | "landscape";
   template: TemplateParams;
-}
+};
 
-export interface RenderPdfProcessorParams {
+export type RenderPdfProcessorParams = {
   template: TemplateParams;
   pdfFormat: "portrait" | "landscape";
   margin?: {
@@ -38,17 +38,17 @@ export interface RenderPdfProcessorParams {
     right?: string;
     left?: string;
   } | null;
-}
+};
 
-export interface RenderPdfResult {
+export type RenderPdfResult = {
   htmlContent: string;
   footer: string;
   header?: string;
   headerLogo: string;
   footerWithoutFirstPageComponents?: string;
-}
+};
 
-export interface FilenameAnnotationStyle {
+export type FilenameAnnotationStyle = {
   /** X coordinate for filename text placement (default: 70) */
   x?: number;
   /** Y coordinate for filename text placement (default: 820) */
@@ -59,9 +59,9 @@ export interface FilenameAnnotationStyle {
   color?: { r: number; g: number; b: number };
   /** Custom font path (optional - uses Inter Medium if available) */
   fontPath?: string;
-}
+};
 
-export interface MergePdfProcessorParams {
+export type MergePdfProcessorParams = {
   inputFilePaths: string[] | string;
   outputFilePath: string;
   outputType?: "base64" | "file" | "buffer";
@@ -75,4 +75,4 @@ export interface MergePdfProcessorParams {
    * Styling options for filename annotations. Only used when originalFilenameAnnotations is provided.
    */
   annotationStyle?: FilenameAnnotationStyle;
-}
+};

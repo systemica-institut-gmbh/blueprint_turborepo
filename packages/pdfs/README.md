@@ -21,8 +21,8 @@ src/
 ├── configs/                    # Configuration management
 │   ├── config.ts               # PDF generation settings and 
 │   └── index.ts                # Barrel file for exports
-├── interfaces/                 # TypeScript type definitions
-│   ├── types.ts                # Core interfaces and types
+├── types/                      # TypeScript type definitions
+│   ├── type.ts                 # Core types and type definitions
 │   └── index.ts                # Barrel file for exports
 ├── processors/                 # Core PDF processing logic
 │   ├── exportPdf.ts            # PDF generation with browser pooling
@@ -35,7 +35,7 @@ src/
 │   ├── paymentReminder.ts      # Payment reminder validation
 │   ├── letter.ts               # Letter validation
 │   ├── shared.ts               # Shared validation schemas
-│   ├── validator.ts            # Schema validation functions
+│   ├── templateParameters.ts   # Template parameter schemas and validation
 │   └── index.ts                # Schema exports
 ├── templates/                  # Nunjucks HTML templates
 │   ├── base.html               # Base template structure

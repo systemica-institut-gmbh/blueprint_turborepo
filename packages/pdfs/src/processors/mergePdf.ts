@@ -1,7 +1,7 @@
 import { PDFDocument, rgb } from "pdf-lib";
 import fs from "fs/promises";
 import path from "path";
-import type { MergePdfProcessorParams } from "../interfaces";
+import type { MergePdfProcessorParams } from "../types";
 
 import fontkit from "@pdf-lib/fontkit";
 
