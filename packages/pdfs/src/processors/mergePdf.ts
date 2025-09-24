@@ -26,18 +26,14 @@ export const mergePdf = async ({
   annotationStyle,
 }: MergePdfProcessorParams): Promise<string | Buffer | null> => {
   // Ensure inputFilePaths is an array or a single string
-  const pathsArray = Array.isArray(inputFilePaths)
-    ? inputFilePaths
-    : [inputFilePaths];
+  const pathsArray = Array.isArray(inputFilePaths) ? inputFilePaths : [inputFilePaths];
   if (pathsArray.length === 0) {
     throw new Error("At least one input file path must be provided.");
   }
 
   // Validate outputFilePath
   if (outputType === "file" && !outputFilePath) {
-    throw new Error(
-      "outputFilePath must be a provided when outputType is 'file'."
-    );
+    throw new Error("outputFilePath must be a provided when outputType is 'file'.");
   }
 
   // Create a new PDF document for merging
@@ -59,9 +55,7 @@ export const mergePdf = async ({
   if (originalFilenameAnnotations && originalFilenameAnnotations.length > 0) {
     try {
       // Use provided font path or default to blueprint shared font location
-      const fontPath =
-        annotationStyle?.fontPath ||
-        path.join(__dirname, "..", "..", "fonts", "Inter-Medium.ttf");
+      const fontPath = annotationStyle?.fontPath || path.join(__dirname, "..", "..", "fonts", "Inter-Medium.ttf");
 
       const fontBytes = await fs.readFile(fontPath);
       customFont = await mergedPdf.embedFont(fontBytes);
@@ -75,9 +69,7 @@ export const mergePdf = async ({
   for (const inputPath of pathsArray) {
     // Validate inputPath
     if (typeof inputPath !== "string") {
-      throw new Error(
-        `Invalid inputFilePath: ${inputPath}. It must be a string.`
-      );
+      throw new Error(`Invalid inputFilePath: ${inputPath}. It must be a string.`);
     }
 
     // Check if the file is accessible
@@ -103,10 +95,7 @@ export const mergePdf = async ({
     const pdfDoc = await PDFDocument.load(pdfBytes);
 
     // Copy pages from the loaded PDF into the merged PDF
-    const copiedPages = await mergedPdf.copyPages(
-      pdfDoc,
-      pdfDoc.getPageIndices()
-    );
+    const copiedPages = await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices());
 
     copiedPages.forEach((page) => {
       mergedPdf.addPage(page);
@@ -114,9 +103,9 @@ export const mergePdf = async ({
       // Add filename annotation if provided
       if (annotationText) {
         const pageIndex = mergedPdf.getPageCount() - 1;
-        const targetPage = mergedPdf.getPage(pageIndex);
+        const targetPage = mergedPdf.getPages()[pageIndex];
 
-        targetPage.drawText(annotationText, {
+        targetPage?.drawText(annotationText, {
           x: style.x,
           y: style.y,
           size: style.fontSize,

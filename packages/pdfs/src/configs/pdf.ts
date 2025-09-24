@@ -1,8 +1,14 @@
 import path from "path";
+import fs from "fs";
+
+const pkgRoot = path.resolve(__dirname, "..");
+const distTemplates = path.join(pkgRoot, "templates");
+const srcTemplates = path.join(pkgRoot, "src", "templates");
+const resolvedTemplates = fs.existsSync(distTemplates) ? distTemplates : srcTemplates;
 
 export const configs: Record<string, any> = {
   default: {
-    templateFolderPath: path.resolve(__dirname, "..", "templates"),
+    templateFolderPath: resolvedTemplates,
     cssVariables: {
       "--font-family": "Inter",
       // font sizes
@@ -43,7 +49,7 @@ export const configs: Record<string, any> = {
     BROWSER: {
       HEADLESS: true,
     },
-    TIMEZONE: 'Europe/Zurich',
+    TIMEZONE: "Europe/Zurich",
     CACHE: {
       MAX_SIZE: 100,
       TTL_MS: 8 * 60 * 60 * 1000, // 8 hours
@@ -71,10 +77,7 @@ export function addConfig(configKey: string): void {
   configs[configKey] = {};
 }
 
-export function updateConfig(
-  configKey: string,
-  config: Record<string, any>
-): void {
+export function updateConfig(configKey: string, config: Record<string, any>): void {
   // update config in configs
   configs[configKey] = config;
 }

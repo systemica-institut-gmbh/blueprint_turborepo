@@ -12,19 +12,7 @@ import { replaceCssVariables } from "@repo/utils/configUtils";
 import { validateAndResolvePath } from "@repo/utils/path";
 import { CacheManager } from "@repo/utils/cache";
 
-const templateFolder = path.resolve(__dirname, "..", "templates");
-
-const env = nunjucks.configure(templateFolder, {
-  autoescape: true,
-});
-
-// Add custom filters
-env.addFilter("formatIsoToDmy", formatIsoToDmy);
-env.addFilter("addDays", addDays);
-env.addFilter("calculateInvoiceTotal", calculateInvoiceTotal);
-env.addFilter("moneyDecimal", (amount: number, code?: string) =>
-  moneyDecimal(amount, code)
-);
+// Nunjucks environment is created per-call using the resolved template folder
 
 // Compiled-assets cache (LRU with TTL) keyed by { templateKey, versionHash }
 type CompiledAssets = {
@@ -37,10 +25,7 @@ type CompiledAssets = {
 
 // Initialize cache with config values
 const pdfConfig = getConfig();
-const compiledAssetsCache = new CacheManager<CompiledAssets>(
-  pdfConfig.CACHE.MAX_SIZE,
-  pdfConfig.CACHE.TTL_MS
-);
+const compiledAssetsCache = new CacheManager<CompiledAssets>(pdfConfig.CACHE.MAX_SIZE, pdfConfig.CACHE.TTL_MS);
 
 // In-flight dedupe: promise map to avoid double builds
 const inFlightPromises: Map<
@@ -71,10 +56,7 @@ export const validateAndParseTemplate = (template: unknown) => {
   }
 };
 
-export const renderNunjucksTemplate = async (
-  filePath: string,
-  variables: object = {}
-): Promise<{ html: string }> => {
+export const renderNunjucksTemplate = async (filePath: string, variables: object = {}): Promise<{ html: string }> => {
   // Read the content of the template file
   const content = await fs.readFile(filePath, "utf8");
 
@@ -84,10 +66,7 @@ export const renderNunjucksTemplate = async (
   return { html };
 };
 
-async function loadTemplateFile(
-  filePath: string,
-  label: string
-): Promise<string> {
+async function loadTemplateFile(filePath: string, label: string): Promise<string> {
   try {
     const content = await fs.readFile(filePath, "utf8");
     console.info(`Loaded ${label}`);
@@ -105,10 +84,7 @@ async function loadTemplateFile(
  * @param rootDir - The allowed root directory for path validation
  * @returns SHA hash string
  */
-const calculateVersionHash = async (
-  filePaths: string[],
-  rootDir: string
-): Promise<string> => {
+const calculateVersionHash = async (filePaths: string[], rootDir: string): Promise<string> => {
   // Ensure libsodium is ready
   if (!sodium.ready) {
     await sodium.ready;
@@ -199,11 +175,7 @@ const getOrCreateCompiledAssets = async (
   );
 
   // Create the promise for this build
-  const buildPromise = buildCompiledAssets(
-    cacheKey,
-    templateFolder,
-    cssVariables
-  );
+  const buildPromise = buildCompiledAssets(cacheKey, templateFolder, cssVariables);
 
   // Store the promise to prevent duplicate builds
   inFlightPromises.set(cacheKey, buildPromise);
@@ -251,30 +223,15 @@ const buildCompiledAssets = async (
   compiledAssetsCache.cleanup();
 
   // Load and compile assets with secure path validation
-  const baseHtml = await loadTemplateFile(
-    validateAndResolvePath("base.html", templateFolder),
-    "base.html"
-  );
+  const baseHtml = await loadTemplateFile(validateAndResolvePath("base.html", templateFolder), "base.html");
 
-  const headerHtml = await loadTemplateFile(
-    validateAndResolvePath("components/header.html", templateFolder),
-    "header.html"
-  );
+  const headerHtml = await loadTemplateFile(validateAndResolvePath("components/header.html", templateFolder), "header.html");
 
-  const footerHtml = await loadTemplateFile(
-    validateAndResolvePath("components/footer.html", templateFolder),
-    "footer.html"
-  );
+  const footerHtml = await loadTemplateFile(validateAndResolvePath("components/footer.html", templateFolder), "footer.html");
 
-  const styleCss = await loadTemplateFile(
-    validateAndResolvePath("components/style.css", templateFolder),
-    "style.css"
-  );
+  const styleCss = await loadTemplateFile(validateAndResolvePath("components/style.css", templateFolder), "style.css");
 
-  const logoHtml = await loadTemplateFile(
-    validateAndResolvePath("components/logo.html", templateFolder),
-    "logo.html"
-  );
+  const logoHtml = await loadTemplateFile(validateAndResolvePath("components/logo.html", templateFolder), "logo.html");
 
   const cssVariablesString = replaceCssVariables(cssVariables);
 
@@ -319,18 +276,12 @@ const createFooterVariations = (
   });
 
   firstPageOnlyComponents.forEach(({ pattern }) => {
-    footerWithoutFirstPageComponents = footerWithoutFirstPageComponents.replace(
-      pattern,
-      ""
-    );
+    footerWithoutFirstPageComponents = footerWithoutFirstPageComponents.replace(pattern, "");
   });
 
   // Replace CSS variables with their actual values in both footer variations
   fullFooter = replaceCssVariables(cssVariables, fullFooter);
-  footerWithoutFirstPageComponents = replaceCssVariables(
-    cssVariables,
-    footerWithoutFirstPageComponents
-  );
+  footerWithoutFirstPageComponents = replaceCssVariables(cssVariables, footerWithoutFirstPageComponents);
 
   return {
     fullFooter,
@@ -347,9 +298,7 @@ const createFooterVariations = (
  * @returns An object containing the generated HTML content, style path, header, and footer.
  * @throws An error if required template fields are missing or if rendering fails.
  */
-export const renderPdfTemplate = async ({
-  template,
-}: CreateProcessorParams): Promise<RenderPdfResult> => {
+export const renderPdfTemplate = async ({ template }: CreateProcessorParams): Promise<RenderPdfResult> => {
   const pdfConfig = getConfig();
 
   try {
@@ -357,13 +306,14 @@ export const renderPdfTemplate = async ({
 
     // Resolve the path to the templates directory
     const fallbackTemplateFolder = path.resolve(__dirname, "..", "templates");
-    let templateFolder = fallbackTemplateFolder;
+    const templateFolder = pdfConfig.templateFolderPath || fallbackTemplateFolder;
 
-    if (pdfConfig.templateFolderPath) {
-      templateFolder = pdfConfig.templateFolderPath;
-    } else {
-      templateFolder = fallbackTemplateFolder;
-    }
+    // Create a Nunjucks env bound to the resolved templates folder
+    const env = nunjucks.configure(templateFolder, { autoescape: true });
+    env.addFilter("formatIsoToDmy", formatIsoToDmy);
+    env.addFilter("addDays", addDays);
+    env.addFilter("calculateInvoiceTotal", calculateInvoiceTotal);
+    env.addFilter("moneyDecimal", (amount: number, code?: string) => moneyDecimal(amount, code));
 
     // Calculate version hash from content + header + footer + CSS
     const templateKey = validatedTemplate.contentFileName;
@@ -393,69 +343,30 @@ export const renderPdfTemplate = async ({
       ...validatedTemplate.contentVariables,
     };
 
-    // Use cached logo template and render with dynamic variables
+    // Render logo component by filename so {% include %} works
     let logoHtml: string;
     try {
-      if (compiledAssets.compiledLogo) {
-        // Render the cached logo template with dynamic variables
-        logoHtml = nunjucks.renderString(
-          compiledAssets.compiledLogo,
-          templateVariables
-        );
-      } else {
-        // Fallback to direct rendering if cached version not available
-        const logoRender = await renderNunjucksTemplate(
-          validateAndResolvePath("components/logo.html", templateFolder),
-          templateVariables
-        );
-        logoHtml = logoRender.html;
-      }
+      logoHtml = env.render("components/logo.html", templateVariables);
     } catch (err) {
       const errorMsg = `Error rendering logo component: ${err instanceof Error ? err.message : err}`;
       console.error(errorMsg);
       throw err;
     }
 
-    // Use cached header template and render with dynamic variables
+    // Render header component by filename so {% include %} works
     let headerHtml: string;
     try {
-      if (compiledAssets.compiledHeader) {
-        // Render the cached header template with dynamic variables
-        headerHtml = nunjucks.renderString(
-          compiledAssets.compiledHeader,
-          templateVariables
-        );
-      } else {
-        // Fallback to direct rendering if cached version not available
-        const headerRender = await renderNunjucksTemplate(
-          validateAndResolvePath("components/header.html", templateFolder),
-          templateVariables
-        );
-        headerHtml = headerRender.html;
-      }
+      headerHtml = env.render("components/header.html", templateVariables);
     } catch (err) {
       const errorMsg = `Error rendering header component: ${err instanceof Error ? err.message : err}`;
       console.error(errorMsg);
       throw err;
     }
 
-    // Use cached footer template and render with dynamic variables
+    // Render footer component by filename so {% include %} works
     let footerHtml: string;
     try {
-      if (compiledAssets.compiledFooter) {
-        // Render the cached footer template with dynamic variables
-        footerHtml = nunjucks.renderString(
-          compiledAssets.compiledFooter,
-          templateVariables
-        );
-      } else {
-        // Fallback to direct rendering if cached version not available
-        const footerRender = await renderNunjucksTemplate(
-          validateAndResolvePath("components/footer.html", templateFolder),
-          templateVariables
-        );
-        footerHtml = footerRender.html;
-      }
+      footerHtml = env.render("components/footer.html", templateVariables);
     } catch (err) {
       const errorMsg = `Error rendering footer component: ${err instanceof Error ? err.message : err}`;
       console.error(errorMsg);
@@ -463,21 +374,13 @@ export const renderPdfTemplate = async ({
     }
 
     // Create footer variations based on formData conditions
-    const footerVariations = createFooterVariations(
-      footerHtml,
-      pdfConfig.cssVariables || {}
-    );
+    const footerVariations = createFooterVariations(footerHtml, pdfConfig.cssVariables || {});
 
-    // Render the content template dynamically (no caching)
+    // Render the content template dynamically by filename
     let contextHtml: string;
     try {
       const templateName = validatedTemplate.contentFileName;
-
-      const contentRender = await renderNunjucksTemplate(
-        validateAndResolvePath(`contents/${templateName}.html`, templateFolder),
-        templateVariables
-      );
-      contextHtml = contentRender.html;
+      contextHtml = env.render(`contents/${templateName}.html`, templateVariables);
     } catch (err) {
       const errorMsg = `Error rendering content component: ${err instanceof Error ? err.message : err}`;
       console.error(errorMsg);
@@ -485,23 +388,17 @@ export const renderPdfTemplate = async ({
     }
 
     // Assemble the final HTML using placeholders from compiled SSR
-    const html = compiledAssets.compiledSsr
-      .replace(/{{header}}/g, headerHtml)
-      .replace(/{{context}}/g, contextHtml);
+    const html = compiledAssets.compiledSsr.replace(/{{header}}/g, headerHtml).replace(/{{context}}/g, contextHtml);
 
     // Inject CSS into html head (CSS is already processed and cached)
-    const htmlWithStyle = html.replace(
-      /<head>/g,
-      `<head><style>${compiledAssets.combinedCss}</style>`
-    );
+    const htmlWithStyle = html.replace(/<head>/g, `<head><style>${compiledAssets.combinedCss}</style>`);
 
     // Return result - NO final HTML caching as per comments
     return {
       htmlContent: htmlWithStyle,
       footer: footerVariations.fullFooter,
       headerLogo: logoHtml,
-      footerWithoutFirstPageComponents:
-        footerVariations.footerWithoutFirstPageComponents,
+      footerWithoutFirstPageComponents: footerVariations.footerWithoutFirstPageComponents,
     };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
