@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "bun:test";
 import { mock } from "bun:test";
 import { chromium } from "playwright-chromium";
 import { formDataInvoice } from "./mocks/testData.mock";
-import { getConfig } from "../src/configs/config";
+import { getConfig } from "../src/configs/pdf";
 
 // Mock the utils module before importing exportPdf
 const mockSetupRequestInterception = mock(async (page: any, templates: any) => Promise.resolve());

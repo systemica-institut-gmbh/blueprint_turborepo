@@ -1,9 +1,9 @@
 import fs from "fs/promises";
 import path from "path";
 import sodium from "libsodium-wrappers";
-import type { RenderPdfResult, CreateProcessorParams } from "../types/type";
+import type { RenderPdfResult, CreateProcessorParams } from "../types/pdf";
 import { parseTemplateParams } from "../schemas/templateParameters";
-import { getConfig } from "../configs/config";
+import { getConfig } from "../configs/pdf";
 import nunjucks from "nunjucks";
 import { calculateInvoiceTotal } from "../utils/invoice";
 import { addDays, formatIsoToDmy } from "@repo/validation/zod/date";

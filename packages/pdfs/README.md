@@ -447,7 +447,7 @@ const mergedPdf = await mergePdf({
 ### PDF Generation Settings
 
 ```typescript
-// Default configuration in configs/config.ts
+// Default configuration in configs/pdf.ts
 const pdfConfig = {
   // Browser Management
   MAX_BROWSER_AGE_MS: 60 * 60 * 1000,     // 1 hour browser lifetime
@@ -867,7 +867,7 @@ When adding new templates or features:
 3. Add processor logic in `src/processors/`
 4. Create test scripts in `__tests__/scripts/`
 5. Add comprehensive tests in `__tests__/`
-6. Update configuration if needed in `src/configs/config.ts`
+6. Update configuration if needed in `src/configs/pdf.ts`
 7. Update main exports in `src/index.ts` if adding new public APIs
 
 ## Performance Considerations
