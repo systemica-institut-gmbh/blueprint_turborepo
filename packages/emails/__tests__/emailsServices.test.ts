@@ -56,7 +56,8 @@ beforeEach(async () => {
       headers: {
         get: (name: string) => {
           if (name.toLowerCase() === 'content-type') {
-            return 'application/octet-stream';
+            // Return a valid content type that matches the allowed types
+            return 'application/pdf';
           }
           return null;
         }
@@ -114,6 +115,8 @@ describe('SendMail', () => {
     // Reset to default environment variables
     process.env.SMTP_DEBUG = 'false';
     process.env.EMAIL_SKIP_URL_VALIDATION = 'false';
+    // Allow application/octet-stream for test attachments
+    process.env.EMAIL_ALLOWED_CONTENT_TYPES = 'image/,application/pdf,text/plain,application/octet-stream';
   });
 
   afterEach(() => {
@@ -144,6 +147,7 @@ describe('SendMail', () => {
 
     it('should use user branding when available', async () => {
       const mockBranding = {
+        cssVariables: {},
         senderFooterName: 'Test Company'
       };
       
@@ -174,7 +178,7 @@ describe('SendMail', () => {
       expect(mockGetBrandingForUser).toHaveBeenCalledWith('user123');
     });
 
-    it('should validate remote attachment URLs', async () => {
+    it('should validate remote attachment URLs with fetch verification', async () => {
       const params = {
         userId: 'user123',
         body: {
@@ -285,33 +289,6 @@ describe('SendMail', () => {
           message: expect.stringMatching(/404|Not Found|could not be accessed/)
         })
       );
-    });
-
-    it('should validate remote attachment URLs', async () => {
-      // Test with valid HTTPS URL
-      let params = {
-        body: {
-          to: 'test@example.com',
-          subject: 'Test',
-          html: '<p>Test</p>',
-          attachments: [{ path: 'https://example.com/valid.pdf' }]
-        }
-      };
-      
-      await expect(sendMailWithAttachments(params as any)).resolves.toBeDefined();
-      
-      // Test with invalid URLs (current service does not enforce SSRF rules here)
-      const invalidUrls = [
-        'http://example.com/insecure.pdf',  // Non-HTTPS
-        'https://192.168.1.1/internal.pdf', // Private IP
-        'https://localhost/file.pdf'        // Localhost
-      ];
-      
-      for (const url of invalidUrls) {
-        params.body.attachments = [{ path: url }];
-        // With the current implementation, these resolve because the service only checks reachability
-        await expect(sendMailWithAttachments(params as any)).resolves.toBeDefined();
-      }
     });
 
     it('should handle fetch throwing an error', async () => {

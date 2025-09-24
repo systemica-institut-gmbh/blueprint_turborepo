@@ -65,6 +65,13 @@ interface ZodErrorResponse {
   };
 }
 
+// Mock the getConnInfo function from hono/bun
+mock.module("hono/bun", () => ({
+  getConnInfo: mock(() => ({
+    remote: { address: "127.0.0.1" }
+  }))
+}));
+
 // Mock Redis module
 const mockRedisClient = {
   get: mock(() => Promise.resolve(null)),
@@ -76,17 +83,6 @@ const mockRedisClient = {
 mock.module("@repo/shared/configs/redis", () => ({
   initRedisClient: mock(() => mockRedisClient)
 }));
-
-// Mock environment variables
-process.env = {
-  ...process.env,
-  SMTP_DEBUG: "false",
-  SMTP_HOST: "smtp.example.com",
-  SMTP_PORT: "587",
-  SMTP_USER: "user@example.com",
-  SMTP_PASSWORD: "password",
-  SMTP_FROM: "from@example.com"
-};
 
 // Create a new Hono instance
 const app = new Hono() as unknown as App;
