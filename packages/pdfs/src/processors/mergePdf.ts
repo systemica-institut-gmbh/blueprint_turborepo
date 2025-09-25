@@ -128,7 +128,7 @@ export const mergePdf = async ({
     return Buffer.from(mergedPdfBytes);
   } else {
     // Save the merged PDF to the specified file path
-    await fs.writeFile(outputFilePath, mergedPdfBytes);
-    return outputFilePath;
+    await fs.writeFile(outputFilePath as string, mergedPdfBytes);
+    return outputFilePath as string;
   }
 };

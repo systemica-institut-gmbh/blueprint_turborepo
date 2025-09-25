@@ -61,7 +61,7 @@ export type FilenameAnnotationStyle = {
 
 export type MergePdfProcessorParams = {
   inputFilePaths: string[] | string;
-  outputFilePath: string;
+  outputFilePath?: string;
   outputType?: "base64" | "file" | "buffer";
   /**
    * Array of original filenames to display as annotations on each merged PDF.
