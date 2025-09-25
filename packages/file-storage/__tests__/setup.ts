@@ -2,9 +2,9 @@ import path from "path";
 import { afterAll, setDefaultTimeout } from "bun:test";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
-import { loadConfig } from "@repo/utils/env/loadConfig";
+import { loadConfig } from "@repo/utils";
 import { deleteFolder } from "../src/processors/deleteFolder";
-import { bunnyApi } from "../src/configs";
+import { getBunnyApi as bunnyApi } from "../src/configs/bunny";
 import fs from "fs";
 import dotenv from "dotenv";
 import dotenvExpand from "dotenv-expand";
@@ -31,7 +31,9 @@ export async function setupEnvAndDb() {
     if (!fs.existsSync(TMP_DOWNLOAD_DIR)) {
       fs.mkdirSync(TMP_DOWNLOAD_DIR, { recursive: true });
     }
-  } catch {}
+  } catch {
+    // ignore
+  }
 
   // Validate Bunny required env
   const required = ["BUNNY_STORAGE_ZONE_NAME", "BUNNY_STORAGE_ACCESS_TOKEN", "BUNNY_PULL_ZONE_URL"];
