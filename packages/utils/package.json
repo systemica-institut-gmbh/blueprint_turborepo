@@ -8,34 +8,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
-    },
-    "./configUtils": {
-      "types": "./dist/configUtils.d.ts",
-      "import": "./dist/configUtils.js",
-      "require": "./dist/configUtils.cjs"
-    },
-    "./path": {
-      "types": "./dist/path.d.ts",
-      "import": "./dist/path.js",
-      "require": "./dist/path.cjs"
-    },
-    "./cache": {
-      "types": "./dist/cache.d.ts",
-      "import": "./dist/cache.js",
-      "require": "./dist/cache.cjs"
     }
   },
   "typesVersions": {
     "*": {
-      "configUtils": [
-        "src/configUtils.ts"
-      ],
-      "path": [
-        "src/path.ts"
-      ],
-      "cache": [
-        "src/cache.ts"
-      ],
       "*": [
         "src/index.ts"
       ]
@@ -49,8 +25,8 @@
   ],
   "scripts": {
     "clean": "rimraf dist",
-    "build": "tsup src/index.ts src/configUtils.ts src/path.ts src/cache.ts --format esm,cjs --dts --sourcemap --out-dir dist",
-    "dev": "tsup src/index.ts src/configUtils.ts src/path.ts src/cache.ts --format esm,cjs --dts --sourcemap --watch --out-dir dist"
+    "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --out-dir dist",
+    "dev": "tsup src/index.ts --format esm --dts --sourcemap --watch --out-dir dist"
   },
   "devDependencies": {
     "@types/bun": "latest",
