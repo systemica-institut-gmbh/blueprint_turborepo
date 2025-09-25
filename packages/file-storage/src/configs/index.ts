@@ -1,1 +1,5 @@
-export * from "./bunny";
+export {
+  getBunnyApi as bunnyApi,
+  getBunnyPullBaseUrl,
+  getBunnyStorageZone,
+} from "./bunny";

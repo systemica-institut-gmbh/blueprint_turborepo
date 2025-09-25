@@ -13,7 +13,7 @@ const schema = new Schema(
     startDate: { type: Date, required: true },
     endDate: { type: Date },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export type Price = InferSchemaType<typeof schema> & {

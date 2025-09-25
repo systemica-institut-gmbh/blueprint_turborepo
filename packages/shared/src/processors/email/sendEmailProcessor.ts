@@ -1,5 +1,5 @@
 import type { SendMailOptions, Transporter } from "nodemailer";
-import { getConfig } from "../../configs/email";
+import { getConfig } from "../../../../configs/src/email";
 
 /**
  * Converts HTML content to plain text.
@@ -31,7 +31,7 @@ export const convertHtmlToPlainText = (html: string): string => {
  */
 export const sendEmailProcessor = async (
   transporter: Transporter,
-  emailParams: SendMailOptions
+  emailParams: SendMailOptions,
 ): Promise<string | undefined> => {
   try {
     const emailConfig = getConfig();

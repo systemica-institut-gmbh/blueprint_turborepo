@@ -4,7 +4,7 @@ import { calculateLineTotal } from "../calculation/calculateLine";
 
 export const getUpdatedProductsForNewInvoice = (
   originalProducts: IProductItem[],
-  cancelledProducts: IProductItem[]
+  cancelledProducts: IProductItem[],
 ): IProductItem[] => {
   const newProducts: IProductItem[] = [];
 
@@ -14,7 +14,7 @@ export const getUpdatedProductsForNewInvoice = (
     const cancelledProduct = cancelledProducts.find((p) =>
       originalProduct.id.equals
         ? originalProduct.id.equals(p.id)
-        : originalProduct.id === p.id
+        : originalProduct.id === p.id,
     );
 
     // If no cancellation found, keep the original product

@@ -1,7 +1,7 @@
 import {
   generateCipher,
   getNextCipherChar,
-} from "@repo/shared/utils/security/generateCipher";
+} from "@repo/utils/security/generateCipher";
 import { Schema, model, type InferSchemaType } from "mongoose";
 import { ClientDetail } from "./clientDetail";
 
@@ -31,7 +31,7 @@ const schema = new Schema(
       required: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 schema.index({ cipher: 1, createdBy: 1 }, { unique: true });
@@ -59,7 +59,7 @@ schema.pre("save", async function (next) {
 
       if (!client?.firstName || !client?.lastName || !client.createdBy) {
         throw new Error(
-          "Client must have first name, last name, and createdBy for cipher generation"
+          "Client must have first name, last name, and createdBy for cipher generation",
         );
       }
 
@@ -67,7 +67,7 @@ schema.pre("save", async function (next) {
       const baseCipher = generateCipher(
         client.firstName,
         client.lastName,
-        detailsDoc.birthdate.toISOString()
+        detailsDoc.birthdate.toISOString(),
       );
 
       // Find existing ciphers for this specific user (createdBy)
@@ -91,7 +91,7 @@ schema.pre("save", async function (next) {
       ]);
 
       const existingCiphers = existingClientsWithCipher.map(
-        (item) => item.cipher
+        (item) => item.cipher,
       );
 
       // Get the next available character using the shared utility

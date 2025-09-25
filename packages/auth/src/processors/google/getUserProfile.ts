@@ -2,7 +2,7 @@ import { type Credentials, type OAuth2Client } from "google-auth-library";
 
 export const getGoogleUserProfileProcessor = async (
   googleAuthClient: OAuth2Client,
-  tokens: Credentials
+  tokens: Credentials,
 ) => {
   try {
     googleAuthClient.setCredentials(tokens);

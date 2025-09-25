@@ -3,10 +3,23 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "scripts": {
+    "test": "bun test",
+    "format": "prettier -w .",
+    "format:check": "prettier -c ."
+  },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "@types/node": "^20.11.30",
+    "dotenv": "^16.4.5",
+    "mongodb-memory-server": "^10.2.0"
   },
   "peerDependencies": {
     "typescript": "^5"
+  },
+  "dependencies": {
+    "axios": "^1.11.0",
+    "file-type": "^21.0.0",
+    "mongoose": "^8.0.0"
   }
 }

@@ -24,7 +24,7 @@ import { getConfig } from "../configs";
 const authConfig = getConfig();
 
 export const getTotpStatusService = async (
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   try {
     const accessToken = c.req.header("x-access-token");
@@ -38,7 +38,7 @@ export const getTotpStatusService = async (
 
     const payload = await authConfig.verifyToken(
       accessToken,
-      authConfig.algorithm
+      authConfig.algorithm,
     );
 
     if (!payload) {
@@ -92,7 +92,7 @@ export const getTotpStatusService = async (
  */
 export const validateOtpService = async (
   payload: ValidateOtpPayload,
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   // Get user
   const userData = await User.findOne({ _id: payload.id })
@@ -150,12 +150,12 @@ export const validateOtpService = async (
       const accessToken = await authConfig.createToken(
         { jwtPayload: accessTokenPayload },
         authConfig.algorithm,
-        authConfig.accessTokenExpiresIn
+        authConfig.accessTokenExpiresIn,
       );
       const refreshToken = await authConfig.createToken(
         { jwtPayload: refreshTokenPayload },
         authConfig.algorithm,
-        authConfig.refreshTokenExpiresIn
+        authConfig.refreshTokenExpiresIn,
       );
 
       setCookie(c, "refreshToken", refreshToken, {
@@ -203,12 +203,12 @@ export const validateOtpService = async (
     const accessToken = await authConfig.createToken(
       { jwtPayload: accessTokenPayload },
       authConfig.algorithm,
-      authConfig.accessTokenExpiresIn
+      authConfig.accessTokenExpiresIn,
     );
     const refreshToken = await authConfig.createToken(
       { jwtPayload: refreshTokenPayload },
       authConfig.algorithm,
-      authConfig.refreshTokenExpiresIn
+      authConfig.refreshTokenExpiresIn,
     );
 
     setCookie(c, "refreshToken", refreshToken, {
@@ -254,7 +254,7 @@ export const validateOtpService = async (
  */
 export const getTotpService = async (
   payload: ValidateGetTotpPayload,
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   try {
     const user = await User.findOne({
@@ -287,7 +287,7 @@ export const getTotpService = async (
 
     const recoveryCodes = Array.from(
       { length: 4 },
-      () => crypto.randomBytes(5).toString("hex").toUpperCase() // 10-character hex code
+      () => crypto.randomBytes(5).toString("hex").toUpperCase(), // 10-character hex code
     );
 
     const hyphenatedRecoveryCodes = recoveryCodes.join("-");
@@ -306,7 +306,7 @@ export const getTotpService = async (
         recoveryCodes: hyphenatedRecoveryCodes,
         authDetailsUpdatedAt: new Date(),
       },
-      { new: true }
+      { new: true },
     );
 
     if (!authDetails) {
@@ -341,7 +341,7 @@ export const getTotpService = async (
 export const updateOtpService = async (
   payload: ValidateUpdateOtpPayload,
   session: Session<ExtendedSession>,
-  c: Context
+  c: Context,
 ): Promise<ServiceResponse> => {
   try {
     // Check if the user exists
@@ -389,7 +389,7 @@ export const updateOtpService = async (
       const totp = await generateTotpProcessor(userData?.email);
       const recoveryCodes = Array.from(
         { length: 4 },
-        () => crypto.randomBytes(5).toString("hex").toUpperCase() // 10-character hex code
+        () => crypto.randomBytes(5).toString("hex").toUpperCase(), // 10-character hex code
       );
 
       const hyphenatedRecoveryCodes = recoveryCodes.join("-");
@@ -421,12 +421,12 @@ export const updateOtpService = async (
     const accessToken = await authConfig.createToken(
       { jwtPayload: accessTokenPayload },
       authConfig.algorithm,
-      authConfig.accessTokenExpiresIn
+      authConfig.accessTokenExpiresIn,
     );
     const refreshToken = await authConfig.createToken(
       { jwtPayload: refreshTokenPayload },
       authConfig.algorithm,
-      authConfig.refreshTokenExpiresIn
+      authConfig.refreshTokenExpiresIn,
     );
 
     setCookie(c, "refreshToken", refreshToken, {

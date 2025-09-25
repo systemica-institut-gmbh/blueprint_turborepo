@@ -8,7 +8,7 @@ import type { JWTPayload } from "hono/utils/jwt/types";
 export const createToken = async (
   payload: JwtVariables,
   algorithm: SignatureAlgorithm,
-  expiresIn: number
+  expiresIn: number,
 ): Promise<string> => {
   try {
     const currentTime = Date.now();
@@ -20,13 +20,13 @@ export const createToken = async (
       token = await sign(
         { ...payload.jwtPayload, exp },
         JSON.parse(process.env.PRIVATE_JWK!),
-        algorithm
+        algorithm,
       );
     } else {
       token = await sign(
         { ...payload.jwtPayload, exp },
         process.env.JWT_SECRET!,
-        algorithm
+        algorithm,
       );
     }
 
@@ -38,7 +38,7 @@ export const createToken = async (
 
 export const verifyToken = async (
   token: string,
-  algorithm: SignatureAlgorithm
+  algorithm: SignatureAlgorithm,
 ): Promise<(DecodedUser & JWTPayload) | null> => {
   try {
     let decoded: (DecodedUser & JWTPayload) | null = null;

@@ -99,6 +99,7 @@ DELETE /clients/:id      # Delete a specific client
 - Return **appropriate status codes**:
   - `200 OK`, `201 Created`, `400 Bad Request`, `404 Not Found`, `500 Internal Server Error`.
 - Use **ServiceResponse** pattern for consistent response structure:
+
   ```typescript
   interface ServiceResponse {
     status: number;
@@ -199,6 +200,7 @@ ETag: "abc123"
 - Use **HTTPS** for all API communications to protect data in transit, except development environment.
 - Validate and sanitize all inputs using **Zod schemas** to prevent security vulnerabilities.
 - Implement **Role-Based Access Control (RBAC)** using `authenticateUser` middleware:
+
   ```typescript
   authenticateUser({
     roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN],
@@ -238,6 +240,7 @@ If a `POST`, `PUT`, `PATCH`, or `DELETE` operation requires significant processi
   - Optionally, additional metadata such as:
     - Estimated time to completion.
     - A link to cancel the operation:
+
       ```json
       {
         "status": "IN_PROGRESS",

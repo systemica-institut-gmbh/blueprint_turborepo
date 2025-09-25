@@ -11,7 +11,7 @@ const schema = new Schema(
       required: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export type ResetPassword = InferSchemaType<typeof schema>;

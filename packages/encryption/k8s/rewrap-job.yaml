@@ -1,0 +1,197 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kek-rewrap-job-template
+  labels:
+    app: encryption-rewrap
+    component: key-rotation
+spec:
+  # Job will be retried up to 3 times if it fails
+  backoffLimit: 3
+
+  # Job should complete within 2 hours
+  activeDeadlineSeconds: 7200
+
+  # Clean up completed jobs after 1 day
+  ttlSecondsAfterFinished: 86400
+
+  template:
+    metadata:
+      labels:
+        app: encryption-rewrap
+        component: key-rotation
+    spec:
+      restartPolicy: Never
+
+      # Security context
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        runAsNonRoot: true
+
+      containers:
+        - name: rewrap-keys
+          image: your-registry/your-app:latest
+          imagePullPolicy: Always
+
+          # Run the rewrapping script
+          command: ["npm", "run", "rewrap"]
+          args:
+            [
+              "--kek",
+              "$(KEK_TO_ROTATE)",
+              "--from",
+              "$(FROM_VERSION)",
+              "--to",
+              "$(TO_VERSION)",
+              "--collections",
+              "$(COLLECTIONS)",
+              "--batch-size",
+              "$(BATCH_SIZE)",
+              "--mongodb-uri",
+              "$(MONGODB_URI)",
+            ]
+
+          # Environment variables for the job
+          env:
+            # Job configuration (these will be replaced by the trigger script)
+            - name: KEK_TO_ROTATE
+              value: "KEK1"
+            - name: FROM_VERSION
+              value: "v1"
+            - name: TO_VERSION
+              value: "v2"
+            - name: COLLECTIONS
+              value: "users,documents,profiles"
+            - name: BATCH_SIZE
+              value: "100"
+
+            # MongoDB connection
+            - name: MONGODB_URI
+              valueFrom:
+                secretKeyRef:
+                  name: mongodb-secret
+                  key: connection-string
+
+            # 1Password credentials (choose one method)
+            # Method 1: Service Account Token
+            - name: OP_SERVICE_ACCOUNT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: onepassword-secret
+                  key: service-account-token
+                  optional: true
+
+            # Method 2: Connect Server (alternative to service account)
+            - name: OP_CONNECT_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: onepassword-connect-secret
+                  key: host
+                  optional: true
+            - name: OP_CONNECT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: onepassword-connect-secret
+                  key: token
+                  optional: true
+
+            # 1Password vault configuration
+            - name: OP_VAULT
+              value: "Crypto-Keys"
+
+            # Logging configuration
+            - name: LOG_LEVEL
+              value: "info"
+            - name: NODE_ENV
+              value: "production"
+
+          # Resource limits
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "200m"
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+
+          # Security context for container
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          # Temporary filesystem for logs and processing
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: app-tmp
+              mountPath: /app/tmp
+
+      # Volumes
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: app-tmp
+          emptyDir: {}
+
+      # Image pull secrets if using private registry
+      # imagePullSecrets:
+      # - name: registry-secret
+
+---
+# ConfigMap for default job configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rewrap-job-config
+  labels:
+    app: encryption-rewrap
+data:
+  default-batch-size: "100"
+  default-collections: "users,documents,profiles"
+  job-timeout: "7200"
+
+---
+# ServiceAccount for the job (optional, for RBAC)
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rewrap-job-sa
+  labels:
+    app: encryption-rewrap
+
+---
+# Role for the ServiceAccount (if needed)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: rewrap-job-role
+  labels:
+    app: encryption-rewrap
+rules:
+  # Add any Kubernetes API permissions the job needs
+  # For basic operation, no special permissions are typically needed
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create"]
+
+---
+# RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rewrap-job-binding
+  labels:
+    app: encryption-rewrap
+subjects:
+  - kind: ServiceAccount
+    name: rewrap-job-sa
+    namespace: default
+roleRef:
+  kind: Role
+  name: rewrap-job-role
+  apiGroup: rbac.authorization.k8s.io

@@ -33,7 +33,15 @@ const AuthenticatorAttestationResponseJSON = z.object({
   authenticatorData: Base64URLString.optional(),
   transports: z
     .array(
-      z.enum(["ble", "cable", "hybrid", "internal", "nfc", "smart-card", "usb"])
+      z.enum([
+        "ble",
+        "cable",
+        "hybrid",
+        "internal",
+        "nfc",
+        "smart-card",
+        "usb",
+      ]),
     )
     .optional(),
   publicKeyAlgorithm: z.number().optional(),

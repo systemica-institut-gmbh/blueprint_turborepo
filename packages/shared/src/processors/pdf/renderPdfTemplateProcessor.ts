@@ -25,7 +25,7 @@ const finalOutputCache: Map<string, RenderPdfResult> = new Map();
  */
 export const validateTemplateFields = (
   formData: any,
-  requiredFields: string[]
+  requiredFields: string[],
 ): void => {
   requiredFields.forEach((field) => {
     if (formData[field] === undefined) {
@@ -36,7 +36,7 @@ export const validateTemplateFields = (
 
 export const renderSvelteComponent = async (
   filePath: string,
-  variables: object = {}
+  variables: object = {},
 ): Promise<{ html: string }> => {
   // Read the content of the Svelte component file
   const content = await fs.readFile(filePath, "utf8");
@@ -85,7 +85,7 @@ export const renderSvelteComponent = async (
 
 async function loadTemplateFile(
   filePath: string,
-  label: string
+  label: string,
 ): Promise<string> {
   try {
     const content = await fs.readFile(filePath, "utf8");
@@ -113,7 +113,7 @@ export const prewarmTemplateCache = async (
   isLogoTemplateExists: boolean,
   isFooterTemplateExists: boolean,
   isStyleCssExists: boolean,
-  variables: Omit<TemplateParams, "contentFileName">
+  variables: Omit<TemplateParams, "contentFileName">,
 ): Promise<void> => {
   if (!forceRefresh && templateCache.baseHtml) {
     console.info("Template cache already prewarmed; skipping refresh.");
@@ -126,17 +126,17 @@ export const prewarmTemplateCache = async (
     templateCache.baseHtml = await loadTemplateFile(
       path.join(
         isBaseTemplateExists ? templateFolder : fallbackTemplateFolder,
-        "base.html"
+        "base.html",
       ),
-      "base.html"
+      "base.html",
     );
     templateCache.logoHtml = await loadTemplateFile(
       path.join(
         isLogoTemplateExists ? templateFolder : fallbackTemplateFolder,
         "components",
-        "logo.html"
+        "logo.html",
       ),
-      "logo.html"
+      "logo.html",
     );
 
     const pdfConfig = getConfig();
@@ -145,9 +145,9 @@ export const prewarmTemplateCache = async (
       path.join(
         isFooterTemplateExists ? templateFolder : fallbackTemplateFolder,
         "components",
-        "footer.html"
+        "footer.html",
       ),
-      "footer.html"
+      "footer.html",
     );
     const defaultFooterVariables = {
       formData: {
@@ -160,9 +160,9 @@ export const prewarmTemplateCache = async (
       path.join(
         isFooterTemplateExists ? templateFolder : fallbackTemplateFolder,
         "components",
-        "footer.html"
+        "footer.html",
       ),
-      defaultFooterVariables
+      defaultFooterVariables,
     );
     templateCache.compiledFooterHtml = footerRenderResult.html;
 
@@ -171,9 +171,9 @@ export const prewarmTemplateCache = async (
       path.join(
         isStyleCssExists ? templateFolder : fallbackTemplateFolder,
         "components",
-        "style.css"
+        "style.css",
       ),
-      "style.css"
+      "style.css",
     );
 
     console.info("Template cache prewarming complete.");
@@ -203,7 +203,7 @@ export const renderPdfTemplateProcessor = async ({
     "..",
     "..",
     "templates",
-    "pdf"
+    "pdf",
   );
   let templateFolder = fallbackTemplateFolder;
 
@@ -251,7 +251,11 @@ export const renderPdfTemplateProcessor = async ({
 
   try {
     await fs.access(
-      path.join(templateFolder, "contents", `${template?.contentFileName}.html`)
+      path.join(
+        templateFolder,
+        "contents",
+        `${template?.contentFileName}.html`,
+      ),
     );
     isContentTemplateExists = true;
   } catch (error) {
@@ -284,7 +288,7 @@ export const renderPdfTemplateProcessor = async ({
     !templateCache.styleCss
   ) {
     console.warn(
-      "Static template cache is missing. Attempting to prewarm cache..."
+      "Static template cache is missing. Attempting to prewarm cache...",
     );
     await prewarmTemplateCache(
       fallbackTemplateFolder,
@@ -294,7 +298,7 @@ export const renderPdfTemplateProcessor = async ({
       isLogoTemplateExists,
       isFooterTemplateExists,
       isStyleCssExists,
-      template
+      template,
     );
     if (
       !templateCache.baseHtml ||
@@ -325,9 +329,9 @@ export const renderPdfTemplateProcessor = async ({
       path.join(
         isHeaderTemplateExists ? templateFolder : fallbackTemplateFolder,
         "components",
-        "header.html"
+        "header.html",
       ),
-      headerVariables
+      headerVariables,
     );
     headerHtml = headerRender.html;
   } catch (err) {
@@ -345,9 +349,9 @@ export const renderPdfTemplateProcessor = async ({
       path.join(
         isContentTemplateExists ? templateFolder : fallbackTemplateFolder,
         "contents",
-        `${template.contentFileName}.html`
+        `${template.contentFileName}.html`,
       ),
-      template.contentVariables
+      template.contentVariables,
     );
     contextHtml = contentRender.html;
   } catch (err) {
@@ -366,9 +370,9 @@ export const renderPdfTemplateProcessor = async ({
     path.join(
       isStyleCssExists ? templateFolder : fallbackTemplateFolder,
       "components",
-      "style.css"
+      "style.css",
     ),
-    "utf8"
+    "utf8",
   );
 
   // Convert cssVariables to :root CSS custom properties
@@ -389,7 +393,7 @@ export const renderPdfTemplateProcessor = async ({
   // inject style css into html head
   const htmlWithStyle = html.replace(
     /<head>/g,
-    `<head><style>${combinedCss}</style>`
+    `<head><style>${combinedCss}</style>`,
   );
 
   const result: RenderPdfResult = {

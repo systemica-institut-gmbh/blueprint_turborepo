@@ -3,7 +3,7 @@ import { UserDetails } from "@repo/users/models/userDetails";
 import { AuthDetail } from "@repo/auth/models/authDetail";
 import { Password } from "@repo/auth/models/password";
 import { Role } from "@repo/auth/models/role";
-import { baseRoleTypes } from "@repo/shared/constants/roles";
+import { baseRoleTypes } from "@repo/auth/constants";
 
 /**
  * Seeds admin and superadmin users into the database if they don't already exist.
@@ -62,7 +62,7 @@ export const userSeeder = async (): Promise<void> => {
         const role = await Role.findOne({ roleType: userData.roleType });
         if (!role) {
           console.error(
-            `Role with type ${userData.roleType} not found for ${userData.title}`
+            `Role with type ${userData.roleType} not found for ${userData.title}`,
           );
           return;
         }
@@ -94,7 +94,7 @@ export const userSeeder = async (): Promise<void> => {
 
         // Generate recovery codes (4 codes of 4 characters each)
         const recoveryCodes = Array.from({ length: 4 }, () =>
-          Math.random().toString(36).substring(2, 6).toUpperCase()
+          Math.random().toString(36).substring(2, 6).toUpperCase(),
         ).join("-");
 
         // Create auth details
@@ -108,9 +108,9 @@ export const userSeeder = async (): Promise<void> => {
         await authDetail.save();
 
         console.log(
-          `${userData.title} user created successfully with role ${role.roleName}`
+          `${userData.title} user created successfully with role ${role.roleName}`,
         );
-      })
+      }),
     );
 
     console.log("Users seeded successfully");

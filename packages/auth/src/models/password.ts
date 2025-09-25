@@ -1,6 +1,4 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
-
-// import { applyEncryption } from "@rrfo/encryption";
 // import { applyDataRetentionPlugin } from "@blueprint/shared/plugins/dataRetention/applyDataRetentionPlugin";
 import bcrypt from "bcryptjs";
 

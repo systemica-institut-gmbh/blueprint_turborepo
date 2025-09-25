@@ -38,9 +38,9 @@
 // packages/users/src/routes/users.ts
 import { describeRoute } from "hono-openapi";
 import { validator as zValidator } from "hono-openapi/zod";
-import type { App } from "@repo/shared/hono/app";
+import type { App } from "@repo/configs/hono/app";
 import { authenticateUser } from "@repo/auth/middlewares";
-import { RoleEnum } from "@repo/shared/enums/roles";
+import { RoleEnum } from "@repo/auth/constants";
 import { createUserSchema } from "../schemas/user";
 import { createUserService } from "../services/user";
 
@@ -106,7 +106,7 @@ export const registerUsersRoutes = (app: App) => {
 - Input validation: Zod schemas in `packages/<resource>/src/schemas/*`
 - Auth: `authenticateUser` with roles from `RoleEnum`
 - Responses: `ServiceResponse` from `@repo/shared/interfaces/http/response`
-- Env loading: `@repo/shared/utils/env/loadConfig` (shared `.env` first, then app overrides)
+- Env loading: `@repo/utils/env/loadConfig` (shared `.env` first, then app overrides)
 - Route composition: `apps/sample/api/src/routes/index.ts`
 
 ---

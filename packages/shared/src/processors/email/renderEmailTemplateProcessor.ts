@@ -1,6 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
-import { getConfig } from "../../configs/email";
+import { getConfig } from "../../../../configs/src/email";
 import { type SmtpTemplate } from "../../interfaces/email/smtpInterface";
 
 // Module‑level cache for static email template files
@@ -14,7 +14,7 @@ const staticEmailCache: Map<string, string> = new Map();
  */
 const replacePlaceholders = (
   content: string,
-  data: Record<string, any>
+  data: Record<string, any>,
 ): string => {
   // Iterate through data object and replace placeholders in content string
   for (const key in data) {
@@ -53,32 +53,32 @@ export async function prewarmEmailTemplates(
   isHeaderTemplateExists: boolean,
   isFooterTemplateExists: boolean,
   isGreetingTemplateExists: boolean,
-  isClosingTemplateExists: boolean
+  isClosingTemplateExists: boolean,
 ): Promise<void> {
   const files = [
     path.join(
       isBaseTemplateExists ? templateFolder : fallbackTemplateFolder,
-      "base.html"
+      "base.html",
     ),
     path.join(
       isHeaderTemplateExists ? templateFolder : fallbackTemplateFolder,
       "components",
-      "header.html"
+      "header.html",
     ),
     path.join(
       isGreetingTemplateExists ? templateFolder : fallbackTemplateFolder,
       "components",
-      "greeting.html"
+      "greeting.html",
     ),
     path.join(
       isClosingTemplateExists ? templateFolder : fallbackTemplateFolder,
       "components",
-      "closing.html"
+      "closing.html",
     ),
     path.join(
       isFooterTemplateExists ? templateFolder : fallbackTemplateFolder,
       "components",
-      "footer.html"
+      "footer.html",
     ),
   ];
   await Promise.all(files.map((file) => getStaticEmailFile(file)));
@@ -96,13 +96,13 @@ async function getTemplateFileWithFallback(
   isHeaderTemplateExists: boolean,
   isFooterTemplateExists: boolean,
   isGreetingTemplateExists: boolean,
-  isClosingTemplateExists: boolean
+  isClosingTemplateExists: boolean,
 ): Promise<string> {
   try {
     return await getStaticEmailFile(filePath);
   } catch (error) {
     console.warn(
-      `Failed to load ${filePath} from cache. Rewarming cache and retrying.`
+      `Failed to load ${filePath} from cache. Rewarming cache and retrying.`,
     );
     await prewarmEmailTemplates(
       fallbackTemplateFolder,
@@ -111,7 +111,7 @@ async function getTemplateFileWithFallback(
       isHeaderTemplateExists,
       isFooterTemplateExists,
       isGreetingTemplateExists,
-      isClosingTemplateExists
+      isClosingTemplateExists,
     );
     return await getStaticEmailFile(filePath);
   }
@@ -125,7 +125,7 @@ async function getTemplateFileWithFallback(
  * @returns {Promise<string>} - The generated email HTML content.
  */
 export const renderEmailTemplateProcessor = async (
-  template: SmtpTemplate
+  template: SmtpTemplate,
 ): Promise<string> => {
   try {
     const emailConfig = getConfig();
@@ -136,7 +136,7 @@ export const renderEmailTemplateProcessor = async (
       "..",
       "..",
       "templates",
-      "email"
+      "email",
     );
     let templateFolder = fallbackTemplateFolder;
 
@@ -193,8 +193,8 @@ export const renderEmailTemplateProcessor = async (
         path.join(
           templateFolder,
           "contents",
-          `${template.contentFileName}.html`
-        )
+          `${template.contentFileName}.html`,
+        ),
       );
       isContentTemplateExists = true;
     } catch (error) {
@@ -209,7 +209,7 @@ export const renderEmailTemplateProcessor = async (
       isHeaderTemplateExists,
       isFooterTemplateExists,
       isGreetingTemplateExists,
-      isClosingTemplateExists
+      isClosingTemplateExists,
     );
 
     // Load template parts using fallback wrapper
@@ -224,7 +224,7 @@ export const renderEmailTemplateProcessor = async (
       getTemplateFileWithFallback(
         path.join(
           isBaseTemplateExists ? templateFolder : fallbackTemplateFolder,
-          "base.html"
+          "base.html",
         ),
         fallbackTemplateFolder,
         templateFolder,
@@ -232,13 +232,13 @@ export const renderEmailTemplateProcessor = async (
         isHeaderTemplateExists,
         isFooterTemplateExists,
         isGreetingTemplateExists,
-        isClosingTemplateExists
+        isClosingTemplateExists,
       ),
       getTemplateFileWithFallback(
         path.join(
           isHeaderTemplateExists ? templateFolder : fallbackTemplateFolder,
           "components",
-          "header.html"
+          "header.html",
         ),
         fallbackTemplateFolder,
         templateFolder,
@@ -246,13 +246,13 @@ export const renderEmailTemplateProcessor = async (
         isHeaderTemplateExists,
         isFooterTemplateExists,
         isGreetingTemplateExists,
-        isClosingTemplateExists
+        isClosingTemplateExists,
       ),
       getTemplateFileWithFallback(
         path.join(
           isGreetingTemplateExists ? templateFolder : fallbackTemplateFolder,
           "components",
-          "greeting.html"
+          "greeting.html",
         ),
         fallbackTemplateFolder,
         templateFolder,
@@ -260,13 +260,13 @@ export const renderEmailTemplateProcessor = async (
         isHeaderTemplateExists,
         isFooterTemplateExists,
         isGreetingTemplateExists,
-        isClosingTemplateExists
+        isClosingTemplateExists,
       ),
       getTemplateFileWithFallback(
         path.join(
           isClosingTemplateExists ? templateFolder : fallbackTemplateFolder,
           "components",
-          "closing.html"
+          "closing.html",
         ),
         fallbackTemplateFolder,
         templateFolder,
@@ -274,13 +274,13 @@ export const renderEmailTemplateProcessor = async (
         isHeaderTemplateExists,
         isFooterTemplateExists,
         isGreetingTemplateExists,
-        isClosingTemplateExists
+        isClosingTemplateExists,
       ),
       getTemplateFileWithFallback(
         path.join(
           isFooterTemplateExists ? templateFolder : fallbackTemplateFolder,
           "components",
-          "footer.html"
+          "footer.html",
         ),
         fallbackTemplateFolder,
         templateFolder,
@@ -288,13 +288,13 @@ export const renderEmailTemplateProcessor = async (
         isHeaderTemplateExists,
         isFooterTemplateExists,
         isGreetingTemplateExists,
-        isClosingTemplateExists
+        isClosingTemplateExists,
       ),
       getTemplateFileWithFallback(
         path.join(
           isContentTemplateExists ? templateFolder : fallbackTemplateFolder,
           "contents",
-          `${template.contentFileName}.html`
+          `${template.contentFileName}.html`,
         ),
         fallbackTemplateFolder,
         templateFolder,
@@ -302,7 +302,7 @@ export const renderEmailTemplateProcessor = async (
         isHeaderTemplateExists,
         isFooterTemplateExists,
         isGreetingTemplateExists,
-        isClosingTemplateExists
+        isClosingTemplateExists,
       ),
     ]);
 
@@ -340,7 +340,7 @@ export const renderEmailTemplateProcessor = async (
       if (key.startsWith("--")) {
         const variableRegex = new RegExp(
           `var\\(${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)`,
-          "g"
+          "g",
         );
         finalContent = finalContent.replace(variableRegex, value as string);
       }
