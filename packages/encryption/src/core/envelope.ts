@@ -1,5 +1,6 @@
 import sodium from "libsodium-wrappers";
-import { Envelope, WrappedKey, KEK, EncryptionError } from "../types/index";
+import type { Envelope, WrappedKey, KEK } from "../types/index";
+import { EncryptionError } from "../types/index";
 import { KeyManager } from "../keyManagement/keyManager";
 import {
   buildWrapHeader,
