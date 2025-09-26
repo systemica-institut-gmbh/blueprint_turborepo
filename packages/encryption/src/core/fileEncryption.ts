@@ -55,14 +55,20 @@ export class FileEncryption {
       }
     } catch (error) {
       logger.error("Failed to encrypt file", error);
-      throw new EncryptionError(`Failed to encrypt file: ${inputFilePath}`, "FILE_SEAL_ERROR");
+      throw new EncryptionError(
+        `Failed to encrypt file: ${inputFilePath}`,
+        "FILE_SEAL_ERROR",
+      );
     }
   }
 
   /**
    * Decrypt a file from an envelope
    */
-  async unsealFile(inputFilePath: string, outputFilePath: string): Promise<void> {
+  async unsealFile(
+    inputFilePath: string,
+    outputFilePath: string,
+  ): Promise<void> {
     try {
       logger.info("Decrypting file", {
         input: inputFilePath,
@@ -85,7 +91,10 @@ export class FileEncryption {
       });
     } catch (error) {
       logger.error("Failed to decrypt file", error);
-      throw new EncryptionError(`Failed to decrypt file: ${inputFilePath}`, "FILE_UNSEAL_ERROR");
+      throw new EncryptionError(
+        `Failed to decrypt file: ${inputFilePath}`,
+        "FILE_UNSEAL_ERROR",
+      );
     }
   }
 
@@ -94,7 +103,10 @@ export class FileEncryption {
    * Note: For XChaCha20-Poly1305, we need the entire plaintext to create the authentication tag,
    * so we'll chunk the file and encrypt each chunk separately
    */
-  private async sealFileStream(inputFilePath: string, outputFilePath: string): Promise<void> {
+  private async sealFileStream(
+    inputFilePath: string,
+    outputFilePath: string,
+  ): Promise<void> {
     const CHUNK_SIZE = 1024 * 1024; // 1MB chunks
     const chunks: Envelope[] = [];
 
@@ -185,7 +197,10 @@ export class FileEncryption {
 
       throw new Error("Not an encrypted file");
     } catch (error) {
-      throw new EncryptionError("Failed to read encrypted file metadata", "METADATA_ERROR");
+      throw new EncryptionError(
+        "Failed to read encrypted file metadata",
+        "METADATA_ERROR",
+      );
     }
   }
 }

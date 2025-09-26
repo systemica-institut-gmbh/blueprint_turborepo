@@ -16,40 +16,40 @@ type Opts = {
 
 /**
  * Creates a Zod schema for pagination parameters with configurable limits and sorting.
- * 
+ *
  * Features:
  * - Validates limit (1 to maxLimit, defaults to defaultLimit)
  * - Validates offset (non-negative, defaults to 0)
  * - Optional sort field validation with ascending/descending support
  * - Configurable allowed sort fields for security
- * 
+ *
  * Sort format:
  * - "field" for ascending order
  * - "-field" for descending order
- * 
+ *
  * @param opts - Configuration options for pagination limits and allowed sort fields
  * @returns Zod schema that validates pagination parameters
- * 
+ *
  * @example
  * ```ts
  * // Basic pagination (no sort validation)
  * const basicPagination = pagination();
  * basicPagination.parse({ limit: 10, offset: 20, sort: "any-field" });
  * // { limit: 10, offset: 20, sort: "any-field" }
- * 
+ *
  * // With custom limits
  * const customPagination = pagination({ defaultLimit: 50, maxLimit: 200 });
  * customPagination.parse({}); // { limit: 50, offset: 0, sort: undefined }
  * customPagination.parse({ limit: 250 }); // throws - "Must be at most 200"
- * 
+ *
  * // With allowed sort fields
- * const sortPagination = pagination({ 
- *   allowedSort: ['createdAt', 'amount', 'name'] 
+ * const sortPagination = pagination({
+ *   allowedSort: ['createdAt', 'amount', 'name']
  * });
  * sortPagination.parse({ sort: "createdAt" }); // { limit: 20, offset: 0, sort: "createdAt" }
  * sortPagination.parse({ sort: "-amount" }); // { limit: 20, offset: 0, sort: "-amount" }
  * sortPagination.parse({ sort: "invalid" }); // throws - "Invalid sort field"
- * 
+ *
  * // Error cases
  * basicPagination.parse({ limit: 0 }); // throws - "Must be at least 1"
  * basicPagination.parse({ offset: -1 }); // throws - "Must be at least 0"

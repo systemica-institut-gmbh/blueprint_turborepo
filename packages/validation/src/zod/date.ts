@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 // Accept 'YYYY-MM-DD' or 'DD.MM.YYYY'; output ISO 'YYYY-MM-DD' and reject impossible dates
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -22,7 +22,8 @@ function toIsoStrict(input: string): string {
     y = Number(yyyy);
   }
 
-  if (y < 1 || m < 1 || m > 12 || d < 1 || d > 31) throw new Error('Invalid calendar date.');
+  if (y < 1 || m < 1 || m > 12 || d < 1 || d > 31)
+    throw new Error("Invalid calendar date.");
 
   const dt = new Date(Date.UTC(y, m - 1, d));
   const valid =
@@ -30,16 +31,16 @@ function toIsoStrict(input: string): string {
     dt.getUTCMonth() === m - 1 &&
     dt.getUTCDate() === d;
 
-  if (!valid) throw new Error('Invalid calendar date.');
+  if (!valid) throw new Error("Invalid calendar date.");
 
-  const mm = String(m).padStart(2, '0');
-  const dd = String(d).padStart(2, '0');
+  const mm = String(m).padStart(2, "0");
+  const dd = String(d).padStart(2, "0");
   return `${y}-${mm}-${dd}`;
 }
 
 export function formatIsoToDmy(iso: string): string {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!m) throw new Error('Invalid ISO date');
+  if (!m) throw new Error("Invalid ISO date");
   const [, y, mo, d] = m;
   return `${d}.${mo}.${y}`;
 }
@@ -47,8 +48,8 @@ export function formatIsoToDmy(iso: string): string {
 export function todayIso(): string {
   const now = new Date();
   const y = now.getUTCFullYear();
-  const m = String(now.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(now.getUTCDate()).padStart(2, '0');
+  const m = String(now.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(now.getUTCDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
 
@@ -57,8 +58,8 @@ export function addDays(iso: string, days: number): string {
   const dt = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
   dt.setUTCDate(dt.getUTCDate() + days);
   const yy = dt.getUTCFullYear();
-  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
-  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getUTCDate()).padStart(2, "0");
   return `${yy}-${mm}-${dd}`;
 }
 
@@ -67,8 +68,8 @@ export function addYears(iso: string, years: number): string {
   const dt = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
   dt.setUTCFullYear(dt.getUTCFullYear() + years);
   const yy = dt.getUTCFullYear();
-  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
-  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getUTCDate()).padStart(2, "0");
   return `${yy}-${mm}-${dd}`;
 }
 
@@ -80,7 +81,10 @@ export const date = z
     try {
       toIsoStrict(s);
     } catch (e: any) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: e?.message || 'Invalid date' });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: e?.message || "Invalid date",
+      });
     }
   })
   .transform((s) => toIsoStrict(s));
@@ -89,12 +93,12 @@ export const date = z
 export const optionalDate = z
   .string()
   .trim()
-  .transform((s) => (s === '' ? undefined : s))
+  .transform((s) => (s === "" ? undefined : s))
   .optional()
   .pipe(date.optional());
 
 // Strict ISO-only (no DMY)
-export const dateStrict = z.string().trim().regex(ISO_RE, 'Use YYYY-MM-DD');
+export const dateStrict = z.string().trim().regex(ISO_RE, "Use YYYY-MM-DD");
 
 // Range with start <= end (both ISO)
 export const dateRange = z
@@ -103,8 +107,8 @@ export const dateRange = z
     if (v.startDate > v.endDate) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ['endDate'],
-        message: 'endDate must be on or after startDate.',
+        path: ["endDate"],
+        message: "endDate must be on or after startDate.",
       });
     }
   });
@@ -112,7 +116,7 @@ export const dateRange = z
 // Display-prepped variants
 export const dateDmy = date.transform((iso) => formatIsoToDmy(iso));
 export const optionalDateDmy = optionalDate.transform((iso) =>
-  iso ? formatIsoToDmy(iso) : iso
+  iso ? formatIsoToDmy(iso) : iso,
 );
 
 // Constraint factories
@@ -120,23 +124,39 @@ export const optionalDateDmy = optionalDate.transform((iso) =>
 export const notPast = () =>
   date.superRefine((iso, ctx) => {
     const t = todayIso();
-    if (iso < t) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Date must be today or later.' });
+    if (iso < t)
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Date must be today or later.",
+      });
   });
 
 export const notFuture = () =>
   date.superRefine((iso, ctx) => {
     const t = todayIso();
-    if (iso > t) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Date cannot be in the future.' });
+    if (iso > t)
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Date cannot be in the future.",
+      });
   });
 
-export const min = (refIso: string, msg = `Date must be on or after ${formatIsoToDmy(refIso)}.`) =>
+export const min = (
+  refIso: string,
+  msg = `Date must be on or after ${formatIsoToDmy(refIso)}.`,
+) =>
   date.superRefine((iso, ctx) => {
-    if (iso < refIso) ctx.addIssue({ code: z.ZodIssueCode.custom, message: msg });
+    if (iso < refIso)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: msg });
   });
 
-export const max = (refIso: string, msg = `Date must be on or before ${formatIsoToDmy(refIso)}.`) =>
+export const max = (
+  refIso: string,
+  msg = `Date must be on or before ${formatIsoToDmy(refIso)}.`,
+) =>
   date.superRefine((iso, ctx) => {
-    if (iso > refIso) ctx.addIssue({ code: z.ZodIssueCode.custom, message: msg });
+    if (iso > refIso)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: msg });
   });
 
 export const ageAtLeast = (years: number) =>

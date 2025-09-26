@@ -85,7 +85,10 @@ export class PepperManager {
       this.vaultId = vault.id;
     } catch (err) {
       logger.error("PepperManager: failed to initialize 1Password (SDK)", err);
-      throw new KeyManagementError("PEPPER_OP_CONNECTION_ERROR", "PEPPER_OP_CONNECTION_ERROR");
+      throw new KeyManagementError(
+        "PEPPER_OP_CONNECTION_ERROR",
+        "PEPPER_OP_CONNECTION_ERROR",
+      );
     }
   }
 
@@ -106,7 +109,10 @@ export class PepperManager {
     const envVersion = process.env.PEPPER_VERSION_ENV!;
     const envPepper = process.env.PEPPER_ENV!;
     if (!envPepper || !envVersion) {
-      throw new KeyManagementError("Missing PEPPER_ENV/PEPPER_VERSION_ENV", "PEPPER_ENV_MISSING");
+      throw new KeyManagementError(
+        "Missing PEPPER_ENV/PEPPER_VERSION_ENV",
+        "PEPPER_ENV_MISSING",
+      );
     }
     if (version && version !== envVersion) {
       // Test-friendly multi-version support via PEPPER_ENV_vX variables
@@ -118,10 +124,16 @@ export class PepperManager {
           "PEPPER_VERSION_MISMATCH",
         );
       }
-      const value = sodium.from_base64(altPepper, sodium.base64_variants.ORIGINAL);
+      const value = sodium.from_base64(
+        altPepper,
+        sodium.base64_variants.ORIGINAL,
+      );
       return { value, version };
     }
-    const value = sodium.from_base64(envPepper, sodium.base64_variants.ORIGINAL);
+    const value = sodium.from_base64(
+      envPepper,
+      sodium.base64_variants.ORIGINAL,
+    );
     return { value, version: envVersion };
   }
 
@@ -140,9 +152,15 @@ export class PepperManager {
         } else if (this.opServiceClient) {
           items = await this.opServiceClient.items.list(this.vaultId);
         }
-        const peppers = items.filter((i: any) => /^PEPPER_v\d+$/i.test(i.title));
-        if (peppers.length === 0) throw new Error("No PEPPER items found in vault");
-        peppers.sort((a: any, b: any) => parseInt(b.title.split("_v")[1]) - parseInt(a.title.split("_v")[1]));
+        const peppers = items.filter((i: any) =>
+          /^PEPPER_v\d+$/i.test(i.title),
+        );
+        if (peppers.length === 0)
+          throw new Error("No PEPPER items found in vault");
+        peppers.sort(
+          (a: any, b: any) =>
+            parseInt(b.title.split("_v")[1]) - parseInt(a.title.split("_v")[1]),
+        );
         const latest = await this.getItem(peppers[0].id);
         return this.itemToPepper(latest);
       }
@@ -177,10 +195,15 @@ export class PepperManager {
     // 1Password item password field is where we store the base64 pepper
     const secretField =
       item.fields?.find(
-        (f: any) => (f.type === "CONCEALED" || f.type === "STRING") && f.label?.toLowerCase() === "password",
+        (f: any) =>
+          (f.type === "CONCEALED" || f.type === "STRING") &&
+          f.label?.toLowerCase() === "password",
       ) || item.fields?.find((f: any) => f.value);
     if (!secretField?.value) throw new Error("Pepper item missing value");
-    const value = sodium.from_base64(secretField.value, sodium.base64_variants.ORIGINAL);
+    const value = sodium.from_base64(
+      secretField.value,
+      sodium.base64_variants.ORIGINAL,
+    );
     return { value, version: version || "" };
   }
 }

@@ -1,18 +1,27 @@
 # @repo/pdfs
 
-Enterprise-grade PDF generation package for the Blueprint Turborepo application. Provides comprehensive PDF generation functionality with advanced template rendering, browser pooling, intelligent caching, and support for multiple document types including invoices, credit notes, payment reminders, and letters.
+Enterprise-grade PDF generation package for the Blueprint Turborepo application.
+Provides comprehensive PDF generation functionality with advanced template
+rendering, browser pooling, intelligent caching, and support for multiple
+document types including invoices, credit notes, payment reminders, and letters.
 
 ## Overview
 
 This package handles PDF generation with enterprise-level features:
 
-- **Template-based PDF Generation**: Dynamic PDF creation using Nunjucks templates with Zod validation
-- **Multi-document Support**: Invoice, Credit Note, Payment Reminder, and Letter document types
-- **Advanced Browser Management**: Playwright-based browser pooling with automatic recycling
+- **Template-based PDF Generation**: Dynamic PDF creation using Nunjucks
+  templates with Zod validation
+- **Multi-document Support**: Invoice, Credit Note, Payment Reminder, and Letter
+  document types
+- **Advanced Browser Management**: Playwright-based browser pooling with
+  automatic recycling
 - **Intelligent Caching**: LRU cache with TTL for compiled templates and assets
-- **Multi-page Document Handling**: Automatic page combination with different headers/footers
-- **Security Features**: Request interception, path traversal prevention, and XSS protection
-- **Performance Optimization**: Browser/page pooling, template caching, and concurrent request handling
+- **Multi-page Document Handling**: Automatic page combination with different
+  headers/footers
+- **Security Features**: Request interception, path traversal prevention, and
+  XSS protection
+- **Performance Optimization**: Browser/page pooling, template caching, and
+  concurrent request handling
 
 ## Architecture
 
@@ -66,24 +75,31 @@ bun install
 ## Core Features
 
 ### Browser Management
-- **Browser Pooling**: Reuses Playwright browser instances for optimal performance
+
+- **Browser Pooling**: Reuses Playwright browser instances for optimal
+  performance
 - **Page Pooling**: Maintains a pool of browser pages to avoid creation overhead
-- **Automatic Recycling**: Recycles browsers based on age (1 hour) or usage count (1000 PDFs)
-- **Resource Cleanup**: Automatic cleanup of browser resources and memory management
+- **Automatic Recycling**: Recycles browsers based on age (1 hour) or usage
+  count (1000 PDFs)
+- **Resource Cleanup**: Automatic cleanup of browser resources and memory
+  management
 
 ### Intelligent Caching
+
 - **LRU Cache**: Least Recently Used cache with configurable size (100 entries)
 - **TTL Support**: 8-hour Time-To-Live for cached templates and assets
 - **Version Hashing**: SHA-256 based cache invalidation when templates change
 - **In-flight Deduplication**: Prevents duplicate template compilation
 
 ### Template System
+
 - **Nunjucks Integration**: Powerful template engine with custom filters
 - **Component Architecture**: Modular header, footer, and content components
 - **CSS Variables**: Configurable styling through CSS custom properties
 - **Security**: XSS prevention through automatic HTML escaping
 
 ### Document Types
+
 - **Invoice**: Full invoice generation with payment details and QR codes
 - **Credit Note**: Credit note generation with reference to original invoices
 - **Payment Reminder**: Payment reminder with bank details and QR codes
@@ -97,11 +113,7 @@ The package provides a single entry point with all public APIs:
 
 ```typescript
 // Import everything from the main package
-import { 
-  renderPdfTemplate, 
-  exportPdf, 
-  mergePdf, 
-} from "@repo/pdfs";
+import { renderPdfTemplate, exportPdf, mergePdf } from "@repo/pdfs";
 
 // Or import specific functions
 import { renderPdfTemplate } from "@repo/pdfs";
@@ -118,8 +130,8 @@ const renderResult = await renderPdfTemplate({
     contentFileName: "invoice",
     contentVariables: {
       // ... invoice data
-    }
-  }
+    },
+  },
 });
 
 // 2. Generate PDF
@@ -128,10 +140,10 @@ const pdfBuffer = await exportPdf({
     contentFileName: "invoice",
     contentVariables: {
       // ... invoice data
-    }
+    },
   },
   pdfFormat: "portrait",
-  renderResult
+  renderResult,
 });
 ```
 
@@ -147,7 +159,7 @@ const invoiceData = {
       documentDetails: {
         logoUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...",
         contact: ["billing@acme-corp.com", "+49 30 1234567"],
-        qrCode: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg..."
+        qrCode: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...",
       },
       sellerDetails: {
         company: "Acme Corporation GmbH",
@@ -157,7 +169,7 @@ const invoiceData = {
         postalCode: "10117",
         city: "Berlin",
         country: "Germany",
-        vatId: "DE276543210"
+        vatId: "DE276543210",
       },
       buyerDetails: {
         company: "Globex AG",
@@ -167,7 +179,7 @@ const invoiceData = {
         postalCode: "8001",
         city: "Zürich",
         country: "Switzerland",
-        vatId: "CHE105839201"
+        vatId: "CHE105839201",
       },
       shippingDetails: {
         company: "Globex AG",
@@ -176,7 +188,7 @@ const invoiceData = {
         streetAddress: "Bahnhofstrasse 10",
         postalCode: "8001",
         city: "Zürich",
-        country: "Switzerland"
+        country: "Switzerland",
       },
       paymentDetails: {
         paymentMethod: "bank_transfer",
@@ -188,7 +200,7 @@ const invoiceData = {
             unitPriceIncludingVat: 1999.0,
             discount: 5,
             vatRate: 19,
-            totalIncludingVat: 1899.05
+            totalIncludingVat: 1899.05,
           },
           {
             description: "Dell Docking Station",
@@ -196,14 +208,14 @@ const invoiceData = {
             unitPriceIncludingVat: 249.0,
             discount: 0,
             vatRate: 19,
-            totalIncludingVat: 498.0
-          }
+            totalIncludingVat: 498.0,
+          },
         ],
         bankTransfer: {
           bank: "Deutsche Bank",
           iban: "DE75512108001245126199",
-          bic: "DEUTDEFFXXX"
-        }
+          bic: "DEUTDEFFXXX",
+        },
       },
       invoiceDetails: {
         invoiceStatus: "paid",
@@ -211,18 +223,18 @@ const invoiceData = {
         invoiceDate: "2025-09-21",
         invoiceDueDays: 30,
         clientNumber: "C-45891",
-        orderNumber: "ORD-88421"
-      }
-    }
+        orderNumber: "ORD-88421",
+      },
+    },
   },
-  pdfFormat: "portrait" as const
+  pdfFormat: "portrait" as const,
 };
 
 const renderResult = await renderPdfTemplate(invoiceData);
 const pdfBuffer = await exportPdf({
   template: invoiceData.template,
   pdfFormat: invoiceData.pdfFormat,
-  renderResult
+  renderResult,
 });
 ```
 
@@ -236,7 +248,7 @@ const letterData = {
       documentDetails: {
         logoUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUh...",
         contact: ["billing@acme-corp.com", "+49 30 1234567"],
-        qrCode: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg..."
+        qrCode: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...",
       },
       senderDetails: {
         company: "Acme Corporation GmbH",
@@ -246,7 +258,7 @@ const letterData = {
         postalCode: "10117",
         city: "Berlin",
         country: "Germany",
-        vatId: "DE276543210"
+        vatId: "DE276543210",
       },
       recipientDetails: {
         company: "Musterfirma AG",
@@ -256,7 +268,7 @@ const letterData = {
         postalCode: "10115",
         city: "Berlin",
         country: "Germany",
-        vatId: "DE276543211"
+        vatId: "DE276543211",
       },
       letterDetails: {
         letterType: "Dokumententyp",
@@ -265,21 +277,21 @@ const letterData = {
           { label: "DocumentDetails1", value: "Detail 1 Value" },
           { label: "DocumentDetails2", value: "Detail 2 Value" },
           { label: "DocumentDetails3", value: "Detail 3 Value" },
-          { label: "DocumentDetails4", value: "Detail 4 Value" }
+          { label: "DocumentDetails4", value: "Detail 4 Value" },
         ],
         contextHead: "This is content heading",
-        contextBody: "This is content body"
-      }
-    }
+        contextBody: "This is content body",
+      },
+    },
   },
-  pdfFormat: "portrait" as const
+  pdfFormat: "portrait" as const,
 };
 
 const renderResult = await renderPdfTemplate(letterData);
 const pdfBuffer = await exportPdf({
   template: letterData.template,
   pdfFormat: letterData.pdfFormat,
-  renderResult
+  renderResult,
 });
 ```
 
@@ -293,7 +305,7 @@ const creditNoteData = {
       documentDetails: {
         logoUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...",
         contact: ["billing@acme-corp.com", "+49 30 1234567"],
-        qrCode: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg..."
+        qrCode: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...",
       },
       sellerDetails: {
         company: "Acme Corporation GmbH",
@@ -303,7 +315,7 @@ const creditNoteData = {
         postalCode: "10117",
         city: "Berlin",
         country: "Germany",
-        vatId: "DE276543210"
+        vatId: "DE276543210",
       },
       buyerDetails: {
         company: "Globex AG",
@@ -313,7 +325,7 @@ const creditNoteData = {
         postalCode: "8001",
         city: "Zürich",
         country: "Switzerland",
-        vatId: "CHE105839201"
+        vatId: "CHE105839201",
       },
       paymentDetails: {
         currency: "EUR",
@@ -324,31 +336,31 @@ const creditNoteData = {
             unitPriceIncludingVat: 1999.0,
             discount: 5,
             vatRate: 19,
-            totalIncludingVat: 1899.05
-          }
-        ]
+            totalIncludingVat: 1899.05,
+          },
+        ],
       },
       invoiceDetails: {
         invoiceNumber: "INV-2025-001",
         invoiceDate: "2025-08-30",
         invoiceDueDays: 30,
         clientNumber: "CLI-20456",
-        orderNumber: "ORD-88991"
+        orderNumber: "ORD-88991",
       },
       creditNoteDetails: {
         creditNoteStatus: "pending",
-        creditNoteNumber: "CN-2025-001"
-      }
-    }
+        creditNoteNumber: "CN-2025-001",
+      },
+    },
   },
-  pdfFormat: "portrait" as const
+  pdfFormat: "portrait" as const,
 };
 
 const renderResult = await renderPdfTemplate(creditNoteData);
 const pdfBuffer = await exportPdf({
   template: creditNoteData.template,
   pdfFormat: creditNoteData.pdfFormat,
-  renderResult
+  renderResult,
 });
 ```
 
@@ -362,7 +374,7 @@ const paymentReminderData = {
       documentDetails: {
         logoUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...",
         contact: ["billing@acme-corp.com", "+49 30 1234567"],
-        qrCode: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg..."
+        qrCode: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...",
       },
       sellerDetails: {
         company: "Acme Corporation GmbH",
@@ -372,7 +384,7 @@ const paymentReminderData = {
         postalCode: "10117",
         city: "Berlin",
         country: "Germany",
-        vatId: "DE276543210"
+        vatId: "DE276543210",
       },
       buyerDetails: {
         company: "Globex AG",
@@ -382,7 +394,7 @@ const paymentReminderData = {
         postalCode: "8001",
         city: "Zürich",
         country: "Switzerland",
-        vatId: "CHE105839201"
+        vatId: "CHE105839201",
       },
       invoiceDetails: {
         invoiceStatus: "pending",
@@ -391,15 +403,15 @@ const paymentReminderData = {
         invoiceTotal: 367.89,
         invoiceDueDays: 30,
         clientNumber: "C-45891",
-        orderNumber: "ORD-88421"
+        orderNumber: "ORD-88421",
       },
       paymentDetails: {
         currency: "EUR",
         bankTransfer: {
           bank: "Deutsche Bank",
           iban: "DE75512108001245126199",
-          bic: "DEUTDEFFXXX"
-        }
+          bic: "DEUTDEFFXXX",
+        },
       },
       paymentReminderDetails: {
         paymentReminderStatus: "pending",
@@ -407,19 +419,20 @@ const paymentReminderData = {
         paymentReminderDate: "2025-01-15",
         paymentReminderTotal: 50.0,
         paymentReminderDueDays: 20,
-        paymentReminderQrCode: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...",
-        addPaymentReminderCost: true
-      }
-    }
+        paymentReminderQrCode:
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...",
+        addPaymentReminderCost: true,
+      },
+    },
   },
-  pdfFormat: "portrait" as const
+  pdfFormat: "portrait" as const,
 };
 
 const renderResult = await renderPdfTemplate(paymentReminderData);
 const pdfBuffer = await exportPdf({
   template: paymentReminderData.template,
   pdfFormat: paymentReminderData.pdfFormat,
-  renderResult
+  renderResult,
 });
 ```
 
@@ -437,8 +450,8 @@ const mergedPdf = await mergePdf({
     x: 70,
     y: 750,
     fontSize: 10,
-    color: "#666666"
-  }
+    color: "#666666",
+  },
 });
 ```
 
@@ -450,38 +463,38 @@ const mergedPdf = await mergePdf({
 // Default configuration in configs/pdf.ts
 const pdfConfig = {
   // Browser Management
-  MAX_BROWSER_AGE_MS: 60 * 60 * 1000,     // 1 hour browser lifetime
-  MAX_BROWSER_USAGE: 1000,                 // Recycle after 1000 PDFs
-  MAX_PAGE_POOL_SIZE: 100,                 // Maximum pooled pages
-  
+  MAX_BROWSER_AGE_MS: 60 * 60 * 1000, // 1 hour browser lifetime
+  MAX_BROWSER_USAGE: 1000, // Recycle after 1000 PDFs
+  MAX_PAGE_POOL_SIZE: 100, // Maximum pooled pages
+
   // PDF Settings
   FORMAT: "A4",
   ORIENTATION: {
     PORTRAIT: "portrait",
-    LANDSCAPE: "landscape"
+    LANDSCAPE: "landscape",
   },
   PDF_OPTIONS: {
     printBackground: true,
     preferCSSPageSize: true,
-    displayHeaderFooter: true
+    displayHeaderFooter: true,
   },
-  
+
   // Cache Configuration
   CACHE: {
-    MAX_SIZE: 100,                         // LRU cache size
-    TTL_MS: 8 * 60 * 60 * 1000            // 8 hour TTL
+    MAX_SIZE: 100, // LRU cache size
+    TTL_MS: 8 * 60 * 60 * 1000, // 8 hour TTL
   },
-  
-  TIMEZONE: 'Europe/Zurich',
-  
+
+  TIMEZONE: "Europe/Zurich",
+
   // CSS Variables for styling
   cssVariables: {
     "--font-family": "Inter",
     "--font-size-16": "16px",
     "--color-primary": "#ea4343",
-    "--text-primary": "#707070"
+    "--text-primary": "#707070",
     // ... more variables
-  }
+  },
 };
 ```
 
@@ -492,8 +505,11 @@ const pdfConfig = {
 ```typescript
 interface TemplateParams {
   contentFileName: "invoice" | "creditNote" | "paymentReminder" | "letter";
-  contentVariables: InvoiceContentVariables | CreditNoteContentVariables | 
-                   PaymentReminderContentVariables | LetterContentVariables;
+  contentVariables:
+    | InvoiceContentVariables
+    | CreditNoteContentVariables
+    | PaymentReminderContentVariables
+    | LetterContentVariables;
 }
 
 interface RenderPdfResult {
@@ -516,6 +532,7 @@ interface MergePdfProcessorParams {
 ### Document Content Variables
 
 #### Invoice Content Variables
+
 ```typescript
 interface InvoiceContentVariables {
   documentDetails: {
@@ -583,6 +600,7 @@ interface InvoiceContentVariables {
 ```
 
 #### Letter Content Variables
+
 ```typescript
 interface LetterContentVariables {
   documentDetails: {
@@ -624,6 +642,7 @@ interface LetterContentVariables {
 ```
 
 #### Credit Note Content Variables
+
 ```typescript
 interface CreditNoteContentVariables {
   documentDetails: {
@@ -695,6 +714,7 @@ interface CreditNoteContentVariables {
 ```
 
 #### Payment Reminder Content Variables
+
 ```typescript
 interface PaymentReminderContentVariables {
   documentDetails: {
@@ -764,16 +784,19 @@ interface PaymentReminderContentVariables {
 ## Security Features
 
 ### Request Interception
+
 - Blocks external HTTP/HTTPS requests during PDF generation
 - Allows data URLs and inline resources
 - Prevents external resource loading for security
 
 ### Path Traversal Prevention
+
 - Validates template file names using Zod schemas
 - Prevents directory traversal attacks
 - Secure path resolution for template files
 
 ### XSS Prevention
+
 - Automatic HTML escaping in templates
 - Nunjucks autoescape enabled by default
 - Safe handling of user input in templates
@@ -781,16 +804,19 @@ interface PaymentReminderContentVariables {
 ## Performance Features
 
 ### Browser Pooling
+
 - Reuses browser instances across requests
 - Automatic browser recycling based on age/usage
 - Page pooling for reduced overhead
 
 ### Template Caching
+
 - LRU cache with TTL for compiled templates
 - Version-based cache invalidation using SHA-256
 - In-flight deduplication for concurrent requests
 
 ### Concurrent Handling
+
 - Supports multiple simultaneous PDF generations
 - Efficient resource sharing
 - Automatic load balancing
@@ -813,10 +839,12 @@ bun run __tests__/scripts/exportLetter.ts
 ```
 
 ### Test Coverage
+
 - **Browser Lifecycle Tests**: Browser pooling, page management, recycling
 - **PDF Generation Tests**: Core PDF creation, formats, options
 - **Template Rendering Tests**: Template compilation, caching, variables
-- **Security Tests**: Path traversal prevention, XSS protection, request interception
+- **Security Tests**: Path traversal prevention, XSS protection, request
+  interception
 - **Cache Management Tests**: LRU eviction, TTL expiration, concurrent access
 - **Multi-page Tests**: Page combination, header/footer handling
 
@@ -836,7 +864,7 @@ try {
   const pdfBuffer = await exportPdf({
     template: templateData.template,
     pdfFormat: "portrait",
-    renderResult
+    renderResult,
   });
 } catch (error) {
   if (error.message.includes("Failed to generate PDF")) {
@@ -849,8 +877,10 @@ try {
     // Handle security policy violations (request interception)
   } else if (error.message.includes("Invalid template contentFileName")) {
     // Handle template path traversal prevention
-  } else if (error.message.includes("contentFileName is required") || 
-             error.message.includes("contentVariables is required")) {
+  } else if (
+    error.message.includes("contentFileName is required") ||
+    error.message.includes("contentVariables is required")
+  ) {
     // Handle missing required parameters
   } else {
     // Handle other errors
@@ -878,4 +908,5 @@ When adding new templates or features:
 - **Concurrent Limits**: Configurable limits prevent resource exhaustion
 - **Template Optimization**: Compiled templates are cached for reuse
 
-The package is designed for high-performance PDF generation in production environments with automatic resource management and intelligent caching.
+The package is designed for high-performance PDF generation in production
+environments with automatic resource management and intelligent caching.

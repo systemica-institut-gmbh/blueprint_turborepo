@@ -14,7 +14,7 @@ const stableStringify = (value: unknown): string => {
     return `[${value.map((item) => stableStringify(item)).join(",")}]`;
   }
   const entries = Object.entries(value as Record<string, unknown>).sort(
-    ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)
+    ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0),
   );
   return `{${entries
     .map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`)
@@ -22,7 +22,7 @@ const stableStringify = (value: unknown): string => {
 };
 
 export const getUtf8ByteLength = (
-  input: string | Uint8Array | Record<string, unknown> | unknown[]
+  input: string | Uint8Array | Record<string, unknown> | unknown[],
 ): number => {
   const encoder = new TextEncoder();
   if (typeof input === "string") {

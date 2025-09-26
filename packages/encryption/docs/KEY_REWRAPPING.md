@@ -1,13 +1,14 @@
 # KEK Re-wrapping Guide
 
-Rotate Key Encryption Keys (KEKs) without changing ciphertext. Rewrapping updates only the wrapped DEK metadata and preserves
-data ciphertext.
+Rotate Key Encryption Keys (KEKs) without changing ciphertext. Rewrapping
+updates only the wrapped DEK metadata and preserves data ciphertext.
 
 ## Overview
 
 Per encrypted field:
 
-1. Unwrap the DEK with the old KEK (strictly verify KEK id/version from header before decrypt)
+1. Unwrap the DEK with the old KEK (strictly verify KEK id/version from header
+   before decrypt)
 2. Re-wrap the same DEK with the new KEK version
 3. Update envelope metadata; ciphertext remains identical
 
@@ -43,7 +44,8 @@ await svc.rewrapDocument(doc, "KEK1", "v1", "v2", false);
 Behavior details:
 
 - Continues to next field on error (does not fail entire document)
-- Marks and persists `_encryption` via raw collection update to avoid middleware interference
+- Marks and persists `_encryption` via raw collection update to avoid middleware
+  interference
 - Dry-run (`dryRun: true`) makes no changes and returns true
 
 ## CLI
@@ -70,7 +72,8 @@ Options:
 
 ## Kubernetes job
 
-Use `k8s/rewrap-job.yaml` and `scripts/trigger-rewrap.sh` to run rewrapping in a cluster.
+Use `k8s/rewrap-job.yaml` and `scripts/trigger-rewrap.sh` to run rewrapping in a
+cluster.
 
 ```bash
 kubectl apply -f k8s/rewrap-job.yaml
@@ -87,7 +90,8 @@ kubectl apply -f k8s/rewrap-job.yaml
 
 - KEK access errors: ensure the target version exists (1Password or env)
 - Decrypt failures: stored `kid/kver` must match available KEKs
-- No-op results: ensure documents have `_encryption` metadata and from-version present
+- No-op results: ensure documents have `_encryption` metadata and from-version
+  present
 
 ## 1Password notes
 

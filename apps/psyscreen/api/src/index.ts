@@ -66,7 +66,10 @@ app.onError((error, c) => {
   } else if (error instanceof ZodError) {
     return c.json({ message: error.message, error }, 400);
   } else {
-    return c.json({ message: error?.message || "Internal server error", error }, 500);
+    return c.json(
+      { message: error?.message || "Internal server error", error },
+      500,
+    );
   }
 });
 

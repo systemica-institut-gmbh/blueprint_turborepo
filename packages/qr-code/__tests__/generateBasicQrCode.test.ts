@@ -46,17 +46,26 @@ describe("generateBasicQrCodeProcessor", () => {
       errorCorrectionLevel: "M" as const,
       width: 300,
     };
-    const a = await generateBasicQrCodeProcessor("An Encounter with `Robbers` asking `About You`", options);
-    const b = await generateBasicQrCodeProcessor("Eve, The Apple of My Eye", options);
+    const a = await generateBasicQrCodeProcessor(
+      "An Encounter with `Robbers` asking `About You`",
+      options,
+    );
+    const b = await generateBasicQrCodeProcessor(
+      "Eve, The Apple of My Eye",
+      options,
+    );
     expect(a).not.toBe(b);
     savePng("basic-diff-A.png", a);
     savePng("basic-diff-B.png", b);
   });
 
   it("should generate a QR code data URL for valid input with transparent background", async () => {
-    const basicQrCode = await generateBasicQrCodeProcessor("Let down and hanging around.", {
-      dotColor: "#ffa500",
-    });
+    const basicQrCode = await generateBasicQrCodeProcessor(
+      "Let down and hanging around.",
+      {
+        dotColor: "#ffa500",
+      },
+    );
     expect(basicQrCode).toBeDefined();
     expect(basicQrCode).toContain("data:image/png;base64,");
     savePng("basic-valid-transparent-background.png", basicQrCode);

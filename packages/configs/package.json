@@ -10,7 +10,7 @@
     "./bullMq": "./src/bullMq/index.ts",
     "./email": "./src/email/index.ts",
     "./ip": "./src/ip/index.ts",
-    "./mongodb": "./src/mongodb/index.ts", 
+    "./mongodb": "./src/mongodb/index.ts",
     "./pdf": "./src/pdf/index.ts",
     "./redis": "./src/redis/index.ts"
   },
@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
-    "@repo/typescript-config": "workspace:*", 
+    "@repo/typescript-config": "workspace:*",
     "@types/bun": "latest",
     "typescript": "^5"
   },

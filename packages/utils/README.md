@@ -1,6 +1,7 @@
 # @repo/utils
 
-Small, shared utility library with a single public barrel. Import everything from `@repo/utils`.
+Small, shared utility library with a single public barrel. Import everything
+from `@repo/utils`.
 
 ### Install / Build
 
@@ -49,7 +50,8 @@ import {
 ### Env
 
 - `loadConfig(...pathSegments: string[]): void`
-  - Loads `.env.${NODE_ENV}` from the resolved directory; expands values via `dotenv-expand`.
+  - Loads `.env.${NODE_ENV}` from the resolved directory; expands values via
+    `dotenv-expand`.
 
 Example:
 
@@ -60,7 +62,8 @@ loadConfig(__dirname, "..", "api");
 
 ### JSON
 
-- `stableStringify(value: unknown): string` – deterministic object stringification (sorted keys).
+- `stableStringify(value: unknown): string` – deterministic object
+  stringification (sorted keys).
 
 ### Cache
 
@@ -92,14 +95,18 @@ Example:
 ```ts
 const css = replaceCssVariables({ "--primary": "#007bff" });
 // :root {\n  --primary: #007bff;\n}\n
-const html = replaceCssVariables({ "--primary": "#007bff" }, '<div style="color: var(--primary)">');
+const html = replaceCssVariables(
+  { "--primary": "#007bff" },
+  '<div style="color: var(--primary)">',
+);
 // <div style="color: #007bff">
 ```
 
 ### Filesystem
 
 - `validateAndResolvePath(filePath: string, rootDir: string): string`
-  - Guards against absolute paths and parent traversal; resolves within `rootDir`.
+  - Guards against absolute paths and parent traversal; resolves within
+    `rootDir`.
 
 Example:
 
@@ -110,4 +117,5 @@ const safePath = validateAndResolvePath("uploads/image.png", "/srv/app");
 ## Notes
 
 - Single barrel: only `packages/utils/src/index.ts` acts as the public entry.
-- No subdirectory index files; paths are compiled and re-exported via the barrel.
+- No subdirectory index files; paths are compiled and re-exported via the
+  barrel.

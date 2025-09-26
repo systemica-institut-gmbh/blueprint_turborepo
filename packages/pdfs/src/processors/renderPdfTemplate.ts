@@ -25,7 +25,10 @@ type CompiledAssets = {
 
 // Initialize cache with config values
 const pdfConfig = getConfig();
-const compiledAssetsCache = new CacheManager<CompiledAssets>(pdfConfig.CACHE.MAX_SIZE, pdfConfig.CACHE.TTL_MS);
+const compiledAssetsCache = new CacheManager<CompiledAssets>(
+  pdfConfig.CACHE.MAX_SIZE,
+  pdfConfig.CACHE.TTL_MS,
+);
 
 // In-flight dedupe: promise map to avoid double builds
 const inFlightPromises: Map<
@@ -56,7 +59,10 @@ export const validateAndParseTemplate = (template: unknown) => {
   }
 };
 
-export const renderNunjucksTemplate = async (filePath: string, variables: object = {}): Promise<{ html: string }> => {
+export const renderNunjucksTemplate = async (
+  filePath: string,
+  variables: object = {},
+): Promise<{ html: string }> => {
   // Read the content of the template file
   const content = await fs.readFile(filePath, "utf8");
 
@@ -66,7 +72,10 @@ export const renderNunjucksTemplate = async (filePath: string, variables: object
   return { html };
 };
 
-async function loadTemplateFile(filePath: string, label: string): Promise<string> {
+async function loadTemplateFile(
+  filePath: string,
+  label: string,
+): Promise<string> {
   try {
     const content = await fs.readFile(filePath, "utf8");
     console.info(`Loaded ${label}`);
@@ -84,7 +93,10 @@ async function loadTemplateFile(filePath: string, label: string): Promise<string
  * @param rootDir - The allowed root directory for path validation
  * @returns SHA hash string
  */
-const calculateVersionHash = async (filePaths: string[], rootDir: string): Promise<string> => {
+const calculateVersionHash = async (
+  filePaths: string[],
+  rootDir: string,
+): Promise<string> => {
   // Ensure libsodium is ready
   if (!sodium.ready) {
     await sodium.ready;
@@ -127,7 +139,7 @@ const getOrCreateCompiledAssets = async (
   templateKey: string,
   versionHash: string,
   templateFolder: string,
-  cssVariables: Record<string, string> = {}
+  cssVariables: Record<string, string> = {},
 ): Promise<{
   compiledSsr: string;
   compiledHeader?: string;
@@ -149,7 +161,7 @@ const getOrCreateCompiledAssets = async (
         versionHash,
         cache: "hit",
         buildMs: 0,
-      })
+      }),
     );
     return cachedData;
   }
@@ -161,7 +173,7 @@ const getOrCreateCompiledAssets = async (
         templateKey,
         versionHash,
         cache: "dedupe",
-      })
+      }),
     );
     return await inFlightPromises.get(cacheKey)!;
   }
@@ -171,11 +183,15 @@ const getOrCreateCompiledAssets = async (
       templateKey,
       versionHash,
       cache: "miss",
-    })
+    }),
   );
 
   // Create the promise for this build
-  const buildPromise = buildCompiledAssets(cacheKey, templateFolder, cssVariables);
+  const buildPromise = buildCompiledAssets(
+    cacheKey,
+    templateFolder,
+    cssVariables,
+  );
 
   // Store the promise to prevent duplicate builds
   inFlightPromises.set(cacheKey, buildPromise);
@@ -191,7 +207,7 @@ const getOrCreateCompiledAssets = async (
         versionHash,
         cache: "rebuild",
         buildMs,
-      })
+      }),
     );
 
     return result;
@@ -211,7 +227,7 @@ const getOrCreateCompiledAssets = async (
 const buildCompiledAssets = async (
   cacheKey: string,
   templateFolder: string,
-  cssVariables: Record<string, string> = {}
+  cssVariables: Record<string, string> = {},
 ): Promise<{
   compiledSsr: string;
   compiledHeader?: string;
@@ -223,15 +239,30 @@ const buildCompiledAssets = async (
   compiledAssetsCache.cleanup();
 
   // Load and compile assets with secure path validation
-  const baseHtml = await loadTemplateFile(validateAndResolvePath("base.html", templateFolder), "base.html");
+  const baseHtml = await loadTemplateFile(
+    validateAndResolvePath("base.html", templateFolder),
+    "base.html",
+  );
 
-  const headerHtml = await loadTemplateFile(validateAndResolvePath("components/header.html", templateFolder), "header.html");
+  const headerHtml = await loadTemplateFile(
+    validateAndResolvePath("components/header.html", templateFolder),
+    "header.html",
+  );
 
-  const footerHtml = await loadTemplateFile(validateAndResolvePath("components/footer.html", templateFolder), "footer.html");
+  const footerHtml = await loadTemplateFile(
+    validateAndResolvePath("components/footer.html", templateFolder),
+    "footer.html",
+  );
 
-  const styleCss = await loadTemplateFile(validateAndResolvePath("components/style.css", templateFolder), "style.css");
+  const styleCss = await loadTemplateFile(
+    validateAndResolvePath("components/style.css", templateFolder),
+    "style.css",
+  );
 
-  const logoHtml = await loadTemplateFile(validateAndResolvePath("components/logo.html", templateFolder), "logo.html");
+  const logoHtml = await loadTemplateFile(
+    validateAndResolvePath("components/logo.html", templateFolder),
+    "logo.html",
+  );
 
   const cssVariablesString = replaceCssVariables(cssVariables);
 
@@ -259,7 +290,7 @@ const buildCompiledAssets = async (
  */
 const createFooterVariations = (
   footerTemplate: string,
-  cssVariables: Record<string, string>
+  cssVariables: Record<string, string>,
 ): { fullFooter: string; footerWithoutFirstPageComponents: string } => {
   let fullFooter = footerTemplate;
   let footerWithoutFirstPageComponents = footerTemplate;
@@ -276,12 +307,18 @@ const createFooterVariations = (
   });
 
   firstPageOnlyComponents.forEach(({ pattern }) => {
-    footerWithoutFirstPageComponents = footerWithoutFirstPageComponents.replace(pattern, "");
+    footerWithoutFirstPageComponents = footerWithoutFirstPageComponents.replace(
+      pattern,
+      "",
+    );
   });
 
   // Replace CSS variables with their actual values in both footer variations
   fullFooter = replaceCssVariables(cssVariables, fullFooter);
-  footerWithoutFirstPageComponents = replaceCssVariables(cssVariables, footerWithoutFirstPageComponents);
+  footerWithoutFirstPageComponents = replaceCssVariables(
+    cssVariables,
+    footerWithoutFirstPageComponents,
+  );
 
   return {
     fullFooter,
@@ -298,7 +335,9 @@ const createFooterVariations = (
  * @returns An object containing the generated HTML content, style path, header, and footer.
  * @throws An error if required template fields are missing or if rendering fails.
  */
-export const renderPdfTemplate = async ({ template }: CreateProcessorParams): Promise<RenderPdfResult> => {
+export const renderPdfTemplate = async ({
+  template,
+}: CreateProcessorParams): Promise<RenderPdfResult> => {
   const pdfConfig = getConfig();
 
   try {
@@ -306,14 +345,17 @@ export const renderPdfTemplate = async ({ template }: CreateProcessorParams): Pr
 
     // Resolve the path to the templates directory
     const fallbackTemplateFolder = path.resolve(__dirname, "..", "templates");
-    const templateFolder = pdfConfig.templateFolderPath || fallbackTemplateFolder;
+    const templateFolder =
+      pdfConfig.templateFolderPath || fallbackTemplateFolder;
 
     // Create a Nunjucks env bound to the resolved templates folder
     const env = nunjucks.configure(templateFolder, { autoescape: true });
     env.addFilter("formatIsoToDmy", formatIsoToDmy);
     env.addFilter("addDays", addDays);
     env.addFilter("calculateInvoiceTotal", calculateInvoiceTotal);
-    env.addFilter("moneyDecimal", (amount: number, code?: string) => moneyDecimal(amount, code));
+    env.addFilter("moneyDecimal", (amount: number, code?: string) =>
+      moneyDecimal(amount, code),
+    );
 
     // Calculate version hash from content + header + footer + CSS
     const templateKey = validatedTemplate.contentFileName;
@@ -334,7 +376,7 @@ export const renderPdfTemplate = async ({ template }: CreateProcessorParams): Pr
       templateKey,
       versionHash,
       templateFolder,
-      pdfConfig.cssVariables || {}
+      pdfConfig.cssVariables || {},
     );
 
     // Render dynamic variables into cached templates using schema data
@@ -374,13 +416,19 @@ export const renderPdfTemplate = async ({ template }: CreateProcessorParams): Pr
     }
 
     // Create footer variations based on formData conditions
-    const footerVariations = createFooterVariations(footerHtml, pdfConfig.cssVariables || {});
+    const footerVariations = createFooterVariations(
+      footerHtml,
+      pdfConfig.cssVariables || {},
+    );
 
     // Render the content template dynamically by filename
     let contextHtml: string;
     try {
       const templateName = validatedTemplate.contentFileName;
-      contextHtml = env.render(`contents/${templateName}.html`, templateVariables);
+      contextHtml = env.render(
+        `contents/${templateName}.html`,
+        templateVariables,
+      );
     } catch (err) {
       const errorMsg = `Error rendering content component: ${err instanceof Error ? err.message : err}`;
       console.error(errorMsg);
@@ -388,17 +436,23 @@ export const renderPdfTemplate = async ({ template }: CreateProcessorParams): Pr
     }
 
     // Assemble the final HTML using placeholders from compiled SSR
-    const html = compiledAssets.compiledSsr.replace(/{{header}}/g, headerHtml).replace(/{{context}}/g, contextHtml);
+    const html = compiledAssets.compiledSsr
+      .replace(/{{header}}/g, headerHtml)
+      .replace(/{{context}}/g, contextHtml);
 
     // Inject CSS into html head (CSS is already processed and cached)
-    const htmlWithStyle = html.replace(/<head>/g, `<head><style>${compiledAssets.combinedCss}</style>`);
+    const htmlWithStyle = html.replace(
+      /<head>/g,
+      `<head><style>${compiledAssets.combinedCss}</style>`,
+    );
 
     // Return result - NO final HTML caching as per comments
     return {
       htmlContent: htmlWithStyle,
       footer: footerVariations.fullFooter,
       headerLogo: logoHtml,
-      footerWithoutFirstPageComponents: footerVariations.footerWithoutFirstPageComponents,
+      footerWithoutFirstPageComponents:
+        footerVariations.footerWithoutFirstPageComponents,
     };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);

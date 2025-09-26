@@ -1,4 +1,11 @@
-import { test, describe, expect, beforeAll, afterAll, beforeEach } from "bun:test";
+import {
+  test,
+  describe,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+} from "bun:test";
 import mongoose, { Schema, Document } from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { MongoClient, Db } from "mongodb";
@@ -45,13 +52,22 @@ describe("RewrappingService - Integration", () => {
     const kek1v2 = sodium.crypto_aead_xchacha20poly1305_ietf_keygen();
     const kek2v1 = sodium.crypto_aead_xchacha20poly1305_ietf_keygen();
 
-    process.env.KEK1_ENV = sodium.to_base64(kek1v1, sodium.base64_variants.ORIGINAL);
+    process.env.KEK1_ENV = sodium.to_base64(
+      kek1v1,
+      sodium.base64_variants.ORIGINAL,
+    );
     process.env.KEK1_VERSION_ENV = "v1";
     // Versioned KEK1 v2
-    (process.env as any).KEK1_V2_ENV = sodium.to_base64(kek1v2, sodium.base64_variants.ORIGINAL);
+    (process.env as any).KEK1_V2_ENV = sodium.to_base64(
+      kek1v2,
+      sodium.base64_variants.ORIGINAL,
+    );
     (process.env as any).KEK1_V2_VERSION_ENV = "v2";
 
-    process.env.KEK2_ENV = sodium.to_base64(kek2v1, sodium.base64_variants.ORIGINAL);
+    process.env.KEK2_ENV = sodium.to_base64(
+      kek2v1,
+      sodium.base64_variants.ORIGINAL,
+    );
     process.env.KEK2_VERSION_ENV = "v1";
 
     // Start in-memory Mongo
@@ -119,7 +135,13 @@ describe("RewrappingService - Integration", () => {
 
     // Dry run - metadata should remain unchanged
     const docForDryRun = await User.findById((u._id as any).toString());
-    const okDry = await service.rewrapDocument(docForDryRun!, "KEK1", "v1", "v2", true);
+    const okDry = await service.rewrapDocument(
+      docForDryRun!,
+      "KEK1",
+      "v1",
+      "v2",
+      true,
+    );
     expect(okDry).toBe(true);
 
     const rawAfterDry = await coll.findOne({ _id: u._id as any });
@@ -161,7 +183,13 @@ describe("RewrappingService - Integration", () => {
 
     const service = new RewrappingService();
     await service.initialize();
-    const ok = await service.rewrapDocument(p as any, "KEK1", "v1", "v2", false);
+    const ok = await service.rewrapDocument(
+      p as any,
+      "KEK1",
+      "v1",
+      "v2",
+      false,
+    );
     expect(ok).toBe(true);
   });
 });

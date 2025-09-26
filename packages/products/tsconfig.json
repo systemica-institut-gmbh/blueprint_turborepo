@@ -29,7 +29,7 @@
       "@repo/shared/*": ["../shared/src/*"],
       "@repo/auth/*": ["../auth/src/*"],
       "@repo/users/*": ["../users/src/*"],
-      "@repo/configs/*": ["../configs/src/*"],
+      "@repo/configs/*": ["../configs/src/*"]
     }
   }
 }

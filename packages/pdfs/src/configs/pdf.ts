@@ -4,7 +4,9 @@ import fs from "fs";
 const pkgRoot = path.resolve(__dirname, "..");
 const distTemplates = path.join(pkgRoot, "templates");
 const srcTemplates = path.join(pkgRoot, "src", "templates");
-const resolvedTemplates = fs.existsSync(distTemplates) ? distTemplates : srcTemplates;
+const resolvedTemplates = fs.existsSync(distTemplates)
+  ? distTemplates
+  : srcTemplates;
 
 export const configs: Record<string, any> = {
   default: {
@@ -77,7 +79,10 @@ export function addConfig(configKey: string): void {
   configs[configKey] = {};
 }
 
-export function updateConfig(configKey: string, config: Record<string, any>): void {
+export function updateConfig(
+  configKey: string,
+  config: Record<string, any>,
+): void {
   // update config in configs
   configs[configKey] = config;
 }

@@ -14,7 +14,9 @@ export const validateEpcQrCode = z.object({
     .min(8)
     .max(11)
     .transform((val) => val.toUpperCase())
-    .refine((val) => /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(val), { message: "Invalid BIC" }),
+    .refine((val) => /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(val), {
+      message: "Invalid BIC",
+    }),
   creditorName: z.string().trim().nonempty().max(70),
   iban: z
     .string()

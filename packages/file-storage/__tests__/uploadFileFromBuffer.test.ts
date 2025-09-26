@@ -3,7 +3,10 @@ import "./setup";
 import { ensureDbConnected } from "./setup";
 import mongoose from "mongoose";
 import fs from "fs/promises";
-import { getBunnyApi as bunnyApi, getBunnyPullBaseUrl } from "../src/configs/bunny";
+import {
+  getBunnyApi as bunnyApi,
+  getBunnyPullBaseUrl,
+} from "../src/configs/bunny";
 import { uploadFileFromBuffer } from "../src/processors/uploadFileFromBuffer";
 import { File as FileModel } from "../src/models/file";
 import { BUNNY_TEST_ROOT_DIR, SAMPLE_PDF_PATH } from "./setup";
@@ -20,7 +23,9 @@ describe("uploadFileFromBuffer", () => {
     });
     expect(file).toBeDefined();
     expect(file.cdnUrl).toContain(await getBunnyPullBaseUrl());
-    const inDb = await FileModel.findOne({ _id: (file as unknown as { _id: string })._id });
+    const inDb = await FileModel.findOne({
+      _id: (file as unknown as { _id: string })._id,
+    });
     expect(inDb).not.toBeNull();
     expect(inDb!.isEncrypted).toBe(false);
 

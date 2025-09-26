@@ -44,80 +44,56 @@
     "
   >
     <div style="flex: 1; max-width: calc(100% - 11.11% - 20px)">
-      {% include "components/footerAddon.html" %}
-    
-      {% if contentFileName == "letter" %}
-        {% set sellerDetails = senderDetails %}
-      {% else %}
-        {% set sellerDetails = sellerDetails %}
-      {% endif %}
-
-      {% if sellerDetails.company or sellerDetails.streetAddress or sellerDetails.postalCode or sellerDetails.city or sellerDetails.vatId %}
-        <p
-          style="
-            margin-bottom: 4px;
-            margin: 0;
-            display: flex;
-            align-items: center;
-          "
-        >
-          {% set hasPrevious = false %}
-
-          {% if sellerDetails.company %}
-            <span style="color: var(--color-dark-gray)">
-              {{ sellerDetails.company }}
-            </span>
-            {% set hasPrevious = true %}
-          {% elif sellerDetails.firstname and sellerDetails.surname %}
-            <span style="color: var(--color-dark-gray)">
-              {{ sellerDetails.firstname }} {{ sellerDetails.surname }}
-            </span>
-            {% set hasPrevious = true %}
-          {% endif %}
-
-          {% if sellerDetails.streetAddress %}
-            {% if hasPrevious %}
-              <span style="margin: 0 4px; font-size: 9px; font-weight: bold">•</span>
-            {% endif %}
-            {{ sellerDetails.streetAddress }}
-            {% set hasPrevious = true %}
-          {% endif %}
-
-          {% if sellerDetails.postalCode or sellerDetails.city %}
-            {% if hasPrevious %}
-              <span style="margin: 0 4px; font-size: 9px; font-weight: bold">•</span>
-            {% endif %}
-            {{ sellerDetails.postalCode }} {{ sellerDetails.city }}
-            {% set hasPrevious = true %}
-          {% endif %}
-
-          {% if sellerDetails.country %}
-            {% if hasPrevious %}
-              <span style="margin: 0 4px; font-size: 9px; font-weight: bold">•</span>
-            {% endif %}
-            {{ sellerDetails.country }}
-            {% set hasPrevious = true %}
-          {% endif %}
-
-          {% if sellerDetails.vatId %}
-            {% if hasPrevious %}
-              <span style="margin: 0 4px; font-size: 9px; font-weight: bold">•</span>
-            {% endif %}
-            {{ sellerDetails.vatId }}
-            {% set hasPrevious = true %}
-          {% endif %}
-        </p>
+      {% include "components/footerAddon.html" %} {% if contentFileName ==
+      "letter" %} {% set sellerDetails = senderDetails %} {% else %} {% set
+      sellerDetails = sellerDetails %} {% endif %} {% if sellerDetails.company
+      or sellerDetails.streetAddress or sellerDetails.postalCode or
+      sellerDetails.city or sellerDetails.vatId %}
+      <p
+        style="
+          margin-bottom: 4px;
+          margin: 0;
+          display: flex;
+          align-items: center;
+        "
+      >
+        {% set hasPrevious = false %} {% if sellerDetails.company %}
+        <span style="color: var(--color-dark-gray)">
+          {{ sellerDetails.company }}
+        </span>
+        {% set hasPrevious = true %} {% elif sellerDetails.firstname and
+        sellerDetails.surname %}
+        <span style="color: var(--color-dark-gray)">
+          {{ sellerDetails.firstname }} {{ sellerDetails.surname }}
+        </span>
+        {% set hasPrevious = true %} {% endif %} {% if
+        sellerDetails.streetAddress %} {% if hasPrevious %}
+        <span style="margin: 0 4px; font-size: 9px; font-weight: bold">•</span>
+        {% endif %} {{ sellerDetails.streetAddress }} {% set hasPrevious = true
+        %} {% endif %} {% if sellerDetails.postalCode or sellerDetails.city %}
+        {% if hasPrevious %}
+        <span style="margin: 0 4px; font-size: 9px; font-weight: bold">•</span>
+        {% endif %} {{ sellerDetails.postalCode }} {{ sellerDetails.city }} {%
+        set hasPrevious = true %} {% endif %} {% if sellerDetails.country %} {%
+        if hasPrevious %}
+        <span style="margin: 0 4px; font-size: 9px; font-weight: bold">•</span>
+        {% endif %} {{ sellerDetails.country }} {% set hasPrevious = true %} {%
+        endif %} {% if sellerDetails.vatId %} {% if hasPrevious %}
+        <span style="margin: 0 4px; font-size: 9px; font-weight: bold">•</span>
+        {% endif %} {{ sellerDetails.vatId }} {% set hasPrevious = true %} {%
+        endif %}
+      </p>
       {% endif %}
     </div>
 
     {% if documentDetails.qrCode and contentFileName != "paymentReminder" %}
-      <div style="width: 11.11%; flex: 0 0 11.11%" class="qr-container">
-        <img
-          src="{{ documentDetails.qrCode }}"
-          alt="QR Code"
-          style="width: 100%; height: auto"
-        />
-      </div>
+    <div style="width: 11.11%; flex: 0 0 11.11%" class="qr-container">
+      <img
+        src="{{ documentDetails.qrCode }}"
+        alt="QR Code"
+        style="width: 100%; height: auto"
+      />
+    </div>
     {% endif %}
   </footer>
 </html>

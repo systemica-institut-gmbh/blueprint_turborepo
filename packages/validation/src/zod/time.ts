@@ -2,10 +2,10 @@ import { z } from "zod";
 
 /**
  * Zod schema for 24-hour time format (HH:MM).
- * 
+ *
  * Validates time strings in HH:MM format using 24-hour notation.
  * Hours: 00-23, Minutes: 00-59
- * 
+ *
  * @example
  * ```ts
  * timeHHMM.parse("09:30"); // "09:30"
@@ -21,9 +21,9 @@ export const timeHHMM = z
 
 /**
  * Optional time schema that treats empty strings and null/undefined as undefined.
- * 
+ *
  * Useful for form inputs where time fields can be left empty.
- * 
+ *
  * @example
  * ```ts
  * optionalTimeHHMM.parse(""); // undefined

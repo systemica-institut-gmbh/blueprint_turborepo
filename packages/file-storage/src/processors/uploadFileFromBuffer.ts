@@ -12,7 +12,12 @@ import type { File as FileDoc } from "../models/file";
 export const uploadFileFromBuffer = async (
   buffer: Buffer,
   pathname: string,
-  options?: { extension?: string; mime?: string; encrypt?: boolean; uploader?: { id: unknown; model: "User" | "Client" } },
+  options?: {
+    extension?: string;
+    mime?: string;
+    encrypt?: boolean;
+    uploader?: { id: unknown; model: "User" | "Client" };
+  },
 ): Promise<FileDoc> => {
   const normalizedPath = pathname.replace(/^\/+/, "");
   // Determine extension if missing
@@ -22,7 +27,9 @@ export const uploadFileFromBuffer = async (
     finalExt = detected?.ext;
   }
   const needsExt = path.extname(normalizedPath) === "" && finalExt;
-  const pathWithExt = needsExt ? `${normalizedPath}.${finalExt}` : normalizedPath;
+  const pathWithExt = needsExt
+    ? `${normalizedPath}.${finalExt}`
+    : normalizedPath;
   const api = bunnyApi();
   // Optionally encrypt before upload
   let payload = buffer;

@@ -4,7 +4,12 @@
 
 ## 1. Introduction
 
-This document outlines the design for secure service-to-service communication between two applications: **Backend Application** and **Task Application**. The communication relies on token-based authentication using RSA-256 public-private key cryptography. The Backend Application will generate a signed token using its private key, which the Task Application will validate using the corresponding public key.
+This document outlines the design for secure service-to-service communication
+between two applications: **Backend Application** and **Task Application**. The
+communication relies on token-based authentication using RSA-256 public-private
+key cryptography. The Backend Application will generate a signed token using its
+private key, which the Task Application will validate using the corresponding
+public key.
 
 ---
 
@@ -24,18 +29,18 @@ This document outlines the design for secure service-to-service communication be
 The public-private key pair can be generated using one of two approaches:
 
 1. **SSH Key Generation** (for production environment)
-
-   - Use the `ssh-keygen` command to create a private key and derive its corresponding public key.
+   - Use the `ssh-keygen` command to create a private key and derive its
+     corresponding public key.
    - Ideal for production due to its reliability and secure storage options.
 
 2. **Crypto Library** (for development and staging environments)
-   - Leverages a script utilizing the Node.js `crypto` library to generate a key pair.
+   - Leverages a script utilizing the Node.js `crypto` library to generate a key
+     pair.
    - Automates the key generation process in non-production environments.
 
 ### 3.2 Key Distribution
 
 - **Development/Staging**:
-
   - Keys are generated using the script.
   - The private key is added to `.env.development` of the Backend Application.
   - The public key is added to `.env.development` of the Task Application.
@@ -43,8 +48,10 @@ The public-private key pair can be generated using one of two approaches:
 
 - **Production**:
   - Keys are generated manually using `ssh-keygen` and securely stored.
-  - The private key is added to the Backend Application's environment file or GitHub secrets.
-  - The public key is added to the Task Application's environment file or GitHub secrets.
+  - The private key is added to the Backend Application's environment file or
+    GitHub secrets.
+  - The public key is added to the Task Application's environment file or GitHub
+    secrets.
   - Updates are done manually to ensure higher control over sensitive data.
 
 ### 3.3 Token Generation
@@ -81,4 +88,9 @@ The public-private key pair can be generated using one of two approaches:
 
 ## 5. Conclusion
 
-This design ensures secure and efficient service-to-service communication between Backend and Task applications using RSA-256 token-based authentication. Automation in development and staging environments improves setup efficiency, while manual processes in production environments prioritize security. With proper key management and validation mechanisms, the system will maintain a high standard of secure communication.
+This design ensures secure and efficient service-to-service communication
+between Backend and Task applications using RSA-256 token-based authentication.
+Automation in development and staging environments improves setup efficiency,
+while manual processes in production environments prioritize security. With
+proper key management and validation mechanisms, the system will maintain a high
+standard of secure communication.

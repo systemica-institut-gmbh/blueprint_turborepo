@@ -15,7 +15,13 @@
               "summary": "Health Check",
               "operationId": "health_check__get",
               "responses":
-                { "200": { "description": "Successful Response", "content": { "application/json": { "schema": {} } } } },
+                {
+                  "200":
+                    {
+                      "description": "Successful Response",
+                      "content": { "application/json": { "schema": {} } },
+                    },
+                },
             },
         },
       "/features":
@@ -26,7 +32,13 @@
               "description": "Get available features from processor registry with enhanced metadata.\nThis endpoint now also serves as documentation for available parameters.",
               "operationId": "get_available_features_updated_features_get",
               "responses":
-                { "200": { "description": "Successful Response", "content": { "application/json": { "schema": {} } } } },
+                {
+                  "200":
+                    {
+                      "description": "Successful Response",
+                      "content": { "application/json": { "schema": {} } },
+                    },
+                },
             },
         },
       "/tasks/{task_id}":
@@ -43,20 +55,37 @@
                     "name": "task_id",
                     "in": "path",
                     "required": true,
-                    "schema": { "type": "string", "description": "Task ID of the celery task", "title": "Task Id" },
+                    "schema":
+                      {
+                        "type": "string",
+                        "description": "Task ID of the celery task",
+                        "title": "Task Id",
+                      },
                     "description": "Task ID of the celery task",
                   },
                 ],
               "responses":
                 {
-                  "200": { "description": "Successful response", "content": { "application/json": { "schema": {} } } },
+                  "200":
+                    {
+                      "description": "Successful response",
+                      "content": { "application/json": { "schema": {} } },
+                    },
                   "400": { "description": "Bad Request" },
                   "500": { "description": "Internal Server Error" },
                   "422":
                     {
                       "description": "Validation Error",
                       "content":
-                        { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPValidationError" } } },
+                        {
+                          "application/json":
+                            {
+                              "schema":
+                                {
+                                  "$ref": "#/components/schemas/HTTPValidationError",
+                                },
+                            },
+                        },
                     },
                 },
             },
@@ -75,18 +104,35 @@
                     "name": "task_id",
                     "in": "path",
                     "required": true,
-                    "schema": { "type": "string", "description": "Task ID of the processed file", "title": "Task Id" },
+                    "schema":
+                      {
+                        "type": "string",
+                        "description": "Task ID of the processed file",
+                        "title": "Task Id",
+                      },
                     "description": "Task ID of the processed file",
                   },
                 ],
               "responses":
                 {
-                  "200": { "description": "Successful Response", "content": { "application/json": { "schema": {} } } },
+                  "200":
+                    {
+                      "description": "Successful Response",
+                      "content": { "application/json": { "schema": {} } },
+                    },
                   "422":
                     {
                       "description": "Validation Error",
                       "content":
-                        { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPValidationError" } } },
+                        {
+                          "application/json":
+                            {
+                              "schema":
+                                {
+                                  "$ref": "#/components/schemas/HTTPValidationError",
+                                },
+                            },
+                        },
                     },
                 },
             },
@@ -105,7 +151,12 @@
                     "name": "processor_name",
                     "in": "path",
                     "required": true,
-                    "schema": { "type": "string", "description": "Name of the processor to run", "title": "Processor Name" },
+                    "schema":
+                      {
+                        "type": "string",
+                        "description": "Name of the processor to run",
+                        "title": "Processor Name",
+                      },
                     "description": "Name of the processor to run",
                   },
                 ],
@@ -117,13 +168,19 @@
                       "multipart/form-data":
                         {
                           "schema":
-                            { "$ref": "#/components/schemas/Body_create_processor_task_tasks__processor_name__post" },
+                            {
+                              "$ref": "#/components/schemas/Body_create_processor_task_tasks__processor_name__post",
+                            },
                         },
                     },
                 },
               "responses":
                 {
-                  "200": { "description": "Successful response", "content": { "application/json": { "schema": {} } } },
+                  "200":
+                    {
+                      "description": "Successful response",
+                      "content": { "application/json": { "schema": {} } },
+                    },
                   "400": { "description": "Bad Request" },
                   "404": { "description": "Processor Not Found" },
                   "500": { "description": "Internal Server Error" },
@@ -131,7 +188,15 @@
                     {
                       "description": "Validation Error",
                       "content":
-                        { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPValidationError" } } },
+                        {
+                          "application/json":
+                            {
+                              "schema":
+                                {
+                                  "$ref": "#/components/schemas/HTTPValidationError",
+                                },
+                            },
+                        },
                     },
                 },
             },
@@ -146,12 +211,24 @@
               "requestBody":
                 {
                   "content":
-                    { "multipart/form-data": { "schema": { "$ref": "#/components/schemas/Body_create_task_tasks_post" } } },
+                    {
+                      "multipart/form-data":
+                        {
+                          "schema":
+                            {
+                              "$ref": "#/components/schemas/Body_create_task_tasks_post",
+                            },
+                        },
+                    },
                   "required": true,
                 },
               "responses":
                 {
-                  "200": { "description": "Successful response", "content": { "application/json": { "schema": {} } } },
+                  "200":
+                    {
+                      "description": "Successful response",
+                      "content": { "application/json": { "schema": {} } },
+                    },
                   "400": { "description": "Bad Request" },
                   "413": { "description": "Payload Too Large" },
                   "415": { "description": "Unsupported Media Type" },
@@ -173,14 +250,22 @@
                   "content":
                     {
                       "multipart/form-data":
-                        { "schema": { "$ref": "#/components/schemas/Body_validate_signature_files_signatures_post" } },
+                        {
+                          "schema":
+                            {
+                              "$ref": "#/components/schemas/Body_validate_signature_files_signatures_post",
+                            },
+                        },
                     },
                   "required": true,
                 },
               "responses":
                 {
                   "200":
-                    { "description": "Signature validation completed", "content": { "application/json": { "schema": {} } } },
+                    {
+                      "description": "Signature validation completed",
+                      "content": { "application/json": { "schema": {} } },
+                    },
                   "400": { "description": "Bad Request" },
                   "415": { "description": "Unsupported Media Type" },
                   "500": { "description": "Internal Server Error" },
@@ -188,7 +273,15 @@
                     {
                       "description": "Validation Error",
                       "content":
-                        { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPValidationError" } } },
+                        {
+                          "application/json":
+                            {
+                              "schema":
+                                {
+                                  "$ref": "#/components/schemas/HTTPValidationError",
+                                },
+                            },
+                        },
                     },
                 },
               "security": [{ "HTTPBearer": [] }],
@@ -212,12 +305,24 @@
                 ],
               "responses":
                 {
-                  "200": { "description": "Successful Response", "content": { "application/json": { "schema": {} } } },
+                  "200":
+                    {
+                      "description": "Successful Response",
+                      "content": { "application/json": { "schema": {} } },
+                    },
                   "422":
                     {
                       "description": "Validation Error",
                       "content":
-                        { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPValidationError" } } },
+                        {
+                          "application/json":
+                            {
+                              "schema":
+                                {
+                                  "$ref": "#/components/schemas/HTTPValidationError",
+                                },
+                            },
+                        },
                     },
                 },
             },
@@ -230,7 +335,13 @@
               "description": "Get WebSocket connection statistics.",
               "operationId": "websocket_stats_ws_stats_get",
               "responses":
-                { "200": { "description": "Successful Response", "content": { "application/json": { "schema": {} } } } },
+                {
+                  "200":
+                    {
+                      "description": "Successful Response",
+                      "content": { "application/json": { "schema": {} } },
+                    },
+                },
             },
         },
       "/ws/health":
@@ -241,7 +352,13 @@
               "description": "Health check for WebSocket system.",
               "operationId": "websocket_health_ws_health_get",
               "responses":
-                { "200": { "description": "Successful Response", "content": { "application/json": { "schema": {} } } } },
+                {
+                  "200":
+                    {
+                      "description": "Successful Response",
+                      "content": { "application/json": { "schema": {} } },
+                    },
+                },
             },
         },
     },
@@ -253,7 +370,13 @@
             {
               "properties":
                 {
-                  "file": { "type": "string", "format": "binary", "title": "File", "description": "File to be processed" },
+                  "file":
+                    {
+                      "type": "string",
+                      "format": "binary",
+                      "title": "File",
+                      "description": "File to be processed",
+                    },
                   "options":
                     {
                       "type": "string",
@@ -270,7 +393,13 @@
             {
               "properties":
                 {
-                  "file": { "type": "string", "format": "binary", "title": "File", "description": "File to be processed" },
+                  "file":
+                    {
+                      "type": "string",
+                      "format": "binary",
+                      "title": "File",
+                      "description": "File to be processed",
+                    },
                   "options":
                     {
                       "type": "string",
@@ -304,7 +433,12 @@
               "properties":
                 {
                   "detail":
-                    { "items": { "$ref": "#/components/schemas/ValidationError" }, "type": "array", "title": "Detail" },
+                    {
+                      "items":
+                        { "$ref": "#/components/schemas/ValidationError" },
+                      "type": "array",
+                      "title": "Detail",
+                    },
                 },
               "type": "object",
               "title": "HTTPValidationError",
@@ -315,7 +449,11 @@
                 {
                   "loc":
                     {
-                      "items": { "anyOf": [{ "type": "string" }, { "type": "integer" }] },
+                      "items":
+                        {
+                          "anyOf":
+                            [{ "type": "string" }, { "type": "integer" }],
+                        },
                       "type": "array",
                       "title": "Location",
                     },
@@ -327,6 +465,7 @@
               "title": "ValidationError",
             },
         },
-      "securitySchemes": { "HTTPBearer": { "type": "http", "scheme": "bearer" } },
+      "securitySchemes":
+        { "HTTPBearer": { "type": "http", "scheme": "bearer" } },
     },
 }

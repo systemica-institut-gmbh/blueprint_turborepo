@@ -1,6 +1,8 @@
 # @repo/surveys
 
-Surveys package for the Blueprint Turborepo application. It exposes Hono routes for managing Surveys, Pages, Areas, and Modules with Zod validation and Mongoose models. Tests use Bun test and run against a real MongoDB (or in-memory in CI).
+Surveys package for the Blueprint Turborepo application. It exposes Hono routes
+for managing Surveys, Pages, Areas, and Modules with Zod validation and Mongoose
+models. Tests use Bun test and run against a real MongoDB (or in-memory in CI).
 
 ## Purpose
 
@@ -41,7 +43,8 @@ bun install
 
 ### Environment
 
-The package relies on the shared database connector. For tests and local dev you can use either:
+The package relies on the shared database connector. For tests and local dev you
+can use either:
 
 - In-memory replica set (default when `NODE_ENV=test`), or
 - A local MongoDB instance
@@ -54,7 +57,8 @@ NODE_ENV=test
 DB_URL_DEVELOPMENT=mongodb://localhost:27017/surveys_test
 ```
 
-The shared connector (`@repo/shared/configs/mongodb`) will pick the correct URL based on `NODE_ENV`.
+The shared connector (`@repo/shared/configs/mongodb`) will pick the correct URL
+based on `NODE_ENV`.
 
 ### Run (as a library)
 
@@ -80,7 +84,8 @@ Base path assumed: `/surveys`
 Pages:
 
 - `GET /:surveyId/pages` – List pages for a survey (query: `page`, `limit`)
-- `GET /:surveyId/pages/:pageId` – Get page by id (body includes `surveyId`, `pageId`)
+- `GET /:surveyId/pages/:pageId` – Get page by id (body includes `surveyId`,
+  `pageId`)
 - `POST /:surveyId/pages` – Create page for a survey
 - `PATCH /:surveyId/pages/:pageId` – Update a page
 - `DELETE /:surveyId/pages/:pageId` – Delete a page
@@ -94,12 +99,14 @@ Areas:
 
 Modules:
 
-- `GET /modules` – List modules (query: `page`, `limit`, optional `pageId`, `areaId`)
+- `GET /modules` – List modules (query: `page`, `limit`, optional `pageId`,
+  `areaId`)
 - `POST /modules` – Create a module (optional `pageId`/`areaId` to attach)
 - `PATCH /modules/:moduleId` – Update a module
 - `DELETE /modules/:moduleId` – Delete a module
 
-Note: All routes use `authenticateUser({ roles: [-1] })` by default (any authenticated user).
+Note: All routes use `authenticateUser({ roles: [-1] })` by default (any
+authenticated user).
 
 ## Testing
 
@@ -116,13 +123,15 @@ What the tests do:
 - Use real services & Mongoose models
 - Connect to in-memory Mongo in CI, or local Mongo if configured
 
-If you see Redis warnings locally, it’s benign for these tests. To silence, ensure your Redis is running or stub the related init in shared config.
+If you see Redis warnings locally, it’s benign for these tests. To silence,
+ensure your Redis is running or stub the related init in shared config.
 
 ## Development Tips
 
 - Keep Zod schemas aligned with route expectations (query vs params vs json)
 - Prefer validating query for listing endpoints, with defaults and coercion
-- Services should be robust: treat pagination values defensively and avoid throwing for list endpoints
+- Services should be robust: treat pagination values defensively and avoid
+  throwing for list endpoints
 
 ## Dependencies
 

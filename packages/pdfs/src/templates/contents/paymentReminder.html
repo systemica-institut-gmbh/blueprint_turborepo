@@ -10,94 +10,94 @@
         {{invoiceDetails.invoiceNumber}}</span
       >
       feststellen. Falls Sie die Rechnung bereits beglichen haben, bitten wir
-      Sie die Zahlung nochmals zu prüfen. Beachten Sie unbedingt auch, dass wir aus
-      buchhalterischen Gründen keine Teilzahlungen (§ 266 BGB) akzeptieren und
-      Zahlungen ohne Zahlungsreferenz automatisch rückvergüten.
+      Sie die Zahlung nochmals zu prüfen. Beachten Sie unbedingt auch, dass wir
+      aus buchhalterischen Gründen keine Teilzahlungen (§ 266 BGB) akzeptieren
+      und Zahlungen ohne Zahlungsreferenz automatisch rückvergüten.
     </p>
     {% if paymentReminderDetails.addPaymentReminderCost %}
-      <p style="margin-bottom: 6px" id="payment-reminder-additional-cost-text">
-        Da unsere bisherigen Zahlungserinnerungen wirklos verstrichen sind,
-        erheben wir eine zusätzliche Bearbeitungsgebühr (§ 288 BGB) in Höhe von
-        {{ paymentReminderDetails.paymentReminderTotal | moneyDecimal(paymentDetails.currency) }}. Bitte begleichen Sie
-        diese Forderung separat mit der jeweiligen Zahlungsreferenz.
-      </p>
+    <p style="margin-bottom: 6px" id="payment-reminder-additional-cost-text">
+      Da unsere bisherigen Zahlungserinnerungen wirklos verstrichen sind,
+      erheben wir eine zusätzliche Bearbeitungsgebühr (§ 288 BGB) in Höhe von {{
+      paymentReminderDetails.paymentReminderTotal |
+      moneyDecimal(paymentDetails.currency) }}. Bitte begleichen Sie diese
+      Forderung separat mit der jeweiligen Zahlungsreferenz.
+    </p>
     {% endif %}
     <div style="margin-bottom: 6px">
-      <table style="width: max-content; border-collapse: collapse;">
+      <table style="width: max-content; border-collapse: collapse">
         <tr>
-          <td style="padding: 0; color: var(--color-dark-gray);">
+          <td style="padding: 0; color: var(--color-dark-gray)">
             Rechnung {{ invoiceDetails.invoiceNumber }}
           </td>
-          <td style="padding: 0; text-align: right; min-width: 120px;">
-            {{ invoiceDetails.invoiceTotal | moneyDecimal(paymentDetails.currency) }}
+          <td style="padding: 0; text-align: right; min-width: 120px">
+            {{ invoiceDetails.invoiceTotal |
+            moneyDecimal(paymentDetails.currency) }}
           </td>
         </tr>
         {% if paymentReminderDetails.addPaymentReminderCost %}
-          <tr>
-            <td style="padding: 0; color: var(--color-dark-gray);">
-              Mahnung {{ paymentReminderDetails.paymentReminderNumber }}
-            </td>
-            <td style="padding: 0; text-align: right; min-width: 120px;">
-              {{ paymentReminderDetails.paymentReminderTotal | moneyDecimal(paymentDetails.currency) }}
-            </td>
-          </tr>
+        <tr>
+          <td style="padding: 0; color: var(--color-dark-gray)">
+            Mahnung {{ paymentReminderDetails.paymentReminderNumber }}
+          </td>
+          <td style="padding: 0; text-align: right; min-width: 120px">
+            {{ paymentReminderDetails.paymentReminderTotal |
+            moneyDecimal(paymentDetails.currency) }}
+          </td>
+        </tr>
         {% endif %}
       </table>
     </div>
     <p style="margin-bottom: 6px">
       Wir bitten um den vollständigen Zahlungseingang unter Angabe der korrekten
-      Zahlungsreferenz bis zum {% if paymentReminderDetails.paymentReminderDueDays %}
+      Zahlungsreferenz bis zum {% if
+      paymentReminderDetails.paymentReminderDueDays %}
       <span style="color: var(--color-dark-gray)"
         >{{ paymentReminderDetails.paymentReminderDate |
-        addDays(paymentReminderDetails.paymentReminderDueDays | int) | formatIsoToDmy }}</span
-      >.
-      {% endif -%} Bitte verwenden Sie die folgenden Bankdaten.
+        addDays(paymentReminderDetails.paymentReminderDueDays | int) |
+        formatIsoToDmy }}</span
+      >. {% endif -%} Bitte verwenden Sie die folgenden Bankdaten.
     </p>
     {% if paymentDetails.bankTransfer %}
     <ul style="list-style: none; margin-bottom: 6px; padding: 0">
       {% if paymentDetails.bankTransfer.bank %}
-        <li style="margin-bottom: 2px">
-          <span
-            style="
-              width: 128px;
-              display: inline-block;
-              color: var(--color-dark-gray);
-            "
-          >
-            Bank
-          </span>
-          {{ paymentDetails.bankTransfer.bank }}
-        </li>
-      {% endif %}
-
-      {% if paymentDetails.bankTransfer.iban %}
-        <li style="margin-bottom: 2px">
-          <span
-            style="
-              width: 128px;
-              display: inline-block;
-              color: var(--color-dark-gray);
-            "
-          >
-            IBAN
-          </span>
-          {{ paymentDetails.bankTransfer.iban }}
-        </li>
-      {% endif %}
-
-      {% if paymentDetails.bankTransfer.bic %}
-        <li style="margin-bottom: 2px">
-          <span
-            style="
-              width: 128px;
-              display: inline-block;
-              color: var(--color-dark-gray);
-            "
-          >
-            BIC
-          </span>
-          {{ paymentDetails.bankTransfer.bic }}
-        </li>
+      <li style="margin-bottom: 2px">
+        <span
+          style="
+            width: 128px;
+            display: inline-block;
+            color: var(--color-dark-gray);
+          "
+        >
+          Bank
+        </span>
+        {{ paymentDetails.bankTransfer.bank }}
+      </li>
+      {% endif %} {% if paymentDetails.bankTransfer.iban %}
+      <li style="margin-bottom: 2px">
+        <span
+          style="
+            width: 128px;
+            display: inline-block;
+            color: var(--color-dark-gray);
+          "
+        >
+          IBAN
+        </span>
+        {{ paymentDetails.bankTransfer.iban }}
+      </li>
+      {% endif %} {% if paymentDetails.bankTransfer.bic %}
+      <li style="margin-bottom: 2px">
+        <span
+          style="
+            width: 128px;
+            display: inline-block;
+            color: var(--color-dark-gray);
+          "
+        >
+          BIC
+        </span>
+        {{ paymentDetails.bankTransfer.bic }}
+      </li>
       {% endif %}
     </ul>
     {% endif %}
@@ -121,23 +121,28 @@
       "
     >
       {% if documentDetails.qrCode %}
-        <div style="width: 11.11%; flex: 0 0 11.11%" id="invoice-qr-code-payment-reminder">
-          <img
-            src="{{ documentDetails.qrCode }}"
-            alt="QR Code"
-            style="width: 100%; height: auto"
-          />
-        </div>
-      {% endif %}
-
-      {% if paymentReminderDetails.paymentReminderQrCode and paymentReminderDetails.addPaymentReminderCost %}
-        <div style="width: 11.11%; flex: 0 0 11.11%" id="payment-reminder-qr-code">
-          <img
-            src="{{ paymentReminderDetails.paymentReminderQrCode }}"
-            alt="QR Code"
-            style="width: 100%; height: auto"
-          />
-        </div>
+      <div
+        style="width: 11.11%; flex: 0 0 11.11%"
+        id="invoice-qr-code-payment-reminder"
+      >
+        <img
+          src="{{ documentDetails.qrCode }}"
+          alt="QR Code"
+          style="width: 100%; height: auto"
+        />
+      </div>
+      {% endif %} {% if paymentReminderDetails.paymentReminderQrCode and
+      paymentReminderDetails.addPaymentReminderCost %}
+      <div
+        style="width: 11.11%; flex: 0 0 11.11%"
+        id="payment-reminder-qr-code"
+      >
+        <img
+          src="{{ paymentReminderDetails.paymentReminderQrCode }}"
+          alt="QR Code"
+          style="width: 100%; height: auto"
+        />
+      </div>
       {% endif %}
     </div>
   </div>

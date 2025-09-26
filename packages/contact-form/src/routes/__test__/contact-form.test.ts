@@ -6,7 +6,7 @@ const mockCreateTransporter = mock(() => ({
 }));
 
 const mockRenderEmailTemplateProcessor = mock(
-  async () => "<html>Contact Form</html>"
+  async () => "<html>Contact Form</html>",
 );
 
 const mockSendEmailProcessor = mock(async () => "msg-id-12345");
@@ -25,7 +25,7 @@ mock.module(
   "@repo/shared/processors/email/renderEmailTemplateProcessor",
   () => ({
     renderEmailTemplateProcessor: mockRenderEmailTemplateProcessor,
-  })
+  }),
 );
 
 mock.module("@repo/shared/processors/email/sendEmailProcessor", () => ({

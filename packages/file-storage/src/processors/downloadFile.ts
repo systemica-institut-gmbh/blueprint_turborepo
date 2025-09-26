@@ -17,8 +17,13 @@ import { unseal } from "@repo/encryption";
  * @throws {Error} - If the file URL is missing or if there is an error downloading
  *   the file.
  */
-export const downloadFile = async (fileUrl: string, targetDir?: string, autoDecrypt: boolean = true): Promise<string> => {
-  const defaultLocalStoragePath = process.env.LOCAL_FILE_STORAGE_DIR || "/frontend/public/components";
+export const downloadFile = async (
+  fileUrl: string,
+  targetDir?: string,
+  autoDecrypt: boolean = true,
+): Promise<string> => {
+  const defaultLocalStoragePath =
+    process.env.LOCAL_FILE_STORAGE_DIR || "/frontend/public/components";
   const downloadedDirectory = targetDir || defaultLocalStoragePath;
 
   if (!fileUrl) {
@@ -35,7 +40,9 @@ export const downloadFile = async (fileUrl: string, targetDir?: string, autoDecr
       // created target directory
     }
 
-    const storagePath = fileUrl.replace(/^https?:\/\/[^/]+\/?/i, "").replace(/^\/+/, "");
+    const storagePath = fileUrl
+      .replace(/^https?:\/\/[^/]+\/?/i, "")
+      .replace(/^\/+/, "");
     const api = bunnyApi();
     const res = await api.get(storagePath, { responseType: "stream" });
     if (res.status !== 200 || !res.data) {
@@ -56,7 +63,10 @@ export const downloadFile = async (fileUrl: string, targetDir?: string, autoDecr
     if (record?.isEncrypted && record.envelope && autoDecrypt) {
       const env = record.envelope as Record<string, unknown>;
       // Replace ciphertext with downloaded content for unseal
-      const merged = { ...(env as Record<string, unknown>), ciphertext: raw.toString("base64") };
+      const merged = {
+        ...(env as Record<string, unknown>),
+        ciphertext: raw.toString("base64"),
+      };
       const decrypted = await unseal(merged as unknown);
       const decryptedBuffer = Buffer.isBuffer(decrypted)
         ? Buffer.from(decrypted)

@@ -18,13 +18,13 @@ function normalizeEmailLower(input: string): string {
 
 /**
  * Zod schema for email addresses with normalization and length validation.
- * 
+ *
  * Features:
  * - Validates email format
  * - Enforces 254 character limit (RFC 5321 standard)
  * - Normalizes to lowercase
  * - Converts international domain names to punycode
- * 
+ *
  * @example
  * ```ts
  * email.parse("User@Example.COM"); // "user@example.com"
@@ -40,9 +40,9 @@ export const email = z
 
 /**
  * Optional email schema that treats empty strings and null/undefined as undefined.
- * 
+ *
  * Useful for form inputs where email fields can be left empty.
- * 
+ *
  * @example
  * ```ts
  * optionalEmail.parse(""); // undefined

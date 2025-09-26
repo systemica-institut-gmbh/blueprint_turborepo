@@ -20,7 +20,8 @@ describe("mergePdf", () => {
         contentFileName: "letter" as const,
         contentVariables: {
           documentDetails: {
-            logoUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADElEQVR42mP8z8BQDwAFYAKT4sy2GQAAAABJRU5ErkJggg==",
+            logoUrl:
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADElEQVR42mP8z8BQDwAFYAKT4sy2GQAAAABJRU5ErkJggg==",
             contact: ["test@example.com"],
           },
           senderDetails: {
@@ -103,7 +104,7 @@ describe("mergePdf", () => {
       });
 
       expect(result).toBeInstanceOf(Buffer);
-      
+
       const pdfDoc = await PDFDocument.load(result as Buffer);
       expect(pdfDoc.getPageCount()).toBe(1);
     });
@@ -116,15 +117,15 @@ describe("mergePdf", () => {
 
       expect(typeof result).toBe("string");
       expect((result as string).length).toBeGreaterThan(0);
-      
-      const buffer = Buffer.from(result as string, 'base64');
+
+      const buffer = Buffer.from(result as string, "base64");
       const pdfDoc = await PDFDocument.load(buffer);
       expect(pdfDoc.getPageCount()).toBe(2);
     });
 
     it("should save merged PDF to file when outputType is file", async () => {
       const outputPath = path.join(testDir, "merged-file-test.pdf");
-      
+
       const result = await mergePdf({
         inputFilePaths: [testPdf1, testPdf2],
         outputType: "file",
@@ -132,10 +133,10 @@ describe("mergePdf", () => {
       });
 
       expect(result).toBe(outputPath);
-      
+
       const stats = await fs.stat(outputPath);
       expect(stats.size).toBeGreaterThan(0);
-      
+
       const pdfBytes = await fs.readFile(outputPath);
       const pdfDoc = await PDFDocument.load(pdfBytes);
       expect(pdfDoc.getPageCount()).toBe(2);
@@ -144,31 +145,41 @@ describe("mergePdf", () => {
 
   describe("Error handling", () => {
     it("should throw error when no input files provided", async () => {
-      expect(mergePdf({
-        inputFilePaths: [],
-        outputType: "buffer",
-      })).rejects.toThrow("At least one input file path must be provided.");
+      expect(
+        mergePdf({
+          inputFilePaths: [],
+          outputType: "buffer",
+        }),
+      ).rejects.toThrow("At least one input file path must be provided.");
     });
 
     it("should throw error when file does not exist", async () => {
-      expect(mergePdf({
-        inputFilePaths: ["/nonexistent/file.pdf"],
-        outputType: "buffer",
-      })).rejects.toThrow("Cannot access file at /nonexistent/file.pdf.");
+      expect(
+        mergePdf({
+          inputFilePaths: ["/nonexistent/file.pdf"],
+          outputType: "buffer",
+        }),
+      ).rejects.toThrow("Cannot access file at /nonexistent/file.pdf.");
     });
 
     it("should throw error when outputFilePath is missing for file output", async () => {
-      expect(mergePdf({
-        inputFilePaths: [testPdf1],
-        outputType: "file",
-      })).rejects.toThrow("outputFilePath must be a provided when outputType is 'file'.");
+      expect(
+        mergePdf({
+          inputFilePaths: [testPdf1],
+          outputType: "file",
+        }),
+      ).rejects.toThrow(
+        "outputFilePath must be a provided when outputType is 'file'.",
+      );
     });
 
     it("should throw error for invalid inputFilePath type", async () => {
-      expect(mergePdf({
-        inputFilePaths: [123 as any],
-        outputType: "buffer",
-      })).rejects.toThrow("Invalid inputFilePath: 123. It must be a string.");
+      expect(
+        mergePdf({
+          inputFilePaths: [123 as any],
+          outputType: "buffer",
+        }),
+      ).rejects.toThrow("Invalid inputFilePath: 123. It must be a string.");
     });
   });
 });

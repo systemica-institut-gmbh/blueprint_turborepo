@@ -32,7 +32,9 @@ export async function exportSampleLetter() {
         letterDetails: {
           letterType: "Dokumententyp",
           letterNumber: "DOC-1",
-          letterVariables: [{ label: "DocumentDetails1", value: "Detail 1 Value" }],
+          letterVariables: [
+            { label: "DocumentDetails1", value: "Detail 1 Value" },
+          ],
           contextHead: "This is content heading",
           contextBody: "This is content body",
         },

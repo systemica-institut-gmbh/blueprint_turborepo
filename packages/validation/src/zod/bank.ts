@@ -1,24 +1,28 @@
-import { z } from 'zod';
-import { electronicFormatIBAN, isValidIBAN } from 'ibantools';
+import { z } from "zod";
+import { electronicFormatIBAN, isValidIBAN } from "ibantools";
 
 // BIC pattern: 4 letters bank + 2 letters country + 2 alnum location + optional 3 alnum branch
 const BIC_RE = /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/;
 
 const normalizeBic = (s: string) =>
-  s.normalize('NFKC').trim().replace(/\s+/g, '').toUpperCase();
+  s.normalize("NFKC").trim().replace(/\s+/g, "").toUpperCase();
 
 // IBAN: normalize + checksum validate (no country whitelist)
 export const iban = z
   .string()
   .trim()
-  .transform((s) => electronicFormatIBAN(s ?? ''))
-  .refine((val) => isValidIBAN(val ?? ''), { message: 'Invalid IBAN (format/checksum).' });
+  .transform((s) => electronicFormatIBAN(s ?? ""))
+  .refine((val) => isValidIBAN(val ?? ""), {
+    message: "Invalid IBAN (format/checksum).",
+  });
 
 // BIC: uppercase, 8 or 11 characters
 export const bic = z
   .string()
   .transform(normalizeBic)
-  .refine((s) => BIC_RE.test(s), { message: 'Invalid BIC (8 or 11 characters).' });
+  .refine((s) => BIC_RE.test(s), {
+    message: "Invalid BIC (8 or 11 characters).",
+  });
 
 // Bank transfer block
 // - BIC optional by default
@@ -28,7 +32,7 @@ export const bankTransfer = (opts?: { requireBic?: boolean }) => {
 
   return z
     .object({
-      bank: z.string().trim().min(2, 'Bank name is required.'),
+      bank: z.string().trim().min(2, "Bank name is required."),
       iban,
       bic: requireBic ? bic : bic.optional(),
     })
@@ -40,8 +44,8 @@ export const bankTransfer = (opts?: { requireBic?: boolean }) => {
         if (ibanCC !== bicCC) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            path: ['bic'],
-            message: 'BIC country must match IBAN country.',
+            path: ["bic"],
+            message: "BIC country must match IBAN country.",
           });
         }
       }

@@ -1,5 +1,5 @@
 export const calculateInvoiceTotal = (
-  invoiceLineItems: Array<{ totalIncludingVat: string }>
+  invoiceLineItems: Array<{ totalIncludingVat: string }>,
 ): string => {
   if (!invoiceLineItems || !Array.isArray(invoiceLineItems)) {
     return "0.00";
@@ -12,4 +12,3 @@ export const calculateInvoiceTotal = (
 
   return total.toFixed(2);
 };
-

@@ -2,16 +2,24 @@
 
 ## Overview
 
-The TOTP (Time-based One-Time Password) processor is a utility for generating and validating secure time-based one-time passwords. It is designed to simplify two-factor authentication (2FA) setups by providing TOTP secrets, QR code generation, and token validation. This processor integrates with [`speakeasy`](https://www.npmjs.com/package/speakeasy) for TOTP functionality and uses a QR code processor for enhanced user usability.
+The TOTP (Time-based One-Time Password) processor is a utility for generating
+and validating secure time-based one-time passwords. It is designed to simplify
+two-factor authentication (2FA) setups by providing TOTP secrets, QR code
+generation, and token validation. This processor integrates with
+[`speakeasy`](https://www.npmjs.com/package/speakeasy) for TOTP functionality
+and uses a QR code processor for enhanced user usability.
 
-The implementation follows a modular structure with a main processor and subprocessors for specific tasks like secret generation, QR code creation, and validation.
+The implementation follows a modular structure with a main processor and
+subprocessors for specific tasks like secret generation, QR code creation, and
+validation.
 
 ## Features
 
 ### 1. Generate TOTP Secret
 
 - Creates a unique secret for each user.
-- Encodes the secret in formats like ASCII, Base32, and OTP Auth URL, compatible with TOTP apps such as Google Authenticator.
+- Encodes the secret in formats like ASCII, Base32, and OTP Auth URL, compatible
+  with TOTP apps such as Google Authenticator.
 
 ### 2. Generate QR Code
 
@@ -34,8 +42,10 @@ The main entry point for TOTP operations. It provides two primary methods:
 - **Description:** Generates a TOTP secret and a corresponding QR code.
 - **Parameters:**
   - `email` (string, required): The user's email address.
-  - `config` (Partial<ITotpConfig>, optional): Custom configurations for TOTP secret generation (e.g., length, issuer).
-  - `qrCodeOptions` (QRCodeToDataURLOptions, optional): QR code generation options (e.g., image dimensions, error correction levels).
+  - `config` (Partial<ITotpConfig>, optional): Custom configurations for TOTP
+    secret generation (e.g., length, issuer).
+  - `qrCodeOptions` (QRCodeToDataURLOptions, optional): QR code generation
+    options (e.g., image dimensions, error correction levels).
 - **Returns:**
   - An object containing:
     - `secret`: Base32-encoded TOTP secret.
@@ -46,7 +56,8 @@ The main entry point for TOTP operations. It provides two primary methods:
 - **Description:** Validates a user-provided TOTP token.
 
 - **Parameters:**
-  - `params` (Partial<ITotpValidation>, required): Contains the secret, token, and optional configuration (e.g., encoding, window).
+  - `params` (Partial<ITotpValidation>, required): Contains the secret, token,
+    and optional configuration (e.g., encoding, window).
 
 - **Returns:**
   - A boolean indicating whether the token is valid.
@@ -80,25 +91,30 @@ The main entry point for TOTP operations. It provides two primary methods:
 - **Purpose:** Validates a TOTP token against the secret.
 - **Implementation Details:**
   - Uses `speakeasy.totp.verify` for validation.
-  - Configures optional parameters like encoding and time window for flexibility.
+  - Configures optional parameters like encoding and time window for
+    flexibility.
 - **Output:**
   - A boolean indicating whether the token is valid.
 
 ## Integration with QR Code Processor
 
-The QR code processor simplifies the setup process by generating QR codes that users can scan with their TOTP apps.
+The QR code processor simplifies the setup process by generating QR codes that
+users can scan with their TOTP apps.
 
 ### Workflow
 
 **1. TOTP Secret Generation:**
 
 - The `generateTotpSecretProcessor` creates an `otpAuthUrl`.
-- This URL encodes the secret, label (email), and issuer into a format compatible with TOTP apps.
+- This URL encodes the secret, label (email), and issuer into a format
+  compatible with TOTP apps.
 
 **2. QR Code Generation:**
 
-- The `generateTotpQrCodeProcessor` passes the `otpAuthUrl` to `generateBasicQrCodeProcessor`.
-- The `generateBasicQrCodeProcessor` creates a scannable QR code image from the URL.
+- The `generateTotpQrCodeProcessor` passes the `otpAuthUrl` to
+  `generateBasicQrCodeProcessor`.
+- The `generateBasicQrCodeProcessor` creates a scannable QR code image from the
+  URL.
 
 **2. Integration in generateTotp:**
 
@@ -142,4 +158,10 @@ console.log("Is Token Valid?", isValid);
 
 ## Conclusion
 
-The TOTP processor is a simple and reliable way to implement time-based one-time password (TOTP) authentication. It handles everything from generating secure secrets to creating QR codes and validating tokens, making it easy to set up and use. By working with the QR code processor, it ensures a smooth experience for users while maintaining strong security. Its modular design allows it to be flexible and scalable for different needs. This processor is well-suited for use in real-world applications and can be improved further as needed.
+The TOTP processor is a simple and reliable way to implement time-based one-time
+password (TOTP) authentication. It handles everything from generating secure
+secrets to creating QR codes and validating tokens, making it easy to set up and
+use. By working with the QR code processor, it ensures a smooth experience for
+users while maintaining strong security. Its modular design allows it to be
+flexible and scalable for different needs. This processor is well-suited for use
+in real-world applications and can be improved further as needed.

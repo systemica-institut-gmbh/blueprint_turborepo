@@ -30,4 +30,3 @@ refactor-turborepo:
   <<: *refactor_template
   variables:
     PROJECT_PATH: "."
-

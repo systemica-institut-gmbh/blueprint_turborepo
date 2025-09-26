@@ -13,7 +13,7 @@ import path from "path";
  */
 export const validateAndResolvePath = (
   filePath: string,
-  rootDir: string
+  rootDir: string,
 ): string => {
   // Reject absolute paths
   if (path.isAbsolute(filePath)) {

@@ -1,7 +1,8 @@
 ## @repo/qr-code
 
-QR code generation package for the Blueprint Turborepo application. Provides standard QR codes and EPC (European Payments
-Council) compliant payment QR codes, with production-grade structure and Bun-first tooling.
+QR code generation package for the Blueprint Turborepo application. Provides
+standard QR codes and EPC (European Payments Council) compliant payment QR
+codes, with production-grade structure and Bun-first tooling.
 
 ## Structure
 
@@ -51,7 +52,10 @@ import { generateBasicQrCodeProcessor } from "@repo/qr-code";
 Signature:
 
 ```ts
-function generateBasicQrCodeProcessor(text: string, options?: Partial<GenerateQrCodeOptions>): Promise<string>;
+function generateBasicQrCodeProcessor(
+  text: string,
+  options?: Partial<GenerateQrCodeOptions>,
+): Promise<string>;
 ```
 
 Example:
@@ -77,7 +81,10 @@ function generateEpcQrCodeProcessor(
 Example:
 
 ```ts
-import { generateEpcQrCodeProcessor, type ValidateEpcQrCodePayload } from "@repo/qr-code";
+import {
+  generateEpcQrCodeProcessor,
+  type ValidateEpcQrCodePayload,
+} from "@repo/qr-code";
 
 const paymentData: ValidateEpcQrCodePayload = {
   paymentAmount: 99.99,
@@ -124,7 +131,8 @@ export const defaultQrCodeOptions = {
 - Version: `002`
 - Coding: `1`
 - Identification: `SCT`
-- Data fields: `BIC`, `Creditor Name`, `IBAN`, `EUR{amount}`, `Purpose`, `Remittance`, `Reference`
+- Data fields: `BIC`, `Creditor Name`, `IBAN`, `EUR{amount}`, `Purpose`,
+  `Remittance`, `Reference`
 
 Validation highlights (enforced via Zod in `src/schemas/epc.ts`):
 
@@ -133,13 +141,16 @@ Validation highlights (enforced via Zod in `src/schemas/epc.ts`):
 - `bic`: 8–11 chars, uppercased
 - `creditorName`: max 70 chars
 - `iban`: validated and converted to electronic format (spaces removed)
-- Payload size limit: 331 bytes (UTF-8) for the entire EPC payload; requests exceeding this throw an error
+- Payload size limit: 331 bytes (UTF-8) for the entire EPC payload; requests
+  exceeding this throw an error
 
 ## Testing and Artifacts
 
 - Tests are written using `bun:test` and live under `__tests__/`.
-- Successful QR generations in tests are saved as PNGs to `__tests__/artifacts/`.
-- The `__tests__/artifacts/` folder is git-ignored in `packages/qr-code/.gitignore`.
+- Successful QR generations in tests are saved as PNGs to
+  `__tests__/artifacts/`.
+- The `__tests__/artifacts/` folder is git-ignored in
+  `packages/qr-code/.gitignore`.
 
 Run tests for this package:
 
@@ -178,5 +189,7 @@ Prefer importing from the root (`@repo/qr-code`).
 ## Notes
 
 - Use Bun commands: `bun install`, `bun test`, `bun x eslint`.
-- Transparent background by default enables compositing QR codes over arbitrary backgrounds.
-- EPC payloads are strictly validated; oversized payloads throw with a clear error indicating the size.
+- Transparent background by default enables compositing QR codes over arbitrary
+  backgrounds.
+- EPC payloads are strictly validated; oversized payloads throw with a clear
+  error indicating the size.

@@ -2,14 +2,14 @@ import { z } from "zod";
 
 /**
  * Zod schema for HTTP/HTTPS URLs with automatic normalization.
- * 
+ *
  * Features:
  * - Trims whitespace
  * - Adds https:// scheme if missing
  * - Validates only http/https protocols
  * - Normalizes hostname (lowercase + punycode)
  * - Uses WHATWG URL API for proper parsing
- * 
+ *
  * @example
  * ```ts
  * url.parse("example.com"); // "https://example.com/"
@@ -34,9 +34,9 @@ export const url = z
 
 /**
  * Optional URL schema that treats empty strings and null/undefined as undefined.
- * 
+ *
  * Useful for form inputs where URL fields can be left empty.
- * 
+ *
  * @example
  * ```ts
  * optionalUrl.parse(""); // undefined

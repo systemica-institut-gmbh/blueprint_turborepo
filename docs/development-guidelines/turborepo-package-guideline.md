@@ -3,11 +3,13 @@
 ## TL;DR
 
 - One public entry per package: `src/index.ts`.
-- Precompile all libraries to `dist/` (ESM + CJS + `.d.ts`). This is the robust default.
-- Use `tsup` for libraries (handles ESM/CJS/types in one command); keep Bun or Node to run scripts.
+- Precompile all libraries to `dist/` (ESM + CJS + `.d.ts`). This is the robust
+  default.
+- Use `tsup` for libraries (handles ESM/CJS/types in one command); keep Bun or
+  Node to run scripts.
 - Turborepo builds libs before apps with `"dependsOn": ["^build"]`.
-- If you really need “JIT” libs, keep them workspace-only and let the app’s bundler transpile them—but prefer precompile for
-  stability.
+- If you really need “JIT” libs, keep them workspace-only and let the app’s
+  bundler transpile them—but prefer precompile for stability.
 
 ---
 
@@ -96,7 +98,8 @@ This gives you:
 
 ### Mode B (only if you must): JIT/transpile-with-app
 
-Use this for private, app-only packages where you want the app bundler (Vite/Next/esbuild) to compile the TS directly.
+Use this for private, app-only packages where you want the app bundler
+(Vite/Next/esbuild) to compile the TS directly.
 
 package.json (JIT)
 
@@ -165,7 +168,8 @@ publish:
     - bunx changeset publish || npm publish --workspaces --access restricted
 ```
 
-Tip: use Changesets for versioning/releases; it integrates cleanly with Turborepo.
+Tip: use Changesets for versioning/releases; it integrates cleanly with
+Turborepo.
 
 ---
 
@@ -173,7 +177,8 @@ Why tsup here
 
 - Fewer moving parts: one command yields ESM, CJS, and `.d.ts`.
 - Works under Bun or Node runners.
-- Easy to mark externals (e.g., `--external zod,qrcode`) if you don’t want them bundled.
+- Easy to mark externals (e.g., `--external zod,qrcode`) if you don’t want them
+  bundled.
 
 ---
 
@@ -181,14 +186,16 @@ Why tsup here
 
 ### Precompiled Packages
 
-After creating a new package, you can use the following commands to build and run the package:
+After creating a new package, you can use the following commands to build and
+run the package:
 
 ```bash
 bun install
 bunx turbo run build --filter=@repo/pdfs
 ```
 
-Then, go to the app or package and update the package.json to use the new package:
+Then, go to the app or package and update the package.json to use the new
+package:
 
 ```json
 {
@@ -200,7 +207,8 @@ Then, go to the app or package and update the package.json to use the new packag
 
 ### JIT Packages
 
-If you want to use a package that is not precompiled, you can simply update the tsconfig.json to use the new package:
+If you want to use a package that is not precompiled, you can simply update the
+tsconfig.json to use the new package:
 
 ```json
 {
@@ -220,4 +228,5 @@ If you want to use a package that is not precompiled, you can simply update the 
 - Libraries: Mode A. Apps: build normally; they consume `dist`.
 - If a package truly must be JIT: Mode B and keep it private.
 - Add `"sideEffects": false` to tree-shake.
-- If you ever need subpath exports later, add explicit entries under `"exports"` rather than more barrels.
+- If you ever need subpath exports later, add explicit entries under `"exports"`
+  rather than more barrels.

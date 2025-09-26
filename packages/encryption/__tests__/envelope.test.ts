@@ -123,7 +123,9 @@ describe("Envelope Encryption", () => {
         // Missing wrappedDEK1 and wrappedDEK2
       } as Envelope;
 
-      await expect(unseal(invalidEnvelope)).rejects.toThrow("Failed to decrypt data");
+      await expect(unseal(invalidEnvelope)).rejects.toThrow(
+        "Failed to decrypt data",
+      );
     });
 
     test("should handle unsupported algorithm", async () => {

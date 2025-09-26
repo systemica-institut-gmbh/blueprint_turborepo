@@ -1,25 +1,25 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * String values that are considered truthy.
  */
-const TRUEY = new Set(['true', '1', 'yes', 'y', 'on']);
+const TRUEY = new Set(["true", "1", "yes", "y", "on"]);
 
 /**
  * String values that are considered falsy.
  */
-const FALSEY = new Set(['false', '0', 'no', 'n', 'off']);
+const FALSEY = new Set(["false", "0", "no", "n", "off"]);
 
 /**
  * Zod schema for flexible boolean parsing.
- * 
+ *
  * Converts various input types to boolean:
  * - Booleans: passed through as-is
  * - Numbers: 0 = false, non-zero = true
  * - Strings: case-insensitive parsing of common boolean representations
  *   - Truthy: "true", "1", "yes", "y", "on"
  *   - Falsy: "false", "0", "no", "n", "off"
- * 
+ *
  * @example
  * ```ts
  * bool.parse(true); // true
@@ -32,9 +32,9 @@ const FALSEY = new Set(['false', '0', 'no', 'n', 'off']);
  * ```
  */
 export const bool = z.preprocess((v) => {
-  if (typeof v === 'boolean') return v;
-  if (typeof v === 'number') return v !== 0;
-  if (typeof v === 'string') {
+  if (typeof v === "boolean") return v;
+  if (typeof v === "number") return v !== 0;
+  if (typeof v === "string") {
     const s = v.trim().toLowerCase();
     if (TRUEY.has(s)) return true;
     if (FALSEY.has(s)) return false;
@@ -44,9 +44,9 @@ export const bool = z.preprocess((v) => {
 
 /**
  * Optional boolean schema that treats empty strings and null/undefined as undefined.
- * 
+ *
  * Useful for form inputs where boolean fields can be left empty.
- * 
+ *
  * @example
  * ```ts
  * optionalBool.parse(""); // undefined
@@ -57,6 +57,6 @@ export const bool = z.preprocess((v) => {
  * ```
  */
 export const optionalBool = z.preprocess((v) => {
-  if (v == null || (typeof v === 'string' && v.trim() === '')) return undefined;
+  if (v == null || (typeof v === "string" && v.trim() === "")) return undefined;
   return v;
 }, bool.optional());

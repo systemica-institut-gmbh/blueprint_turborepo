@@ -33,7 +33,8 @@ describe("deleteFolder", () => {
       while (true) {
         const status = (await api.get(url)).status;
         if (status === 404) return;
-        if (Date.now() > deadline) throw new Error(`Expected 404 for ${url}, got ${status}`);
+        if (Date.now() > deadline)
+          throw new Error(`Expected 404 for ${url}, got ${status}`);
         await new Promise((r) => setTimeout(r, 300));
       }
     };

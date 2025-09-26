@@ -5,9 +5,16 @@ import fs from "fs/promises";
 import mongoose from "mongoose";
 import { uploadFileFromBuffer } from "../src/processors/uploadFileFromBuffer";
 import { downloadFile } from "../src/processors/downloadFile";
-import { BUNNY_TEST_ROOT_DIR, TMP_DOWNLOAD_DIR, SAMPLE_PDF_PATH } from "./setup";
+import {
+  BUNNY_TEST_ROOT_DIR,
+  TMP_DOWNLOAD_DIR,
+  SAMPLE_PDF_PATH,
+} from "./setup";
 import { File } from "../src/models/file";
-import { getBunnyApi as bunnyApi, getBunnyPullBaseUrl } from "../src/configs/bunny";
+import {
+  getBunnyApi as bunnyApi,
+  getBunnyPullBaseUrl,
+} from "../src/configs/bunny";
 
 afterAll(async () => {
   // delete bunny folder
@@ -46,7 +53,11 @@ describe("downloadFile", () => {
     expect(file.cdnUrl).toContain(await getBunnyPullBaseUrl());
 
     // download file from cdn url without auto-decrypt
-    const local = await downloadFile(file.cdnUrl as string, TMP_DOWNLOAD_DIR, false);
+    const local = await downloadFile(
+      file.cdnUrl as string,
+      TMP_DOWNLOAD_DIR,
+      false,
+    );
     const read = await fs.readFile(local);
     expect(Buffer.compare(read, buf)).toBe(1); // should be different from the original buffer
   });

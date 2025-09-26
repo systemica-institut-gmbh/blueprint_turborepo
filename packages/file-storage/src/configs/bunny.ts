@@ -10,7 +10,8 @@ export const getBunnyApi = (): AxiosInstance => {
   const zoneName = process.env.BUNNY_STORAGE_ZONE_NAME;
   const accessToken = process.env.BUNNY_STORAGE_ACCESS_TOKEN;
   const region = process.env.BUNNY_STORAGE_REGION || ""; // e.g. "ny", "la", "sg"; empty for DE region
-  const baseHostname = process.env.BUNNY_STORAGE_BASE_HOSTNAME || "storage.bunnycdn.com";
+  const baseHostname =
+    process.env.BUNNY_STORAGE_BASE_HOSTNAME || "storage.bunnycdn.com";
 
   if (!zoneName) throw new Error("BUNNY_STORAGE_ZONE_NAME is not set");
   if (!accessToken) throw new Error("BUNNY_STORAGE_ACCESS_TOKEN is not set");

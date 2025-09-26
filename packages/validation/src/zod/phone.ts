@@ -2,16 +2,16 @@ import { z } from "zod";
 
 /**
  * Normalizes phone number input to E.164-safe format.
- * 
+ *
  * Normalization steps:
  * - NFKC Unicode normalization
  * - Convert leading "00" to "+"
  * - Keep only digits and a single leading "+"
  * - Remove all other characters (spaces, dashes, parentheses, etc.)
- * 
+ *
  * @param input - Raw phone number string
  * @returns Normalized phone number with only digits and optional leading "+"
- * 
+ *
  * @example
  * ```ts
  * normalizePhone("+49 (0) 123-456-789"); // "+49123456789"
@@ -47,13 +47,13 @@ const E164_RE = /^\+?[1-9]\d{1,14}$/;
 
 /**
  * Zod schema for international phone numbers with E.164 validation.
- * 
+ *
  * Features:
  * - Normalizes input (removes formatting, converts 00 to +)
  * - Validates E.164 format (2-15 digits, no leading zero)
  * - Ensures output always starts with "+"
  * - Supports various input formats
- * 
+ *
  * @example
  * ```ts
  * phone.parse("+49 (0) 123 456 789"); // "+49123456789"
@@ -72,9 +72,9 @@ export const phone = z
 
 /**
  * Optional phone schema that treats empty strings and null/undefined as undefined.
- * 
+ *
  * Useful for form inputs where phone fields can be left empty.
- * 
+ *
  * @example
  * ```ts
  * optionalPhone.parse(""); // undefined

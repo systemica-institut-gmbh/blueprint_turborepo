@@ -8,7 +8,7 @@ import {
 import { nonEmptyString } from "@repo/validation/zod/string";
 import { invoiceDetailsSchema } from "./invoice";
 
-export const creditNoteStatusSchema = z.enum(['pending', 'credited']);
+export const creditNoteStatusSchema = z.enum(["pending", "credited"]);
 
 const creditNoteDetailsSchema = z
   .object({

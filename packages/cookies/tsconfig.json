@@ -31,7 +31,7 @@
       "@repo/users/*": ["../users/src/*"],
       "@repo/file-storage/*": ["../file-storage/src/*"],
       "@repo/auth/*": ["../auth/src/*"],
-            "@repo/configs/*": ["../configs/src/*"],
+      "@repo/configs/*": ["../configs/src/*"]
     }
   }
 }

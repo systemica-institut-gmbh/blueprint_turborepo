@@ -13,14 +13,14 @@ interface DynamicMargin {
  */
 export async function setupRequestInterception(
   page: Page,
-  templates?: Record<string, string | undefined>
+  templates?: Record<string, string | undefined>,
 ): Promise<void> {
   // Validate templates if provided
   if (templates) {
     for (const [_, template] of Object.entries(templates)) {
       if (template && /https?:\/\//i.test(template)) {
         const error = new Error(
-          `PDF generation failed: External resources are not allowed`
+          `PDF generation failed: External resources are not allowed`,
         );
         error.name = "RequestInterceptionError";
         throw error;
@@ -41,7 +41,7 @@ export async function setupRequestInterception(
     // Block HTTP/HTTPS requests
     if (url.startsWith("http://") || url.startsWith("https://")) {
       const error = new Error(
-        `PDF generation failed: External resources are not allowed`
+        `PDF generation failed: External resources are not allowed`,
       );
       error.name = "RequestInterceptionError";
       await route.abort();
@@ -79,14 +79,14 @@ export async function ensurePageReady(page: Page): Promise<void> {
             img.addEventListener("load", () => resolve(), { once: true });
             img.addEventListener("error", () => resolve(), { once: true });
           });
-        })
+        }),
       );
     });
   } catch (err) {
     console.warn(
       `ensurePageReady: proceeding despite readiness check issue: ${
         err instanceof Error ? err.message : "Unknown error"
-      }`
+      }`,
     );
   }
 }
@@ -104,7 +104,7 @@ export async function ensurePageReady(page: Page): Promise<void> {
 export async function calculateDynamicMargins(
   page: Page,
   header?: string,
-  footer?: string
+  footer?: string,
 ): Promise<DynamicMargin> {
   try {
     // Set up a temporary page to measure header and footer heights
