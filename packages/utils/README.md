@@ -4,13 +4,13 @@ Small, shared utility library with a single public barrel. Import everything fro
 
 ### Install / Build
 
-To build:
+#### To build
 
 ```bash
 bunx turbo run build --filter=@repo/utils
 ```
 
-To add to a consumer package `apps` or `packages` (package.json):
+#### To add to a consumer package `apps` or `packages` (package.json):
 
 ```json
 {
@@ -19,6 +19,8 @@ To add to a consumer package `apps` or `packages` (package.json):
   }
 }
 ```
+
+Then, just run `bun install` in the consumer package.
 
 ### Import
 
