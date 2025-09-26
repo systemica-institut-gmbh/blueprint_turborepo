@@ -7,7 +7,7 @@ export {
   CacheManager,
 } from "./cache/cache";
 export type { CachedItem } from "./cache/cache";
-export { replaceCssVariables } from "./css/configUtils";
+export { replaceCssVariables } from "./css/replaceCssVariables";
 export { validateAndResolvePath } from "./filesystem/path";
 export { loadConfig } from "./env/loadConfig";
 export { stableStringify } from "./json/stableStringify";
