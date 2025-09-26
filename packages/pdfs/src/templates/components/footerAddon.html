@@ -1,0 +1,78 @@
+{% if contentFileName == "invoice" %}
+  {% if invoiceDetails.invoiceStatus == "paid" %}
+    <div class="payment-details" id="invoice-settled">
+      Diese Rechnung wurde bereits bezahlt.
+    </div>
+  {% endif %}
+
+  {% if paymentDetails.paymentMethod == "bank_transfer" %}
+    <div class="payment-details" id="sepa-payment">
+      <p style="margin-bottom: 4px">
+        Wir bitten um Überweisung des Rechnungsbetrags von
+        <span style="color: var(--color-dark-gray)">
+          {{ paymentDetails.lineItems | calculateInvoiceTotal | moneyDecimal(paymentDetails.currency) }}
+        </span>
+        {% if invoiceDetails.invoiceNumber %}
+          unter Angabe der Rechnungsnummer
+          <span style="color: var(--color-dark-gray)">
+            {{ invoiceDetails.invoiceNumber }}
+          </span>
+        {%- endif -%}
+        {% if invoiceDetails.invoiceDueDays %}
+          innerhalb von
+          <span style="color: var(--color-dark-gray)">{{ invoiceDetails.invoiceDueDays }} Tagen</span>.
+        {%- endif %} Zur Überweisung können Sie den QR-Code verwenden.
+      </p>
+
+      {% if paymentDetails.bankTransfer %}
+        <ul style="list-style: none; margin: 4px 0 16px; padding: 0">
+          {% if paymentDetails.bankTransfer.bank %}
+            <li style="margin-bottom: 2px">
+              <span style="width: 128px; display: inline-block; color: var(--color-dark-gray)">
+                Bank
+              </span>
+              {{ paymentDetails.bankTransfer.bank }}
+            </li>
+          {% endif %}
+
+          {% if paymentDetails.bankTransfer.iban %}
+            <li style="margin-bottom: 2px">
+              <span style="width: 128px; display: inline-block; color: var(--color-dark-gray)">
+                IBAN
+              </span>
+              {{ paymentDetails.bankTransfer.iban }}
+            </li>
+          {% endif %}
+
+          {% if paymentDetails.bankTransfer.bic %}
+            <li style="margin-bottom: 2px">
+              <span style="width: 128px; display: inline-block; color: var(--color-dark-gray)">
+                BIC
+              </span>
+              {{ paymentDetails.bankTransfer.bic }}
+            </li>
+          {% endif %}
+        </ul>
+      {% endif %}
+    </div>
+  {% endif %}
+{% elif contentFileName == "creditNote" %}
+  {% if creditNoteDetails.creditNoteStatus == "credited" %}
+    <div style="margin-bottom: 20px" class="payment-details" id="credit-note-paid">
+      Der Rechnungsbetrag wurde ausbezahlt.
+    </div>
+  {% endif %}
+  <div style="margin-bottom: 20px" class="payment-details" id="credit-note-payment-details">
+    Wir erstatten Ihnen den Rechnungsbetrag von
+    <span style="color: var(--color-dark-gray)">
+      {{ paymentDetails.lineItems | calculateInvoiceTotal | moneyDecimal(paymentDetails.currency) }}
+    </span>
+    {% if invoiceDetails.invoiceDueDays %}
+      innerhalb von
+      <span style="color: var(--color-dark-gray)">
+        {{ invoiceDetails.invoiceDueDays }}
+      </span>
+      Tagen auf das ursprüngliche Zahlungsmittel.
+    {%- endif %}
+  </div>
+{% endif %}

@@ -1,5 +1,5 @@
 import { config as dotenvConfig } from "dotenv";
-import { EncryptionConfig } from "../types/index";
+import type { EncryptionConfig } from "../types/index";
 
 // Load environment variables
 dotenvConfig();
@@ -26,26 +26,17 @@ export function validateConfig(config: EncryptionConfig): void {
   if (!config.useEnvKeys) {
     // Validate 1Password configuration
     if (!config.opServiceAccountToken && !config.opConnectToken) {
-      throw new Error(
-        "Either OP_SERVICE_ACCOUNT_TOKEN or OP_CONNECT_TOKEN must be set when not using environment keys",
-      );
+      throw new Error("Either OP_SERVICE_ACCOUNT_TOKEN or OP_CONNECT_TOKEN must be set when not using environment keys");
     }
     if (!config.opVault) {
       throw new Error("OP_VAULT must be set when not using environment keys");
     }
   } else {
     // Validate environment key configuration
-    const requiredEnvVars = [
-      "KEK1_ENV",
-      "KEK1_VERSION_ENV",
-      "KEK2_ENV",
-      "KEK2_VERSION_ENV",
-    ];
+    const requiredEnvVars = ["KEK1_ENV", "KEK1_VERSION_ENV", "KEK2_ENV", "KEK2_VERSION_ENV"];
     const missing = requiredEnvVars.filter((v) => !process.env[v]);
     if (missing.length > 0) {
-      throw new Error(
-        `Missing required environment variables when USE_ENV_KEYS=true: ${missing.join(", ")}`,
-      );
+      throw new Error(`Missing required environment variables when USE_ENV_KEYS=true: ${missing.join(", ")}`);
     }
   }
 }

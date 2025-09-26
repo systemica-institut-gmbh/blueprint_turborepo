@@ -1,0 +1,63 @@
+<div style="margin-bottom: 24px">
+  <!-- Sender/Seller Details Header -->
+  {% if contentFileName == "letter" %}
+    {% set senderDetails = senderDetails %}
+  {% else %}
+    {% set senderDetails = sellerDetails %}
+  {% endif %}
+
+  <div class="header-primary">
+    {% if senderDetails.company %}
+      {{ senderDetails.company }}
+    {% elif senderDetails.firstname and senderDetails.surname %}
+      {{ senderDetails.firstname }} {{ senderDetails.surname }}
+    {% endif %}
+  </div>
+
+  <!-- Recipient/Buyer Details -->
+  {% if contentFileName == "letter" %}
+    {% set recipientDetails = recipientDetails %}
+  {% else %}
+    {% set recipientDetails = buyerDetails %}
+  {% endif %}
+
+  {% if recipientDetails %}
+    <div id="buyer-details">
+      {% if recipientDetails.firstname and recipientDetails.surname %}
+        <div class="text-primary">
+          {{ recipientDetails.firstname }} {{ recipientDetails.surname }}
+        </div>
+      {% endif %}
+
+      {% if recipientDetails.company %}
+        <div class="text-primary">
+          {{ recipientDetails.company }}
+        </div>
+      {% endif %}
+
+      {% if recipientDetails.streetAddress %}
+        <div class="text-primary">
+          {{ recipientDetails.streetAddress }}
+        </div>
+      {% endif %}
+
+      {% if recipientDetails.postalCode and recipientDetails.city %}
+        <div class="text-primary">
+          {{ recipientDetails.postalCode }} {{ recipientDetails.city }}
+        </div>
+      {% endif %}
+
+      {% if recipientDetails.country %}
+        <div class="text-primary">
+          {{ recipientDetails.country }}
+        </div>
+      {% endif %}
+
+      {% if recipientDetails.vatId %}
+        <div class="text-primary">
+          {{ recipientDetails.vatId }}
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>

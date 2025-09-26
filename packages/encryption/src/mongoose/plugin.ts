@@ -1,7 +1,7 @@
 import { Schema, Document } from "mongoose";
 import sodium from "libsodium-wrappers";
 import { EnvelopeEncryption } from "../core/envelope";
-import { FieldEncryptionOptions, SchemaEncryptionOptions, Envelope } from "../types/index";
+import type { FieldEncryptionOptions, SchemaEncryptionOptions, Envelope } from "../types/index";
 import { logger } from "../utils/logger";
 import { KeyManager } from "../keyManagement/keyManager";
 import { hashWithPepper } from "../utils/argon2";

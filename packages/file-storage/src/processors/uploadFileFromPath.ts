@@ -1,10 +1,10 @@
 import fs from "fs/promises";
-import { bunnyApi, getBunnyPullBaseUrl } from "../configs";
+import { getBunnyApi as bunnyApi, getBunnyPullBaseUrl } from "../configs/bunny";
 import path from "path";
 import { fileTypeFromBuffer } from "file-type";
 import { seal } from "@repo/encryption";
-import { File as FileModel, FileProvider } from "../models";
-import type { File as FileDoc } from "../models";
+import { File as FileModel, FileProvider } from "../models/file";
+import type { File as FileDoc } from "../models/file";
 
 /**
  * Uploads a local file to Bunny Storage using axios client.

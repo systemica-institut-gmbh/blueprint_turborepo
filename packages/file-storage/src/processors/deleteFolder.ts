@@ -1,4 +1,4 @@
-import { bunnyApi } from "../configs";
+import { getBunnyApi as bunnyApi } from "../configs/bunny";
 
 /**
  * Deletes a Bunny Storage directory prefix recursively using a single DELETE call.

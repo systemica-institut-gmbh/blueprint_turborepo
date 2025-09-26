@@ -3,10 +3,11 @@ import "./setup";
 import { ensureDbConnected } from "./setup";
 import fs from "fs/promises";
 import mongoose from "mongoose";
-import { uploadFileFromBuffer, downloadFile } from "../src/processors";
+import { uploadFileFromBuffer } from "../src/processors/uploadFileFromBuffer";
+import { downloadFile } from "../src/processors/downloadFile";
 import { BUNNY_TEST_ROOT_DIR, TMP_DOWNLOAD_DIR, SAMPLE_PDF_PATH } from "./setup";
-import { File } from "../src/models";
-import { bunnyApi, getBunnyPullBaseUrl } from "../src/configs";
+import { File } from "../src/models/file";
+import { getBunnyApi as bunnyApi, getBunnyPullBaseUrl } from "../src/configs/bunny";
 
 afterAll(async () => {
   // delete bunny folder
