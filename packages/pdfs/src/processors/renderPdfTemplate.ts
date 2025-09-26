@@ -8,9 +8,9 @@ import nunjucks from "nunjucks";
 import { calculateInvoiceTotal } from "../utils/invoice";
 import { addDays, formatIsoToDmy } from "@repo/validation/zod/date";
 import { moneyDecimal } from "@repo/validation/zod/currency";
-import { replaceCssVariables } from "@repo/utils/configUtils";
-import { validateAndResolvePath } from "@repo/utils/path";
-import { CacheManager } from "@repo/utils/cache";
+import { replaceCssVariables } from "@repo/utils";
+import { validateAndResolvePath } from "@repo/utils";
+import { CacheManager } from "@repo/utils";
 
 // Nunjucks environment is created per-call using the resolved template folder
 

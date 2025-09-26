@@ -1,6 +1,14 @@
-export * from "./path";
-export * from "./configUtils";
-export * from "./cache";
+export {
+  isCacheItemExpired,
+  removeExpiredCacheEntries,
+  evictLeastRecentlyUsedEntries,
+  createCacheItem,
+  updateCacheItemAccessTime,
+  CacheManager,
+} from "./cache/cache";
+export type { CachedItem } from "./cache/cache";
+export { replaceCssVariables } from "./css/configUtils";
+export { validateAndResolvePath } from "./filesystem/path";
 export { loadConfig } from "./env/loadConfig";
 export { stableStringify } from "./json/stableStringify";
 export { getUtf8ByteLength } from "./bytes/getUtf8ByteLength";
