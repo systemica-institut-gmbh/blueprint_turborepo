@@ -1,0 +1,223 @@
+# Turborepo Package Guideline
+
+## TL;DR
+
+- One public entry per package: `src/index.ts`.
+- Precompile all libraries to `dist/` (ESM + CJS + `.d.ts`). This is the robust default.
+- Use `tsup` for libraries (handles ESM/CJS/types in one command); keep Bun or Node to run scripts.
+- Turborepo builds libs before apps with `"dependsOn": ["^build"]`.
+- If you really need “JIT” libs, keep them workspace-only and let the app’s bundler transpile them—but prefer precompile for
+  stability.
+
+---
+
+## Two build modes
+
+### Mode A (recommended): precompiled libraries
+
+Use this for packages you might publish to GitLab or reuse across apps.
+
+package.json
+
+```json
+{
+  "name": "@repo/pdfs",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --out-dir dist",
+    "dev": "tsup src/index.ts --format esm --dts --sourcemap --watch --out-dir dist"
+  },
+  "devDependencies": {
+    "tsup": "^8",
+    "typescript": "^5.6.0",
+    "rimraf": "^5"
+  },
+  "publishConfig": {
+    "registry": "https://gitlab.com/api/v4/packages/npm/"
+  }
+}
+```
+
+tsconfig.json (library)
+
+```json
+{
+  "extends": "@repo/typescript-config/base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "noUncheckedIndexedAccess": true,
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"]
+}
+```
+
+turbo.json (root, don't update unless changes are required)
+
+```json
+{
+  "pipeline": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "dev": {
+      "persistent": true
+    },
+    "lint": {},
+    "test": {}
+  }
+}
+```
+
+This gives you:
+
+- Dual builds (ESM for tree-shaking, CJS for Node compat).
+- Type declarations emitted automatically.
+- Turborepo caches `dist/**` and only rebuilds when inputs change.
+
+### Mode B (only if you must): JIT/transpile-with-app
+
+Use this for private, app-only packages where you want the app bundler (Vite/Next/esbuild) to compile the TS directly.
+
+package.json (JIT)
+
+```json
+{
+  "name": "@repo/local-only-lib",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "build": "echo \"noop\""
+  }
+}
+```
+
+Notes:
+
+- Keep these packages out of your registry (private).
+- Your app’s bundler must be configured to include workspace deps.
+- This mode is fragile across tools; prefer Mode A when in doubt.
+
+---
+
+## GitLab publish flow (private registry)
+
+- set an `.npmrc` in CI with the registry and auth token
+- publish only from main or tags
+
+`.gitlab-ci.yml` (minimal, don't update unless changes are required)
+
+```yaml
+image: oven/bun:1
+
+stages: [build, publish]
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - node_modules/
+    - .turbo/
+
+before_script:
+  - bun --version
+  - bun install --frozen-lockfile
+
+build:
+  stage: build
+  script:
+    - bunx turbo run build
+  artifacts:
+    paths:
+      - packages/**/dist
+
+publish:
+  stage: publish
+  rules:
+    - if: "$CI_COMMIT_TAG" # publish on tags
+  script:
+    - echo "//gitlab.com/api/v4/packages/npm/:_authToken=${NPM_TOKEN}" > .npmrc
+    - bunx turbo run build
+    - bunx changeset publish || npm publish --workspaces --access restricted
+```
+
+Tip: use Changesets for versioning/releases; it integrates cleanly with Turborepo.
+
+---
+
+Why tsup here
+
+- Fewer moving parts: one command yields ESM, CJS, and `.d.ts`.
+- Works under Bun or Node runners.
+- Easy to mark externals (e.g., `--external zod,qrcode`) if you don’t want them bundled.
+
+---
+
+## Usage
+
+### Precompiled Packages
+
+After creating a new package, you can use the following commands to build and run the package:
+
+```bash
+bun install
+bunx turbo run build --filter=@repo/pdfs
+```
+
+Then, go to the app or package and update the package.json to use the new package:
+
+```json
+{
+  "dependencies": {
+    "@repo/pdfs": "workspace:*"
+  }
+}
+```
+
+### JIT Packages
+
+If you want to use a package that is not precompiled, you can simply update the tsconfig.json to use the new package:
+
+```json
+{
+  "paths": {
+    "@repo/pdfs": ["../pdfs/src/index.ts"]
+  }
+}
+```
+
+---
+
+## Turborepo conventions checklist
+
+- Single public entry per package: `src/index.ts`.
+- Don’t put logic in root `index.ts`—only re-exports.
+- In `turbo.json`, `build` outputs `dist/**` and depends on `^build`.
+- Libraries: Mode A. Apps: build normally; they consume `dist`.
+- If a package truly must be JIT: Mode B and keep it private.
+- Add `"sideEffects": false` to tree-shake.
+- If you ever need subpath exports later, add explicit entries under `"exports"` rather than more barrels.

@@ -1,4 +1,4 @@
-import { bunnyApi, getBunnyStorageZone } from "../configs";
+import { getBunnyApi as bunnyApi, getBunnyStorageZone } from "../configs/bunny";
 
 /**
  * Deletes a file from BunnyCDN storage.
@@ -21,11 +21,13 @@ export const deleteFile = async (pathname: string) => {
   let apiPath = pathname.trim();
   // If input is a full URL, strip protocol + host; otherwise only strip a host-like first segment
   if (/^https?:\/\//i.test(apiPath)) {
-    apiPath = apiPath.replace(/^https?:\/\/[^/]+\//i, "");
+    apiPath = apiPath.replace(/^https?:\/\/[^\/]+\//i, "");
   } else {
     const slashIndex = apiPath.indexOf("/");
-    const firstSegment = slashIndex === -1 ? apiPath : apiPath.slice(0, slashIndex);
-    const looksLikeHost = firstSegment.includes(".") || firstSegment.includes(":");
+    const firstSegment =
+      slashIndex === -1 ? apiPath : apiPath.slice(0, slashIndex);
+    const looksLikeHost =
+      firstSegment.includes(".") || firstSegment.includes(":");
     if (looksLikeHost) {
       apiPath = apiPath.slice(firstSegment.length + 1);
     }

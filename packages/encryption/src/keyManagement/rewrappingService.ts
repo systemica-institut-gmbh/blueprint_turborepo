@@ -10,7 +10,7 @@ import {
 } from "../core/aad";
 import { Document } from "mongoose";
 import { KeyManager } from "./keyManager";
-import { WrappedKey, KEK } from "../types/index";
+import type { WrappedKey, KEK } from "../types/index";
 import { logger } from "../utils/logger";
 
 export interface RewrappingJobConfig {

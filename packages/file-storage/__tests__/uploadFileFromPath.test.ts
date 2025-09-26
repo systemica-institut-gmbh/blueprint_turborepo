@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import "./setup";
 import { ensureDbConnected } from "./setup";
 import mongoose from "mongoose";
-import { bunnyApi } from "../src/configs";
-import { uploadFileFromPath } from "../src/processors";
+import { getBunnyApi as bunnyApi } from "../src/configs/bunny";
+import { uploadFileFromPath } from "../src/processors/uploadFileFromPath";
 import { BUNNY_TEST_ROOT_DIR, SAMPLE_PDF_PATH } from "./setup";
 
 describe("uploadFileFromPath", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import "./setup";
-import { encryptBuffer, decryptBuffer } from "../src/processors";
+import { encryptBuffer, decryptBuffer } from "../src/processors/transformers";
 
 describe("transformers", () => {
   test("encrypt/decrypt roundtrip", async () => {

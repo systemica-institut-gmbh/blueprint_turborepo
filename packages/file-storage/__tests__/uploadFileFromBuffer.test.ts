@@ -3,9 +3,9 @@ import "./setup";
 import { ensureDbConnected } from "./setup";
 import mongoose from "mongoose";
 import fs from "fs/promises";
-import { bunnyApi, getBunnyPullBaseUrl } from "../src/configs";
-import { uploadFileFromBuffer } from "../src/processors";
-import { File as FileModel } from "../src/models";
+import { getBunnyApi as bunnyApi, getBunnyPullBaseUrl } from "../src/configs/bunny";
+import { uploadFileFromBuffer } from "../src/processors/uploadFileFromBuffer";
+import { File as FileModel } from "../src/models/file";
 import { BUNNY_TEST_ROOT_DIR, SAMPLE_PDF_PATH } from "./setup";
 
 describe("uploadFileFromBuffer", () => {

@@ -2,8 +2,8 @@
 import fs from "fs";
 import path from "path";
 import process from "process";
-import { bunnyApi } from "../configs";
-import { File as FileModel } from "../models";
+import { getBunnyApi as bunnyApi } from "../configs/bunny";
+import { File as FileModel } from "../models/file";
 import { unseal } from "@repo/encryption";
 
 /**

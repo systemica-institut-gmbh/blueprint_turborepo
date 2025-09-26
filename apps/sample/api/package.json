@@ -8,6 +8,7 @@
     "format:check": "prettier -c ."
   },
   "dependencies": {
+    "@repo/pdfs": "workspace:*",
     "@hono/zod-validator": "^0.7.2",
     "@scalar/hono-api-reference": "^0.9.16",
     "hono": "^4.9.5",
