@@ -35,3 +35,10 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # Test results
 src/__test__
+
+# prevent compiled artifacts in src
+src/**/*.js
+src/**/*.js.map
+src/**/*.map
+src/**/*.d.ts
+src/**/*.d.ts.map

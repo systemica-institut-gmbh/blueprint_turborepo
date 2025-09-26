@@ -1,6 +1,9 @@
 import { toDataURL } from "qrcode";
-import type { GenerateQrCodeOptions } from "../interfaces";
-import { defaultQrCodeOptions } from "../constants";
+import type { GenerateQrCodeOptions } from "../interfaces/options";
+import { defaultQrCodeOptions } from "../constants/defaultOptions";
+import { getUtf8ByteLength } from "../utils/getUtf8ByteLength";
+
+const MAX_TEXT_BYTES = 4096;
 
 /**
  * Generates a basic QR code for arbitrary text input.
@@ -15,11 +18,18 @@ import { defaultQrCodeOptions } from "../constants";
  */
 export const generateBasicQrCodeProcessor = async (
   text: string,
-  options: GenerateQrCodeOptions,
+  options: Partial<GenerateQrCodeOptions> = {},
 ): Promise<string> => {
   try {
     if (!text.trim()) {
       throw new Error("Text must be a non-empty string for Basic QR Code");
+    }
+
+    const textSize = getUtf8ByteLength(text);
+    if (textSize > MAX_TEXT_BYTES) {
+      throw new Error(
+        `Text too large for QR code (max ${MAX_TEXT_BYTES} bytes, got ${textSize})`,
+      );
     }
 
     // Merge default options with provided options
@@ -39,6 +49,6 @@ export const generateBasicQrCodeProcessor = async (
 
     return qr;
   } catch (error) {
-    throw new Error("Basic QR generation failed: " + (error as Error).message);
+    throw new Error("Basic QR generation failed", { cause: error as Error });
   }
 };

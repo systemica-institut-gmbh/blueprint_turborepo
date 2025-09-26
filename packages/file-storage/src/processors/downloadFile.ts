@@ -1,3 +1,4 @@
+/* eslint-disable turbo/no-undeclared-env-vars */
 import fs from "fs";
 import path from "path";
 import process from "process";
@@ -44,7 +45,7 @@ export const downloadFile = async (fileUrl: string, targetDir?: string, autoDecr
     await new Promise<void>((resolve, reject) => {
       res.data.on("data", (c: Buffer) => chunks.push(c));
       res.data.on("end", resolve);
-      res.data.on("error", (error: any) => reject(error));
+      res.data.on("error", (error: unknown) => reject(error));
     });
     // Concatenate to buffer
     const raw = Buffer.concat(chunks);
@@ -53,11 +54,13 @@ export const downloadFile = async (fileUrl: string, targetDir?: string, autoDecr
     const record = await FileModel.findOne({ cdnUrl: fileUrl }).lean();
     let outputBuffer = raw;
     if (record?.isEncrypted && record.envelope && autoDecrypt) {
-      const env = record.envelope as any;
+      const env = record.envelope as Record<string, unknown>;
       // Replace ciphertext with downloaded content for unseal
-      const merged = { ...env, ciphertext: raw.toString("base64") };
-      const decrypted = await unseal(merged);
-      const decryptedBuffer = Buffer.isBuffer(decrypted) ? Buffer.from(decrypted) : Buffer.from(decrypted as any);
+      const merged = { ...(env as Record<string, unknown>), ciphertext: raw.toString("base64") };
+      const decrypted = await unseal(merged as unknown);
+      const decryptedBuffer = Buffer.isBuffer(decrypted)
+        ? Buffer.from(decrypted)
+        : Buffer.from(decrypted as Buffer | string);
       outputBuffer = decryptedBuffer;
     }
     // Write decrypted (or raw) data to disk

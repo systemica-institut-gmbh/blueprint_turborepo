@@ -17,16 +17,19 @@ const schema = new Schema(
     path: { type: String, required: true },
     filename: { type: String, required: true },
     alt: { type: String },
-    cdnUrl: { type: String, required: true, lookup: true } as any,
+    cdnUrl: { type: String, required: true, lookup: true } as unknown,
     isEncrypted: { type: Boolean, required: true },
     // Store envelope only when encrypted; mark as secret:false so plugin does not re-encrypt metadata
-    envelope: { type: Schema.Types.Mixed, required: false, secret: false } as any,
+    envelope: { type: Schema.Types.Mixed, required: false, secret: false } as unknown,
   },
   { timestamps: true },
 );
 
 schema.pre("validate", async function (next) {
-  const doc = this;
+  const doc = this as unknown as {
+    uploader?: unknown;
+    uploaderModel?: "User" | "Client";
+  };
   try {
     if (!doc.uploaderModel && doc.uploader) {
       const id = doc.uploader;

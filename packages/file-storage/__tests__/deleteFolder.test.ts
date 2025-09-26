@@ -29,7 +29,6 @@ describe("deleteFolder", () => {
     // Poll for eventual consistency
     const waitFor404 = async (url: string) => {
       const deadline = Date.now() + 10000; // up to 10s
-      // eslint-disable-next-line no-constant-condition
       while (true) {
         const status = (await api.get(url)).status;
         if (status === 404) return;

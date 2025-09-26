@@ -31,7 +31,9 @@ export async function setupEnvAndDb() {
     if (!fs.existsSync(TMP_DOWNLOAD_DIR)) {
       fs.mkdirSync(TMP_DOWNLOAD_DIR, { recursive: true });
     }
-  } catch {}
+  } catch {
+    // ignore mkdir race
+  }
 
   // Validate Bunny required env
   const required = ["BUNNY_STORAGE_ZONE_NAME", "BUNNY_STORAGE_ACCESS_TOKEN", "BUNNY_PULL_ZONE_URL"];
