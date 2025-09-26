@@ -19,4 +19,4 @@ yarn.lock
 apps/**/.next
 apps/**/dist
 packages/shared/src/templates/**
-
+**/data/**

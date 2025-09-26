@@ -47,8 +47,8 @@ async function cleanupPagePool(): Promise<void> {
     page
       .close()
       .catch((err) =>
-        console.warn(`Failed to close page during cleanup: ${err}`)
-      )
+        console.warn(`Failed to close page during cleanup: ${err}`),
+      ),
   );
   await Promise.allSettled(cleanupPromises);
   pagePool.length = 0; // Clear the array
@@ -124,7 +124,7 @@ async function releasePage(page: Page): Promise<void> {
     // If pool is at capacity, close the page instead of pooling
     if (pagePool.length >= MAX_PAGE_POOL_SIZE) {
       console.info(
-        `Page pool at capacity (${pagePool.length}), closing page instead of pooling`
+        `Page pool at capacity (${pagePool.length}), closing page instead of pooling`,
       );
       await page.close();
       return;
@@ -148,7 +148,7 @@ async function releasePage(page: Page): Promise<void> {
  */
 async function applyPageMargins(
   page: Page,
-  defaultMargin: { top: number; bottom: number }
+  defaultMargin: { top: number; bottom: number },
 ): Promise<void> {
   await page.addStyleTag({
     content: `
@@ -191,7 +191,7 @@ function getPdfOptions(
   pdfFormat: string,
   headerLogo?: string,
   footer?: string,
-  margin?: any
+  margin?: any,
 ): Parameters<Page["pdf"]>[0] {
   return {
     format: pdfConfig.FORMAT,
@@ -249,7 +249,7 @@ export const exportPdf = async ({
     const defaultMargin = await calculateDynamicMargins(
       page,
       headerLogo,
-      footer
+      footer,
     );
 
     // Set the page content and ensure it's fully ready
@@ -260,7 +260,7 @@ export const exportPdf = async ({
     const pdfOptionsWithAllComponents = getPdfOptions(
       pdfFormat,
       headerLogo,
-      footer
+      footer,
     );
 
     // Generate PDF with all components (last page)
@@ -274,11 +274,11 @@ export const exportPdf = async ({
     const pdfOptionsWithoutFirstPageComponents = getPdfOptions(
       pdfFormat,
       headerLogo,
-      footerWithoutFirstPageComponents || footer
+      footerWithoutFirstPageComponents || footer,
     );
 
     const allPagesPdfBuffer = await page.pdf(
-      pdfOptionsWithoutFirstPageComponents
+      pdfOptionsWithoutFirstPageComponents,
     );
 
     // For multi-page documents, combine all pages (without first-page-only components) + last page (with all components)
@@ -294,7 +294,7 @@ export const exportPdf = async ({
     if (totalPages > 1) {
       const allPageIndices = Array.from(
         { length: totalPages - 1 },
-        (_, i) => i
+        (_, i) => i,
       );
       const allPages = await finalPdf.copyPages(allPagesPdf, allPageIndices);
       allPages.forEach((page) => finalPdf.addPage(page));
@@ -308,10 +308,10 @@ export const exportPdf = async ({
     return Buffer.from(finalPdfBytes);
   } catch (error) {
     console.error(
-      `Failed to generate PDF: ${error instanceof Error ? error.message : "Unknown error"}`
+      `Failed to generate PDF: ${error instanceof Error ? error.message : "Unknown error"}`,
     );
     throw new Error(
-      `Failed to generate PDF: ${error instanceof Error ? error.message : "Unknown error"}`
+      `Failed to generate PDF: ${error instanceof Error ? error.message : "Unknown error"}`,
     );
   } finally {
     if (page) {

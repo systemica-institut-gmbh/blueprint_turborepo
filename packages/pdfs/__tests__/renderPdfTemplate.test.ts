@@ -14,7 +14,7 @@ describe("renderPdfTemplate", () => {
       expect(async () =>
         renderPdfTemplate({
           template: badTemplate as any,
-        })
+        }),
       ).toThrow();
     });
   });
@@ -147,7 +147,7 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).toContain("PREIS EUR");
       expect(result.htmlContent).toContain("SUMME EUR");
       expect(result.htmlContent).toContain("2.397,05 EUR");
-    })
+    });
 
     it("should render bank transfer payment details when paymentMethod is bank_transfer", async () => {
       const result = await renderPdfTemplate({
@@ -250,7 +250,7 @@ describe("renderPdfTemplate", () => {
       expect(result.footer).not.toContain("qr-container");
     });
 
-    it("should render firstname and lastname in footer when company is not present", async () =>{
+    it("should render firstname and lastname in footer when company is not present", async () => {
       const result = await renderPdfTemplate({
         template: {
           ...formDataInvoice,
@@ -266,7 +266,7 @@ describe("renderPdfTemplate", () => {
 
       expect(result.footer).toContain("Hans Müller");
       expect(result.footer).not.toContain("Acme Corporation GmbH");
-    })
+    });
   });
 
   describe("Letter Template", () => {
@@ -283,10 +283,10 @@ describe("renderPdfTemplate", () => {
 
       // Check main content
       expect(result.htmlContent).toContain(
-        '<h1 class="content-header">This is content heading</h1>'
+        '<h1 class="content-header">This is content heading</h1>',
       );
       expect(result.htmlContent).toContain(
-        '<p class="content-body">This is content body</p>'
+        '<p class="content-body">This is content body</p>',
       );
 
       // Check header content
@@ -382,12 +382,12 @@ describe("renderPdfTemplate", () => {
       expect(result.footer).not.toContain("qr-container");
     });
 
-    it("should render firstname and lastname in footer when company is not present", async () =>{
+    it("should render firstname and lastname in footer when company is not present", async () => {
       const result = await renderPdfTemplate({
         template: {
           ...formDataInvoice,
           contentVariables: {
-          ...formDataInvoice.contentVariables,
+            ...formDataInvoice.contentVariables,
             sellerDetails: {
               ...formDataInvoice.contentVariables.sellerDetails,
               company: undefined as any,
@@ -398,8 +398,7 @@ describe("renderPdfTemplate", () => {
 
       expect(result.footer).toContain("Hans Müller");
       expect(result.footer).not.toContain("Acme Corporation GmbH");
-    })
-
+    });
   });
 
   describe("Credit Note Template", () => {
@@ -426,7 +425,9 @@ describe("renderPdfTemplate", () => {
       expect(result.htmlContent).toContain("shipping-address");
 
       // Credit note specific details
-      expect(result.htmlContent).toContain("Rechnungskorrektur zu INV-2025-001");
+      expect(result.htmlContent).toContain(
+        "Rechnungskorrektur zu INV-2025-001",
+      );
       expect(result.htmlContent).toContain("Rechnungsnummer");
       expect(result.htmlContent).toContain("CN-2025-001");
       expect(result.htmlContent).toContain("Rechnungsdatum");
@@ -571,7 +572,7 @@ describe("renderPdfTemplate", () => {
       expect(result.footer).not.toContain("qr-container");
     });
 
-    it("should render firstname and lastname in footer when company is not present", async () =>{
+    it("should render firstname and lastname in footer when company is not present", async () => {
       const result = await renderPdfTemplate({
         template: {
           ...formDataCreditNote,
@@ -587,7 +588,7 @@ describe("renderPdfTemplate", () => {
 
       expect(result.footer).toContain("Hans Müller");
       expect(result.footer).not.toContain("Acme Corporation GmbH");
-    })
+    });
 
     it("should render Der Rechnungsbetrag wurde ausbezahlt. when creditNoteStatus is credited", async () => {
       const result = await renderPdfTemplate({
@@ -619,7 +620,9 @@ describe("renderPdfTemplate", () => {
           },
         },
       });
-      expect(result.footer).not.toContain("Der Rechnungsbetrag wurde ausbezahlt.");
+      expect(result.footer).not.toContain(
+        "Der Rechnungsbetrag wurde ausbezahlt.",
+      );
     });
 
     it("should render credit note refund message when creditNoteStatus is credited", async () => {
@@ -635,11 +638,15 @@ describe("renderPdfTemplate", () => {
           },
         },
       });
-      expect(result.footer).toContain("Wir erstatten Ihnen den Rechnungsbetrag von");
+      expect(result.footer).toContain(
+        "Wir erstatten Ihnen den Rechnungsbetrag von",
+      );
       expect(result.footer).toContain("2.397,05 EUR");
       expect(result.footer).toContain("innerhalb von");
       expect(result.footer).toContain("30");
-      expect(result.footer).toContain("Tagen auf das ursprüngliche Zahlungsmittel");
+      expect(result.footer).toContain(
+        "Tagen auf das ursprüngliche Zahlungsmittel",
+      );
     });
   });
 
@@ -709,7 +716,7 @@ describe("renderPdfTemplate", () => {
       });
 
       expect(result.htmlContent).toContain(
-        "payment-reminder-additional-cost-text"
+        "payment-reminder-additional-cost-text",
       );
       expect(result.htmlContent).toContain("Mahnung MAHN-2025-001");
     });
@@ -730,7 +737,7 @@ describe("renderPdfTemplate", () => {
       });
 
       expect(result.htmlContent).not.toContain(
-        "payment-reminder-additional-cost-text"
+        "payment-reminder-additional-cost-text",
       );
       expect(result.htmlContent).not.toContain("Mahnung MAHN-2025-001");
     });
@@ -756,7 +763,8 @@ describe("renderPdfTemplate", () => {
               qrCode: undefined as any,
             },
             paymentReminderDetails: {
-              ...formDataPaymentReminder.contentVariables.paymentReminderDetails,
+              ...formDataPaymentReminder.contentVariables
+                .paymentReminderDetails,
               paymentReminderQrCode: undefined as any,
             },
           },
@@ -764,7 +772,7 @@ describe("renderPdfTemplate", () => {
       });
 
       expect(result.htmlContent).not.toContain(
-        "invoice-qr-code-payment-reminder"
+        "invoice-qr-code-payment-reminder",
       );
       expect(result.htmlContent).not.toContain("payment-reminder-qr-code");
     });
@@ -812,7 +820,7 @@ describe("renderPdfTemplate", () => {
       expect(
         renderPdfTemplate({
           template: maliciousTemplate,
-        })
+        }),
       ).rejects.toThrow("Template validation error");
     });
 
@@ -825,7 +833,7 @@ describe("renderPdfTemplate", () => {
       expect(
         renderPdfTemplate({
           template: maliciousTemplate,
-        })
+        }),
       ).rejects.toThrow("Template validation error");
     });
 
@@ -838,7 +846,7 @@ describe("renderPdfTemplate", () => {
       expect(
         renderPdfTemplate({
           template: maliciousTemplate,
-        })
+        }),
       ).rejects.toThrow("Template validation error");
     });
 
@@ -851,7 +859,7 @@ describe("renderPdfTemplate", () => {
       expect(
         renderPdfTemplate({
           template: maliciousTemplate,
-        })
+        }),
       ).rejects.toThrow("Template validation error");
     });
 
@@ -864,7 +872,7 @@ describe("renderPdfTemplate", () => {
       expect(
         renderPdfTemplate({
           template: maliciousTemplate,
-        })
+        }),
       ).rejects.toThrow("Template validation error");
     });
 
@@ -889,9 +897,7 @@ describe("renderPdfTemplate", () => {
       ];
 
       for (const template of validTemplates) {
-        expect(
-          renderPdfTemplate({ template })
-        ).resolves.toBeDefined();
+        expect(renderPdfTemplate({ template })).resolves.toBeDefined();
       }
     });
 
@@ -915,7 +921,7 @@ describe("renderPdfTemplate", () => {
         expect(
           renderPdfTemplate({
             template: template as any,
-          })
+          }),
         ).rejects.toThrow("Template validation error");
       }
     });
@@ -938,7 +944,7 @@ describe("renderPdfTemplate", () => {
 
       // Check that script tags are escaped
       expect(result.htmlContent).toContain(
-        "&lt;script&gt;alert(&#39;XSS&#39;)&lt;/script&gt;Tech Solutions"
+        "&lt;script&gt;alert(&#39;XSS&#39;)&lt;/script&gt;Tech Solutions",
       );
       expect(result.htmlContent).not.toContain("<script>alert('XSS')</script>");
 
@@ -957,7 +963,7 @@ describe("renderPdfTemplate", () => {
 
       // Make 5 simultaneous requests
       const promises = Array.from({ length: 5 }, () =>
-        renderPdfTemplate({ template })
+        renderPdfTemplate({ template }),
       );
 
       const startTime = Date.now();
@@ -970,7 +976,7 @@ describe("renderPdfTemplate", () => {
         (result) =>
           result.htmlContent === firstResult.htmlContent &&
           result.footer === firstResult.footer &&
-          result.headerLogo === firstResult.headerLogo
+          result.headerLogo === firstResult.headerLogo,
       );
 
       expect(allIdentical).toBe(true);
@@ -1001,7 +1007,7 @@ describe("renderPdfTemplate", () => {
       ];
 
       const promises = templates.map((template) =>
-        renderPdfTemplate({ template })
+        renderPdfTemplate({ template }),
       );
 
       const results = await Promise.all(promises);

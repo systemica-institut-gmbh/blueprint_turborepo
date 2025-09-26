@@ -1,6 +1,5 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 
-
 const schema = new Schema({
   secret: {
     type: String,

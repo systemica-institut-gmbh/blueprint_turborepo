@@ -1,4 +1,8 @@
-import { addConfig, setConfig, updateConfig } from "../../../../../packages/configs/src/email";
+import {
+  addConfig,
+  setConfig,
+  updateConfig,
+} from "../../../../../packages/configs/src/email";
 
 addConfig("backend");
 

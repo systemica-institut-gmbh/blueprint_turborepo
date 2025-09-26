@@ -47,7 +47,8 @@ PEPPER_ENV=base64-encoded-pepper
 PEPPER_VERSION_ENV=v1
 ```
 
-Production via 1Password (Connect or Service Account). See Security and Key Management below.
+Production via 1Password (Connect or Service Account). See Security and Key
+Management below.
 
 ## Features
 
@@ -59,7 +60,8 @@ Production via 1Password (Connect or Service Account). See Security and Key Mana
 - 24-byte nonces via CSPRNG with bounded LRU to prevent accidental reuse
 - Uniform external error: "Failed to decrypt data"
 - `sodium.memzero` on derived keys and AAD buffers
-- Mongoose plugin for transparent field encryption and equality search via blind indexes
+- Mongoose plugin for transparent field encryption and equality search via blind
+  indexes
 - Rewrapping service to rotate KEKs without touching ciphertext
 
 ## API
@@ -128,7 +130,11 @@ const userSchema = new Schema({
 applyEncryption(userSchema);
 const User = mongoose.model("User", userSchema);
 
-await User.create({ firstName: "Alice", email: "alice@example.com", bio: "Public" });
+await User.create({
+  firstName: "Alice",
+  email: "alice@example.com",
+  bio: "Public",
+});
 const found = await User.findOne({ email: "alice@example.com" }); // decrypted on model
 ```
 
@@ -165,7 +171,8 @@ Two modes:
 - Environment KEKs (`USE_ENV_KEYS=true`): simplest for dev/test
 - 1Password (Connect or Service Account): production
 
-On unwrap, KEK id/version must match the header in the wrapped key before AEAD decryption.
+On unwrap, KEK id/version must match the header in the wrapped key before AEAD
+decryption.
 
 ## Security design
 
@@ -186,8 +193,8 @@ bun test
 bun test --filter envelope
 ```
 
-Includes property tests, tamper/AAD/header tests, large payloads, and Mongoose integration using mongodb-memory-server. See
-docs/TESTING.md.
+Includes property tests, tamper/AAD/header tests, large payloads, and Mongoose
+integration using mongodb-memory-server. See docs/TESTING.md.
 
 ## Troubleshooting
 

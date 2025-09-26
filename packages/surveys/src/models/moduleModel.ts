@@ -9,7 +9,7 @@ const ModuleSchema = new Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export type Module = InferSchemaType<typeof ModuleSchema>;

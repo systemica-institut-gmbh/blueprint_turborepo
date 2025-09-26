@@ -5,12 +5,21 @@ import {
   paymentDetailsSchema,
   partySchema,
 } from "../base";
-import { nonEmptyString, optionalNonEmptyString } from "@repo/validation/zod/string";
+import {
+  nonEmptyString,
+  optionalNonEmptyString,
+} from "@repo/validation/zod/string";
 import { nonNegativeInteger } from "@repo/validation/zod/number";
 import { moneyRounded } from "@repo/validation/zod/currency";
 import { date } from "@repo/validation/zod/date";
 
-const invoiceStatusSchema = z.enum(['pending', 'cancelled', 'paid', 'overdue', 'escalated']);
+const invoiceStatusSchema = z.enum([
+  "pending",
+  "cancelled",
+  "paid",
+  "overdue",
+  "escalated",
+]);
 
 export const invoiceDetailsSchema = z
   .object({
@@ -23,7 +32,7 @@ export const invoiceDetailsSchema = z
     orderNumber: optionalNonEmptyString,
   })
   .strict();
-  
+
 export const invoiceContentVariablesSchema = z
   .object({
     documentDetails: documentDetailsSchema,

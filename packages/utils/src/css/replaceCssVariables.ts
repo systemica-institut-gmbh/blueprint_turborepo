@@ -1,22 +1,22 @@
 /**
  * CSS Variables utility - replaces variables in content or generates CSS :root block
- * 
+ *
  * @param cssVariables - Object with CSS variable names and values (e.g., {'--primary': '#007bff'})
  * @param content - Optional HTML content to process. If provided, replaces var(--variable) with values
  * @returns If content provided: HTML with variables replaced. If no content: CSS :root block
- * 
+ *
  * @example
  * // Generate CSS
  * replaceCssVariables({'--primary': '#007bff'}) // → ":root { --primary: #007bff; }"
- * 
- * @example  
+ *
+ * @example
  * // Replace in HTML
- * replaceCssVariables({'--primary': '#007bff'}, '<div style="color: var(--primary);">') 
+ * replaceCssVariables({'--primary': '#007bff'}, '<div style="color: var(--primary);">')
  * // → '<div style="color: #007bff;">'
  */
 export const replaceCssVariables = (
   cssVariables: Record<string, string>,
-  content?: string
+  content?: string,
 ): string => {
   const entries = Object.entries(cssVariables);
 
@@ -31,7 +31,7 @@ export const replaceCssVariables = (
     entries.forEach(([variable, value]) => {
       const regex = new RegExp(
         `var\\(${variable.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)`,
-        "g"
+        "g",
       );
       processedContent = processedContent.replace(regex, value);
     });

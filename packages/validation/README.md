@@ -1,7 +1,9 @@
 # @repo/validation
 
-Zod validation utilities package for the Blueprint Turborepo application. This package provides comprehensive validation
-schemas and utilities for common data types including strings, numbers, dates, currencies, banking information, and more.
+Zod validation utilities package for the Blueprint Turborepo application. This
+package provides comprehensive validation schemas and utilities for common data
+types including strings, numbers, dates, currencies, banking information, and
+more.
 
 ## Usage
 
@@ -60,7 +62,8 @@ src/
 
 ## Key Features
 
-- **String Validation**: Trimmed strings, non-empty validation, flexible array handling
+- **String Validation**: Trimmed strings, non-empty validation, flexible array
+  handling
 - **Email Validation**: Normalized email addresses with punycode support
 - **Date Validation**: Multiple format support (ISO, DD.MM.YYYY) with utilities
 - **Currency Validation**: Locale-aware monetary amounts with proper formatting
@@ -74,7 +77,11 @@ src/
 ### Most Common Validations
 
 ```typescript
-import { nonEmptyString, optionalNonEmptyString, stringOrStringArray } from "@repo/validation/zod/string";
+import {
+  nonEmptyString,
+  optionalNonEmptyString,
+  stringOrStringArray,
+} from "@repo/validation/zod/string";
 import { email } from "@repo/validation/zod/email";
 import { date, addDays } from "@repo/validation/zod/date";
 

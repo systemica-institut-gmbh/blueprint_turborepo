@@ -89,11 +89,11 @@ export const paymentMethodSchema = z.enum([
 export const paymentLineItemSchema = z
   .object({
     description: nonEmptyString,
-    quantity: positiveInteger,              // >= 1
-    unitPriceIncludingVat: moneyRounded,    // 2 decimals
-    discount: percent0to100,                // 0..100
-    vatRate: percent0to100,                 // 0..100
-    totalIncludingVat: moneyRounded,        // 2 decimals
+    quantity: positiveInteger, // >= 1
+    unitPriceIncludingVat: moneyRounded, // 2 decimals
+    discount: percent0to100, // 0..100
+    vatRate: percent0to100, // 0..100
+    totalIncludingVat: moneyRounded, // 2 decimals
   })
   .strict();
 
@@ -120,7 +120,6 @@ export const paymentDetailsSchema = z
       });
     }
   });
-
 
 export type PartyDetails = z.infer<typeof partySchema>;
 export type ShippingDetails = z.infer<typeof shippingDetailsSchema>;

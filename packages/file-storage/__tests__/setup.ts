@@ -36,10 +36,16 @@ export async function setupEnvAndDb() {
   }
 
   // Validate Bunny required env
-  const required = ["BUNNY_STORAGE_ZONE_NAME", "BUNNY_STORAGE_ACCESS_TOKEN", "BUNNY_PULL_ZONE_URL"];
+  const required = [
+    "BUNNY_STORAGE_ZONE_NAME",
+    "BUNNY_STORAGE_ACCESS_TOKEN",
+    "BUNNY_PULL_ZONE_URL",
+  ];
   BUNNY_READY = required.every((k) => !!process.env[k]);
   if (!BUNNY_READY) {
-    console.warn("Bunny env not fully set; Bunny-backed tests will be skipped.");
+    console.warn(
+      "Bunny env not fully set; Bunny-backed tests will be skipped.",
+    );
   }
 
   // Guard writes to Bunny to only under __tests__/
@@ -49,8 +55,13 @@ export async function setupEnvAndDb() {
       const method = String(config.method || "").toLowerCase();
       if (method === "put" || method === "delete") {
         const urlPath = String(config.url || "").replace(/^\/+/, "");
-        if (urlPath !== BUNNY_TEST_ROOT_DIR && !urlPath.startsWith(`${BUNNY_TEST_ROOT_DIR}/`)) {
-          throw new Error(`Tests must only write under ${BUNNY_TEST_ROOT_DIR}/. Got: ${config.url}`);
+        if (
+          urlPath !== BUNNY_TEST_ROOT_DIR &&
+          !urlPath.startsWith(`${BUNNY_TEST_ROOT_DIR}/`)
+        ) {
+          throw new Error(
+            `Tests must only write under ${BUNNY_TEST_ROOT_DIR}/. Got: ${config.url}`,
+          );
         }
       }
       return config;

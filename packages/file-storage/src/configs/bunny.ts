@@ -1,4 +1,6 @@
-import axios, { type AxiosInstance } from "axios";
+/* eslint-disable turbo/no-undeclared-env-vars */
+import axios from "axios";
+import type { AxiosInstance } from "axios";
 
 let cachedClient: AxiosInstance | null = null;
 
@@ -8,7 +10,8 @@ export const getBunnyApi = (): AxiosInstance => {
   const zoneName = process.env.BUNNY_STORAGE_ZONE_NAME;
   const accessToken = process.env.BUNNY_STORAGE_ACCESS_TOKEN;
   const region = process.env.BUNNY_STORAGE_REGION || ""; // e.g. "ny", "la", "sg"; empty for DE region
-  const baseHostname = process.env.BUNNY_STORAGE_BASE_HOSTNAME || "storage.bunnycdn.com";
+  const baseHostname =
+    process.env.BUNNY_STORAGE_BASE_HOSTNAME || "storage.bunnycdn.com";
 
   if (!zoneName) throw new Error("BUNNY_STORAGE_ZONE_NAME is not set");
   if (!accessToken) throw new Error("BUNNY_STORAGE_ACCESS_TOKEN is not set");
@@ -44,7 +47,9 @@ export const getBunnyStorageZone = (): string => {
     const url = new URL(base);
     const segments = url.pathname.replace(/^\/+|\/+$/g, "").split("/");
     if (segments[0]) return segments[0];
-  } catch {}
+  } catch {
+    /* ignore derive failures */
+  }
   const zoneName = process.env.BUNNY_STORAGE_ZONE_NAME;
   if (!zoneName) throw new Error("BUNNY_STORAGE_ZONE_NAME is not set");
   return zoneName;

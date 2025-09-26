@@ -263,7 +263,7 @@ describe("Clients Routes", () => {
             status: 400,
             message: "Client not found with the given ID!",
             client: null,
-          }) as any
+          }) as any,
       );
 
       const res = await app.request(`/${invalidId}`, {
@@ -331,7 +331,7 @@ describe("Clients Routes", () => {
             status: 404,
             message: "Client not Found!",
             client: null,
-          }) as any
+          }) as any,
       );
 
       const res = await app.request(`/${invalidId}`, {
@@ -400,7 +400,7 @@ describe("Clients Routes", () => {
             status: 404,
             message: "Client not Found!",
             clientDetails: null,
-          }) as any
+          }) as any,
       );
 
       const res = await app.request(`/details/${invalidId}`, {

@@ -3,10 +3,10 @@ import { decimal } from "./number";
 
 /**
  * Zod schema for percentage values (0-100).
- * 
+ *
  * Accepts locale-aware decimal input and validates range 0-100.
  * Supports up to 2 decimal places.
- * 
+ *
  * @example
  * ```ts
  * percent0to100.parse("50.5"); // 50.5
@@ -15,15 +15,15 @@ import { decimal } from "./number";
  */
 export const percent0to100 = decimal(2).refine(
   (n) => n >= 0 && n <= 100,
-  "Must be between 0 and 100"
+  "Must be between 0 and 100",
 );
 
 /**
  * Zod schema for fractional values (0-1).
- * 
+ *
  * Accepts locale-aware decimal input and validates range 0-1.
  * Supports up to 6 decimal places for precision.
- * 
+ *
  * @example
  * ```ts
  * fraction0to1.parse("0.505"); // 0.505
@@ -32,16 +32,16 @@ export const percent0to100 = decimal(2).refine(
  */
 export const fraction0to1 = decimal(6).refine(
   (n) => n >= 0 && n <= 1,
-  "Must be between 0 and 1"
+  "Must be between 0 and 1",
 );
 
 /**
  * Formats a percentage value using German locale formatting.
- * 
+ *
  * @param n - The percentage value to format
  * @param frac - Number of decimal places to display (default: 1)
  * @returns Formatted percentage string with German locale formatting
- * 
+ *
  * @example
  * ```ts
  * formatPercentDe(50.5); // "50,5 %"

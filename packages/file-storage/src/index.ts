@@ -1,5 +1,9 @@
 // Public API entry
-export { getBunnyApi as bunnyApi, getBunnyPullBaseUrl, getBunnyStorageZone } from "./configs/bunny";
+export {
+  getBunnyApi as bunnyApi,
+  getBunnyPullBaseUrl,
+  getBunnyStorageZone,
+} from "./configs/bunny";
 export * from "./models/file";
 export * from "./processors/uploadFileFromPath";
 export * from "./processors/uploadFileFromBuffer";
@@ -12,9 +16,16 @@ export * from "./processors/transformers";
 export async function uploadFileBufferProcessor(
   buffer: Buffer,
   pathname: string,
-  options?: { extension?: string; mime?: string; encrypt?: boolean; uploader?: { id: any; model: "User" | "Client" } },
+  options?: {
+    extension?: string;
+    mime?: string;
+    encrypt?: boolean;
+    uploader?: { id: any; model: "User" | "Client" };
+  },
 ): Promise<string> {
-  const { uploadFileFromBuffer } = await import("./processors/uploadFileFromBuffer");
+  const { uploadFileFromBuffer } = await import(
+    "./processors/uploadFileFromBuffer"
+  );
   const doc = await uploadFileFromBuffer(buffer, pathname, options as any);
   return (doc as any)?.path ?? pathname;
 }

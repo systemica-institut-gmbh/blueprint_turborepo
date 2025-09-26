@@ -53,7 +53,7 @@ export const integer = z
 
 export const nonNegativeInteger = integer.refine(
   (n) => n >= 0,
-  "Must be non-negative"
+  "Must be non-negative",
 );
 export const positiveInteger = integer.refine((n) => n > 0, "Must be positive");
 
@@ -82,14 +82,14 @@ function getNF(locale: string, opts: Intl.NumberFormatOptions) {
 
 /**
  * Formats a decimal number using German locale formatting.
- * 
+ *
  * Uses German number formatting with thousands separators (periods)
  * and comma as decimal separator.
- * 
+ *
  * @param amount - The number to format
  * @param fractionDigits - Number of decimal places to display (default: 2)
  * @returns Formatted number string in German locale format
- * 
+ *
  * @example
  * ```ts
  * formatDecimalDe(1234.56); // "1.234,56"
@@ -107,13 +107,13 @@ export function formatDecimalDe(amount: number, fractionDigits = 2): string {
 
 /**
  * Formats an integer using German locale formatting.
- * 
+ *
  * Uses German number formatting with thousands separators (periods)
  * and no decimal places.
- * 
+ *
  * @param value - The number to format
  * @returns Formatted integer string in German locale format
- * 
+ *
  * @example
  * ```ts
  * formatIntegerDe(1234); // "1.234"

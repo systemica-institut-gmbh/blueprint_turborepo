@@ -1,6 +1,9 @@
 # Email Processing Module Documentation
 
-This document explains the email processing module, which includes rendering email templates, sending emails via SMTP, and managing configurations. The module uses Nodemailer for email delivery and supports dynamic template rendering with caching.
+This document explains the email processing module, which includes rendering
+email templates, sending emails via SMTP, and managing configurations. The
+module uses Nodemailer for email delivery and supports dynamic template
+rendering with caching.
 
 ---
 
@@ -17,7 +20,8 @@ This document explains the email processing module, which includes rendering ema
 
 ## Configuration
 
-Managed via `emailConfig.ts`. Includes SMTP settings, template paths, and sender details.
+Managed via `emailConfig.ts`. Includes SMTP settings, template paths, and sender
+details.
 
 ### Key Functions
 
@@ -167,7 +171,8 @@ await sendEmailProcessor(transporter, {
 
 ## Error Handling
 
-- **Missing Templates**: Falls back to default templates if custom paths are inaccessible.
+- **Missing Templates**: Falls back to default templates if custom paths are
+  inaccessible.
 - **SMTP Errors**: Throws `Failed to send email` with Nodemailer error details.
 - **Configuration Validation**: Fails early if SMTP credentials are missing.
 
@@ -177,8 +182,10 @@ await sendEmailProcessor(transporter, {
 
 - **Nodemailer**: Email delivery and SMTP management.
 - **Connection Pooling**: Reusable SMTP connections for high throughput.
-- **Placeholder Engine**: `replacePlaceholders` utility for template variable injection.
+- **Placeholder Engine**: `replacePlaceholders` utility for template variable
+  injection.
 
 ---
 
-This documentation covers core workflows. For advanced use cases (e.g., custom template engines), refer to inline code comments.
+This documentation covers core workflows. For advanced use cases (e.g., custom
+template engines), refer to inline code comments.

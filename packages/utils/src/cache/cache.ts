@@ -14,7 +14,10 @@ export interface CachedItem<T = any> {
  * @param ttlMs - TTL in milliseconds
  * @returns true if expired, false otherwise
  */
-export const isCacheItemExpired = <T>(cachedItem: CachedItem<T>, ttlMs: number): boolean => {
+export const isCacheItemExpired = <T>(
+  cachedItem: CachedItem<T>,
+  ttlMs: number,
+): boolean => {
   return Date.now() - cachedItem.createdAt > ttlMs;
 };
 
@@ -25,16 +28,16 @@ export const isCacheItemExpired = <T>(cachedItem: CachedItem<T>, ttlMs: number):
  */
 export const removeExpiredCacheEntries = <T>(
   cache: Map<string, CachedItem<T>>,
-  ttlMs?: number
+  ttlMs?: number,
 ): void => {
   const now = Date.now();
   const expiredKeys: string[] = [];
 
   for (const [key, item] of cache.entries()) {
-    const isItemExpired = ttlMs 
+    const isItemExpired = ttlMs
       ? isCacheItemExpired(item, ttlMs)
       : now > item.expiresAt;
-    
+
     if (isItemExpired) {
       expiredKeys.push(key);
     }
@@ -53,7 +56,7 @@ export const removeExpiredCacheEntries = <T>(
  */
 export const evictLeastRecentlyUsedEntries = <T>(
   cache: Map<string, CachedItem<T>>,
-  maxSize: number
+  maxSize: number,
 ): void => {
   if (cache.size < maxSize) {
     return;
@@ -82,10 +85,7 @@ export const evictLeastRecentlyUsedEntries = <T>(
  * @param ttlMs - TTL in milliseconds
  * @returns A new CachedItem instance
  */
-export const createCacheItem = <T>(
-  data: T,
-  ttlMs: number
-): CachedItem<T> => {
+export const createCacheItem = <T>(data: T, ttlMs: number): CachedItem<T> => {
   const now = Date.now();
   return {
     data,
@@ -100,7 +100,9 @@ export const createCacheItem = <T>(
  * @param cachedItem - The cached item to update
  * @returns The updated cached item
  */
-export const updateCacheItemAccessTime = <T>(cachedItem: CachedItem<T>): CachedItem<T> => {
+export const updateCacheItemAccessTime = <T>(
+  cachedItem: CachedItem<T>,
+): CachedItem<T> => {
   return {
     ...cachedItem,
     lastAccessed: Date.now(),
@@ -115,7 +117,8 @@ export class CacheManager<T> {
   private maxSize: number;
   private defaultTtl: number;
 
-  constructor(maxSize: number = 100, defaultTtl: number = 3600000) { // 1 hour default
+  constructor(maxSize: number = 100, defaultTtl: number = 3600000) {
+    // 1 hour default
     this.cache = new Map();
     this.maxSize = maxSize;
     this.defaultTtl = defaultTtl;
@@ -140,7 +143,7 @@ export class CacheManager<T> {
 
     // Update last accessed time
     this.cache.set(key, updateCacheItemAccessTime(item));
-    
+
     return item.data;
   }
 

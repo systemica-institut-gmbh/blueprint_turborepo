@@ -20,7 +20,7 @@ const SurveySchema = new Schema(
       ref: "Page",
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export type Survey = InferSchemaType<typeof SurveySchema>;

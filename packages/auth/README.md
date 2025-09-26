@@ -1,10 +1,14 @@
 # @repo/auth
 
-Authentication and authorization package for the Blueprint Turborepo application. This package provides comprehensive authentication functionality including user authentication, authorization, multi-factor authentication (MFA), and security features.
+Authentication and authorization package for the Blueprint Turborepo
+application. This package provides comprehensive authentication functionality
+including user authentication, authorization, multi-factor authentication (MFA),
+and security features.
 
 ## Purpose
 
-This package handles all authentication and authorization concerns across the application, including:
+This package handles all authentication and authorization concerns across the
+application, including:
 
 - User authentication (login/logout)
 - Password management and reset functionality
@@ -64,9 +68,11 @@ src/
 
 ## Key Features
 
-- **Multi-Factor Authentication**: Support for TOTP, Passkeys, and recovery codes
+- **Multi-Factor Authentication**: Support for TOTP, Passkeys, and recovery
+  codes
 - **OAuth Integration**: Google OAuth2 authentication flow
-- **Password Management**: Secure password hashing, validation, and reset functionality
+- **Password Management**: Secure password hashing, validation, and reset
+  functionality
 - **Role-Based Access Control**: Flexible role and permission system
 - **Security Utilities**: JWT token management, secure token generation
 - **Session Management**: Integration with Redis-based session storage

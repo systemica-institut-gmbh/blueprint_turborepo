@@ -145,7 +145,7 @@ export const base64Image = z
   .trim()
   .regex(
     /^data:image\/(png|jpe?g|gif|webp|bmp|svg\+xml);base64,([A-Za-z0-9+/]*={0,2})$/,
-    "Invalid base64 image data URI"
+    "Invalid base64 image data URI",
   )
   .refine((str) => {
     // Extract and validate the base64 part
@@ -170,7 +170,7 @@ export const base64File = z
   .trim()
   .regex(
     /^data:([a-zA-Z0-9][a-zA-Z0-9!#$&\-\^_]*\/[a-zA-Z0-9][a-zA-Z0-9!#$&\-\^_]*)?;base64,([A-Za-z0-9+/]*={0,2})$/,
-    "Invalid base64 file data URI"
+    "Invalid base64 file data URI",
   )
   .refine((str) => {
     // Extract and validate the base64 part

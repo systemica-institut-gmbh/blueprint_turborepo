@@ -161,7 +161,7 @@ describe("Signup Routes", () => {
     expect(response.status).toBe(400);
     const data = (await response.json()) as any;
     expect(data.error.message).toContain(
-      "Password must be at least 8 characters long"
+      "Password must be at least 8 characters long",
     );
   });
 

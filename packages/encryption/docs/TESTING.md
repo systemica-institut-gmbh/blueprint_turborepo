@@ -21,7 +21,8 @@ bun test --filter envelope
 - Wrong KEK version
 - Property-based style: many random round-trips
 - Rewrapping integration: dry-run, v1→v2 rotation, unchanged ciphertext
-- Mongoose plugin integration: encryption/decryption, blind index queries, aggregation, direct DB mutation behavior
+- Mongoose plugin integration: encryption/decryption, blind index queries,
+  aggregation, direct DB mutation behavior
 
 ## Test environment
 

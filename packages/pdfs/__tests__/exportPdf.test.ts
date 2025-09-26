@@ -5,9 +5,11 @@ import { formDataInvoice } from "./mocks/testData.mock";
 import { getConfig } from "../src/configs/pdf";
 
 // Mock the utils module before importing exportPdf
-const mockSetupRequestInterception = mock(async (page: any, templates: any) => Promise.resolve());
+const mockSetupRequestInterception = mock(async (page: any, templates: any) =>
+  Promise.resolve(),
+);
 const mockCalculateDynamicMargins = mock(() =>
-  Promise.resolve({ top: "0px", bottom: "0px" })
+  Promise.resolve({ top: "0px", bottom: "0px" }),
 );
 const mockEnsurePageReady = mock(async (page: any) => {
   // Call the actual page methods that the test expects
@@ -115,34 +117,34 @@ const resetAllMocks = () => {
   mockCreatedPDFDoc.copyPages.mockReset();
   mockCreatedPDFDoc.addPage.mockReset();
   mockCreatedPDFDoc.save.mockReset();
-  
+
   // Reset PDFDocument mocks to return the mock instances
   mockPDFDocument.load.mockResolvedValue(mockPDFDocInstance);
   mockPDFDocument.create.mockResolvedValue(mockCreatedPDFDoc);
   mockCreatedPDFDoc.copyPages.mockResolvedValue([{ page: 1 }]);
   mockCreatedPDFDoc.save.mockResolvedValue(new Uint8Array([1, 2, 3]));
-  
+
   // Reset dynamic import mock
   ((global as any).import as any).mockClear();
-  
+
   // Reset utils mocks
   mockSetupRequestInterception.mockReset();
   mockCalculateDynamicMargins.mockReset();
   mockEnsurePageReady.mockReset();
-  
+
   // Reset utils mocks to default behavior
   mockSetupRequestInterception.mockResolvedValue(undefined);
   mockCalculateDynamicMargins.mockResolvedValue({ top: "0px", bottom: "0px" });
   mockEnsurePageReady.mockResolvedValue(undefined);
 };
 
-const createRequestInterceptionMock = (shouldBlock: boolean) => 
+const createRequestInterceptionMock = (shouldBlock: boolean) =>
   mock(async (page: any, templates: any) => {
     if (templates && shouldBlock) {
       for (const [_, template] of Object.entries(templates)) {
         if (template && /https?:\/\//i.test(template as string)) {
           throw new Error(
-            "PDF generation failed: External resources are not allowed"
+            "PDF generation failed: External resources are not allowed",
           );
         }
       }
@@ -170,12 +172,15 @@ describe("exportPdf", () => {
     mockBrowser = createMockBrowser(mockPage);
     mockLaunch = createMockLaunch(mockBrowser);
     chromium.launch = mockLaunch as any;
-    
+
     // Ensure the global mocks are reset to default behavior
     mockSetupRequestInterception.mockReset();
     mockSetupRequestInterception.mockResolvedValue(undefined);
     mockCalculateDynamicMargins.mockReset();
-    mockCalculateDynamicMargins.mockResolvedValue({ top: "0px", bottom: "0px" });
+    mockCalculateDynamicMargins.mockResolvedValue({
+      top: "0px",
+      bottom: "0px",
+    });
     mockEnsurePageReady.mockReset();
     mockEnsurePageReady.mockResolvedValue(undefined);
   });
@@ -192,11 +197,13 @@ describe("exportPdf", () => {
       await exportPdf(createTestExportPdfParams());
 
       // Second call should reuse existing browser but create new page since first page is pooled
-      await exportPdf(createTestExportPdfParams({
-        renderResult: createTestRenderResult({
-          htmlContent: "<html><body>Test2</body></html>",
+      await exportPdf(
+        createTestExportPdfParams({
+          renderResult: createTestRenderResult({
+            htmlContent: "<html><body>Test2</body></html>",
+          }),
         }),
-      }));
+      );
 
       expect(mockLaunch).toHaveBeenCalledTimes(1);
       // Second call should reuse page from pool, so newPage called only once
@@ -205,18 +212,22 @@ describe("exportPdf", () => {
 
     it("should call browser launch and page creation correctly", async () => {
       // First PDF generation
-      await exportPdf(createTestExportPdfParams({
-        renderResult: createTestRenderResult({
-          htmlContent: "<html><body>Test1</body></html>",
+      await exportPdf(
+        createTestExportPdfParams({
+          renderResult: createTestRenderResult({
+            htmlContent: "<html><body>Test1</body></html>",
+          }),
         }),
-      }));
+      );
 
       // Second PDF generation
-      await exportPdf(createTestExportPdfParams({
-        renderResult: createTestRenderResult({
-          htmlContent: "<html><body>Test2</body></html>",
+      await exportPdf(
+        createTestExportPdfParams({
+          renderResult: createTestRenderResult({
+            htmlContent: "<html><body>Test2</body></html>",
+          }),
         }),
-      }));
+      );
 
       // Verify browser was launched and pages were created
       expect(mockLaunch).toHaveBeenCalledTimes(1);
@@ -225,18 +236,22 @@ describe("exportPdf", () => {
 
     it("should handle page pooling correctly", async () => {
       // First PDF - creates browser and page
-      await exportPdf(createTestExportPdfParams({
-        renderResult: createTestRenderResult({
-          htmlContent: "<html><body>Test1</body></html>",
+      await exportPdf(
+        createTestExportPdfParams({
+          renderResult: createTestRenderResult({
+            htmlContent: "<html><body>Test1</body></html>",
+          }),
         }),
-      }));
+      );
 
       // Second PDF - should reuse page from pool
-      await exportPdf(createTestExportPdfParams({
-        renderResult: createTestRenderResult({
-          htmlContent: "<html><body>Test2</body></html>",
+      await exportPdf(
+        createTestExportPdfParams({
+          renderResult: createTestRenderResult({
+            htmlContent: "<html><body>Test2</body></html>",
+          }),
         }),
-      }));
+      );
 
       // Verify page was reused (goto called for reset)
       expect(mockPage.goto).toHaveBeenCalled();
@@ -246,18 +261,22 @@ describe("exportPdf", () => {
 
     it("should handle multiple PDF generations with page reuse", async () => {
       // First PDF - creates browser and page
-      await exportPdf(createTestExportPdfParams({
-        renderResult: createTestRenderResult({
-          htmlContent: "<html><body>Test1</body></html>",
+      await exportPdf(
+        createTestExportPdfParams({
+          renderResult: createTestRenderResult({
+            htmlContent: "<html><body>Test1</body></html>",
+          }),
         }),
-      }));
+      );
 
       // Second PDF - should reuse page from pool
-      await exportPdf(createTestExportPdfParams({
-        renderResult: createTestRenderResult({
-          htmlContent: "<html><body>Test2</body></html>",
+      await exportPdf(
+        createTestExportPdfParams({
+          renderResult: createTestRenderResult({
+            htmlContent: "<html><body>Test2</body></html>",
+          }),
         }),
-      }));
+      );
 
       // Verify only one page was created and reused
       expect(mockBrowser.newPage).toHaveBeenCalledTimes(1);
@@ -279,24 +298,26 @@ describe("exportPdf", () => {
           headerTemplate: "<div></div>",
           printBackground: config.PDF_OPTIONS.printBackground,
           preferCSSPageSize: config.PDF_OPTIONS.preferCSSPageSize,
-        })
+        }),
       );
     });
 
     it("should include header template in PDF", async () => {
       const headerTemplate = "<div class='header'>Invoice Header</div>";
 
-      await exportPdf(createTestExportPdfParams({
-        renderResult: createTestRenderResult({
-          headerLogo: headerTemplate,
+      await exportPdf(
+        createTestExportPdfParams({
+          renderResult: createTestRenderResult({
+            headerLogo: headerTemplate,
+          }),
         }),
-      }));
+      );
 
       expect(mockPage.pdf).toHaveBeenCalledWith(
         expect.objectContaining({
           headerTemplate: headerTemplate,
           displayHeaderFooter: config.PDF_OPTIONS.displayHeaderFooter,
-        })
+        }),
       );
     });
 
@@ -304,17 +325,19 @@ describe("exportPdf", () => {
       const footerTemplate =
         "<div class='footer'>Page <span class='pageNumber'></span> of <span class='totalPages'></span></div>";
 
-      await exportPdf(createTestExportPdfParams({
-        renderResult: createTestRenderResult({
-          footer: footerTemplate,
+      await exportPdf(
+        createTestExportPdfParams({
+          renderResult: createTestRenderResult({
+            footer: footerTemplate,
+          }),
         }),
-      }));
+      );
 
       expect(mockPage.pdf).toHaveBeenCalledWith(
         expect.objectContaining({
           footerTemplate: footerTemplate,
           displayHeaderFooter: config.PDF_OPTIONS.displayHeaderFooter,
-        })
+        }),
       );
     });
 
@@ -328,7 +351,7 @@ describe("exportPdf", () => {
           printBackground: config.PDF_OPTIONS.printBackground,
           preferCSSPageSize: config.PDF_OPTIONS.preferCSSPageSize,
           displayHeaderFooter: config.PDF_OPTIONS.displayHeaderFooter,
-        })
+        }),
       );
     });
 
@@ -338,7 +361,7 @@ describe("exportPdf", () => {
       expect(mockPage.pdf).toHaveBeenCalledWith(
         expect.objectContaining({
           printBackground: true,
-        })
+        }),
       );
     });
 
@@ -348,7 +371,7 @@ describe("exportPdf", () => {
       expect(mockPage.pdf).toHaveBeenCalledWith(
         expect.objectContaining({
           preferCSSPageSize: true,
-        })
+        }),
       );
     });
 
@@ -372,11 +395,13 @@ describe("exportPdf", () => {
       // Mock single page detection
       mockPDFDocInstance.getPageCount.mockReturnValue(1);
 
-      const result = await exportPdf(createTestExportPdfParams({
-        renderResult: createTestRenderResult({
-          htmlContent: "<html><body>Single page content</body></html>",
+      const result = await exportPdf(
+        createTestExportPdfParams({
+          renderResult: createTestRenderResult({
+            htmlContent: "<html><body>Single page content</body></html>",
+          }),
         }),
-      }));
+      );
 
       expect(result).toEqual(singlePageBuffer);
       expect(mockPage.pdf).toHaveBeenCalledTimes(1); // Only called once for single page
@@ -386,7 +411,7 @@ describe("exportPdf", () => {
       // Mock PDF buffers with different sizes (exceeds threshold)
       const lastPageBuffer = Buffer.from("last-page-with-all-components");
       const allPagesBuffer = Buffer.from(
-        "all-pages-without-first-page-components"
+        "all-pages-without-first-page-components",
       );
 
       mockPage.pdf = mock()
@@ -404,18 +429,20 @@ describe("exportPdf", () => {
 
       // Override the default mock for this test - multi-page document
       mockPDFDocInstance.getPageCount.mockReturnValue(3);
-      
+
       mockPDFDocument.load
         .mockResolvedValueOnce(mockLastPdf)
         .mockResolvedValueOnce(mockAllPagesPdf);
       mockPDFDocument.create.mockResolvedValue(mockFinalPdf);
       mockFinalPdf.copyPages.mockResolvedValue([{ page: 1 }, { page: 2 }]);
 
-      const result = await exportPdf(createTestExportPdfParams({
-        renderResult: createTestRenderResult({
-          htmlContent: "<html><body>Multi page content</body></html>",
+      const result = await exportPdf(
+        createTestExportPdfParams({
+          renderResult: createTestRenderResult({
+            htmlContent: "<html><body>Multi page content</body></html>",
+          }),
         }),
-      }));
+      );
 
       expect(result).toBeInstanceOf(Buffer);
       expect(mockPage.pdf).toHaveBeenCalledTimes(2); // Called twice for multi-page
@@ -426,52 +453,61 @@ describe("exportPdf", () => {
     it("should throw error when setupRequestInterception blocks HTTP resources", async () => {
       // Reset the mock to block HTTP resources
       mockSetupRequestInterception.mockReset();
-      mockSetupRequestInterception.mockImplementation(async (page: any, templates: any) => {
-        if (templates && true) {
-          for (const [_, template] of Object.entries(templates)) {
-            if (template && /https?:\/\//i.test(template as string)) {
-              throw new Error(
-                "PDF generation failed: External resources are not allowed"
-              );
+      mockSetupRequestInterception.mockImplementation(
+        async (page: any, templates: any) => {
+          if (templates && true) {
+            for (const [_, template] of Object.entries(templates)) {
+              if (template && /https?:\/\//i.test(template as string)) {
+                throw new Error(
+                  "PDF generation failed: External resources are not allowed",
+                );
+              }
             }
           }
-        }
-      });
+        },
+      );
 
       await expect(
-        exportPdf(createTestExportPdfParams({
-          renderResult: createTestRenderResult({
-            headerLogo: "<img src='http://external.com/logo.png' />",
+        exportPdf(
+          createTestExportPdfParams({
+            renderResult: createTestRenderResult({
+              headerLogo: "<img src='http://external.com/logo.png' />",
+            }),
           }),
-        }))
+        ),
       ).rejects.toThrow(
-        "PDF generation failed: External resources are not allowed"
+        "PDF generation failed: External resources are not allowed",
       );
     });
 
     it("should throw error when setupRequestInterception blocks HTTPS resources", async () => {
       // Reset the mock to block HTTPS resources
       mockSetupRequestInterception.mockReset();
-      mockSetupRequestInterception.mockImplementation(async (page: any, templates: any) => {
-        if (templates && true) {
-          for (const [_, template] of Object.entries(templates)) {
-            if (template && /https?:\/\//i.test(template as string)) {
-              throw new Error(
-                "PDF generation failed: External resources are not allowed"
-              );
+      mockSetupRequestInterception.mockImplementation(
+        async (page: any, templates: any) => {
+          if (templates && true) {
+            for (const [_, template] of Object.entries(templates)) {
+              if (template && /https?:\/\//i.test(template as string)) {
+                throw new Error(
+                  "PDF generation failed: External resources are not allowed",
+                );
+              }
             }
           }
-        }
-      });
+        },
+      );
 
       await expect(
-        exportPdf(createTestExportPdfParams({
-          renderResult: createTestRenderResult({
-            footer: "<div><img src='https://secure-external.com/footer-logo.png' /></div>",
+        exportPdf(
+          createTestExportPdfParams({
+            renderResult: createTestRenderResult({
+              footer:
+                "<div><img src='https://secure-external.com/footer-logo.png' /></div>",
+            }),
           }),
-        }))
+        ),
       ).rejects.toThrow(
-        "PDF generation failed: External resources are not allowed"
+        "PDF generation failed: External resources are not allowed",
       );
     });
 
@@ -483,11 +519,13 @@ describe("exportPdf", () => {
       mockSetupRequestInterception.mockReset();
       mockSetupRequestInterception.mockResolvedValue(undefined);
 
-      await exportPdf(createTestExportPdfParams({
-        renderResult: createTestRenderResult({
-          headerLogo: `<img src='${dataUrl}' alt='Logo' />`,
+      await exportPdf(
+        createTestExportPdfParams({
+          renderResult: createTestRenderResult({
+            headerLogo: `<img src='${dataUrl}' alt='Logo' />`,
+          }),
         }),
-      }));
+      );
 
       expect(mockSetupRequestInterception).toHaveBeenCalledWith(
         expect.any(Object),
@@ -495,7 +533,7 @@ describe("exportPdf", () => {
           headerLogo: `<img src='${dataUrl}' alt='Logo' />`,
           footer: "",
           footerWithoutFirstPageComponents: "",
-        }
+        },
       );
     });
 
@@ -505,33 +543,37 @@ describe("exportPdf", () => {
 
       // Reset the mock to allow inline resources
       mockSetupRequestInterception.mockReset();
-      mockSetupRequestInterception.mockImplementation(async (page: any, templates: any) => {
-        if (templates) {
-          for (const [_, template] of Object.entries(templates)) {
-            if (template && /https?:\/\//i.test(template as string)) {
-              throw new Error(
-                "PDF generation failed: External resources are not allowed"
-              );
+      mockSetupRequestInterception.mockImplementation(
+        async (page: any, templates: any) => {
+          if (templates) {
+            for (const [_, template] of Object.entries(templates)) {
+              if (template && /https?:\/\//i.test(template as string)) {
+                throw new Error(
+                  "PDF generation failed: External resources are not allowed",
+                );
+              }
             }
           }
-        }
 
-        page.route = mock(async (_pattern: string, handler: any) => {
-          const mockRoute = {
-            request: () => ({ url: () => "file://inline-resource" }),
-            continue: mock(() => Promise.resolve()),
-            abort: mock(() => Promise.resolve()),
-          };
-          await handler(mockRoute);
-        });
-      });
+          page.route = mock(async (_pattern: string, handler: any) => {
+            const mockRoute = {
+              request: () => ({ url: () => "file://inline-resource" }),
+              continue: mock(() => Promise.resolve()),
+              abort: mock(() => Promise.resolve()),
+            };
+            await handler(mockRoute);
+          });
+        },
+      );
 
       await expect(
-        exportPdf(createTestExportPdfParams({
-          renderResult: createTestRenderResult({
-            htmlContent: `<html><head>${inlineCSS}</head><body>Test${inlineScript}</body></html>`,
+        exportPdf(
+          createTestExportPdfParams({
+            renderResult: createTestRenderResult({
+              htmlContent: `<html><head>${inlineCSS}</head><body>Test${inlineScript}</body></html>`,
+            }),
           }),
-        }))
+        ),
       ).resolves.toBeDefined();
     });
 
@@ -543,16 +585,18 @@ describe("exportPdf", () => {
 
       // Reset the mock to track calls
       mockSetupRequestInterception.mockReset();
-      mockSetupRequestInterception.mockImplementation(async (page: any, templates: any) => {
-        page.route = mock(async (_pattern: string, handler: any) => {
-          const mockRoute = {
-            request: () => ({ url: () => "file://inline" }),
-            continue: mock(() => Promise.resolve()),
-            abort: mock(() => Promise.resolve()),
-          };
-          await handler(mockRoute);
-        });
-      });
+      mockSetupRequestInterception.mockImplementation(
+        async (page: any, templates: any) => {
+          page.route = mock(async (_pattern: string, handler: any) => {
+            const mockRoute = {
+              request: () => ({ url: () => "file://inline" }),
+              continue: mock(() => Promise.resolve()),
+              abort: mock(() => Promise.resolve()),
+            };
+            await handler(mockRoute);
+          });
+        },
+      );
 
       await exportPdf(createTestExportPdfParams());
 
@@ -578,9 +622,9 @@ describe("exportPdf", () => {
       mockSetupRequestInterception.mockReset();
       mockSetupRequestInterception.mockRejectedValue(interceptionError);
 
-      await expect(
-        exportPdf(createTestExportPdfParams())
-      ).rejects.toThrow("Request interception setup failed");
+      await expect(exportPdf(createTestExportPdfParams())).rejects.toThrow(
+        "Request interception setup failed",
+      );
     });
   });
 
@@ -623,15 +667,17 @@ describe("exportPdf", () => {
       </html>
     `;
 
-      await exportPdf(createTestExportPdfParams({
-        renderResult: createTestRenderResult({
-          htmlContent: testHtml,
+      await exportPdf(
+        createTestExportPdfParams({
+          renderResult: createTestRenderResult({
+            htmlContent: testHtml,
+          }),
         }),
-      }));
+      );
 
       expect(mockSetContent).toHaveBeenCalledWith(
         expect.stringContaining("@media print"),
-        expect.anything()
+        expect.anything(),
       );
     });
 
@@ -646,15 +692,15 @@ describe("exportPdf", () => {
       const mockLaunch = createMockLaunch(mockBrowser);
       chromium.launch = mockLaunch as any;
 
-      await expect(
-        exportPdf(createTestExportPdfParams())
-      ).rejects.toThrow("Media emulation failed");
+      await expect(exportPdf(createTestExportPdfParams())).rejects.toThrow(
+        "Media emulation failed",
+      );
     });
 
     it("should maintain consistent print behavior across environments", async () => {
       const mockEmulateMedia = mock();
       const mockPdf = mock(() =>
-        Promise.resolve(Buffer.from("consistent pdf"))
+        Promise.resolve(Buffer.from("consistent pdf")),
       );
       const mockSetUserAgent = mock(() => Promise.resolve());
 
@@ -688,7 +734,7 @@ describe("exportPdf", () => {
           expect.objectContaining({
             format: "A4",
             printBackground: true,
-          })
+          }),
         );
       }
     });

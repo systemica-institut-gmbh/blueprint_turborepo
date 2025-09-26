@@ -7,7 +7,7 @@ const letterDetailsSchema = z
     letterType: nonEmptyString,
     letterNumber: nonEmptyString,
     letterVariables: z.array(
-      z.object({ label: nonEmptyString, value: nonEmptyString }).strict()
+      z.object({ label: nonEmptyString, value: nonEmptyString }).strict(),
     ),
     contextHead: nonEmptyString,
     contextBody: nonEmptyString,

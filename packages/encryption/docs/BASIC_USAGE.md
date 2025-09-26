@@ -122,7 +122,8 @@ Notes:
 ### Troubleshooting
 
 - Ensure valid base64 KEKs with `USE_ENV_KEYS=true`
-- For 1Password, set `OP_SERVICE_ACCOUNT_TOKEN` or `OP_CONNECT_HOST`/`OP_CONNECT_TOKEN` and `OP_VAULT`
+- For 1Password, set `OP_SERVICE_ACCOUNT_TOKEN` or
+  `OP_CONNECT_HOST`/`OP_CONNECT_TOKEN` and `OP_VAULT`
 - Set `LOG_LEVEL=debug` for verbose logs
 
 ### See also

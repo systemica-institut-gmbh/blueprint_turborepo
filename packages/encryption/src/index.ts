@@ -27,7 +27,9 @@ async function ensureInitialized(): Promise<void> {
  * @param plaintext - The data to encrypt (Buffer, string, or object)
  * @returns Encrypted envelope
  */
-export async function seal(plaintext: Buffer | string | object): Promise<Envelope> {
+export async function seal(
+  plaintext: Buffer | string | object,
+): Promise<Envelope> {
   await ensureInitialized();
   return envelopeEncryption.seal(plaintext);
 }
@@ -67,7 +69,10 @@ export async function unsealBuffer(envelope: Envelope): Promise<Buffer> {
  * @param inputFilePath - Path to file to encrypt
  * @param outputFilePath - Path to save encrypted file
  */
-export async function sealFile(inputFilePath: string, outputFilePath: string): Promise<void> {
+export async function sealFile(
+  inputFilePath: string,
+  outputFilePath: string,
+): Promise<void> {
   await ensureInitialized();
   return fileEncryption.sealFile(inputFilePath, outputFilePath);
 }
@@ -77,7 +82,10 @@ export async function sealFile(inputFilePath: string, outputFilePath: string): P
  * @param inputFilePath - Path to encrypted file
  * @param outputFilePath - Path to save decrypted file
  */
-export async function unsealFile(inputFilePath: string, outputFilePath: string): Promise<void> {
+export async function unsealFile(
+  inputFilePath: string,
+  outputFilePath: string,
+): Promise<void> {
   await ensureInitialized();
   return fileEncryption.unsealFile(inputFilePath, outputFilePath);
 }
@@ -94,7 +102,10 @@ export { PepperManager } from "./keyManagement/pepperManager";
 
 // Export rewrapping service (avoid exporting interfaces as runtime values)
 export { RewrappingService } from "./keyManagement/rewrappingService";
-export type { RewrappingJobConfig, RewrappingStats } from "./keyManagement/rewrappingService";
+export type {
+  RewrappingJobConfig,
+  RewrappingStats,
+} from "./keyManagement/rewrappingService";
 
 // Export utilities
 export { getConfig, validateConfig } from "./utils/config";

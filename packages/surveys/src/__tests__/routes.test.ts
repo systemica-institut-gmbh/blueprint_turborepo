@@ -42,7 +42,7 @@ describe("surveys routes", () => {
     // Register all survey routes on sub-app
     registerSurveysRoutes(
       // Cast to any to satisfy the shared App type with custom Variables
-      sub as unknown as import("@repo/shared/hono/app").App
+      sub as unknown as import("@repo/shared/hono/app").App,
     );
     app.route("/surveys", sub);
   });
@@ -124,7 +124,7 @@ describe("surveys routes", () => {
 
     // list pages
     const listRes = await app.request(
-      `/surveys/${surveyId}/pages?page=1&limit=10`
+      `/surveys/${surveyId}/pages?page=1&limit=10`,
     );
     expect(listRes.status).toBe(200);
     const listBody = (await listRes.json()) as any;
@@ -138,7 +138,7 @@ describe("surveys routes", () => {
         method: "GET",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ surveyId, pageId }),
-      }
+      },
     );
     expect(getByIdRes.status).toBe(200);
     const getByIdBody = (await getByIdRes.json()) as any;
@@ -195,7 +195,7 @@ describe("surveys routes", () => {
       createBody.page?.areas?.[0]?._id || createBody.page?.areas?.[0];
 
     const listRes = await app.request(
-      `/surveys/pages/${pageId}/areas?page=1&limit=10`
+      `/surveys/pages/${pageId}/areas?page=1&limit=10`,
     );
     expect(listRes.status).toBe(200);
 
@@ -205,7 +205,7 @@ describe("surveys routes", () => {
         method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ modules: [], items: [] }),
-      }
+      },
     );
     expect(patchRes.status).toBe(200);
 
@@ -213,7 +213,7 @@ describe("surveys routes", () => {
       `/surveys/pages/${pageId}/areas/${areaId}`,
       {
         method: "DELETE",
-      }
+      },
     );
     expect(delRes.status).toBe(204);
   });
@@ -250,7 +250,7 @@ describe("surveys routes", () => {
     const moduleId = createBody.module?._id;
 
     const listRes = await app.request(
-      `/surveys/modules?page=1&limit=10&pageId=${pageId}`
+      `/surveys/modules?page=1&limit=10&pageId=${pageId}`,
     );
     expect(listRes.status).toBe(200);
 

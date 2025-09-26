@@ -43,7 +43,9 @@ export class EnvelopeEncryption {
       const dek = sodium.crypto_aead_xchacha20poly1305_ietf_keygen();
 
       // Generate random nonce for data encryption
-      const nonce = sodium.randombytes_buf(sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES);
+      const nonce = sodium.randombytes_buf(
+        sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES,
+      );
 
       // Encrypt the data with the DEK
       const ciphertext = sodium.crypto_aead_xchacha20poly1305_ietf_encrypt(
@@ -64,7 +66,10 @@ export class EnvelopeEncryption {
 
       // Create envelope
       const envelope: Envelope = {
-        ciphertext: sodium.to_base64(new Uint8Array([...nonce, ...ciphertext]), sodium.base64_variants.ORIGINAL),
+        ciphertext: sodium.to_base64(
+          new Uint8Array([...nonce, ...ciphertext]),
+          sodium.base64_variants.ORIGINAL,
+        ),
         algorithm: "XChaCha20-Poly1305",
         wrappedDEK1,
         wrappedDEK2,
@@ -96,9 +101,17 @@ export class EnvelopeEncryption {
       this.validateEnvelope(envelope);
 
       // Decode ciphertext and extract nonce
-      const combined = sodium.from_base64(envelope.ciphertext, sodium.base64_variants.ORIGINAL);
-      const nonce = combined.slice(0, sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES);
-      const ciphertext = combined.slice(sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES);
+      const combined = sodium.from_base64(
+        envelope.ciphertext,
+        sodium.base64_variants.ORIGINAL,
+      );
+      const nonce = combined.slice(
+        0,
+        sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES,
+      );
+      const ciphertext = combined.slice(
+        sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES,
+      );
 
       // Try to unwrap DEK with KEK1 first
       let dek: Uint8Array | null = null;
@@ -107,9 +120,15 @@ export class EnvelopeEncryption {
       try {
         const kid1 = envelope.wrappedDEK1.kid;
         if (!kid1) {
-          throw new EncryptionError("Missing KEK id in wrappedDEK1", "MISSING_KID");
+          throw new EncryptionError(
+            "Missing KEK id in wrappedDEK1",
+            "MISSING_KID",
+          );
         }
-        const kek1 = await this.keyManager.getKEK(kid1, envelope.wrappedDEK1.kekVersion);
+        const kek1 = await this.keyManager.getKEK(
+          kid1,
+          envelope.wrappedDEK1.kekVersion,
+        );
         dek = await this.unwrapKey(envelope.wrappedDEK1, kek1);
         usedKEK = kid1;
       } catch (error) {
@@ -119,14 +138,23 @@ export class EnvelopeEncryption {
         try {
           const kid2 = envelope.wrappedDEK2.kid;
           if (!kid2) {
-            throw new EncryptionError("Missing KEK id in wrappedDEK2", "MISSING_KID");
+            throw new EncryptionError(
+              "Missing KEK id in wrappedDEK2",
+              "MISSING_KID",
+            );
           }
-          const kek2 = await this.keyManager.getKEK(kid2, envelope.wrappedDEK2.kekVersion);
+          const kek2 = await this.keyManager.getKEK(
+            kid2,
+            envelope.wrappedDEK2.kekVersion,
+          );
           dek = await this.unwrapKey(envelope.wrappedDEK2, kek2);
           usedKEK = kid2;
         } catch (error2) {
           logger.error("Failed to unwrap with both KEKs", error2);
-          throw new EncryptionError("Failed to unwrap DEK with either KEK", "UNWRAP_ERROR");
+          throw new EncryptionError(
+            "Failed to unwrap DEK with either KEK",
+            "UNWRAP_ERROR",
+          );
         }
       }
 
@@ -174,7 +202,13 @@ export class EnvelopeEncryption {
     const aad = encodeAAD(header);
 
     // Wrap the key using derived subkey
-    const wrapped = sodium.crypto_aead_xchacha20poly1305_ietf_encrypt(key, aad, null, nonce, derivedKey);
+    const wrapped = sodium.crypto_aead_xchacha20poly1305_ietf_encrypt(
+      key,
+      aad,
+      null,
+      nonce,
+      derivedKey,
+    );
 
     // Zero sensitive buffers
     sodium.memzero(derivedKey);
@@ -194,16 +228,29 @@ export class EnvelopeEncryption {
   /**
    * Unwrap a key using a KEK
    */
-  private async unwrapKey(wrappedKey: WrappedKey, kek: KEK): Promise<Uint8Array> {
-    const wrapped = sodium.from_base64(wrappedKey.data, sodium.base64_variants.ORIGINAL);
-    const nonce = sodium.from_base64(wrappedKey.nonce, sodium.base64_variants.ORIGINAL);
+  private async unwrapKey(
+    wrappedKey: WrappedKey,
+    kek: KEK,
+  ): Promise<Uint8Array> {
+    const wrapped = sodium.from_base64(
+      wrappedKey.data,
+      sodium.base64_variants.ORIGINAL,
+    );
+    const nonce = sodium.from_base64(
+      wrappedKey.nonce,
+      sodium.base64_variants.ORIGINAL,
+    );
     const expectedKid = wrappedKey.kid;
     const expectedVersion = wrappedKey.kekVersion;
 
     // Explicit verification: KEK must match header before decrypt
-    if (!expectedKid) throw new EncryptionError("Missing KEK id in wrapped key", "MISSING_KID");
+    if (!expectedKid)
+      throw new EncryptionError("Missing KEK id in wrapped key", "MISSING_KID");
     if (kek.id !== expectedKid) {
-      throw new EncryptionError(`KEK id mismatch: expected ${expectedKid}, got ${kek.id}`, "KEK_ID_MISMATCH");
+      throw new EncryptionError(
+        `KEK id mismatch: expected ${expectedKid}, got ${kek.id}`,
+        "KEK_ID_MISMATCH",
+      );
     }
     if (kek.version !== expectedVersion) {
       throw new EncryptionError(
@@ -217,7 +264,10 @@ export class EnvelopeEncryption {
     const expectedWrapVersion = DEFAULT_WRAP_VERSION;
     const expectedContext = DEFAULT_CONTEXT;
     if (wrappedKey.alg !== expectedAlg) {
-      throw new EncryptionError(`Algorithm mismatch: expected ${expectedAlg}, got ${wrappedKey.alg}`, "WRAP_ALG_MISMATCH");
+      throw new EncryptionError(
+        `Algorithm mismatch: expected ${expectedAlg}, got ${wrappedKey.alg}`,
+        "WRAP_ALG_MISMATCH",
+      );
     }
     if (wrappedKey.wrapVersion !== expectedWrapVersion) {
       throw new EncryptionError(
@@ -276,12 +326,22 @@ export class EnvelopeEncryption {
    * Validate envelope structure
    */
   private validateEnvelope(envelope: Envelope): void {
-    if (!envelope.ciphertext || !envelope.wrappedDEK1 || !envelope.wrappedDEK2) {
-      throw new EncryptionError("Invalid envelope structure", "INVALID_ENVELOPE");
+    if (
+      !envelope.ciphertext ||
+      !envelope.wrappedDEK1 ||
+      !envelope.wrappedDEK2
+    ) {
+      throw new EncryptionError(
+        "Invalid envelope structure",
+        "INVALID_ENVELOPE",
+      );
     }
 
     if (envelope.algorithm !== "XChaCha20-Poly1305") {
-      throw new EncryptionError(`Unsupported algorithm: ${envelope.algorithm}`, "UNSUPPORTED_ALGORITHM");
+      throw new EncryptionError(
+        `Unsupported algorithm: ${envelope.algorithm}`,
+        "UNSUPPORTED_ALGORITHM",
+      );
     }
   }
 

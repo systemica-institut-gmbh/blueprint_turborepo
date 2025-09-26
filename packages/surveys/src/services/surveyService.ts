@@ -17,7 +17,7 @@ import { Types } from "mongoose";
  * @returns {Promise<ServiceResponse>} A response object containing the created survey
  */
 export const createSurveyService = async (
-  payload: ValidatedCreateSurveySchemaType
+  payload: ValidatedCreateSurveySchemaType,
 ): Promise<ServiceResponse> => {
   try {
     const survey = await Survey.create({
@@ -43,7 +43,7 @@ export const createSurveyService = async (
  * @returns {Promise<ServiceResponse>} The result of the retrieval operation, including the retrieved survey.
  */
 export const getSurveyByIdService = async (
-  payload: ValidatedSurveyIdSchemaType
+  payload: ValidatedSurveyIdSchemaType,
 ): Promise<ServiceResponse> => {
   try {
     const survey = await Survey.findById({ _id: payload.surveyId });
@@ -72,7 +72,7 @@ export const getSurveyByIdService = async (
  * @returns {Promise<ServiceResponse>} The result of the retrieval operation, including the list of surveys.
  */
 export const getAllSurveysService = async (
-  query: ValidatedGetAllSurveysSchemaType
+  query: ValidatedGetAllSurveysSchemaType,
 ): Promise<ServiceResponse> => {
   try {
     const skip = (Number(query.page) - 1) * Number(query.limit);
@@ -114,13 +114,13 @@ export const getAllSurveysService = async (
  */
 export const updateSurveyService = async (
   surveyId: string,
-  payload: ValidatedUpdateSurveySchemaType
+  payload: ValidatedUpdateSurveySchemaType,
 ): Promise<ServiceResponse> => {
   try {
     const surveyAfterUpdate = await Survey.findByIdAndUpdate(
       { _id: surveyId },
       { $set: payload },
-      { new: true, upsert: true }
+      { new: true, upsert: true },
     );
 
     if (!surveyAfterUpdate) {
@@ -146,7 +146,7 @@ export const updateSurveyService = async (
  * @returns {Promise<ServiceResponse>} The result of the deletion operation.
  */
 export const deleteSurveyService = async (
-  surveyId: string
+  surveyId: string,
 ): Promise<ServiceResponse> => {
   try {
     const survey = await Survey.findById({ _id: surveyId });

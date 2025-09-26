@@ -1,6 +1,9 @@
 # @repo/users
 
-User management package for the Blueprint Turborepo application. This package provides comprehensive user profile management with automatic cipher generation, data retention policies, and integration with authentication and authorization systems.
+User management package for the Blueprint Turborepo application. This package
+provides comprehensive user profile management with automatic cipher generation,
+data retention policies, and integration with authentication and authorization
+systems.
 
 ## Purpose
 
@@ -38,8 +41,10 @@ src/
 
 ## Key Features
 
-- **Automatic Cipher Generation**: Each user gets a unique cipher based on personal data
-- **Data Retention Policy**: Configurable data retention with automated deletion schedules
+- **Automatic Cipher Generation**: Each user gets a unique cipher based on
+  personal data
+- **Data Retention Policy**: Configurable data retention with automated deletion
+  schedules
 - **Account Management**: Lock, archive, and soft-delete functionality
 - **Extended Details**: Separate detailed information storage via UserDetails
 - **Cascade Deletion**: Automatic cleanup of related data when users are deleted
@@ -50,13 +55,15 @@ src/
 
 The package uses an advanced cipher generation system:
 
-1. **Base Cipher**: Generated from first name (1 char) + last name (2 chars) + birth year (2 digits)
+1. **Base Cipher**: Generated from first name (1 char) + last name (2 chars) +
+   birth year (2 digits)
    - Example: John Doe born 1990 → "JOD90"
 
 2. **Collision Resolution**: If cipher exists, append incremental suffix
    - "JOD90A", "JOD90B", "JOD90C", etc.
 
-3. **Automatic Generation**: Cipher created during user save or manually via `generateCipher()`
+3. **Automatic Generation**: Cipher created during user save or manually via
+   `generateCipher()`
 
 ## Data Retention Policy
 
@@ -96,7 +103,8 @@ No specific environment variables required. Uses:
 
 This package relies on:
 
-- `@repo/shared` - Shared utilities, security functions, and data retention plugin
+- `@repo/shared` - Shared utilities, security functions, and data retention
+  plugin
 - `@repo/auth` - Authentication models for cascade deletion
 - `mongoose` - MongoDB object modeling
 - `zod` - Runtime type validation

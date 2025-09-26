@@ -11,7 +11,7 @@
 
   /* Prevents header from breaking */
   .creditNote-table thead {
-    display: table-header-group; 
+    display: table-header-group;
     break-inside: avoid;
   }
 
@@ -21,7 +21,7 @@
     font-weight: var(--font-weight-600);
     color: var(--color-dark-gray);
     line-height: 1.2;
-    page-break-inside: avoid; 
+    page-break-inside: avoid;
     break-inside: avoid;
     position: sticky;
     top: 0;
@@ -29,7 +29,7 @@
 
   /* Prevents individual rows from breaking */
   .creditNote-table tbody tr {
-    page-break-inside: avoid; 
+    page-break-inside: avoid;
     break-inside: avoid;
   }
 
@@ -100,10 +100,25 @@
       <!-- Table Header -->
       <thead>
         <tr style="vertical-align: top">
-          <th class="content-header text-right width-80" style="line-height: 0.9">POS</th>
-          <th class="content-header text-left" style="line-height: 0.9">BESCHREIBUNG</th>
-          <th class="content-header text-right width-80" style="line-height: 0.9">MENGE</th>
-          <th class="content-header text-right width-100" style="line-height: 0.9">
+          <th
+            class="content-header text-right width-80"
+            style="line-height: 0.9"
+          >
+            POS
+          </th>
+          <th class="content-header text-left" style="line-height: 0.9">
+            BESCHREIBUNG
+          </th>
+          <th
+            class="content-header text-right width-80"
+            style="line-height: 0.9"
+          >
+            MENGE
+          </th>
+          <th
+            class="content-header text-right width-100"
+            style="line-height: 0.9"
+          >
             PREIS {{ paymentDetails.currency }}<br class="no-spacing" />
             <small
               class="no-spacing"
@@ -111,9 +126,22 @@
               >INKL. MWST</small
             >
           </th>
-          <th class="content-header text-right width-80" style="line-height: 0.9">RABATT</th>
-          <th class="content-header text-right width-80" style="line-height: 0.9">MWST</th>
-          <th class="content-header text-right width-100" style="line-height: 0.9">
+          <th
+            class="content-header text-right width-80"
+            style="line-height: 0.9"
+          >
+            RABATT
+          </th>
+          <th
+            class="content-header text-right width-80"
+            style="line-height: 0.9"
+          >
+            MWST
+          </th>
+          <th
+            class="content-header text-right width-100"
+            style="line-height: 0.9"
+          >
             SUMME {{ paymentDetails.currency }}<br class="no-spacing" />
             <small
               class="no-spacing"
@@ -127,29 +155,23 @@
       <!-- Table Body -->
       <tbody>
         {% for item in paymentDetails.lineItems %}
-          <tr style="vertical-align: top">
-            <td style="padding: 0 8px 0 56px; text-align: left">
-              {{ loop.index }}
-            </td>
-            <td style="padding: 0 8px;">
-              {{ item.description }}
-            </td>
-            <td style="padding: 0 8px; text-align: right">
-              {{ item.quantity }}
-            </td>
-            <td style="padding: 0 8px; text-align: right">
-              {{ item.unitPriceIncludingVat | moneyDecimal }}
-            </td>
-            <td style="padding: 0 8px; text-align: right">
-              {{ item.discount }}%
-            </td>
-            <td style="padding: 0 8px; text-align: right">
-              {{ item.vatRate }}%
-            </td>
-            <td style="padding: 0 56px 0 8px; text-align: right">
-              {{ item.totalIncludingVat | moneyDecimal }}
-            </td>
-          </tr>
+        <tr style="vertical-align: top">
+          <td style="padding: 0 8px 0 56px; text-align: left">
+            {{ loop.index }}
+          </td>
+          <td style="padding: 0 8px">{{ item.description }}</td>
+          <td style="padding: 0 8px; text-align: right">{{ item.quantity }}</td>
+          <td style="padding: 0 8px; text-align: right">
+            {{ item.unitPriceIncludingVat | moneyDecimal }}
+          </td>
+          <td style="padding: 0 8px; text-align: right">
+            {{ item.discount }}%
+          </td>
+          <td style="padding: 0 8px; text-align: right">{{ item.vatRate }}%</td>
+          <td style="padding: 0 56px 0 8px; text-align: right">
+            {{ item.totalIncludingVat | moneyDecimal }}
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>
@@ -164,7 +186,8 @@
               color: var(--color-dark-gray);
               font-weight: var(--font-weight-600);
             "
-            >{{ paymentDetails.lineItems | calculateInvoiceTotal | moneyDecimal(paymentDetails.currency) }}</span
+            >{{ paymentDetails.lineItems | calculateInvoiceTotal |
+            moneyDecimal(paymentDetails.currency) }}</span
           >
         </div>
       </div>

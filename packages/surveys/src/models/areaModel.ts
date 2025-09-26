@@ -15,7 +15,7 @@ const AreaSchema = new Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export type Area = InferSchemaType<typeof AreaSchema>;

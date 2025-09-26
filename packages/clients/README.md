@@ -1,6 +1,8 @@
 # @repo/clients
 
-Client management package for the Blueprint Turborepo application. This package handles client data management with automatic cipher generation for client identification and tracking.
+Client management package for the Blueprint Turborepo application. This package
+handles client data management with automatic cipher generation for client
+identification and tracking.
 
 ## Purpose
 
@@ -30,28 +32,37 @@ src/
 
 ## Key Features
 
-- **Automatic Cipher Generation**: Each client gets a unique cipher based on personal data
-- **User-Scoped Clients**: Clients are associated with specific users (createdBy)
-- **Collision Handling**: Automatic cipher conflict resolution with incremental suffixes
-- **Client Details**: Separate detailed information storage for extended client data
+- **Automatic Cipher Generation**: Each client gets a unique cipher based on
+  personal data
+- **User-Scoped Clients**: Clients are associated with specific users
+  (createdBy)
+- **Collision Handling**: Automatic cipher conflict resolution with incremental
+  suffixes
+- **Client Details**: Separate detailed information storage for extended client
+  data
 - **Status Management**: Track client status (active/inactive)
-- **Referential Integrity**: Proper relationships between clients and their details
+- **Referential Integrity**: Proper relationships between clients and their
+  details
 
 ## Cipher Generation
 
 The package uses a sophisticated cipher generation system:
 
-1. **Base Cipher**: Generated from first name (1 char) + last name (2 chars) + birth year (2 digits)
+1. **Base Cipher**: Generated from first name (1 char) + last name (2 chars) +
+   birth year (2 digits)
    - Example: John Doe born 1990 → "JOD90"
 
-2. **Collision Resolution**: If cipher exists for the same user, append incremental suffix
+2. **Collision Resolution**: If cipher exists for the same user, append
+   incremental suffix
    - "JOD90A", "JOD90B", "JOD90C", etc.
 
-3. **User Scoping**: Ciphers are unique within each user's client list, not globally
+3. **User Scoping**: Ciphers are unique within each user's client list, not
+   globally
 
 ## Environment Variables
 
-No specific environment variables required. Uses standard MongoDB connection from `@repo/shared`.
+No specific environment variables required. Uses standard MongoDB connection
+from `@repo/shared`.
 
 ## Dependencies
 
