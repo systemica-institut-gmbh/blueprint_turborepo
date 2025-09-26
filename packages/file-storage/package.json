@@ -41,7 +41,6 @@
     "file-type": "^21.0.0",
     "mongoose": "^8.0.0",
     "@repo/encryption": "workspace:*",
-    "@repo/utils": "workspace:*",
-    "@repo/shared": "workspace:*"
+    "@repo/utils": "workspace:*"
   }
 }
