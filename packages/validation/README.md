@@ -1,6 +1,27 @@
 # @repo/validation
 
-Zod validation utilities package for the Blueprint Turborepo application. This package provides comprehensive validation schemas and utilities for common data types including strings, numbers, dates, currencies, banking information, and more.
+Zod validation utilities package for the Blueprint Turborepo application. This package provides comprehensive validation
+schemas and utilities for common data types including strings, numbers, dates, currencies, banking information, and more.
+
+## Usage
+
+#### To build
+
+```bash
+bunx turbo run build --filter=@repo/validation
+```
+
+#### To add to a consumer package `apps` or `packages` (package.json)
+
+```json
+{
+  "dependencies": {
+    "@repo/validation": "workspace:*"
+  }
+}
+```
+
+Then, just run `bun install` in the consumer package.
 
 ## Purpose
 
@@ -53,11 +74,7 @@ src/
 ### Most Common Validations
 
 ```typescript
-import { 
-  nonEmptyString,
-  optionalNonEmptyString,
-  stringOrStringArray 
-} from "@repo/validation/zod/string";
+import { nonEmptyString, optionalNonEmptyString, stringOrStringArray } from "@repo/validation/zod/string";
 import { email } from "@repo/validation/zod/email";
 import { date, addDays } from "@repo/validation/zod/date";
 
@@ -83,14 +100,13 @@ import { nonEmptyString, moneyRounded } from "@repo/validation/zod/string";
 import { moneyRounded } from "@repo/validation/zod/currency";
 import { email } from "@repo/validation/zod/email";
 
-const userSchema = z.object({
-  customerName: nonEmptyString,
-  amount: moneyRounded,
-  email: email.optional()
-}).refine(
-  (data) => data.amount > 0,
-  { message: "Amount must be positive" }
-);
+const userSchema = z
+  .object({
+    customerName: nonEmptyString,
+    amount: moneyRounded,
+    email: email.optional(),
+  })
+  .refine((data) => data.amount > 0, { message: "Amount must be positive" });
 ```
 
 ### Combining Schemas
@@ -105,7 +121,7 @@ const userSchema = z.object({
   name: nonEmptyString,
   email: email,
   birthDate: date.optional(),
-  preferences: z.array(z.string()).optional()
+  preferences: z.array(z.string()).optional(),
 });
 ```
 
