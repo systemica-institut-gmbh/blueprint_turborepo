@@ -10,7 +10,7 @@ Small, shared utility library with a single public barrel. Import everything fro
 bunx turbo run build --filter=@repo/utils
 ```
 
-#### To add to a consumer package `apps` or `packages` (package.json):
+#### To add to a consumer package `apps` or `packages` (package.json)
 
 ```json
 {
