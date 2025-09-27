@@ -1,55 +1,27 @@
 {
   "name": "@repo/design-system",
+  "version": "0.0.0",
   "private": true,
-  "version": "1.0.0",
-  "description": "Unified design system with tokens, themes, and CSS utilities",
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./themes": "./src/themes/index.ts",
+    "./themes/default": "./src/themes/default.ts",
+    "./themes/dark": "./src/themes/dark.ts",
+    "./tokens": "./src/tokens/index.ts",
+    "./css": "./src/css/index.ts"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "clean": "rm -rf dist",
-    "dev": "tsc -w -p tsconfig.json",
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "lint": "eslint .",
     "type-check": "tsc --noEmit"
   },
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./tokens": {
-      "types": "./dist/tokens/index.d.ts",
-      "import": "./dist/tokens/index.js"
-    },
-    "./themes": {
-      "types": "./dist/themes/index.d.ts",
-      "import": "./dist/themes/index.js"
-    },
-    "./css": {
-      "types": "./dist/css/variables.d.ts",
-      "import": "./dist/css/variables.js"
-    },
-    "./utils": {
-      "types": "./dist/utils/index.d.ts",
-      "import": "./dist/utils/index.js"
-    }
-  },
-  "files": [
-    "dist",
-    "README.md"
-  ],
   "devDependencies": {
-    "@types/bun": "latest"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
-  },
-  "dependencies": {},
-  "keywords": [
-    "design-system",
-    "design-tokens",
-    "css-variables",
-    "themes",
-    "typescript"
-  ]
+    "@repo/eslint-config": "*",
+    "@repo/typescript-config": "*",
+    "typescript": "^5.2.0"
+  }
 }
