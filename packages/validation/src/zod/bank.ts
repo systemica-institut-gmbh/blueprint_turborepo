@@ -51,3 +51,10 @@ export const bankTransfer = (opts?: { requireBic?: boolean }) => {
       }
     });
 };
+
+// Formatting for output: "DE21 1234 5678 9012 3456 78"
+export const formatIBAN = (s: string, sep = " ") => {
+  const e = electronicFormatIBAN(s ?? "");
+  if (!e) return "";
+  return e.match(/.{1,4}/g)?.join(sep) ?? e;
+};
