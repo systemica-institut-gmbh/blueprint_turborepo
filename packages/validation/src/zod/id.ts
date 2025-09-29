@@ -1,44 +1,29 @@
 import { z } from "zod";
 
 /**
- * Branded string for Mongo ObjectId in hex form.
- * Use this in shared DTOs and anywhere that must not depend on mongoose.
+ * Zod schema for MongoDB ObjectId validation.
+ *
+ * Validates 24-character hexadecimal strings (case-insensitive).
+ *
+ * @example
+ * ```ts
+ * objectId.parse("507f1f77bcf86cd799439011"); // "507f1f77bcf86cd799439011"
+ * objectId.parse("invalid"); // throws - "Invalid ObjectId"
+ * ```
  */
-export type ObjectIdString = string & { readonly __brand: "ObjectIdString" };
-
-// lowercased 24-hex string
-export const objectIdStr = z
+export const objectId = z
   .string()
-  .trim()
-  .transform((s) => s.toLowerCase())
-  .refine((s) => /^[0-9a-f]{24}$/.test(s), "Invalid ObjectId")
-  .transform((s) => s as ObjectIdString);
+  .regex(/^[0-9a-fA-F]{24}$/, "Invalid ObjectId");
 
-// Treat "", null, undefined as undefined
-export const optionalObjectIdStr = z.preprocess(
-  (v) => (v == null || String(v).trim() === "" ? undefined : v),
-  objectIdStr.optional(),
-);
-
-// RFC 4122 UUID (v1–v5) as a string
-export const uuidStr = z.uuid();
-
-// optional uuid
-export const optionalUuidStr = z.preprocess(
-  (v) => (v == null || String(v).trim() === "" ? undefined : v),
-  uuidStr.optional(),
-);
-
-// either objectid or uuid
-export const anyIdStr = z.union([objectIdStr, uuidStr]);
-
-// optional either objectid or uuid
-export const optionalAnyIdStr = z.preprocess(
-  (v) => (v == null || String(v).trim() === "" ? undefined : v),
-  anyIdStr.optional(),
-);
-
-// helper for run-time validation
-export function isObjectIdString(s: string): s is ObjectIdString {
-  return /^[0-9a-f]{24}$/.test(s);
-}
+/**
+ * Zod schema for UUID validation (versions 1-5).
+ *
+ * Validates standard UUID format: 8-4-4-4-12 hexadecimal digits.
+ *
+ * @example
+ * ```ts
+ * uuid.parse("123e4567-e89b-12d3-a456-426614174000"); // "123e4567-e89b-12d3-a456-426614174000"
+ * uuid.parse("not-a-uuid"); // throws - "Invalid uuid"
+ * ```
+ */
+export const uuid = z.uuid(); // v1–v5 valid
