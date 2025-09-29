@@ -61,7 +61,7 @@ export function makeCipherWithIndexIso(
   return appendIndex(makeCipherIso(opts), opts.index);
 }
 
-// schema: [A-Z]{2}[0-9]{6}[UC][XXX?], idx = 001..999 if present
+// schema: [A-Z]{2}[0-9]{6}[UC][XXX?], idx = 001–999 if present
 export const cipher = z
   .string()
   .trim()
@@ -116,3 +116,7 @@ export function nextAvailableIndex(baseWithoutIndex: string, taken: Iterable<str
   }
   throw new Error("No free index available up to 999.");
 }
+
+// brand (safer typing)
+export type CipherId = string & { readonly __brand: "CipherId" };
+export const cipherId = cipher.transform((s) => s as CipherId);
