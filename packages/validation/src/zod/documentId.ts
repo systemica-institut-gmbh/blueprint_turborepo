@@ -70,12 +70,6 @@ export const documentId = z
   })
   .transform((s) => s as DocumentId);
 
-// optional variant (""/null/undefined → undefined)
-export const optionalDocumentId = z.preprocess(
-  (v) => (v == null || String(v).trim() === "" ? undefined : v),
-  documentId.optional()
-);
-
 // helpers for parsing
 export function parseDocumentId(id: string) {
   const normalized = documentId.parse(id);
