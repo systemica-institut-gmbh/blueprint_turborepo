@@ -1,4 +1,5 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
+import { applyEncryption } from "@repo/encryption/mongoose/plugin";
 
 const schema = new Schema(
   {
@@ -45,7 +46,7 @@ const schema = new Schema(
       default: null,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // Pre-save middleware to trigger cipher generation in User model
@@ -68,6 +69,11 @@ schema.pre("save", async function (next) {
   //   }
   // }
   // next();
+});
+
+schema.plugin(applyEncryption, {
+  // Do not encrypt reference fields or identifiers
+  excludeFields: ["user", "avatar"],
 });
 
 export type UserDetails = InferSchemaType<typeof schema>;

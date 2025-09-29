@@ -1,6 +1,8 @@
 # @repo/cookies
 
-Cookie consent management package for the Blueprint Turborepo application. This package provides comprehensive cookie consent functionality including consent tracking, preference management, and compliance features.
+Cookie consent management package for the Blueprint Turborepo application. This
+package provides comprehensive cookie consent functionality including consent
+tracking, preference management, and compliance features.
 
 ## Purpose
 
@@ -39,7 +41,8 @@ src/
 - **Consent Tracking**: Track user consent for different cookie categories
 - **Category Management**: Separate handling for essential and external cookies
 - **Version Control**: Track consent versions for policy updates
-- **Source Tracking**: Record how consent was obtained (manual, default, imported, migrated)
+- **Source Tracking**: Record how consent was obtained (manual, default,
+  imported, migrated)
 - **Auto-Timestamps**: Automatic tracking of consent and update timestamps
 - **User Association**: Link consent preferences to specific users
 
@@ -75,7 +78,8 @@ Track how consent was obtained:
 
 ## Environment Variables
 
-No specific environment variables required. Uses standard MongoDB connection from `@repo/shared`.
+No specific environment variables required. Uses standard MongoDB connection
+from `@repo/shared`.
 
 ## Dependencies
 

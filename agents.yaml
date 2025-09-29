@@ -1,0 +1,97 @@
+project:
+  language: "typescript"
+  model: "openrouter/anthropic/claude-sonnet-4"
+  source_directories:
+    - "apps/sample/api/src"
+    - "packages/auth/src"
+    - "packages/billings/src"
+    - "packages/clients/src"
+    - "packages/contact-form/src"
+    - "packages/cookies/src"
+    - "packages/encryption/src"
+    - "packages/file-storage/src"
+    - "packages/products/src"
+    - "packages/qr-code/src"
+    - "packages/seeders/src"
+    - "packages/shared/src"
+    - "packages/ui/src"
+    - "packages/users/src"
+  exclude_directories:
+    - "node_modules"
+    - ".git"
+    - "dist"
+    - "build"
+    - ".next"
+    - ".turbo"
+    - "apps/sample/infra/data"
+    - "docs"
+    - "__tests__"
+    - "coverage"
+    - ".bun"
+  file_extensions:
+    - ".ts"
+    - ".tsx"
+    - ".js"
+    - ".jsx"
+  setup_command: |
+    # Install Bun if not present
+    if ! command -v bun &> /dev/null; then
+      curl -fsSL https://bun.sh/install | bash
+      export PATH="$HOME/.bun/bin:$PATH"
+    fi
+    # Install dependencies
+    bun install
+
+modules:
+  scan:
+    enabled: true
+    autofix: true
+    rulesets:
+      - "p/security-audit"
+      - "p/typescript"
+      - "p/javascript"
+      - "p/owasp-top-ten"
+      - "p/nodejs"
+    config_file: ".semgrep.yml"
+
+  test:
+    enabled: false
+    # Tests not setup yet - disable this module
+
+  analyze:
+    enabled: true
+    ccn_threshold: 15
+    complexity: true
+    additional_instructions: |
+      Focus on TypeScript/JavaScript security patterns:
+      - Authentication and authorization flows
+      - Input validation and sanitization
+      - Encryption and key management security
+      - File upload/storage vulnerabilities
+      - JWT token handling
+      - Database query injection risks
+
+  lint:
+    enabled: true
+    command: "bunx eslint . --ext .ts,.tsx,.js,.jsx --max-warnings 0"
+
+  fix:
+    enabled: true
+    additional_instructions: |
+      Be careful with authentication and encryption logic changes.
+      Ensure fixes don't break security controls or API contracts.
+      Pay attention to TypeScript type safety.
+
+  qa:
+    enabled: true
+    additional_instructions: |
+      Focus on security risks in this authentication/billing system:
+      - Authentication bypass vulnerabilities
+      - Authorization escalation
+      - Encryption key management issues
+      - Payment processing security
+      - User data protection
+      - API endpoint security
+
+  review:
+    enabled: true

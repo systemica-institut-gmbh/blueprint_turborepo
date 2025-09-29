@@ -1,4 +1,7 @@
-You are working on a Blueprint Turborepo - a monorepo built with TypeScript, Bun, and Hono following domain-driven design patterns. This application uses a package-based architecture where shared functionality is organized in domain packages.
+You are working on a Blueprint Turborepo - a monorepo built with TypeScript,
+Bun, and Hono following domain-driven design patterns. This application uses a
+package-based architecture where shared functionality is organized in domain
+packages.
 
 ## **Architecture Overview:**
 
@@ -39,10 +42,14 @@ ALWAYS follow this pattern for domain packages:
 
 ### **3. Naming Conventions:**
 
-- Services: `<action><Subject>Service` (e.g., `createUserService`, `getAllUsersService`)
-- Processors: `<action><Subject>Processor` (e.g., `uploadFileProcessor`, `sendEmailProcessor`)
-- Routes: `register<Subject>Routes` (e.g., `registerUsersRoutes`, `registerAuthRoutes`)
-- Schemas: `<action><Subject>Schema` (e.g., `createUserSchema`, `getAllUsersSchema`)
+- Services: `<action><Subject>Service` (e.g., `createUserService`,
+  `getAllUsersService`)
+- Processors: `<action><Subject>Processor` (e.g., `uploadFileProcessor`,
+  `sendEmailProcessor`)
+- Routes: `register<Subject>Routes` (e.g., `registerUsersRoutes`,
+  `registerAuthRoutes`)
+- Schemas: `<action><Subject>Schema` (e.g., `createUserSchema`,
+  `getAllUsersSchema`)
 - Models: `<Subject>` (e.g., `User`, `Product`, `Client`)
 
 ### **4. Authentication & Authorization**
@@ -51,13 +58,13 @@ Use the `authenticateUser` middleware from `@repo/auth` for protected routes:
 
 ```typescript
 import { authenticateUser } from "@repo/auth/middlewares";
-import { RoleEnum } from "@repo/shared/enums/roles";
+import { RoleEnum } from "@repo/auth/constants";
 
 // Specific roles
 app.get(
   "/admin",
   authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-  handler
+  handler,
 );
 
 // All authenticated users
@@ -75,7 +82,7 @@ All services must return the standardized `ServiceResponse`:
 import { ServiceResponse } from "@repo/shared/interfaces/http/response";
 
 export async function createUser(
-  payload: CreateUserPayload
+  payload: CreateUserPayload,
 ): Promise<ServiceResponse> {
   try {
     const user = await User.create(payload);
@@ -163,7 +170,7 @@ For async operations using BullMQ:
 
 - Shared config: `apps/sample/.env` (core settings)
 - API overrides: `apps/sample/api/.env` (API-specific)
-- Environment loading via `@repo/shared/utils/env/loadConfig`
+- Environment loading via `@repo/utils/env/loadConfig`
 - Never commit actual .env files, use .env.example as template
 
 ## **Docker & Development:**
@@ -206,7 +213,7 @@ Use workspace aliases defined in package.json:
 
 ```typescript
 // packages/users/src/routes/users.ts
-import { App } from "@repo/shared/hono/app";
+import { App } from "@repo/configs/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 import { authenticateUser } from "@repo/auth/middlewares";
@@ -223,7 +230,7 @@ export const registerUsersRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 };
 ```
@@ -232,7 +239,7 @@ export const registerUsersRoutes = (app: App) => {
 
 ```typescript
 // Using BullMQ for async email processing
-import { initBullMQ } from "@repo/shared/configs/bullMQ";
+import { initBullMQ } from "@repo/configs/bullMQ";
 import { workerNames } from "@repo/shared/constants/worker";
 
 const bull = initBullMQ();
@@ -241,7 +248,8 @@ const emailQueue = bull.getQueue(workerNames.email);
 await emailQueue.add("sendWelcomeEmail", { userId: user.id });
 ```
 
-Remember: When in doubt, check existing patterns in `packages/` for reference implementations.
+Remember: When in doubt, check existing patterns in `packages/` for reference
+implementations.
 
 When working on blueprint_turborepo, ensure:
 

@@ -45,7 +45,7 @@ export const upsertPrice = async ({
                 .map((price) => price._id),
             },
           },
-          { session }
+          { session },
         );
       }
     } else {
@@ -60,7 +60,7 @@ export const upsertPrice = async ({
           {
             session,
             new: true,
-          }
+          },
         );
         i++;
       }
@@ -106,7 +106,7 @@ export const upsertPrice = async ({
             tier: tier?._id,
           },
           price,
-          { session, upsert: true, new: true }
+          { session, upsert: true, new: true },
         );
         i++;
       }

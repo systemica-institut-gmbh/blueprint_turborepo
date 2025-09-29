@@ -1,10 +1,14 @@
 # @repo/auth
 
-Authentication and authorization package for the Blueprint Turborepo application. This package provides comprehensive authentication functionality including user authentication, authorization, multi-factor authentication (MFA), and security features.
+Authentication and authorization package for the Blueprint Turborepo
+application. This package provides comprehensive authentication functionality
+including user authentication, authorization, multi-factor authentication (MFA),
+and security features.
 
 ## Purpose
 
-This package handles all authentication and authorization concerns across the application, including:
+This package handles all authentication and authorization concerns across the
+application, including:
 
 - User authentication (login/logout)
 - Password management and reset functionality
@@ -64,9 +68,11 @@ src/
 
 ## Key Features
 
-- **Multi-Factor Authentication**: Support for TOTP, Passkeys, and recovery codes
+- **Multi-Factor Authentication**: Support for TOTP, Passkeys, and recovery
+  codes
 - **OAuth Integration**: Google OAuth2 authentication flow
-- **Password Management**: Secure password hashing, validation, and reset functionality
+- **Password Management**: Secure password hashing, validation, and reset
+  functionality
 - **Role-Based Access Control**: Flexible role and permission system
 - **Security Utilities**: JWT token management, secure token generation
 - **Session Management**: Integration with Redis-based session storage
@@ -77,7 +83,7 @@ src/
 
 ```typescript
 import { authenticateUser } from "@repo/auth/middlewares";
-import { RoleEnum } from "@repo/shared/enums/roles";
+import { RoleEnum } from "@repo/auth/constants";
 
 // Allow unauthenticated access (optional authentication)
 app.get(
@@ -86,7 +92,7 @@ app.get(
   (c) => {
     const user = c.get("user"); // Will be undefined if not authenticated
     return c.json({ user });
-  }
+  },
 );
 
 // Require specific roles
@@ -95,7 +101,7 @@ app.get(
   authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
   (c) => {
     return c.json({ message: "Admin content" });
-  }
+  },
 );
 
 // Exclude specific roles (negative roles)
@@ -104,7 +110,7 @@ app.get(
   authenticateUser({ negRoles: [RoleEnum.SUPPORT] }),
   (c) => {
     return c.json({ message: "Available to all except support" });
-  }
+  },
 );
 
 // Allow all authenticated users (any role)

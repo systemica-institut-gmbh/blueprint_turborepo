@@ -1,9 +1,13 @@
 ## Data Retention Policy Plugin
 
-The Data Retention Policy plugin attaches soft deletion and automated data retention to any Mongoose schema. Once applied, it schedules retention email notifications and, after the configured period, performs permanent deletion (optional cascade supported). The deletion process occurs in two phases.
+The Data Retention Policy plugin attaches soft deletion and automated data
+retention to any Mongoose schema. Once applied, it schedules retention email
+notifications and, after the configured period, performs permanent deletion
+(optional cascade supported). The deletion process occurs in two phases.
 
 1. **Soft Delete** :
-   - **Trigger** : Initiated from API/business logic using the document instance method `softDelete()` provided by the plugin.
+   - **Trigger** : Initiated from API/business logic using the document instance
+     method `softDelete()` provided by the plugin.
    - **usage example** :
 
    ```
@@ -15,12 +19,14 @@ The Data Retention Policy plugin attaches soft deletion and automated data reten
    ```
 
    - **Behavior** : During this period, data remains archived and:
-     - Users will receive scheduled retention emails (e.g., 0, 7, 29 days before deletion).
+     - Users will receive scheduled retention emails (e.g., 0, 7, 29 days before
+       deletion).
      - Final deletion is scheduled when the retention period ends.
      - Email templates can be customized per day.
      - Can be applied to any schema: User, Ticket, Invoice, etc.
 
-   - **Recovery** : Users can restore their account or specific data (e.g. ticket or invoice) if they want via
+   - **Recovery** : Users can restore their account or specific data (e.g.
+     ticket or invoice) if they want via
      - Recovering through the dashboard.
      - Contacting customer support.
 
@@ -42,23 +48,26 @@ The Data Retention Policy plugin attaches soft deletion and automated data reten
 ### How it Works
 
 - Plugin Attachment: Apply via `applyDataRetentionPlugin(schema, options)`.
-- Query Filter: Archived docs are excluded by default on `find`. Include them by passing `{ withArchive: true }` to the query options.
+- Query Filter: Archived docs are excluded by default on `find`. Include them by
+  passing `{ withArchive: true }` to the query options.
 - Soft Deletion Trigger: When `.softDelete()` is called on a document:
   - Sets `isArchived = true`
   - Sets `archivedAt` and computes `deleteAt` from `retentionDays`
-  - Calls `.initiateDataRetentionProcess()` to schedule notifications and final deletion
+  - Calls `.initiateDataRetentionProcess()` to schedule notifications and final
+    deletion
 
 - Initiates Retention Process:
   - Schedules retention emails at configured `emailSchedules` days
   - Each email can use a template name and subject
   - Schedules a final deletion job (optionally with cascade support)
 
-- Cascade Deletion: On final deletion, related data (e.g., auth details, profiles) can be removed via a provided `cascadeDelete(id)` function.
+- Cascade Deletion: On final deletion, related data (e.g., auth details,
+  profiles) can be removed via a provided `cascadeDelete(id)` function.
 
 ## Example: Configuring Email Schedules and Cascade
 
 ```
-import { applyDataRetentionPlugin } from "@repo/shared/plugins/retention";
+import { applyDataRetentionPlugin } from "@repo/plugins/data-retention";
 
 mongooseSchema.plugin(applyDataRetentionPlugin, {
   retentionDays: 30,
@@ -89,4 +98,6 @@ const all = await User.find({}, null, { withArchive: true });
 
 ## File Retention Policy
 
-If your model manages files (e.g., attachments), implement cleanup inside `cascadeDelete(id)` using your file storage processors to ensure secure removal during the hard delete phase.
+If your model manages files (e.g., attachments), implement cleanup inside
+`cascadeDelete(id)` using your file storage processors to ensure secure removal
+during the hard delete phase.

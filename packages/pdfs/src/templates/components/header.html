@@ -1,0 +1,27 @@
+<div
+  class="header-section"
+  style="display: flex; align-items: flex-start; gap: 40px"
+>
+  {% if contentFileName == "paymentReminder" %} {% set contentDetails =
+  paymentReminderDetails %} {% elseif contentFileName == "creditNote" %} {% set
+  contentDetails = creditNoteDetails %} {% else %} {% set contentDetails =
+  invoiceDetails %} {% endif %}
+
+  <!-- Left Side - Recipient and Shipping Address -->
+  <div style="flex: 0 0 30%">
+    <!-- Recipient Details -->
+    {% include "components/recipient.html" %}
+
+    <!-- Shipping Address (conditional) -->
+    {% if shippingDetails %} {% include "components/shippingAddress.html" %} {%
+    endif %}
+  </div>
+
+  <!-- Right Side - Either Invoice Details OR Header Details -->
+  <div style="flex: 0 0 70%">
+    {% if letterDetails.letterType or letterDetails.letterNumber or
+    letterDetails.letterVariables %} {% include "components/documentInfo.html"
+    %} {% elif contentDetails %} {% include "components/invoiceDetails.html" %}
+    {% endif %}
+  </div>
+</div>

@@ -12,7 +12,7 @@ const schema = new Schema(
       required: false,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export type ClientDetail = InferSchemaType<typeof schema>;

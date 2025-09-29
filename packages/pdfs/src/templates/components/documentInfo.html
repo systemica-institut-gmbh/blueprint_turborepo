@@ -1,0 +1,35 @@
+<div
+  style="display: flex; flex-direction: column; align-items: flex-start"
+  id="document-info"
+>
+  {% if letterDetails.letterType and letterDetails.letterNumber %}
+  <div class="header-primary">
+    {{ letterDetails.letterType }} {{ letterDetails.letterNumber }}
+  </div>
+  {% endif %} {% if letterDetails.letterVariables and
+  letterDetails.letterVariables.length > 0 %}
+  <div style="margin-bottom: 16px">
+    {% for detail in letterDetails.letterVariables %} {% if detail.label and
+    detail.value %}
+    <div class="text-primary">
+      <span style="width: 150px; display: inline-block">
+        {{ detail.label }}
+      </span>
+      <span style="margin-left: 16px"> {{ detail.value }} </span>
+    </div>
+    {% endif %} {% endfor %}
+  </div>
+  {% endif %} {% if documentDetails.contact %}
+  <div class="text-primary">
+    <span style="width: 150px; display: inline-block">Bei Fragen</span>
+    <div style="display: inline-block; margin-left: 16px; vertical-align: top">
+      {% if documentDetails.contact is iterable and documentDetails.contact is
+      not string %} {% for contact in documentDetails.contact %}
+      <div class="text-primary">{{ contact }}</div>
+      {% endfor %} {% else %}
+      <div>{{ documentDetails.contact }}</div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>

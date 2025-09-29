@@ -17,7 +17,8 @@
 
 ## Configuration
 
-Configuration is managed via `pdfConfig.ts`, which includes template paths, header/footer variables, and browser recycling limits.
+Configuration is managed via `pdfConfig.ts`, which includes template paths,
+header/footer variables, and browser recycling limits.
 
 ### Key Functions
 
@@ -98,7 +99,8 @@ Combines multiple PDFs into a single file using `pdf-lib`.
 
 ### Key Function
 
-- **`mergePdfProcessor(params)`**: Merges PDFs and returns a `base64` string, `Buffer`, or saves to a file.
+- **`mergePdfProcessor(params)`**: Merges PDFs and returns a `base64` string,
+  `Buffer`, or saves to a file.
 
 ### Example
 
@@ -125,7 +127,6 @@ await mergePdfProcessor({
 
 Uses Svelte components to render dynamic HTML templates.
 
-
 ```
 templates/pdf/
 ├── base.html                // Base template
@@ -142,7 +143,8 @@ templates/pdf/
 
 ### Key Features
 
-- **Template Prewarming**: Loads static assets (headers, footers, CSS) into memory.
+- **Template Prewarming**: Loads static assets (headers, footers, CSS) into
+  memory.
 - **Validation**: Checks for required fields like `contentFileName`.
 
 ### Example Svelte Template
@@ -160,7 +162,8 @@ templates/pdf/
 
 1. **Browser/Page Pooling**:
    - Reuses Playwright browser instances.
-   - Recycled after 1 hour or 1000 PDFs (`MAX_BROWSER_AGE_MS`, `MAX_BROWSER_USAGE`).
+   - Recycled after 1 hour or 1000 PDFs (`MAX_BROWSER_AGE_MS`,
+     `MAX_BROWSER_USAGE`).
 2. **Template Cache**:
    - Precompiled Svelte templates (e.g., headers/footers).
 3. **Render Cache**:
@@ -218,8 +221,10 @@ updateConfig("default", {
 
 ## Error Handling
 
-- **Missing Templates**: Falls back to default templates if custom paths are inaccessible.
-- **Invalid Configurations**: Throws `Error("Config 'X' not found")` for invalid keys.
+- **Missing Templates**: Falls back to default templates if custom paths are
+  inaccessible.
+- **Invalid Configurations**: Throws `Error("Config 'X' not found")` for invalid
+  keys.
 - **Validation Errors**: Checks for required fields (e.g., `contentFileName`).
 
 ---
@@ -233,4 +238,5 @@ updateConfig("default", {
 
 ---
 
-This document provides a comprehensive guide to using the PDF processing module. For advanced use cases, refer to inline code comments and type definitions.
+This document provides a comprehensive guide to using the PDF processing module.
+For advanced use cases, refer to inline code comments and type definitions.

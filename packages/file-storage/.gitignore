@@ -1,3 +1,5 @@
+__tests__/tmp-download
+__tests__/tmp
 # dependencies (bun install)
 node_modules
 
@@ -32,3 +34,8 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # Finder (MacOS) folder config
 .DS_Store
+
+# prevent compiled artifacts in src
+src/**/*.js
+src/**/*.js.map
+src/**/*.map

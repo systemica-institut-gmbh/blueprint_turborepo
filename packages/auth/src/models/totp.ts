@@ -1,7 +1,5 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 
-// import { applyEncryption } from "@rrfo/encryption";
-
 const schema = new Schema({
   secret: {
     type: String,

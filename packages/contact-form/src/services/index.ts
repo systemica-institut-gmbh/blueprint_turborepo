@@ -25,7 +25,7 @@ import type { CreateContactPayload } from "../schemas";
  */
 
 export const createContactService = async (
-  payload: CreateContactPayload
+  payload: CreateContactPayload,
 ): Promise<ServiceResponse> => {
   // Prepare data for email templates
   const emailSubject = "Neue Anfrage";

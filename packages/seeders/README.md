@@ -1,14 +1,19 @@
 # @repo/seeders
 
-Database seeding package for the Blueprint Turborepo application. This package provides comprehensive database initialization for user roles, administrative users, and authentication setup.
+Database seeding package for the Blueprint Turborepo application. This package
+provides comprehensive database initialization for user roles, administrative
+users, and authentication setup.
 
 ## Purpose
 
 This package handles the initial database setup and provides:
 
-- **Role Seeding**: Creates default user roles (Super Admin, Admin, User, Editor, Support, Finance, Vault Admin)
-- **User Seeding**: Creates administrative users with proper authentication details
-- **Database Initialization**: Ensures the application has the necessary base data to function
+- **Role Seeding**: Creates default user roles (Super Admin, Admin, User,
+  Editor, Support, Finance, Vault Admin)
+- **User Seeding**: Creates administrative users with proper authentication
+  details
+- **Database Initialization**: Ensures the application has the necessary base
+  data to function
 
 ## Structure
 
@@ -91,7 +96,8 @@ await seedInitialDataProcessor();
 
 ## Environment Requirements
 
-Ensure your database connection is properly configured before running seeders. The seeders will:
+Ensure your database connection is properly configured before running seeders.
+The seeders will:
 
 1. Check for existing data
 2. Create missing roles if needed

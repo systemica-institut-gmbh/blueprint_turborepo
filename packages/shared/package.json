@@ -1,8 +1,29 @@
 {
-  "name": "utils",
+  "name": "@repo/shared",
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./hono/app": {
+      "types": "./dist/hono/app.d.ts",
+      "import": "./dist/hono/app.js"
+    },
+    "./interfaces/*": "./dist/interfaces/*",
+    "./processors/*": "./dist/processors/*",
+    "./constants/*": "./dist/constants/*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -w -p tsconfig.json",
+    "format": "prettier -w .",
+    "format:check": "prettier -c ."
+  },
   "devDependencies": {
     "@types/bun": "latest",
     "@types/nodemailer": "^7.0.0"
@@ -21,7 +42,6 @@
     "ibantools": "^4.5.1",
     "mongodb-memory-server": "^10.2.0",
     "nodemailer": "^7.0.5",
-    "pdf-lib": "^1.17.1",
     "playwright-chromium": "^1.55.0",
     "qrcode": "^1.5.4",
     "svelte": "^5.38.2"

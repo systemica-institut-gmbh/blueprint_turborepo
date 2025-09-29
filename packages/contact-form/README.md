@@ -1,6 +1,8 @@
 # @repo/contact-form
 
-Contact form handling package for the Blueprint Turborepo application. This package provides functionality for processing contact form submissions with email notifications and file attachments.
+Contact form handling package for the Blueprint Turborepo application. This
+package provides functionality for processing contact form submissions with
+email notifications and file attachments.
 
 ## Purpose
 
@@ -26,12 +28,15 @@ src/
 
 ## Key Features
 
-- **Form Validation**: Comprehensive validation of contact form data using Zod schemas
+- **Form Validation**: Comprehensive validation of contact form data using Zod
+  schemas
 - **Email Processing**: Automatic email notifications with HTML templates
 - **File Attachments**: Support for file uploads with contact form submissions
-- **Template Integration**: Uses shared email template system for consistent styling
+- **Template Integration**: Uses shared email template system for consistent
+  styling
 - **Memory-Efficient**: Handles file attachments in memory without disk storage
-- **Customizable Recipients**: Configurable email recipients for form submissions
+- **Customizable Recipients**: Configurable email recipients for form
+  submissions
 
 ## Email Template Integration
 

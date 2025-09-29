@@ -1,4 +1,4 @@
-import mongoose, { Types, type FilterQuery } from "mongoose";
+import { Types, type FilterQuery } from "mongoose";
 
 import type { Role } from "@repo/auth/models";
 import type {
@@ -12,7 +12,6 @@ import type {
 import { v4 as uuidv4 } from "uuid";
 
 import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
-// import { generateJobId } from "@repo/shared/utils/worker/generateJobId";
 
 import {
   uploadFileBufferProcessor,
@@ -28,7 +27,7 @@ import type { DecodedUser } from "../interfaces";
 // const { email: emailQueue } = workerNames;
 
 export const getAllUsersService = async (
-  query: GetAllUsersPayload
+  query: GetAllUsersPayload,
 ): Promise<ServiceResponse> => {
   try {
     const filterQuery: FilterQuery<User> = {};
@@ -79,7 +78,7 @@ export const getAllUsersService = async (
 };
 
 export const getByIdService = async (
-  payload: UserIdPayload
+  payload: UserIdPayload,
 ): Promise<ServiceResponse> => {
   try {
     const user = await User.findById(payload.id).populate([
@@ -112,96 +111,77 @@ export const getByIdService = async (
 export const updateUserDetailsServices = async (
   payload: Omit<UpdateUserPayload, "avatar">,
   image?: File,
-  decodedUser?: DecodedUser
+  decodedUser?: DecodedUser,
 ): Promise<ServiceResponse> => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
   try {
-    let file;
-
-    if (image) {
-      const arrayBuffer = await image.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
-      const pathname = `products/images/${uuidv4()}-${image.name}`;
-
-      const path = await uploadFileBufferProcessor(buffer, pathname);
-
-      file = (
-        await FileModel.create(
-          [
-            {
-              uploader: decodedUser?.userId,
-              provider: FileProvider.BUNNY,
-              type: "product",
-              mimetype: image.type,
-              size: image.size,
-              path,
-              filename: image.name.replace(/.\w+$/gi, ""), // remove the extension from the filename
-            },
-          ],
-          { session }
-        )
-      )[0];
-    }
-
-    // Find the user by ID and check if the user is not deleted
+    // Resolve user
     const user = await User.findById(decodedUser?.userId).populate<{
       role: Role;
     }>({ path: "role" });
-
-    // Prevent removing existing data by filling in undefined fields from the current user
-    const userData: Partial<User> = {
-      firstName: payload.firstName,
-      lastName: payload.lastName,
-    };
-    for (const key in userData) {
-      if (userData[key as keyof typeof userData]) {
-        userData[key as keyof User] = userData[
-          key as keyof typeof userData
-        ] as never;
-      }
-    }
-    // Prevent removing existing data by filling in undefined fields from the current userDetails
-    const userDetailsData: Partial<UserDetails> = {
-      title: payload.title,
-      contactNumber: payload.contactNumber,
-      website: payload.website,
-      address: payload.address,
-      dob: payload.dob ? new Date(payload.dob) : undefined,
-    };
-    for (const key in userDetailsData) {
-      if (userDetailsData[key as keyof typeof userDetailsData]) {
-        userDetailsData[key as keyof UserDetails] = userDetailsData[
-          key as keyof typeof userDetailsData
-        ] as never;
-      }
+    if (!user) {
+      return { status: 404, message: "User not found" };
     }
 
-    // If the file is created, add the file ID to the userDetailsData
-    if (file) userDetailsData.avatar = file?._id as unknown as Types.ObjectId;
-
-    // Update the user's details in the User model
-    const updatedUser = await User.findByIdAndUpdate(user?._id, userData, {
-      new: true,
-    });
-
-    // Remove previously uploaded avatar
-    const userDetails = await UserDetails.findOne({
-      user: user?._id,
-    }).populate<{ avatar: FileModel }>({ path: "avatar" });
-    if (image && userDetails?.avatar) {
-      await deleteFileProcessor(userDetails.avatar?.path);
-      await FileModel.findByIdAndDelete(userDetails.avatar?._id);
+    // Optional image upload
+    let file: InstanceType<typeof FileModel> | undefined;
+    if (image) {
+      const arrayBuffer = await image.arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+      const pathname = `users/avatars/${decodedUser?.userId}-${uuidv4()}`;
+      const path = await uploadFileBufferProcessor(buffer, pathname);
+      file = (
+        await FileModel.create([
+          {
+            uploader: decodedUser?.userId,
+            provider: FileProvider.BUNNY,
+            type: "user",
+            mimetype: image.type,
+            size: image.size,
+            path,
+            filename: image.name.replace(/.\w+$/gi, ""),
+          },
+        ])
+      )[0];
     }
 
-    // Update the user's details in the UserDetails model
-    const updatedUserDetails = await UserDetails.findOneAndUpdate(
-      { user: user?._id },
-      userDetailsData,
-      { new: true, upsert: true }
-    ).populate<{ avatar: FileModel }>({ path: "avatar" });
+    // Build payloads with only defined fields
+    const userData: Partial<User> = {};
+    if (payload.firstName) userData.firstName = payload.firstName;
+    if (payload.lastName) userData.lastName = payload.lastName;
 
-    // Return a response with the merged data of user and user details, with type assertion
+    const userDetailsData: Partial<UserDetails> = {};
+    if (payload.title) userDetailsData.title = payload.title;
+    if (payload.contactNumber)
+      userDetailsData.contactNumber = payload.contactNumber;
+    if (payload.website) userDetailsData.website = payload.website;
+    if (payload.address) userDetailsData.address = payload.address;
+    if (payload.dob) userDetailsData.dob = new Date(payload.dob);
+    if (file) userDetailsData.avatar = file._id as unknown as Types.ObjectId;
+
+    // Fetch existing details to possibly delete previous avatar
+    const previousUserDetails = image
+      ? await UserDetails.findOne({ user: user._id }).populate<{
+          avatar: FileModel;
+        }>({ path: "avatar" })
+      : null;
+
+    // Persist updates
+    const [updatedUser, updatedUserDetails] = await Promise.all([
+      User.findByIdAndUpdate(user._id, userData, { new: true }),
+      UserDetails.findOneAndUpdate({ user: user._id }, userDetailsData, {
+        new: true,
+        upsert: true,
+      }).populate<{
+        avatar: FileModel;
+      }>({ path: "avatar" }),
+    ]);
+
+    // Clean up previous avatar if a new one was uploaded
+    if (image && previousUserDetails?.avatar) {
+      await deleteFileProcessor(previousUserDetails.avatar.path);
+      await FileModel.findByIdAndDelete(previousUserDetails.avatar._id);
+    }
+
     return {
       status: 200,
       message: "User details updated successfully",
@@ -211,15 +191,12 @@ export const updateUserDetailsServices = async (
       },
     };
   } catch (error) {
-    await session.abortTransaction();
     throw error;
-  } finally {
-    await session.endSession();
   }
 };
 
 export const handleUserAccountLockService = async (
-  payload: HandleUserAccountLockPayload
+  payload: HandleUserAccountLockPayload,
 ): Promise<ServiceResponse> => {
   try {
     const user = await User.findOneAndUpdate(
@@ -232,7 +209,7 @@ export const handleUserAccountLockService = async (
           },
         },
       },
-      { new: true }
+      { new: true },
     );
 
     // if (payload.lock) {
@@ -271,7 +248,7 @@ export const handleUserAccountLockService = async (
 };
 
 export const handleUserSendEmailService = async (
-  payload: HandleUserSendEmailPayload
+  payload: HandleUserSendEmailPayload,
 ): Promise<ServiceResponse> => {
   try {
     const user = await User.findById(payload.userId);
@@ -308,7 +285,7 @@ export const handleUserSendEmailService = async (
 
 export const handleUserSoftDeleteService = async (
   payload: UserIdPayload,
-  decodedUser: DecodedUser
+  decodedUser: DecodedUser,
 ): Promise<ServiceResponse> => {
   try {
     const user = await User.findById(payload.id).populate<{

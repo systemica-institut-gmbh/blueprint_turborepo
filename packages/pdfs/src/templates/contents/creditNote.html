@@ -1,0 +1,196 @@
+<style>
+  .creditNote-table th {
+    padding: 16px 8px 7px 8px;
+    white-space: nowrap;
+  }
+
+  /* Allows automatic page breaks */
+  .creditNote-table {
+    page-break-inside: auto;
+  }
+
+  /* Prevents header from breaking */
+  .creditNote-table thead {
+    display: table-header-group;
+    break-inside: avoid;
+  }
+
+  .creditNote-table thead th {
+    background-color: var(--color-smoky);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-600);
+    color: var(--color-dark-gray);
+    line-height: 1.2;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    position: sticky;
+    top: 0;
+  }
+
+  /* Prevents individual rows from breaking */
+  .creditNote-table tbody tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .creditNote-table th:first-child {
+    padding-left: 56px;
+  }
+
+  .creditNote-table th:last-child {
+    padding-right: 56px;
+  }
+
+  .text-left {
+    text-align: left;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .text-right {
+    text-align: right;
+  }
+
+  .width-80 {
+    width: 80px;
+  }
+
+  .width-100 {
+    width: 100px;
+  }
+
+  .no-spacing {
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+  }
+
+  .total-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 15px;
+    padding: 0 56px;
+  }
+
+  .total-box {
+    width: 380px;
+    border-top: 1px solid var(--color-gray);
+    padding-top: 15px;
+  }
+
+  .total-content {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .creditNote-table tbody tr td {
+    padding-top: 12px !important;
+  }
+</style>
+
+<div class="invoice-content">
+  <div class="line-items-table">
+    <table
+      class="creditNote-table"
+      style="width: 100%; border-collapse: collapse; margin-bottom: 20px"
+    >
+      <!-- Table Header -->
+      <thead>
+        <tr style="vertical-align: top">
+          <th
+            class="content-header text-right width-80"
+            style="line-height: 0.9"
+          >
+            POS
+          </th>
+          <th class="content-header text-left" style="line-height: 0.9">
+            BESCHREIBUNG
+          </th>
+          <th
+            class="content-header text-right width-80"
+            style="line-height: 0.9"
+          >
+            MENGE
+          </th>
+          <th
+            class="content-header text-right width-100"
+            style="line-height: 0.9"
+          >
+            PREIS {{ paymentDetails.currency }}<br class="no-spacing" />
+            <small
+              class="no-spacing"
+              style="font-weight: var(--font-weight-500); font-size: 7px"
+              >INKL. MWST</small
+            >
+          </th>
+          <th
+            class="content-header text-right width-80"
+            style="line-height: 0.9"
+          >
+            RABATT
+          </th>
+          <th
+            class="content-header text-right width-80"
+            style="line-height: 0.9"
+          >
+            MWST
+          </th>
+          <th
+            class="content-header text-right width-100"
+            style="line-height: 0.9"
+          >
+            SUMME {{ paymentDetails.currency }}<br class="no-spacing" />
+            <small
+              class="no-spacing"
+              style="font-weight: var(--font-weight-500); font-size: 7px"
+              >INKL. MWST</small
+            >
+          </th>
+        </tr>
+      </thead>
+
+      <!-- Table Body -->
+      <tbody>
+        {% for item in paymentDetails.lineItems %}
+        <tr style="vertical-align: top">
+          <td style="padding: 0 8px 0 56px; text-align: left">
+            {{ loop.index }}
+          </td>
+          <td style="padding: 0 8px">{{ item.description }}</td>
+          <td style="padding: 0 8px; text-align: right">{{ item.quantity }}</td>
+          <td style="padding: 0 8px; text-align: right">
+            {{ item.unitPriceIncludingVat | moneyDecimal }}
+          </td>
+          <td style="padding: 0 8px; text-align: right">
+            {{ item.discount }}%
+          </td>
+          <td style="padding: 0 8px; text-align: right">{{ item.vatRate }}%</td>
+          <td style="padding: 0 56px 0 8px; text-align: right">
+            {{ item.totalIncludingVat | moneyDecimal }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Total Line -->
+    <div class="total-container">
+      <div class="total-box">
+        <div class="total-content">
+          <span
+            class="text-primary"
+            style="
+              color: var(--color-dark-gray);
+              font-weight: var(--font-weight-600);
+            "
+            >{{ paymentDetails.lineItems | calculateInvoiceTotal |
+            moneyDecimal(paymentDetails.currency) }}</span
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -22,12 +22,13 @@ export const getPrice = ({
 
   let activePrice = prices.find(
     (p) =>
-      new Date(p.startDate) <= now && (!p.endDate || new Date(p.endDate) >= now)
+      new Date(p.startDate) <= now &&
+      (!p.endDate || new Date(p.endDate) >= now),
   );
   if (!activePrice) {
     const latestPrice = [...prices].sort(
       (a, b) =>
-        new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
+        new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
     )[0];
     return { price: latestPrice?.price! };
   }

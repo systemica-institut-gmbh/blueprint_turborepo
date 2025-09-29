@@ -1,6 +1,8 @@
 # @repo/shared
 
-Shared utilities and cross-cutting concerns package for the Blueprint Turborepo application. This package provides common functionality, configurations, processors, and utilities used across all other packages and applications.
+Shared utilities and cross-cutting concerns package for the Blueprint Turborepo
+application. This package provides common functionality, configurations,
+processors, and utilities used across all other packages and applications.
 
 ## Purpose
 
@@ -95,7 +97,7 @@ src/
 ### Rate Limiting Middleware
 
 ```typescript
-import { rateLimiter } from "@repo/shared/middlewares/rateLimiter";
+import { rateLimiter } from "@repo/middleware/rateLimiter";
 
 // Apply rate limiting to all routes
 app.use("*", rateLimiter);
@@ -128,7 +130,8 @@ Located in `src/templates/pdf/`:
 
 ## Environment Variables
 
-The package manages numerous environment variables that will be found at `apps/sample/.env.example.<development/staging/production>`
+The package manages numerous environment variables that will be found at
+`apps/sample/.env.example.<development/staging/production>`
 
 ## Dependencies
 

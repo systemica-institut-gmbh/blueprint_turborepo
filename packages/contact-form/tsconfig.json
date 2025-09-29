@@ -28,7 +28,7 @@
     "noPropertyAccessFromIndexSignature": false,
     "paths": {
       "@repo/shared/*": ["../shared/src/*"],
-      "@repo/emails/*": ["../emails/src/*"]
+      "@repo/configs/*": ["../configs/src/*"]
     }
   }
 }

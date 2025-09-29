@@ -3,26 +3,24 @@
 To keep our standups focused and efficient, we’ll follow these steps:
 
 - Agenda for Each Participant
-
   - **What they did yesterday**
   - **What they plan to do today**
   - **Any blockers they’re facing**
 
 - Blockers
-
   - Identify blockers during the standup.
   - Discuss and resolve blockers later through:
     - 1-on-1 calls.
     - Small group calls (only those required to join).
 
 - Follow-Ups
-
   - Follow up on action items separately after the standup.
-  - Follow-ups are generally for blockers or topics requiring further discussion and attention.
+  - Follow-ups are generally for blockers or topics requiring further discussion
+    and attention.
 
 - Dedicated Meetings
-
-  - If a topic requires more attention or team-wide input, schedule a dedicated meeting to dive deeper.
+  - If a topic requires more attention or team-wide input, schedule a dedicated
+    meeting to dive deeper.
 
 - Conclusion
   - End the standup promptly once updates are complete.

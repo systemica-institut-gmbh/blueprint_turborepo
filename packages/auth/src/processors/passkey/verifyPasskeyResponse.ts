@@ -17,17 +17,17 @@ import { Types } from "mongoose";
 export const verifyPasskeyResponseProcessor = async (
   passkeyDetails: (Passkey & { _id: Types.ObjectId })[],
   response: AuthenticationResponseJSON,
-  expectedChallenge: string
+  expectedChallenge: string,
 ) => {
   if (!expectedChallenge) throw new Error("Challenge expired or missing");
   const authenticator = passkeyDetails.find(
-    (pk: Passkey) => pk.credentialId === response.id
+    (pk: Passkey) => pk.credentialId === response.id,
   );
   if (!authenticator) throw new Error("Passkey not found");
 
   // Convert the comma-separated string of numbers to Uint8Array
   const publicKeyArray = new Uint8Array(
-    authenticator.publicKey.split(",").map(Number)
+    authenticator.publicKey.split(",").map(Number),
   );
 
   const credential: WebAuthnCredential = {

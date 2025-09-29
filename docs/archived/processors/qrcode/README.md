@@ -1,6 +1,9 @@
 # QR Code Generation Module Documentation
 
-This document explains the QR code generation module, which includes creating basic QR codes for arbitrary text and EPC-compliant QR codes for payment processing. The module uses the `qrcode` library for generation and supports customization.
+This document explains the QR code generation module, which includes creating
+basic QR codes for arbitrary text and EPC-compliant QR codes for payment
+processing. The module uses the `qrcode` library for generation and supports
+customization.
 
 ---
 
@@ -52,7 +55,8 @@ const dataUrl = await generateBasicQrCodeProcessor("https://example.com", {
 
 ## EPC QR Code Generation
 
-Generates QR codes for payment transactions following the European Payments Council (EPC) standard.
+Generates QR codes for payment transactions following the European Payments
+Council (EPC) standard.
 
 ### Function
 
@@ -129,15 +133,18 @@ const paymentQR = await generateEpcQrCodeProcessor({
   - Throws `Error("Text must be a non-empty string...")` for invalid input.
 - **EPC QR Code**:
   - Throws `Error("Payment amount must be greater than 0")` for invalid amounts.
-  - Throws `Error("Missing required environment variables...")` if defaults are not configured.
+  - Throws `Error("Missing required environment variables...")` if defaults are
+    not configured.
 
 ---
 
 ## Dependencies
 
 - **`qrcode`**: Core QR code generation library.
-- **EPC Standard Compliance**: Validates payment data structure for compatibility.
+- **EPC Standard Compliance**: Validates payment data structure for
+  compatibility.
 
 ---
 
-This documentation covers core use cases. For advanced customization (e.g., error correction levels), refer to the `qrcode` library documentation.
+This documentation covers core use cases. For advanced customization (e.g.,
+error correction levels), refer to the `qrcode` library documentation.

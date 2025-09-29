@@ -17,7 +17,7 @@ export function createLoginItem(
   title: string,
   username: string,
   password: string,
-  url?: string
+  url?: string,
 ): Partial<FullItem> {
   const item: Partial<FullItem> = {
     title,
@@ -62,7 +62,7 @@ export function createLoginItem(
 export function createApiCredentialItem(
   title: string,
   credential: string,
-  notes?: string
+  notes?: string,
 ): Partial<FullItem> {
   const item: Partial<FullItem> = {
     title,
@@ -97,7 +97,7 @@ export function createApiCredentialItem(
  */
 export function createSecureNoteItem(
   title: string,
-  note: string
+  note: string,
 ): Partial<FullItem> {
   return {
     title,
@@ -127,7 +127,7 @@ export function createCustomField(
   label: string,
   value: string,
   type: FieldType = FieldType.String,
-  concealed: boolean = false
+  concealed: boolean = false,
 ) {
   return {
     id,

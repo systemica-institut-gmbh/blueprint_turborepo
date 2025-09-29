@@ -8,11 +8,11 @@ export interface AuthConfig {
   createToken: (
     payload: JwtVariables<DecodedUser>,
     algorithm: SignatureAlgorithm,
-    expiresIn: number
+    expiresIn: number,
   ) => Promise<string>;
   verifyToken: (
     token: string,
-    algorithm: SignatureAlgorithm
+    algorithm: SignatureAlgorithm,
   ) => Promise<(DecodedUser & JWTPayload) | null>;
   accessTokenExpiresIn: number;
   refreshTokenExpiresIn: number;
