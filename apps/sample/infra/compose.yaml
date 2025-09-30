@@ -90,6 +90,25 @@ services:
       - ./config/dragonfly.flags:/etc/dragonfly/dragonfly.flags
       - ./data/dragonfly_data:/data
 
+  worker:
+    container_name: sample-worker
+    build:
+      context: ../../..
+      dockerfile: apps/sample/worker/Dockerfile
+    networks:
+      - blueprint-application-dev
+    environment:
+      - NODE_ENV=production
+      - REDIS_HOST=dragonfly
+      - REDIS_PORT=6379
+      - WORKER_CONCURRENCY=3
+    depends_on:
+      mongodb1:
+        condition: service_healthy
+      dragonfly:
+        condition: service_started
+    restart: unless-stopped
+
 networks:
   blueprint-application-dev:
     driver: bridge
