@@ -72,6 +72,24 @@ tsconfig.json (library)
 }
 ```
 
+tsup.config.ts (library)
+
+```ts
+// tsup.config.ts
+import { defineConfig } from "tsup";
+
+export default defineConfig({
+  entry: ["src/index.ts"],
+  format: ["esm", "cjs"],
+  dts: true,
+  sourcemap: true,
+  outDir: "dist",
+  onSuccess: async () => {
+    // any sort of post-build logic like copying files or running scripts
+  },
+});
+```
+
 turbo.json (root, don't update unless changes are required)
 
 ```json
@@ -95,6 +113,7 @@ This gives you:
 - Dual builds (ESM for tree-shaking, CJS for Node compat).
 - Type declarations emitted automatically.
 - Turborepo caches `dist/**` and only rebuilds when inputs change.
+- Post-build logic can be added to the `tsup.config.ts` file.
 
 ### Mode B (only if you must): JIT/transpile-with-app
 
