@@ -196,84 +196,10 @@ export function files(policy?: FilePolicy) {
 }
 
 /** 
- * Async magic-bytes verification (use parseAsync) 
- * */
-async function readHead(file: File, n = 64): Promise<Uint8Array> {
-  const buf = await file.slice(0, n).arrayBuffer();
-  return new Uint8Array(buf);
-}
-function startsWith(b: Uint8Array, ...sig: number[]) {
-  return sig.every((v, i) => b[i] === v);
-}
-function ascii(b: Uint8Array, from: number, len: number) {
-  return String.fromCharCode(...b.slice(from, from + len));
-}
-
-async function magicLooksLike(ext: Ext, f: File): Promise<boolean> {
-  const b = await readHead(f, 64);
-
-  switch (ext) {
-    case "pdf":  return ascii(b,0,5) === "%PDF-";
-    case "png":  return startsWith(b,0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A);
-    case "jpg":
-    case "jpeg":
-    case "jfif":
-    case "pjpeg":return startsWith(b,0xFF,0xD8);
-    case "webp": return ascii(b,0,4)==="RIFF" && ascii(b,8,4)==="WEBP";
-    case "avif": return ascii(b,4,4)==="ftyp" && /avif|avis|mif1/i.test(ascii(b,8,8));
-    case "mp4":  return ascii(b,4,4)==="ftyp"; // heuristic; real check needs brand table
-    case "webm": return ascii(b,0,4)==="\x1A\x45\xDF\xA3"; // EBML
-    case "mp3":  return ascii(b,0,3)==="ID3" || startsWith(b,0xFF); // loose
-    case "zip":  return startsWith(b,0x50,0x4B,0x03,0x04) || startsWith(b,0x50,0x4B,0x05,0x06);
-    case "svg":  return true; // text/xml – skip
-    default:     return true;
-  }
-}
-
-export function fileWithMagic(policy?: FilePolicy) {
-  const base = file(policy);
-  return base.superRefine(async (f, ctx) => {
-    const ext = extOf(f.name) as Ext;
-    if (!(await magicLooksLike(ext, f))) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Content does not match .${ext}` });
-    }
-  });
-}
-
-export function filesWithMagic(policy?: FilePolicy) {
-  const p = resolvePolicy(policy);
-  const arr = z.array(fileWithMagic(policy)).min(1).max(p.maxFiles);
-  return arr.superRefine(async (all, ctx) => {
-    // same group checks as sync version
-    const sum = all.reduce((n, f) => n + f.size, 0);
-    if (sum > p.totalMaxBytes) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Total size exceeds ${p.totalMaxSizeMB} MB` });
-    }
-    const counts = new Map<Ext, number>();
-    for (const f of all) {
-      const ext = extOf(f.name) as Ext;
-      counts.set(ext, (counts.get(ext) ?? 0) + 1);
-    }
-    for (const [ext, n] of counts) {
-      const cap = p.perExt[ext]?.maxCount;
-      if (cap != null && n > cap) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Too many .${ext} files (>${cap})` });
-      }
-    }
-  });
-}
-
-/** 
  * Optional wrappers: treat empty arrays as undefined 
  * */
 export const optionalFiles = (policy?: FilePolicy) =>
   z.preprocess(
     (v) => (v == null || (Array.isArray(v) && v.length === 0)) ? undefined : v,
     files(policy).optional()
-  );
-
-export const optionalFilesWithMagic = (policy?: FilePolicy) =>
-  z.preprocess(
-    (v) => (v == null || (Array.isArray(v) && v.length === 0)) ? undefined : v,
-    filesWithMagic(policy).optional()
   );
