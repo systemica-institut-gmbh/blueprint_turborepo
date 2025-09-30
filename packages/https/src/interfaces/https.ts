@@ -21,13 +21,14 @@ export type Auth =
 
 export interface HttpsConfig {
   baseURL?: string;
-  headers?: Record<string, string>;
+  headers?: HeadersInit;
   timeout?: number;
   retry?: Retry;
   auth?: Auth;
   idempotency?: { header: string; makeKey: () => string };
   paramsSerializer?: (p: Record<string, any>) => string;
   validateStatus?: (s: number) => boolean;
+  credentials?: RequestCredentials;
 }
 
 export interface RequestConfig extends HttpsConfig {
@@ -53,7 +54,9 @@ export type ReqInterceptor = (
 export type ResFulfilled = <T = unknown>(
   res: Response<T>,
 ) => Response<T> | Promise<Response<T>>;
-export type ResRejected = (err: unknown) => unknown | Promise<unknown>;
+export type ResRejected = (
+  err: unknown,
+) => Response | unknown | Promise<Response | unknown>;
 
 export interface HttpsError extends Error {
   isHttpsError: true;

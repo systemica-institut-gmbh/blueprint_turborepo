@@ -65,3 +65,50 @@ const http = createHttps({
 });
 await http.post("/jobs", { payload: 123 });
 ```
+
+### Errors
+
+```ts
+import { createHttps, isHttpsError } from "@repo/https";
+
+const http = createHttps();
+try {
+  await http.get("/protected");
+} catch (e) {
+  if (isHttpsError(e)) {
+    console.log(e.status, e.requestId, e.config.url);
+    // e.response?.data may be parsed JSON or text depending on content-type
+  }
+}
+```
+
+Notes:
+
+- Errors include: `status?`, `requestId?` (from `x-request-id` or
+  `x-correlation-id`), `config`, optional `response`.
+- Customize success criteria via `validateStatus`.
+- Error interceptors can RECOVER by returning either a shaped
+  `{ status, headers, data, url, config }` or a native `Response` (useful for
+  `raw: true`).
+
+### Raw mode and interceptors
+
+- When `raw: true`, success response interceptors are skipped to avoid consuming
+  the stream. Error interceptors still run and may recover by returning a native
+  `Response`.
+
+### Auth and credentials
+
+```ts
+const http = createHttps({
+  auth: { type: "bearer", token: "abc" },
+  credentials: "include", // passed to fetch for browser cookies
+});
+
+// Per request override or disable
+await http.get("/me", { auth: { type: "none" } });
+```
+
+Auth precedence: `auth` will set the `Authorization` (or API key) header after
+merging headers. Provide `auth: { type: "none" }` to fully disable
+instance-level auth for a call.
