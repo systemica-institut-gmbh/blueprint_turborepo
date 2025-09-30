@@ -7,8 +7,9 @@
     "strict": true,
     "skipLibCheck": true,
     "noUncheckedIndexedAccess": true,
-    "rootDir": "src",
+    "rootDir": ".",
     "outDir": "dist"
   },
-  "include": ["src", "tests"]
+  "include": ["src", "__tests__"],
+  "exclude": ["dist"]
 }

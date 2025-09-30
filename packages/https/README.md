@@ -1,4 +1,4 @@
-@repo/https
+# @repo/https
 
 Fetch-native HTTP client for Bun and modern browsers. Ky-inspired DX with
 Axios-like instances and interceptors. Zero runtime deps.
