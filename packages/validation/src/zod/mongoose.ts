@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { z } from "zod";
-import { objectIdStr, uuidStr } from "./ids"; 
+import { objectIdStr, uuidStr } from "./id"; 
 
 /**
  * Accepts a 24-hex string or a native ObjectId; returns native Types.ObjectId.

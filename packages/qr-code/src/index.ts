@@ -1,4 +1,5 @@
 export { generateEpcQrCodeProcessor } from "./processors/generateEpcQrCode";
-export { generateBasicQrCodeProcessor } from "./processors/generateBasicQrCode";
-export type { GenerateQrCodeOptions } from "./interfaces/options";
-export type { ValidateEpcQrCodePayload } from "./schemas/epc";
+export { generateQrCodeProcessor } from "./processors/generateQrCode";
+export type { QRCodeConfig, GenerateQRCodeOptions } from "./configs/qrCode";
+export { CONFIG } from "./configs/qrCode";
+export type { EpcQrCodePayload } from "./schemas/epc";
