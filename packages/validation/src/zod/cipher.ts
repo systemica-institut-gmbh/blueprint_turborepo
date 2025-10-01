@@ -22,11 +22,14 @@ function firstLatinLetter(s: string): string {
   if (!s) return "";
   let t = s
     .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")     // drop combining marks (ä→a, ö→o, ü→u, Å→A, Ç→C…)
-    .replace(/[ßẞ]/g, "SS")              // German Eszett (both cases)
-    .replace(/Æ|Ǽ/g, "AE").replace(/æ|ǽ/g, "ae") // ligatures
-    .replace(/Œ/g, "OE").replace(/œ/g, "oe")
-    .replace(/Ĳ/g, "IJ").replace(/ĳ/g, "ij");    // Dutch IJ
+    .replace(/[\u0300-\u036f]/g, "") // drop combining marks (ä→a, ö→o, ü→u, Å→A, Ç→C…)
+    .replace(/[ßẞ]/g, "SS") // German Eszett (both cases)
+    .replace(/Æ|Ǽ/g, "AE")
+    .replace(/æ|ǽ/g, "ae") // ligatures
+    .replace(/Œ/g, "OE")
+    .replace(/œ/g, "oe")
+    .replace(/Ĳ/g, "IJ")
+    .replace(/ĳ/g, "ij"); // Dutch IJ
 
   const m = t.match(/[A-Za-z]/);
   return m ? m[0].toUpperCase() : "";
@@ -56,7 +59,7 @@ export function appendIndex(base: string, index?: number): string {
 
 // convenience
 export function makeCipherWithIndexIso(
-  opts: Parameters<typeof makeCipherIso>[0] & { index?: number }
+  opts: Parameters<typeof makeCipherIso>[0] & { index?: number },
 ) {
   return appendIndex(makeCipherIso(opts), opts.index);
 }
@@ -69,7 +72,10 @@ export const cipher = z
   .superRefine((val, ctx) => {
     const m = val.match(CIPHER_RE);
     if (!m || !m.groups) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Invalid cipher format" });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Invalid cipher format",
+      });
       return;
     }
     const { dd, mm, yy, idx } = m.groups as any;
@@ -80,12 +86,18 @@ export const cipher = z
     try {
       dateStrict.parse(iso);
     } catch {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Invalid date in cipher" });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Invalid date in cipher",
+      });
     }
 
     if (idx != null) {
       if (!/^\d{3}$/.test(idx) || idx === "000") {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Index must be 001–999" });
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Index must be 001–999",
+        });
       }
     }
   });
@@ -97,17 +109,20 @@ export function parseCipher(s: string) {
   const { ini, dd, mm, yy, kind, idx } = m.groups as any;
   const fullYear = (Number(yy) < 50 ? 2000 : 1900) + Number(yy);
   return {
-    initials: ini as string,              // LN then FN
-    kind: kind as CipherKind,             // 'U' | 'C'
-    birthIso: `${fullYear}-${mm}-${dd}`,  // YYYY-MM-DD
+    initials: ini as string, // LN then FN
+    kind: kind as CipherKind, // 'U' | 'C'
+    birthIso: `${fullYear}-${mm}-${dd}`, // YYYY-MM-DD
     birthDmy: `${dd}.${mm}.${fullYear}`,
-    serial: idx ?? undefined,             // "001" | undefined
+    serial: idx ?? undefined, // "001" | undefined
     index: idx ? Number(idx) : undefined, // 1..999 | undefined
   };
 }
 
 // helper to find next free index (001..999) for a given base without index
-export function nextAvailableIndex(baseWithoutIndex: string, taken: Iterable<string>): number {
+export function nextAvailableIndex(
+  baseWithoutIndex: string,
+  taken: Iterable<string>,
+): number {
   const set = new Set(Array.from(taken, (x) => x.toUpperCase()));
   for (let i = 1; i <= 999; i++) {
     const serial = String(i).padStart(3, "0");
