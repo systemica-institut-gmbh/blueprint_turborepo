@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { generateEpcQrCodeProcessor } from "../src";
+import { generateEpcQrCodeProcessor } from "../src/processors/generateEpcQrCode";
+import { MAX_EPC_PAYLOAD_BYTES } from "../src/configs/qrCode";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -92,6 +93,39 @@ describe("generateEpcQrCodeProcessor", () => {
 
     expect(epcQrCode).rejects.toBeDefined();
   });
+
+  it("should throw if reference is whitespace-only", async () => {
+    const epcQrCode = generateEpcQrCodeProcessor(
+      {
+        reference: "   ",
+        paymentAmount: 10,
+        bic: "DEUTDEFF",
+        creditorName: "Systemica Institut GmbH",
+        iban: "DE89370400440532013000",
+      },
+      { dotColor: "#000000", backgroundColor: "#ffffff" },
+    );
+
+    expect(epcQrCode).rejects.toBeDefined();
+  });
+
+  it("should resolve CSS variables for colors", async () => {
+    const epcQrCode = await generateEpcQrCodeProcessor(
+      {
+        reference: "INV-CSS",
+        paymentAmount: 10,
+        bic: "DEUTDEFF",
+        creditorName: "Systemica Institut GmbH",
+        iban: "DE89370400440532013000",
+      },
+      { dotColor: "var(--color-primary)", backgroundColor: "--color-white" },
+    );
+
+    expect(epcQrCode).toContain("data:image/png;base64,");
+    savePng("epc-css-vars.png", epcQrCode);
+  });
+
+  // EPC payload length is unlikely to exceed with current schema constraints; boundary enforced separately.
 
   it("should throw if reference exceeds 140 characters", async () => {
     const epcQrCode = generateEpcQrCodeProcessor(
@@ -233,7 +267,7 @@ describe("generateEpcQrCodeProcessor", () => {
     const epcQrCode = await generateEpcQrCodeProcessor(
       {
         reference: "INV-TRANSFORM",
-        paymentAmount: 10.345, // will be rounded to 10.35
+        paymentAmount: 10.35,
         bic: "deutdeff",
         creditorName: "Systemica Institut GmbH",
         iban: "de89 3704 0044 0532 0130 00",

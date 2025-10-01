@@ -16,15 +16,17 @@ function yyyymmddFromIso(iso: string): string {
 
 // generate id based on (DOC+PLAT+YYYYMMDD+IDX)
 export function makeDocumentId(opts: {
-  documentAbbr: string;   // 2–3 letters, e.g. "RE"
-  platformAbbr: string;   // 2–3 letters, e.g. "SYS"
-  dateIso: string;        // "YYYY-MM-DD"
-  index: number;          // 1..999
+  documentAbbr: string; // 2–3 letters, e.g. "RE"
+  platformAbbr: string; // 2–3 letters, e.g. "SYS"
+  dateIso: string; // "YYYY-MM-DD"
+  index: number; // 1..999
 }): DocumentId {
   const doc = String(opts.documentAbbr).trim().toUpperCase();
   const plat = String(opts.platformAbbr).trim().toUpperCase();
-  if (!ABBR_RE.test(doc)) throw new Error("documentAbbr must be 2–3 uppercase letters");
-  if (!ABBR_RE.test(plat)) throw new Error("platformAbbr must be 2–3 uppercase letters");
+  if (!ABBR_RE.test(doc))
+    throw new Error("documentAbbr must be 2–3 uppercase letters");
+  if (!ABBR_RE.test(plat))
+    throw new Error("platformAbbr must be 2–3 uppercase letters");
 
   const iso = dateStrict.parse(opts.dateIso); // validates ISO date
   const idx = opts.index;
@@ -43,29 +45,44 @@ export const documentId = z
   .superRefine((val, ctx) => {
     const m = val.match(DOCUMENT_ID_RE);
     if (!m || !m.groups) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Invalid document ID format" });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Invalid document ID format",
+      });
       return;
     }
     const { doc, plat, date, serial } = m.groups as any;
 
     if (!ABBR_RE.test(doc)) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "documentAbbr must be 2–3 letters" });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "documentAbbr must be 2–3 letters",
+      });
     }
     if (!ABBR_RE.test(plat)) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "platformAbbr must be 2–3 letters" });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "platformAbbr must be 2–3 letters",
+      });
     }
 
     // validate date by reconstructing ISO
-    const iso = `${date.slice(0,4)}-${date.slice(4,6)}-${date.slice(6,8)}`;
+    const iso = `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)}`;
     try {
       dateStrict.parse(iso);
     } catch {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Invalid date component" });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Invalid date component",
+      });
     }
 
     // serial must be 001..999
     if (serial === "000") {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Serial must be 001–999" });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Serial must be 001–999",
+      });
     }
   })
   .transform((s) => s as DocumentId);
@@ -78,23 +95,31 @@ export function parseDocumentId(id: string) {
   return {
     documentAbbr: doc,
     platformAbbr: plat,
-    dateIso: `${date.slice(0,4)}-${date.slice(4,6)}-${date.slice(6,8)}`,
-    serial,               // "001"
-    index: Number(serial) // 1..999
+    dateIso: `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)}`,
+    serial, // "001"
+    index: Number(serial), // 1..999
   };
 }
 
 // base use
-export function makeDocumentBase(documentAbbr: string, platformAbbr: string, dateIso: string): string {
+export function makeDocumentBase(
+  documentAbbr: string,
+  platformAbbr: string,
+  dateIso: string,
+): string {
   const doc = documentAbbr.trim().toUpperCase();
   const plat = platformAbbr.trim().toUpperCase();
-  if (!ABBR_RE.test(doc) || !ABBR_RE.test(plat)) throw new Error("abbr must be 2–3 uppercase letters");
+  if (!ABBR_RE.test(doc) || !ABBR_RE.test(plat))
+    throw new Error("abbr must be 2–3 uppercase letters");
   const iso = dateStrict.parse(dateIso);
   return `${doc}${plat}${yyyymmddFromIso(iso)}`;
 }
 
 // find next free index/serial
-export function nextAvailableSerial(baseWithoutSerial: string, taken: Iterable<string>): string {
+export function nextAvailableSerial(
+  baseWithoutSerial: string,
+  taken: Iterable<string>,
+): string {
   const set = new Set(Array.from(taken, (x) => x.toUpperCase()));
   for (let i = 1; i <= 999; i++) {
     const serial = String(i).padStart(3, "0");

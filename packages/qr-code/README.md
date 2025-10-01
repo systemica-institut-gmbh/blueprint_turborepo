@@ -1,8 +1,8 @@
 ## @repo/qr-code
 
-QR code generation package for the Blueprint Turborepo application. Provides
-standard QR codes and EPC (European Payments Council) compliant payment QR
-codes, with production-grade structure and Bun-first tooling.
+QR code generation for the Blueprint Turborepo. Provides generic QR codes and
+EPC (European Payments Council) payment QR codes with strong validation, size
+limits, and Bun-first tooling.
 
 ## Structure
 
@@ -10,83 +10,68 @@ codes, with production-grade structure and Bun-first tooling.
 packages/qr-code/
 ├── __tests__/
 │   ├── artifacts/                       # generated PNGs (git-ignored)
-│   ├── generateBasicQrCode.test.ts
+│   ├── generateQrCode.test.ts
 │   └── generateEpcQrCode.test.ts
 ├── src/
-│   ├── constants/
-│   │   └── defaultOptions.ts
-│   ├── interfaces/
-│   │   └── options.ts
+│   ├── configs/qrCode.ts
 │   ├── processors/
-│   │   ├── generateBasicQrCode.ts
+│   │   ├── generateQrCode.ts
 │   │   └── generateEpcQrCode.ts
-│   ├── schemas/
-│   │   └── epc.ts
+│   ├── schemas/epc.ts
+│   ├── utils/getUtf8ByteLength.ts
 │   └── index.ts
-├── .gitignore
-├── index.ts                              # re-exports from src
 ├── package.json
 ├── tsconfig.json
 └── README.md
 ```
 
-## Installation (from an app)
-
-This is a workspace package. To use it inside an app (e.g., `apps/sample/api`):
+## Installation (within a workspace app)
 
 ```bash
-cd apps/sample/api
 bun install
-```
-
-Then import from the package root in your app code:
-
-```ts
-import { generateBasicQrCodeProcessor } from "@repo/qr-code";
 ```
 
 ## Public API
 
-### generateBasicQrCodeProcessor
+```ts
+import {
+  generateQrCodeProcessor,
+  generateEpcQrCodeProcessor,
+  type EpcQrCodePayload,
+  type GenerateQRCodeOptions,
+  CONFIG,
+} from "@repo/qr-code";
+```
 
-Signature:
+### generateQrCodeProcessor
 
 ```ts
-function generateBasicQrCodeProcessor(
+function generateQrCodeProcessor(
   text: string,
-  options?: Partial<GenerateQrCodeOptions>,
+  options?: Partial<GenerateQRCodeOptions>,
 ): Promise<string>;
 ```
 
 Example:
 
 ```ts
-import { generateBasicQrCodeProcessor } from "@repo/qr-code";
-
-const dataUrl = await generateBasicQrCodeProcessor("Hello World");
+const dataUrl = await generateQrCodeProcessor("Hello World");
 // => "data:image/png;base64,iVBORw0KGgo..."
 ```
 
 ### generateEpcQrCodeProcessor
 
-Signature:
-
 ```ts
 function generateEpcQrCodeProcessor(
-  payload: ValidateEpcQrCodePayload,
-  options?: Partial<GenerateQrCodeOptions>,
+  payload: EpcQrCodePayload,
+  options?: Partial<GenerateQRCodeOptions>,
 ): Promise<string>;
 ```
 
 Example:
 
 ```ts
-import {
-  generateEpcQrCodeProcessor,
-  type ValidateEpcQrCodePayload,
-} from "@repo/qr-code";
-
-const paymentData: ValidateEpcQrCodePayload = {
+const payload: EpcQrCodePayload = {
   paymentAmount: 99.99,
   reference: "INV-2025-001",
   bic: "DEUTDEFF",
@@ -94,102 +79,83 @@ const paymentData: ValidateEpcQrCodePayload = {
   iban: "DE89370400440532013000",
 };
 
-const epcQr = await generateEpcQrCodeProcessor(paymentData, {
+const epcQr = await generateEpcQrCodeProcessor(payload, {
   dotColor: "#000000",
-  backgroundColor: "#ffffff", // optional
+  backgroundColor: "#ffffff",
   width: 300,
   margin: 4,
 });
 ```
 
-### Types
+### Options and defaults
 
-- `GenerateQrCodeOptions` from `src/interfaces/options.ts`
-- `ValidateEpcQrCodePayload` from `src/schemas/epc.ts`
-
-## Options and defaults
-
-Default options are defined in `src/constants/defaultOptions.ts`:
+Defaults are defined in `src/configs/qrCode.ts`:
 
 ```ts
-export const defaultQrCodeOptions = {
-  margin: 4,
-  errorCorrectionLevel: "M" as const,
-  width: 300,
-  // Transparent by default to support compositing on any background
-  backgroundColor: "#ffffff00",
-  dotColor: "#000000",
-};
+export const CONFIG = {
+  cssVariables: {
+    "--color-white": "#FFFFFF",
+    "--color-primary": "#ea4343",
+    "--color-dark-gray": "#0E0E0E",
+  },
+  qrCodeDefaults: {
+    margin: 4,
+    errorCorrectionLevel: "M" as const,
+    width: 300,
+    backgroundColor: "#ffffff00",
+    dotColor: "#000000",
+  },
+  epcQrCodeDefaults: {
+    version: "002" as const,
+    maxPayloadBytes: 331,
+  },
+  limits: {
+    maxTextBytes: 4096,
+  },
+} as const;
 ```
 
-- `dotColor` defaults to black when omitted.
-- You may provide `backgroundColor` to override the default transparency.
+- `dotColor` defaults to black; `backgroundColor` defaults to transparent.
+- You can pass CSS color variables directly using either `var(--token)` or
+  `--token` for `dotColor`/`backgroundColor`. They resolve against
+  `CONFIG.cssVariables`.
 
-## EPC QR Code Format and Validation
+### EPC format & validation
 
-- Service Tag: `BCD`
-- Version: `002`
-- Coding: `1`
-- Identification: `SCT`
-- Data fields: `BIC`, `Creditor Name`, `IBAN`, `EUR{amount}`, `Purpose`,
+- Service Tag: `BCD`, Version: `002`, Coding: `1`, Identification: `SCT`
+- Fields: `BIC`, `Creditor Name`, `IBAN`, `EUR{amount}`, `Purpose`,
   `Remittance`, `Reference`
+- Validation (Zod):
+  - `paymentAmount`: 0.01 – 999,999,999.99 (two decimals)
+  - `reference`: non-empty, max 140 chars
+  - `bic`: 8–11 chars, uppercased
+  - `creditorName`: max 70 chars
+  - `iban`: validated (spaces tolerated, removed)
+- Size limits: generic text ≤ 4096 bytes; EPC payload ≤ 331 bytes. Oversized
+  inputs throw.
 
-Validation highlights (enforced via Zod in `src/schemas/epc.ts`):
-
-- `paymentAmount`: 0.01 – 999,999,999.99; rounded to 2 decimals
-- `reference`: non-empty, max 140 chars
-- `bic`: 8–11 chars, uppercased
-- `creditorName`: max 70 chars
-- `iban`: validated and converted to electronic format (spaces removed)
-- Payload size limit: 331 bytes (UTF-8) for the entire EPC payload; requests
-  exceeding this throw an error
-
-## Testing and Artifacts
-
-- Tests are written using `bun:test` and live under `__tests__/`.
-- Successful QR generations in tests are saved as PNGs to
-  `__tests__/artifacts/`.
-- The `__tests__/artifacts/` folder is git-ignored in
-  `packages/qr-code/.gitignore`.
-
-Run tests for this package:
+## Testing
 
 ```bash
-# from the package directory
 bun test
 ```
 
-## Linting
+Generated PNGs are written to `__tests__/artifacts/` (git-ignored).
 
-- ESLint is configured at the monorepo root and extended in packages.
-- To lint this package from the repo root:
+## Linting
 
 ```bash
 bun x eslint packages/qr-code/src
 ```
 
-## Exports map
+## Build
 
-This package exposes the following in `package.json`:
-
-```json
-{
-  "exports": {
-    ".": "./src/index.ts",
-
-    "./schemas": "./src/schemas/epc.ts",
-    "./constants": "./src/constants/defaultOptions.ts",
-    "./interfaces": "./src/interfaces/options.ts"
-  }
-}
+```bash
+bun x turbo run build --filter=@repo/qr-code
 ```
-
-Prefer importing from the root (`@repo/qr-code`).
 
 ## Notes
 
-- Use Bun commands: `bun install`, `bun test`, `bun x eslint`.
-- Transparent background by default enables compositing QR codes over arbitrary
-  backgrounds.
-- EPC payloads are strictly validated; oversized payloads throw with a clear
-  error indicating the size.
+- Bun-first workflows: `bun install`, `bun test`, `bun x eslint`.
+- Transparent background by default supports compositing.
+- Errors are wrapped with `cause` for better diagnostics in apps.
