@@ -34,6 +34,7 @@ function normalizeEmailLower(input: string): string {
  * ```
  */
 export const email = z
+  .string()
   .email("Invalid email address")
   .max(254, "Email too long")
   .transform(normalizeEmailLower);

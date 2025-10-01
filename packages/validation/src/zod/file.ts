@@ -81,7 +81,7 @@ const resolvePolicy = (policy?: FilePolicy) => {
   const allow = (policy?.allow?.length ? policy.allow : p.allow)
     .filter((e) => (p.allowSvg || e !== "svg")) as Ext[];
   const exts = new Set<Ext>(allow);
-  const mimes = new Set(allow.map((e) => FILEAPI_TO_MIME[e]));
+  const mimes: Set<string> = new Set(allow.map((e) => FILEAPI_TO_MIME[e]));
   const totalMaxBytes = Math.round((p.totalMaxSizeMB) * 1024 * 1024);
   return { ...p, exts, mimes, totalMaxBytes };
 };

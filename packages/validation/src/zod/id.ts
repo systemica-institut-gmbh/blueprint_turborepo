@@ -21,7 +21,7 @@ export const optionalObjectIdStr = z.preprocess(
 );
 
 // RFC 4122 UUID (v1–v5) as a string
-export const uuidStr = z.uuid();
+export const uuidStr = z.string().uuid();
 
 // optional uuid
 export const optionalUuidStr = z.preprocess(
