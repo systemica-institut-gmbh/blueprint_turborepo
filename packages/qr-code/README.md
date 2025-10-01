@@ -1,6 +1,8 @@
 ## @repo/qr-code
 
-QR code generation for the Blueprint Turborepo. Provides generic QR codes and EPC (European Payments Council) payment QR codes with strong validation, size limits, and Bun-first tooling.
+QR code generation for the Blueprint Turborepo. Provides generic QR codes and
+EPC (European Payments Council) payment QR codes with strong validation, size
+limits, and Bun-first tooling.
 
 ## Structure
 
@@ -114,19 +116,23 @@ export const CONFIG = {
 ```
 
 - `dotColor` defaults to black; `backgroundColor` defaults to transparent.
-- You can pass CSS color variables directly using either `var(--token)` or `--token` for `dotColor`/`backgroundColor`. They resolve against `CONFIG.cssVariables`.
+- You can pass CSS color variables directly using either `var(--token)` or
+  `--token` for `dotColor`/`backgroundColor`. They resolve against
+  `CONFIG.cssVariables`.
 
 ### EPC format & validation
 
 - Service Tag: `BCD`, Version: `002`, Coding: `1`, Identification: `SCT`
-- Fields: `BIC`, `Creditor Name`, `IBAN`, `EUR{amount}`, `Purpose`, `Remittance`, `Reference`
+- Fields: `BIC`, `Creditor Name`, `IBAN`, `EUR{amount}`, `Purpose`,
+  `Remittance`, `Reference`
 - Validation (Zod):
   - `paymentAmount`: 0.01 – 999,999,999.99 (two decimals)
   - `reference`: non-empty, max 140 chars
   - `bic`: 8–11 chars, uppercased
   - `creditorName`: max 70 chars
   - `iban`: validated (spaces tolerated, removed)
-- Size limits: generic text ≤ 4096 bytes; EPC payload ≤ 331 bytes. Oversized inputs throw.
+- Size limits: generic text ≤ 4096 bytes; EPC payload ≤ 331 bytes. Oversized
+  inputs throw.
 
 ## Testing
 

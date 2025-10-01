@@ -108,5 +108,3 @@ describe("generateQrCodeProcessor", () => {
     savePng("qr-width-300.png", b);
   });
 });
-
-

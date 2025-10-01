@@ -1,11 +1,15 @@
-const encoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : undefined;
+const encoder =
+  typeof TextEncoder !== "undefined" ? new TextEncoder() : undefined;
 
 const byteLen = (s: string): number => {
-  if (typeof Buffer !== 'undefined' && typeof Buffer.byteLength === 'function') {
-    return Buffer.byteLength(s, 'utf8');
+  if (
+    typeof Buffer !== "undefined" &&
+    typeof Buffer.byteLength === "function"
+  ) {
+    return Buffer.byteLength(s, "utf8");
   }
   if (encoder) return encoder.encode(s).length;
-  if (typeof Blob !== 'undefined') return new Blob([s]).size;
+  if (typeof Blob !== "undefined") return new Blob([s]).size;
   return unescape(encodeURIComponent(s)).length;
 };
 
@@ -13,22 +17,23 @@ const canonicalize = (value: unknown, stack = new Set<any>()): any => {
   if (value === null) return null;
 
   const t = typeof value;
-  if (t === 'string' || t === 'number' || t === 'boolean') return value;
-  if (t === 'bigint') return (value as bigint).toString();
-  if (t === 'undefined' || t === 'function' || t === 'symbol') return undefined;
+  if (t === "string" || t === "number" || t === "boolean") return value;
+  if (t === "bigint") return (value as bigint).toString();
+  if (t === "undefined" || t === "function" || t === "symbol") return undefined;
 
-  if (value && typeof (value as any).toJSON === 'function') {
+  if (value && typeof (value as any).toJSON === "function") {
     return canonicalize((value as any).toJSON(), stack);
   }
 
-  if (value instanceof ArrayBuffer) return value.byteLength === 0 ? [] : Array.from(new Uint8Array(value));
+  if (value instanceof ArrayBuffer)
+    return value.byteLength === 0 ? [] : Array.from(new Uint8Array(value));
   if (ArrayBuffer.isView(value as any)) {
     const v = value as ArrayBufferView;
     return Array.from(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
   }
 
-  if (typeof Blob !== 'undefined' && value instanceof Blob) {
-    return { _blob: true, size: value.size, type: (value as Blob).type || '' };
+  if (typeof Blob !== "undefined" && value instanceof Blob) {
+    return { _blob: true, size: value.size, type: (value as Blob).type || "" };
   }
 
   if (value instanceof RegExp) return value.toString();
@@ -53,7 +58,7 @@ const canonicalize = (value: unknown, stack = new Set<any>()): any => {
     return arr;
   }
 
-  if (stack.has(value as object)) return '[Circular]';
+  if (stack.has(value as object)) return "[Circular]";
   stack.add(value as object);
 
   if (Array.isArray(value)) {
@@ -79,12 +84,18 @@ const canonicalize = (value: unknown, stack = new Set<any>()): any => {
 const canonicalJSONStringify = (input: unknown): string =>
   JSON.stringify(canonicalize(input));
 
-export function utf8Size(input: unknown, opts: { canonical?: boolean } = { canonical: true }): number {
-  if (typeof input === 'string') return byteLen(input);
+export function utf8Size(
+  input: unknown,
+  opts: { canonical?: boolean } = { canonical: true },
+): number {
+  if (typeof input === "string") return byteLen(input);
   if (input instanceof ArrayBuffer) return input.byteLength;
-  if (ArrayBuffer.isView(input as any)) return (input as ArrayBufferView).byteLength;
-  if (typeof Blob !== 'undefined' && input instanceof Blob) return input.size;
+  if (ArrayBuffer.isView(input as any))
+    return (input as ArrayBufferView).byteLength;
+  if (typeof Blob !== "undefined" && input instanceof Blob) return input.size;
 
-  const s = opts.canonical ? canonicalJSONStringify(input) : JSON.stringify(input) ?? String(input);
+  const s = opts.canonical
+    ? canonicalJSONStringify(input)
+    : (JSON.stringify(input) ?? String(input));
   return byteLen(s);
 }
