@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import { fileTypeFromBuffer } from "file-type";
-// import { seal } from "@repo/encryption";
+import { seal } from "@repo/encryption";
 import { getBunnyApi, getBunnyPullBaseUrl } from "../configs/bunny";
 
 export const uploadFileFromPath = async (
@@ -48,7 +48,6 @@ export const uploadFileFromPath = async (
   let envelope: Record<string, unknown> | undefined;
   if (options?.encrypt) {
     // Removable once encryption is properly setup
-    const { seal } = await import("@repo/encryption");
     const env = await seal(fileBuf);
     envelope = env as unknown as Record<string, unknown>;
     payload = Buffer.from((env as any).ciphertext, "base64");
