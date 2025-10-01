@@ -1,8 +1,8 @@
 import fs from "fs/promises";
 import path from "path";
 import { fileTypeFromBuffer } from "file-type";
-// import { seal } from "@repo/encryption";
 import { getBunnyApi, getBunnyPullBaseUrl } from "../configs/bunny";
+import type { RequestConfig } from "@repo/https";
 
 export const uploadFileFromPath = async (
   filepath: string,
@@ -10,7 +10,6 @@ export const uploadFileFromPath = async (
   options?: {
     extension?: string;
     mime?: string;
-    encrypt?: boolean;
   },
 ): Promise<{
   cdnUrl: string;
@@ -18,8 +17,6 @@ export const uploadFileFromPath = async (
   filename: string;
   size: number;
   mimetype: string;
-  isEncrypted: boolean;
-  envelope?: Record<string, unknown>;
 }> => {
   if (!(await fs.exists(filepath))) {
     throw new Error(`File does not exist: ${filepath}`);
@@ -44,20 +41,12 @@ export const uploadFileFromPath = async (
 
   // Read full file to Buffer to optionally encrypt
   const fileBuf = await fs.readFile(filepath);
-  let payload = fileBuf;
-  let envelope: Record<string, unknown> | undefined;
-  if (options?.encrypt) {
-    // Removable once encryption is properly setup
-    const { seal } = await import("@repo/encryption");
-    const env = await seal(fileBuf);
-    envelope = env as unknown as Record<string, unknown>;
-    payload = Buffer.from((env as any).ciphertext, "base64");
-  }
+  const payload = fileBuf;
 
   const api = getBunnyApi();
   const response = await api.put(pathWithExt, payload, {
     headers: { "Content-Type": options?.mime || "application/octet-stream" },
-  } as any);
+  } as Omit<RequestConfig, "url" | "method" | "data">);
 
   if (response.status === 201) {
     const pullBase = getBunnyPullBaseUrl();
@@ -70,8 +59,6 @@ export const uploadFileFromPath = async (
       filename: path.basename(pathWithExt),
       size: stat.size,
       mimetype: options?.mime || "application/octet-stream",
-      isEncrypted: !!options?.encrypt,
-      envelope,
     };
   }
   throw new Error(`Failed to upload. Status: ${response.status}`);

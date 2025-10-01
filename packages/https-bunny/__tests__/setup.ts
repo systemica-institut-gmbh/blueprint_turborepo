@@ -1,5 +1,6 @@
 import path from "path";
 import { afterAll, beforeAll } from "bun:test";
+import { loadConfig } from "@repo/utils";
 import { getBunnyApi } from "../src/configs/bunny";
 
 export const BUNNY_TEST_ROOT_DIR = "__tests__";
@@ -7,6 +8,13 @@ export const TMP_DOWNLOAD_DIR = path.join(__dirname, "tmp-download");
 export let BUNNY_READY = false;
 
 beforeAll(async () => {
+  // Load environment variables from .env files
+  try {
+    loadConfig(__dirname); // Load from project root
+  } catch (error) {
+    console.warn("Failed to load environment config:", error);
+  }
+
   const required = [
     "BUNNY_STORAGE_ZONE_NAME",
     "BUNNY_STORAGE_ACCESS_TOKEN",
@@ -41,5 +49,5 @@ beforeAll(async () => {
 afterAll(async () => {
   if (!BUNNY_READY) return;
   const api = getBunnyApi();
-  await api.delete(BUNNY_TEST_ROOT_DIR).catch(() => {});
+  // await api.delete(BUNNY_TEST_ROOT_DIR).catch(() => {});
 });

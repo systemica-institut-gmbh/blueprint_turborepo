@@ -1,15 +1,13 @@
 # @repo/https-bunny
 
 BunnyCDN Edge Storage helpers built on `@repo/https` (native fetch). Provides
-simple upload (buffer or path), download-to-disk, and delete utilities with
-optional at-rest encryption.
+simple upload (buffer or path), download-to-disk, and delete utilities.
 
 ## Highlights
 
 - **BunnyCDN integration** using Storage API (`AccessKey` header)
-- **Upload** from Buffer or local path (optional encryption via
-  `@repo/encryption`)
-- **Download** to disk with optional auto-decrypt (when envelope is supplied)
+- **Upload** from Buffer or local path
+- **Download** to disk
 - **Delete** single objects
 - **Bun-first** runtime and tests
 
@@ -47,15 +45,13 @@ If any required env is missing, helpers throw with a descriptive error.
   - `options`
     - `extension?: string` forced file extension if detection undesired
     - `mime?: string` content‑type header
-    - `encrypt?: boolean` seal before upload
-  - Returns
-    `{ cdnUrl, path, filename, size, mimetype, isEncrypted, envelope? }`.
+  - Returns `{ cdnUrl, path, filename, size, mimetype }`.
 
 - `uploadFileFromPath(filepath, pathname, options?)`
   - Uploads a local file from disk with the same options/behavior as above.
 
-- `downloadFile(fileUrl, targetDir?, autoDecrypt = true, { envelope }?)`
-  - Downloads to disk, optionally auto‑decrypting with provided `envelope`.
+- `downloadFile(fileUrl, targetDir?)`
+  - Downloads to disk.
   - Returns absolute local path.
 
 - `deleteFile(pathname)`
@@ -76,7 +72,6 @@ const out1 = await uploadFileFromBuffer(
   Buffer.from("hello"),
   "docs/hello.txt",
   {
-    encrypt: false,
     mime: "text/plain",
   },
 );
@@ -84,7 +79,6 @@ console.log(out1.cdnUrl);
 
 // Path upload
 const out2 = await uploadFileFromPath("./README.md", "docs/readme.md", {
-  encrypt: false,
   mime: "text/markdown",
 });
 
@@ -110,5 +104,4 @@ BUNNY_PULL_ZONE_URL=...
 ## Notes
 
 - Uses `@repo/https` for fetch‑native HTTP with retries/timeouts/interceptors.
-- Optional encryption uses `@repo/encryption` (sealed envelope pattern). It is
-  lazy‑loaded at runtime.
+- Pure BunnyCDN API implementation with no encryption/decryption logic.

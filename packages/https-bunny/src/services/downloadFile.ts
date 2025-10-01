@@ -2,13 +2,10 @@
 import fs from "fs";
 import path from "path";
 import { getBunnyApi } from "../configs/bunny";
-// import { unseal } from "@repo/encryption";
 
 export const downloadFile = async (
   fileUrl: string,
   targetDir?: string,
-  autoDecrypt: boolean = true,
-  options?: { envelope?: Record<string, unknown> },
 ): Promise<string> => {
   const defaultLocalStoragePath =
     process.env.LOCAL_FILE_STORAGE_DIR || "/frontend/public/components";
@@ -57,21 +54,7 @@ export const downloadFile = async (
       offset += c.byteLength;
     }
 
-    let outputBuffer = Buffer.from(merged);
-    if (autoDecrypt && options?.envelope) {
-      // Removable once encryption is properly setup
-      const { unseal } = await import("@repo/encryption");
-      const mergedEnv = {
-        ...(options.envelope as Record<string, unknown>),
-        ciphertext: outputBuffer.toString("base64"),
-      };
-      const decrypted = await unseal(mergedEnv as unknown);
-      outputBuffer = Buffer.isBuffer(decrypted)
-        ? Buffer.from(decrypted)
-        : Buffer.from(decrypted as Buffer | string);
-    }
-
-    fs.writeFileSync(filePath, outputBuffer);
+    fs.writeFileSync(filePath, Buffer.from(merged));
     return filePath;
   } catch (error) {
     if (fs.existsSync(filePath)) {

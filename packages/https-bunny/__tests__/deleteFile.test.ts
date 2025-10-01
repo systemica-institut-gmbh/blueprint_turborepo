@@ -15,7 +15,6 @@ describe("https-bunny deleteFile", () => {
     const sample = Buffer.from("to be deleted", "utf8");
     const key = `${BUNNY_TEST_ROOT_DIR}/to-delete.txt`;
     await uploadFileFromBuffer(sample, key, {
-      encrypt: false,
       mime: "text/plain",
     });
     expect((await api.get(key)).status).toBe(200);

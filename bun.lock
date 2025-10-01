@@ -221,8 +221,8 @@
     "packages/https-bunny": {
       "name": "@repo/https-bunny",
       "dependencies": {
-        "@repo/encryption": "workspace:*",
         "@repo/https": "workspace:*",
+        "@repo/utils": "workspace:*",
         "file-type": "^21.0.0",
       },
       "devDependencies": {

@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@repo/https": "workspace:*",
-    "@repo/encryption": "workspace:*",
+    "@repo/utils": "workspace:*",
     "file-type": "^21.0.0"
   },
   "publishConfig": {
