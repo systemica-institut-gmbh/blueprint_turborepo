@@ -14,10 +14,7 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "paths": {
-      "@repo/shared/*": ["../shared/src/*"],
-      "@repo/users/*": ["../users/src/*"],
-      "@repo/auth/*": ["../auth/src/*"],
-      "@repo/shared/middleware/rateLimit": ["../shared/src/middlewares/rateLimiter/index.ts"]
+      "@repo/validation/*": ["../validation/src/*"]
     }
   }
 }

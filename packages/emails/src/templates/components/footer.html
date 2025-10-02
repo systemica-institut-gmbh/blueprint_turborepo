@@ -7,25 +7,31 @@
     margin: 40px 0 56px;
   "
 >
-  <p style="margin: 0; color: var(--footer-name-color)">{{senderFooterName}}</p>
-  <p style="margin: 0">{{senderStreetAddress}}</p>
-  <p style="margin: 0">{{senderPlace}} {{senderPostCode}}</p>
-  <p style="margin: 0">{{senderVATorTaxID}}</p>
-  <p style="padding-top: 10px; margin: 0">Telefon: {{senderTelephone}}</p>
-  <p style="margin: 0">
+  {{#if footer.company}}
+    <p style="margin: 0; color: var(--footer-name-color)">{{footer.company}}</p>
+  {{else if footer.firstname}}
+    <p style="margin: 0; color: var(--footer-name-color)">{{footer.firstname}} {{footer.surname}}</p>
+  {{else}}
+    <p style="margin: 0; color: var(--footer-name-color)">{{footer}}</p>
+  {{/if}}
+  {{#if footer.streetAddress}}<p style="margin: 0">{{footer.streetAddress}}</p>{{/if}}
+  {{#if footer.city}}<p style="margin: 0">{{footer.city}} {{footer.postalCode}}</p>{{/if}}
+  {{#if footer.vatId}}<p style="margin: 0">{{footer.vatId}}</p>{{/if}}
+  {{#if footer.phone}}<p style="padding-top: 10px; margin: 0">Telefon: {{footer.phone}}</p>{{/if}}
+  {{#if footer.email}}<p style="margin: 0">
     Email:
     <a
-      href="mailto:{{senderEmailAddress}}"
+      href="mailto:{{footer.email}}"
       style="color: var(--primary-color); text-decoration: none"
-      >{{senderEmailAddress}}</a
+      >{{footer.email}}</a
     >
-  </p>
-  <p style="margin: 0">
+  </p>{{/if}}
+  {{#if footer.website}}<p style="margin: 0">
     Internet:
     <a
-      href="https://{{senderWebAddress}}"
+      href="https://{{footer.website}}"
       style="color: var(--primary-color); text-decoration: none"
-      >{{senderWebAddress}}</a
+      >{{footer.website}}</a
     >
-  </p>
+  </p>{{/if}}
 </div>

@@ -1,0 +1,12 @@
+<!-- Email logo -->
+<div style="text-align: left; margin: 56px 0 40px">
+  <a href="#" target="_blank" style="text-decoration: none">
+    <img
+      src="{{logo.logo.url}}"
+      alt="{{logo.logo.alt}}"
+      {{#if logo.logo.width}}width="{{logo.logo.width}}"{{/if}}
+      {{#if logo.logo.height}}height="{{logo.logo.height}}"{{/if}}
+      {{#if logo.logo.width}}{{else if logo.logo.height}}{{else}}style="max-height: 30px; width: auto;"{{/if}}
+    />
+  </a>
+</div>

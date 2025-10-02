@@ -1,11 +1,10 @@
 import type { SendMailOptions, Transporter } from "nodemailer";
 import type { Attachment } from "nodemailer/lib/mailer";
-import { createTransport } from "./createTransporter";
 import { v4 as uuidv4 } from "uuid";
 import { promises as dns } from "dns";
 import net from "net";
-import { getConfig } from "../configs";
-import type { smtpTemplate } from "../schemas/email";
+import { getConfig } from "../configs/email";
+import type { sendEmail } from "../schemas/email";
 
 const sanitizeHeaderValue = (value: string): string => {
   if (typeof value !== 'string') return '';
@@ -64,7 +63,7 @@ const isSafeRemoteUrl = async (urlStr: string): Promise<boolean> => {
 
     // Perform DNS lookup to resolve IP and check for private addresses
     const config = getConfig();
-    const DNS_TIMEOUT = config.dnsTimeout || 5000;
+    const DNS_TIMEOUT = config.transporterOptions?.dnsTimeout;
     const records = await Promise.race([
       dns.lookup(host, { all: true }),
       new Promise((_, reject) => 
@@ -103,32 +102,53 @@ async function verifySmtpConnection(transporter: Transporter, debug: boolean): P
 }
 
 /**
- * Safely extracts recipient email addresses from Nodemailer's address format.
+ * Normalizes addresses and extracts recipients for envelope.
+ * Returns both normalized addresses (for Nodemailer) and plain emails (for envelope).
  * @private
  */
-function getRecipients(value: SendMailOptions['to']): string[] {
-  if (!value) return [];
+function processAddresses(value: any): { 
+  normalized: SendMailOptions['to']; 
+  recipients: string[] 
+} {
+  if (!value) return { normalized: undefined, recipients: [] };
+  
   const addresses = Array.isArray(value) ? value : [value];
-  return addresses
-    .map(addr => (typeof addr === 'string' ? addr.trim() : addr?.address?.trim()))
-    .filter((addr): addr is string => !!addr);
+  const normalized: any[] = [];
+  const recipients: string[] = [];
+  
+  for (const addr of addresses) {
+    if (typeof addr === 'string') {
+      const email = addr.trim();
+      if (email) {
+        normalized.push(email);
+        recipients.push(email);
+      }
+    } else if (addr && typeof addr === 'object' && addr.address) {
+      const email = addr.address.trim();
+      if (email) {
+        // Keep name only if it exists and is not empty
+        if (addr.name && String(addr.name).trim()) {
+          normalized.push({ name: String(addr.name).trim(), address: email });
+        } else {
+          normalized.push(email);
+        }
+        recipients.push(email);
+      }
+    }
+  }
+  
+  return {
+    normalized: Array.isArray(value) ? normalized : normalized[0],
+    recipients
+  };
 }
-
-type ExtendedSendMailOptions = SendMailOptions & {
-  ics?: string | Buffer;
-  headers?: Record<string, string>;
-  senderName?: string;
-  fromAlias?: string;
-  fromAddress?: string;
-  template?: smtpTemplate;
-};
 
 /**
  * Prepares the body and attachments for the email, handling SSRF, normalization, and content types.
  * @private
  */
 async function prepareBodyAndAttachments(
-  params: SendMailOptions & { ics?: string | Buffer },
+  params: sendEmail,
   debug: boolean
 ): Promise<{
   text?: SendMailOptions['text'];
@@ -168,10 +188,12 @@ async function prepareBodyAndAttachments(
   const attachments: Attachment[] = Array.isArray(params.attachments) ? (params.attachments as Attachment[]) : [];
 
   // 3. Handle ICS calendar events by appending, not restructuring existing parts
+  let alternatives: any[] | undefined;
   if (params.ics) {
     // Ensure alternatives array exists and append text/calendar
-    const alts: any[] = Array.isArray(params.alternatives) ? [...(params.alternatives as any[])] : [];
-    alts.push({
+    const existingAlts = (params as any).alternatives;
+    alternatives = Array.isArray(existingAlts) ? [...existingAlts] : [];
+    alternatives.push({
       contentType: 'text/calendar; method=REQUEST; charset=UTF-8',
       content: params.ics,
       headers: {
@@ -190,9 +212,6 @@ async function prepareBodyAndAttachments(
       contentTransferEncoding: 'base64',
       headers: { 'Content-Class': 'urn:content-classes:calendarmessage' } as Record<string, string>,
     } as any);
-
-    // Replace params.alternatives with augmented list
-    params.alternatives = alts as any;
   }
 
   // 4. Return body exactly as provided (service composes text/html/alternatives and related inline parts)
@@ -200,13 +219,13 @@ async function prepareBodyAndAttachments(
     text: params.text,
     html: params.html,
     attachments,
-    alternatives: params.alternatives,
+    alternatives,
   };
 }
 
 export const sendEmailProcessor = async (
   transporter: Transporter,
-  params: ExtendedSendMailOptions
+  params: sendEmail
 ): Promise<string> => {
 
   // Quick guard: require at least one recipient before proceeding
@@ -218,42 +237,29 @@ export const sendEmailProcessor = async (
   let resolvedMessageIdDomain: string | undefined;
   let finalMessageId: string | undefined;
 
-  const debug = config.debug || false;
+  const debug = config.transporterOptions.debug || false;
   const verifyOnSend = process.env.SMTP_VERIFY_ON_SEND === 'true';
 
-  // Validate transporter instance; recreate if an invalid object was passed in
-  const t: Transporter =
-    transporter && typeof (transporter as any).sendMail === "function"
-      ? transporter
-      : createTransport();
-  if (debug && t !== transporter) {
-    console.warn("[SMTP] Provided transporter was invalid; created a new transporter instance");
+  // Validate transporter instance; throw error if invalid
+  if (!transporter || typeof (transporter as any).sendMail !== "function") {
+    throw new Error("No valid transporter provided. A transporter is required to send emails.");
   }
+  
+  const t: Transporter = transporter;
 
   if (verifyOnSend && typeof t.verify === 'function') {
     await verifySmtpConnection(t, debug);
   }
 
   try {
-    // --- 2. Determine From Address & Message ID ---
-    const parseAddress = (val?: string): { name?: string; address?: string } => {
-      if (!val) return {};
-      const match = val.match(/^(.*)<([^>]+)>\s*$/);
-      if (match) return { name: (match[1] ?? "").trim().replace(/^"|"$/g, "") || undefined, address: (match[2] ?? "").trim() };
-      return { address: val.trim() };
-    };
-    const configFrom = config.emailFrom;
-    const defaultFromParsed = parseAddress(configFrom);
-    const fromAddress = params.fromAddress || defaultFromParsed.address!;
+    const fromAddress = params.from || config.senderDetails?.from;
     const fromDomain = fromAddress?.split("@")[1];
-    resolvedMessageIdDomain = config.messageIdDomain || fromDomain || undefined;
+    resolvedMessageIdDomain = config.transporterOptions?.messageIdDomain || fromDomain || undefined;
 
-    const messageId = params.messageId || `<${uuidv4()}@${resolvedMessageIdDomain || 'localhost'}>`;
+    const messageId = params.messageIdSeed || `<${uuidv4()}@${resolvedMessageIdDomain || 'localhost'}>`;
     finalMessageId = messageId;
 
-    const explicitAlias = params.fromAlias;
-    const senderName = params.senderName;
-    const displayName = explicitAlias || senderName || defaultFromParsed.name;
+    const displayName = params.fromAlias  || config.senderDetails?.alias;
     const normalizedFrom = displayName ? `"${displayName}" <${fromAddress}>` : fromAddress;
 
     // --- 3. Prepare Headers ---
@@ -265,11 +271,14 @@ export const sendEmailProcessor = async (
 
     // --- 4. Prepare Body and Attachments ---
     if (debug) {
-      const attachmentsForLogging = (params.attachments || []).map((att: Attachment) => {
+      const attachmentsForLogging = (params.attachments || []).map((att: any) => {
         let contentLog: string | undefined;
         if (att.content) {
-          if (typeof att.content === 'string' || Buffer.isBuffer(att.content)) {
-            contentLog = `[${Buffer.isBuffer(att.content) ? 'Buffer' : 'string'} of length ${att.content.length}]`;
+          if (typeof att.content === 'string' || Buffer.isBuffer(att.content) || att.content instanceof Uint8Array) {
+            const length = att.content.length || 0;
+            const type = Buffer.isBuffer(att.content) ? 'Buffer' : 
+                        att.content instanceof Uint8Array ? 'Uint8Array' : 'string';
+            contentLog = `[${type} of length ${length}]`;
           } else {
             contentLog = '[Stream]';
           }
@@ -288,36 +297,30 @@ export const sendEmailProcessor = async (
 
     // --- 5. Build Envelope and Final Mail Options ---
     const { to, cc, bcc, replyTo } = params;
+    const processedTo = processAddresses(to);
+    const processedCc = processAddresses(cc);
+    const processedBcc = processAddresses(bcc);
+    const processedReplyTo = processAddresses(replyTo);
+    
     const envelopeTo = [
-      ...getRecipients(to),
-      ...getRecipients(cc),
-      ...getRecipients(bcc),
+      ...processedTo.recipients,
+      ...processedCc.recipients,
+      ...processedBcc.recipients,
     ];
-
-    // Prevent SMTP EENVELOPE errors by ensuring at least one resolved recipient
-    if (envelopeTo.length === 0) {
-      throw new Error("No recipients defined. Please provide at least one address in the 'to', 'cc', or 'bcc' fields.");
-    }
-
-    // Validate recipient count to prevent performance issues
-    const MAX_RECIPIENTS = config.maxRecipients || 100;
-    if (envelopeTo.length > MAX_RECIPIENTS) {
-      throw new Error(`Too many recipients: ${envelopeTo.length} (max: ${MAX_RECIPIENTS})`);
-    }
 
     const mailOptions: SendMailOptions = {
       from: normalizedFrom,
-      to,
-      cc,
-      bcc,
-      replyTo,
+      to: processedTo.normalized,
+      cc: processedCc.normalized,
+      bcc: processedBcc.normalized,
+      replyTo: processedReplyTo.normalized,
       subject: sanitizeHeaderValue(params.subject || ''),
       text,
       html,
       attachments,
       alternatives,
       headers: sanitizeHeaders(headers),
-      envelope: { from: fromAddress, to: envelopeTo },
+      envelope: { from: fromAddress as string, to: envelopeTo },
     };
 
     const info = await t.sendMail(mailOptions);
@@ -345,12 +348,12 @@ export const sendEmailProcessor = async (
 
     return info.messageId;
   } catch (error) {
-    const toList = getRecipients(params.to);
-    const ccList = getRecipients(params.cc);
-    const bccList = getRecipients(params.bcc);
+    const toList = processAddresses(params.to).recipients;
+    const ccList = processAddresses(params.cc).recipients;
+    const bccList = processAddresses(params.bcc).recipients;
 
     const host = config.emailHost || "unknown-host";
-    const msgId = finalMessageId || params.messageId || "none";
+    const msgId = finalMessageId || params.messageIdSeed || "none";
 
     const recipSummary = debug
       ? `to=${toList.join(",")}, cc=${ccList.join(",")}, bcc=${bccList.join(",")}`

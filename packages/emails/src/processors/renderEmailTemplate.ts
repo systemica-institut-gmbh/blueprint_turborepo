@@ -1,12 +1,10 @@
 import fs from "fs/promises";
 import path from "path";
 import { htmlToText } from "html-to-text";
-import { type smtpTemplate } from "../schemas/email";
-import type { brandingData } from "../schemas/branding";
-import { getConfig } from "../configs";
+import { getConfig, defaultConfig } from "../configs/email";
+import { emailTemplateSchema, type emailTemplate } from "../schemas/templateParameters";
 
 const CACHE_DEBUG = String(process.env.EMAIL_TEMPLATE_CACHE_DEBUG || "").toLowerCase() === "true";
-const MAX_CACHE_SIZE = 30; // Maximum number of templates to cache
 
 /**
  * Corrected LRU (Least Recently Used) cache implementation
@@ -103,22 +101,98 @@ class LRUCache<T> {
 }
 
 // Initialize static email template cache with LRU behavior
-const staticEmailCache = new LRUCache<string>(MAX_CACHE_SIZE);
+const staticEmailCache = new LRUCache<string>(defaultConfig.MAX_CACHE_SIZE);
 
 /**
  * Simple template engine using native string replacement
  */
 class SimpleTemplateEngine {
+
   /**
-   * Replaces {{variable}} placeholders with actual values
+   * Enhanced compile that supports conditional rendering with {{#if variable}}...{{else}}...{{/if}}
+   * and nested object properties like {{object.property}}
    */
-  static compile(template: string): (data: Record<string, any>) => string {
+  static compileWithConditionals(template: string): (data: Record<string, any>) => string {
     return (data: Record<string, any>) => {
-      return template.replace(/\{\{([^}]+)\}\}/g, (match, key) => {
-        const trimmedKey = key.trim();
-        return String(data[trimmedKey] !== undefined ? data[trimmedKey] : match);
+      let result = template;
+      
+      // Handle {{#if variable}}...{{else if}}...{{else}}...{{/if}} blocks
+      result = result.replace(/\{\{#if\s+([^}]+)\}\}([\s\S]*?)\{\{\/if\}\}/g, (match, condition, content) => {
+        const trimmedCondition = condition.trim();
+        
+        // Check if there's an {{else if}} or {{else}} block
+        const elseIfMatch = content.match(/^([\s\S]*?)\{\{else\s+if\s+([^}]+)\}\}([\s\S]*)$/);
+        const elseMatch = content.match(/^([\s\S]*?)\{\{else\}\}([\s\S]*)$/);
+        
+        const value = this.getNestedValue(data, trimmedCondition);
+        const hasValue = value !== undefined && value !== null && value !== '';
+        
+        if (hasValue) {
+          // Process the if block content (before {{else}})
+          const ifContent = elseIfMatch ? elseIfMatch[1] : (elseMatch ? elseMatch[1] : content);
+          return this.compileWithConditionals(ifContent)(data);
+        } else if (elseIfMatch) {
+          // Process the {{else if}} block
+          const elseIfCondition = elseIfMatch[2].trim();
+          const elseIfValue = this.getNestedValue(data, elseIfCondition);
+          const hasElseIfValue = elseIfValue !== undefined && elseIfValue !== null && elseIfValue !== '';
+          
+          const elseIfContent = elseIfMatch[3];
+          // Check if there's another {{else}} after this {{else if}}
+          const nestedElseMatch = elseIfContent.match(/^([\s\S]*?)\{\{else\}\}([\s\S]*)$/);
+          
+          if (hasElseIfValue) {
+            const contentToProcess = nestedElseMatch ? nestedElseMatch[1] : elseIfContent;
+            return this.compileWithConditionals(contentToProcess)(data);
+          } else if (nestedElseMatch) {
+            // Process the final {{else}} block
+            return this.compileWithConditionals(nestedElseMatch[2])(data);
+          }
+          return '';
+        } else if (elseMatch) {
+          // Process the {{else}} block
+          return this.compileWithConditionals(elseMatch[2])(data);
+        }
+        
+        return '';
       });
+      
+      // Handle regular {{variable}} replacements (including nested properties)
+      result = result.replace(/\{\{([^}]+)\}\}/g, (match, key) => {
+        const trimmedKey = key.trim();
+        const value = this.getNestedValue(data, trimmedKey);
+        if (value === undefined) return '';
+        return String(value);
+      });
+      
+      return result;
     };
+  }
+
+  /**
+   * Helper method to get nested object values using dot notation
+   * Handles both string and object types for backward compatibility
+   */
+  private static getNestedValue(obj: Record<string, any>, path: string): any {
+    const keys = path.split('.');
+    let current: any = obj;
+    
+    for (let i = 0; i < keys.length; i++) {
+      const key: string = keys[i] || '';
+      
+      if (!current || !key || current[key] === undefined) {
+        return undefined;
+      }
+      
+      current = current[key];
+      
+      // If we hit a string and there are more keys to traverse, we can't continue
+      if (typeof current === 'string' && i < keys.length - 1) {
+        return undefined;
+      }
+    }
+    
+    return current;
   }
 
   /**
@@ -178,7 +252,6 @@ class SimpleTemplateEngine {
  */
 async function getStaticEmailFile(filePath: string, useCache: boolean = true): Promise<string> {
   const config = getConfig();
-  const MAX_TEMPLATE_SIZE = config.maxTemplateSize || (1024 * 1024); // Default 1MB
   
   if (!useCache) {
     // Bypass memory cache, do not populate cache either
@@ -187,7 +260,7 @@ async function getStaticEmailFile(filePath: string, useCache: boolean = true): P
       const content = await fs.readFile(filePath, "utf8");
       
       // Template size validation
-      if (content.length > MAX_TEMPLATE_SIZE) {
+      if (content.length > config.MAX_TEMPLATE_SIZE) {
         throw new Error(`Template too large: ${content.length} bytes`);
       }
       
@@ -210,7 +283,7 @@ async function getStaticEmailFile(filePath: string, useCache: boolean = true): P
     if (CACHE_DEBUG) console.info(`[TplCache] MISS -> disk: ${filePath}`);
     
     // Template size validation
-    if (content.length > MAX_TEMPLATE_SIZE) {
+    if (content.length > config.MAX_TEMPLATE_SIZE) {
       throw new Error(`Template too large: ${content.length} bytes`);
     }
     
@@ -279,9 +352,9 @@ async function loadAllTemplates(
   useCache: boolean
 ): Promise<{
   baseTemplate: string;
-  headerTemplate: string;
-  greetingTemplate: string;
-  closingTemplate: string;
+  logoTemplate: string;
+  salutationTemplate: string;
+  signoffTemplate: string;
   footerTemplate: string;
   contentTemplate: string;
 }> {
@@ -307,72 +380,18 @@ async function loadAllTemplates(
     }
   };
 
-  const [baseTemplate, headerTemplate, greetingTemplate, closingTemplate, footerTemplate, contentTemplate] = await Promise.all([
+  const [baseTemplate, logoTemplate, salutationTemplate, signoffTemplate, footerTemplate, contentTemplate] = await Promise.all([
     loadTemplateWithFallback(path.join(templateFolder, "base.html"), path.join(fallbackTemplateFolder, "base.html")),
-    loadTemplateWithFallback(path.join(templateFolder, "components", "header.html"), path.join(fallbackTemplateFolder, "components", "header.html")),
-    loadTemplateWithFallback(path.join(templateFolder, "components", "greeting.html"), path.join(fallbackTemplateFolder, "components", "greeting.html")),
-    loadTemplateWithFallback(path.join(templateFolder, "components", "closing.html"), path.join(fallbackTemplateFolder, "components", "closing.html")),
+    loadTemplateWithFallback(path.join(templateFolder, "components", "logo.html"), path.join(fallbackTemplateFolder, "components", "logo.html")),
+    loadTemplateWithFallback(path.join(templateFolder, "components", "salutation.html"), path.join(fallbackTemplateFolder, "components", "salutation.html")),
+    loadTemplateWithFallback(path.join(templateFolder, "components", "signoff.html"), path.join(fallbackTemplateFolder, "components", "signoff.html")),
     loadTemplateWithFallback(path.join(templateFolder, "components", "footer.html"), path.join(fallbackTemplateFolder, "components", "footer.html")),
     loadTemplateWithFallback(path.join(templateFolder, "contents", `${contentFileName}.html`), path.join(fallbackTemplateFolder, "contents", `${contentFileName}.html`)),
   ]);
 
-  return { baseTemplate, headerTemplate, greetingTemplate, closingTemplate, footerTemplate, contentTemplate };
+  return { baseTemplate, logoTemplate, salutationTemplate, signoffTemplate, footerTemplate, contentTemplate };
 }
 
-/**
- * @private
- * Merges configuration, branding overrides, and template data into structured objects for rendering.
- */
-function prepareTemplateData(
-  config: ReturnType<typeof getConfig>,
-  template: smtpTemplate,
-  brandingOverrides?: brandingData
-): {
-  headerData: Record<string, any>;
-  footerData: Record<string, any>;
-  closingData: Record<string, any>;
-  baseData: Record<string, any>;
-  greetingsData: Record<string, any>;
-  contentData: Record<string, any>;
-} {
-  const branding = {
-    ...config.headerData,
-    ...config.footerData,
-    ...config.closingData,
-    ...(brandingOverrides || {})
-  };
-
-  const headerData = {
-    ...(config.headerData || {}),
-    ...(branding.logoSrc !== undefined ? { logoSrc: branding.logoSrc } : {}),
-    ...(branding.logoHref !== undefined ? { logoHref: branding.logoHref } : {}),
-    ...(branding.logoAlt !== undefined ? { logoAlt: branding.logoAlt } : {})
-  };
-  const footerData = {
-    ...(config.footerData || {}),
-    ...(branding.senderFooterName !== undefined ? { senderFooterName: branding.senderFooterName } : {}),
-    ...(branding.senderStreetAddress !== undefined ? { senderStreetAddress: branding.senderStreetAddress } : {}),
-    ...(branding.senderPlace !== undefined ? { senderPlace: branding.senderPlace } : {}),
-    ...(branding.senderPostCode !== undefined ? { senderPostCode: branding.senderPostCode } : {}),
-    ...(branding.senderVatOrTaxId !== undefined ? { senderVatOrTaxId: branding.senderVatOrTaxId } : {}),
-    ...(branding.senderTelephone !== undefined ? { senderTelephone: branding.senderTelephone } : {}),
-    ...(branding.senderEmailAddress !== undefined ? { senderEmailAddress: branding.senderEmailAddress } : {}),
-    ...(branding.senderWebAddress !== undefined ? { senderWebAddress: branding.senderWebAddress } : {})
-  };
-  const closingData = {
-    ...(config.closingData || {}),
-    ...(branding.senderClosingName !== undefined ? { senderClosingName: branding.senderClosingName } : {})
-  };
-
-  return {
-    headerData,
-    footerData,
-    closingData,
-    baseData: template.baseData || {},
-    greetingsData: template.greetingsData || {},
-    contentData: template.contentData || {},
-  };
-}
 
 /**
  * @private
@@ -381,36 +400,33 @@ function prepareTemplateData(
  */
 function assembleAndRenderHtml(
   templates: Awaited<ReturnType<typeof loadAllTemplates>>,
-  data: ReturnType<typeof prepareTemplateData>,
+  template: emailTemplate,
   config: ReturnType<typeof getConfig>
 ): string {
-  // 1. First, render all partial templates with their respective data
-  const renderedPartials = {
-    logo: SimpleTemplateEngine.compileUnsafe(templates.headerTemplate)(data.headerData),
-    greeting: SimpleTemplateEngine.compileUnsafe(templates.greetingTemplate)(data.greetingsData),
-    content: SimpleTemplateEngine.compileUnsafe(templates.contentTemplate)(data.contentData),
-    closing: SimpleTemplateEngine.compileUnsafe(templates.closingTemplate)(data.closingData),
-    footer: SimpleTemplateEngine.compileUnsafe(templates.footerTemplate)(data.footerData),
+  // 1. First, inject the partial templates (without rendering) into the base template
+  const partialsToInject = {
+    logo: templates.logoTemplate,
+    salutation: templates.salutationTemplate,
+    content: templates.contentTemplate,
+    signoff: templates.signoffTemplate,
+    footer: templates.footerTemplate,
   };
 
-  // 2. Replace partial references in base template with rendered content
-  let htmlWithPartials = SimpleTemplateEngine.injectPartials(templates.baseTemplate, renderedPartials);
+  // 2. Replace partial references in base template with the actual template content
+  let htmlWithPartials = SimpleTemplateEngine.injectPartials(templates.baseTemplate, partialsToInject);
 
-  // 3. Compile the base template function directly without caching
-  const compiledBaseTemplate = SimpleTemplateEngine.compileUnsafe(htmlWithPartials);
+  // 3. Compile the entire template (including partials) with conditionals support
+  const compiledTemplate = SimpleTemplateEngine.compileWithConditionals(htmlWithPartials);
 
-  // 4. Merge all data sources into a single context for rendering
-  const fullContext = {
-    ...data.baseData,
-    ...data.headerData,
-    ...data.greetingsData,
-    ...data.contentData,
-    ...data.closingData,
-    ...data.footerData,
+  // 4. Flatten body object to make template variables available at top level
+  // If body is an object, spread its properties; if string, keep as is
+  const flattenedTemplate = {
+    ...template,
+    ...(typeof template.body === 'object' && template.body !== null ? template.body : {})
   };
 
-  // 5. Render the template using native string replacement
-  let html = compiledBaseTemplate(fullContext);
+  // 5. Render the entire template using the flattened template data
+  let html = compiledTemplate(flattenedTemplate);
 
   // 6. Apply CSS variable replacement
   const cssVars = config.cssVariables || {};
@@ -479,16 +495,20 @@ function processCids(
 
 /**
  * Renders an email template with placeholders and handles inline asset CIDs
- * Base templates expect: {{content}}, {{greeting}}, {{closing}}, {{> logo}}, {{> footer}}.
- * Components expect: header={{logoSrc}}, greeting={{greetingText}}, etc.
+ * Base templates expect: {{content}}, {{salutation}}, {{signoff}}, {{> logo}}, {{> footer}}.
+ * Components expect: logo={{logoSrc}}, salutation={{firstname}} {{surname}}, etc.
+ * 
+ * @param template - The email template data validated against emailTemplateSchema
+ * @param contentFileName - The name of the content template file (without .html extension)
+ * @param options - Additional rendering options
  */
 export const renderEmailTemplateProcessor = async (
-  template: smtpTemplate,
+  contentFileName: string,
+  template: emailTemplate,
   options: { 
     disableTemplateCache?: boolean; 
     messageIdSeed?: string;
     messageIdDomain?: string;
-    brandingOverrides?: brandingData;
   } = {}
 ): Promise<{ 
   html: string; 
@@ -500,21 +520,25 @@ export const renderEmailTemplateProcessor = async (
   
   if (disableTemplateCache) clearEmailCache(true);
 
+  let validatedTemplate: emailTemplate;
+  try {
+    validatedTemplate = emailTemplateSchema.parse(template);
+  } catch (error) {
+    throw new Error(`Template validation failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+
   const templateFolder = config.templateFolderPath || path.resolve(__dirname, "..", "templates");
   const fallbackTemplateFolder = path.resolve(__dirname, "..", "templates");
   const useCache = !disableTemplateCache;
 
   // 1. Load all templates
-  const templates = await loadAllTemplates(templateFolder, fallbackTemplateFolder, template.contentFileName, useCache);
+  const templates = await loadAllTemplates(templateFolder, fallbackTemplateFolder, contentFileName, useCache);
 
-  // 2. Prepare all data for rendering
-  const data = prepareTemplateData(config, template, options.brandingOverrides);
+  // 2. Assemble the raw HTML directly with validated template
+  const rawHtml = assembleAndRenderHtml(templates, validatedTemplate, config);
 
-  // 3. Assemble the raw HTML
-  const rawHtml = assembleAndRenderHtml(templates, data, config);
-
-  // 4. Process CIDs for inline assets
-  const domain = String(options.messageIdDomain || config.messageIdDomain || "localhost");
+  // 3. Process CIDs for inline assets
+  const domain = String(options.messageIdDomain || config.transporterOptions?.messageIdDomain || "localhost");
   const { processedHtml, inline } = processCids(rawHtml, messageIdSeed, domain);
 
   // Helper to guess MIME type from filename extension for inline attachments
@@ -540,12 +564,10 @@ export const renderEmailTemplateProcessor = async (
     contentType: guessContentType(filename),
   }));
 
-  // 5. Generate plain text version
+  // 4. Generate plain text version
   const text = htmlToText(processedHtml, {
-    ...(config.htmlToTextOptions || {}),
-    wordwrap: config.htmlToTextOptions?.wordwrap === true
-      ? 130
-      : config.htmlToTextOptions?.wordwrap ?? 130,
+    ...(config?.transporterOptions?.htmlToTextOptions || {}),
+    wordwrap: config?.transporterOptions?.htmlToTextOptions?.wordwrap ?? 130,
   });
 
   // 6. Return final result

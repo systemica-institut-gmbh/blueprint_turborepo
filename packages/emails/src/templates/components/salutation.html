@@ -1,4 +1,3 @@
-<!-- Email greeting -->
 <div
   style="
     font-family: Arial, sans-serif;
@@ -8,6 +7,10 @@
   "
 >
   <div style="margin: 10px 0">
-    <p>Hallo {{recipientGreetingName}}</p>
+    {{#if salutation.firstname}}
+      <p>Hallo {{salutation.firstname}} {{salutation.surname}}</p>
+    {{else}}
+      <p>Hallo {{salutation}}</p>
+    {{/if}}
   </div>
 </div>
