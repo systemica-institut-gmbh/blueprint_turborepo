@@ -10,7 +10,6 @@ import {
   type smtpConfig,
   type senderConfig,
 } from "../schemas/email";
-import { formatEmailWithAlias } from "../utils/emailFormatting";
 import { updateConfig } from "../configs/email";
 
 /**
@@ -22,6 +21,16 @@ const omitUndefined = <T extends Record<string, any>>(obj: T): Partial<T> =>
   Object.fromEntries(
     Object.entries(obj).filter(([_, v]) => v !== undefined),
   ) as Partial<T>;
+
+const formatEmailWithAlias = (
+  alias?: string,
+  address?: string,
+): string | undefined => {
+  if (alias && address) return `"${alias}" <${address}>`;
+  if (address) return address;
+  if (alias) return alias;
+  return undefined;
+};
 
 export const createTransport = ({
   smtp,

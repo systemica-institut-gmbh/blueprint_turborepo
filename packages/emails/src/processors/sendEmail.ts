@@ -5,6 +5,7 @@ import { promises as dns } from "dns";
 import net from "net";
 import { getConfig } from "../configs/email";
 import type { sendEmail } from "../schemas/email";
+import { sendEmailSchema } from "../schemas/email";
 
 const sanitizeHeaderValue = (value: string): string => {
   if (typeof value !== 'string') return '';
@@ -83,23 +84,6 @@ const isSafeRemoteUrl = async (urlStr: string): Promise<boolean> => {
   }
 };
 
-/**
- * Verifies the SMTP transporter connection if the feature is enabled.
- * @private
- */
-async function verifySmtpConnection(transporter: Transporter, debug: boolean): Promise<void> {
-  if (typeof transporter.verify === 'function') {
-    try {
-      await transporter.verify();
-      if (debug) {
-        console.log('[SMTP] Connection verified successfully');
-      }
-    } catch (error) {
-      console.error('[SMTP] Connection verification failed:', error);
-      throw new Error('SMTP connection verification failed');
-    }
-  }
-}
 
 /**
  * Normalizes addresses and extracts recipients for envelope.
@@ -228,9 +212,15 @@ export const sendEmailProcessor = async (
   params: sendEmail
 ): Promise<string> => {
 
-  // Quick guard: require at least one recipient before proceeding
-  if (!params.to && !params.cc && !params.bcc) {
-    throw new Error("No recipients defined. Please provide at least one address in the 'to', 'cc', or 'bcc' fields.");
+  try {
+    sendEmailSchema.parse(params);
+  } catch (error) {
+    const validationError = error as any;
+    const issues = validationError.issues || [];
+    const errorMessages = issues.map((issue: any) => 
+      `${issue.path.join('.')}: ${issue.message}`
+    ).join('; ');
+    throw new Error(`Email validation failed: ${errorMessages}`);
   }
 
   const config = getConfig();
@@ -238,7 +228,6 @@ export const sendEmailProcessor = async (
   let finalMessageId: string | undefined;
 
   const debug = config.transporterOptions.debug || false;
-  const verifyOnSend = process.env.SMTP_VERIFY_ON_SEND === 'true';
 
   // Validate transporter instance; throw error if invalid
   if (!transporter || typeof (transporter as any).sendMail !== "function") {
@@ -246,10 +235,6 @@ export const sendEmailProcessor = async (
   }
   
   const t: Transporter = transporter;
-
-  if (verifyOnSend && typeof t.verify === 'function') {
-    await verifySmtpConnection(t, debug);
-  }
 
   try {
     const fromAddress = params.from || config.senderDetails?.from;

@@ -1,19 +1,12 @@
-<div
-  style="
-    font-family: Arial, sans-serif;
-    font-size: 16px;
-    color: var(--text-color);
-    line-height: 26px;
-  "
->
-  <div style="margin: 10px 0">
-    <p>Freundliche Grüße</p>
+<div>
+  <div style="margin-top: 20px; margin-bottom: 30px;">
+    <div>Freundliche Grüße</div>
     {{#if signoff.company}}
-      <p style="color: var(--closing-name-color)">{{signoff.company}}</p>
+      <div>{{signoff.company}}</div>
     {{else if signoff.firstname}}
-      <p style="color: var(--closing-name-color)">{{signoff.firstname}} {{signoff.surname}}</p>
+      <div>{{signoff.firstname}} {{signoff.surname}}</div>
     {{else}}
-      <p style="color: var(--closing-name-color)">{{signoff}}</p>
+      <div>{{signoff}}</div>
     {{/if}}
   </div>
 </div>

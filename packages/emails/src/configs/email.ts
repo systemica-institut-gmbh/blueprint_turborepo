@@ -14,21 +14,32 @@ const resolvedTemplates = fs.existsSync(distTemplates)
 const DEFAULT_CONFIG = {
   templateFolderPath: resolvedTemplates,
   cssVariables: {
+    // colors
     "--primary-color": "#ea4343",
+    "--white-color": "#FFFFFF",
+    "--light-background-color": "#f4f4f4",
+    "--text-color-primary": "#0E0E0E",
+    "--text-color-secondary": "#707070",
+
+    // font family
+    "--font-family": "Arial, sans-serif",
+
+    // font sizes
+    "--font-size-12": "12px",
+    "--font-size-14": "14px",
+    "--font-size-16": "16px",
+    "--font-size-18": "18px",
+
+    // font weights
+    "--font-weight-500": "500",
+    "--font-weight-600": "600",
+    "--font-weight-700": "700",
+
+    // Archive only being used in archived templates
+    "--text-color": "#333",
     "--link-color": "#2B86FC",
     "--heading-color": "#3c3c3c",
-    "--text-color": "#333",
-    "--muted-text-color": "#6f7680",
-    "--dark-text-color": "#0e0e0e",
-    "--footer-text-color": "#707070",
-    "--footer-name-color": "#707070",
-    "--greeting-text-color": "#333",
-    "--closing-name-color": "#333",
     "--warning-color": "#ea3b4a",
-    "--white-color": "#FFFFFF",
-    "--secondary-color": "#E2F2F2",
-    "--light-background-color": "#f4f4f4",
-    "--background-color": "#FFFFFF",
     "--warning-background": "#fff3cd",
     "--warning-accent": "#ffc107",
     "--info-background": "#f8f9fa",

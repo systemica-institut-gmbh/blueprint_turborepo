@@ -2,15 +2,17 @@ import { z } from "zod";
 import {
   nonEmptyString,
   optionalNonEmptyString,
+  trimmedString,
 } from "@repo/validation/zod/string";
 import { optionalUrl } from "@repo/validation/zod/url";
 import { email } from "@repo/validation/zod/email";
-import { positiveInteger } from "@repo/validation/zod/number";
+import { integer, positiveInteger } from "@repo/validation/zod/number";
 import { optionalBool } from "@repo/validation/zod/boolean";
 import { defaultConfig } from "../configs/email";
+import { asArray, asNonEmptyArray } from "@repo/validation/zod/array";
 
 // helper
-const emailOrList = z.union([email, z.array(email).min(1)]);
+const emailOrList = z.union([email, asNonEmptyArray(email)]);
 
 // SMTP
 export const smtpConfigSchema = z
@@ -74,13 +76,10 @@ const attachmentSchema = z
     sizeBytes: positiveInteger.optional(),
 
     // Hints/metadata
-    contentType: z
-      .string()
-      .regex(
-        /^[\w!#$&^.+-]+\/[\w!#$&^.+-]+$/,
-        "Invalid contentType (expected type/subtype)",
-      )
-      .optional(),
+    contentType: optionalNonEmptyString.refine(
+      (v) => v === undefined || /^[\w!#$&^.+-]+\/[\w!#$&^.+-]+$/.test(v),
+      "Invalid contentType (expected type/subtype)",
+    ),
     encoding: z
       .enum(["base64", "hex", "binary", "utf8", "utf-8", "ascii", "latin1"])
       .optional(),
@@ -151,13 +150,13 @@ const addressUnion = z.union([
   z.object({ name: optionalNonEmptyString, address: email }).strict(),
 ]);
 
-const addressesUnion = z.union([addressUnion, z.array(addressUnion).min(1)]);
+const addressesUnion = z.union([addressUnion, asNonEmptyArray(addressUnion)]);
 
 // Optional envelope (bounce and RCPT control)
 const envelopeSchema = z
   .object({
     from: email.optional(), // MAIL FROM (bounce)
-    to: z.union([email, z.array(email).min(1)]).optional(), // RCPT TO override
+    to: z.union([email, asNonEmptyArray(email)]).optional(), // RCPT TO override
   })
   .strict();
 
@@ -196,37 +195,34 @@ export const sendEmailSchema = z
     text: optionalNonEmptyString,
     headers: z
       .record(
-        z
-          .string()
-          .refine(
-            (v) => !/[\r\n]/.test(v),
-            "Header values must be single-line",
-          ),
+        trimmedString.refine(
+          (v) => !/[\r\n]/.test(v),
+          "Header values must be single-line",
+        ),
         z.any(),
       )
       .optional(),
-    attachments: z.array(attachmentSchema).max(50).optional(),
-    ics: z
-      .string()
-      .refine(
-        (v) => v.startsWith("BEGIN:VCALENDAR") && v.includes("END:VCALENDAR"),
-        { message: "ICS must contain a VCALENDAR block" },
-      )
+    // attachments: z.array(attachmentSchema).max(50).optional(),
+    attachments: asArray(attachmentSchema)
+      .refine((arr) => arr.length <= 50, "Maximum 50 attachments allowed")
       .optional(),
-    messageIdSeed: z
-      .string()
-      .regex(/^[A-Za-z0-9._%+-]+$/, "messageIdSeed must be a simple token")
-      .optional(),
+    ics: optionalNonEmptyString.refine(
+      (v) =>
+        v === undefined ||
+        (v.startsWith("BEGIN:VCALENDAR") && v.includes("END:VCALENDAR")),
+      { message: "ICS must contain a VCALENDAR block" },
+    ),
+    messageIdSeed: optionalNonEmptyString.refine(
+      (v) => v === undefined || /^[A-Za-z0-9._%+-]+$/.test(v),
+      "messageIdSeed must be a simple token",
+    ),
     envelope: envelopeSchema.optional(),
   })
   .strict()
-  .refine(
-    (v) => !!v.html || !!v.text,
-    {
-      message: "Provide either html or text content (or both).",
-      path: ["html"],
-    },
-  )
+  .refine((v) => !!v.html || !!v.text, {
+    message: "Provide either html or text content (or both).",
+    path: ["html"],
+  })
   .superRefine((v, ctx) => {
     // headers: disallow reserved field names
     if (v.headers) {
@@ -351,14 +347,14 @@ export const createTransporterSchema = z
 
     htmlToTextOptions: z
       .object({
-        wordwrap: z.union([z.number(), z.literal(false), z.null()]).optional(),
-        preserveNewlines: z.boolean().optional(),
+        wordwrap: z.union([integer, z.literal(false), z.null()]).optional(),
+        preserveNewlines: optionalBool,
         selectors: z
           .array(
             z
               .object({
-                selector: z.string(),
-                format: z.string(),
+                selector: trimmedString,
+                format: trimmedString,
               })
               .strict(),
           )
