@@ -35,4 +35,5 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # tests
 __tests__/tmp-download
-.env.test
+**/.env*
+!**/.env.example*
