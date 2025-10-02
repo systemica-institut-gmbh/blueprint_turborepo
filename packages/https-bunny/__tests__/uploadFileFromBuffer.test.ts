@@ -2,10 +2,10 @@ import { describe, it, expect } from "bun:test";
 import "./setup";
 import { BUNNY_TEST_ROOT_DIR, BUNNY_READY } from "./setup";
 import { getBunnyApi } from "../src/configs/bunny";
-import { downloadFile } from "../src/services/downloadFile";
+import { downloadFile } from "../src/processors/downloadFile";
 import fs from "fs/promises";
 import path from "path";
-import { uploadFileFromBuffer } from "../src/services/uploadFileFromBuffer";
+import { uploadFileFromBuffer } from "../src/processors/uploadFileFromBuffer";
 
 describe("https-bunny uploadFileFromBuffer", () => {
   it("uploads plain buffer and verifies content", async () => {

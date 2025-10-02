@@ -2,8 +2,8 @@ import { describe, it, expect } from "bun:test";
 import "./setup";
 import { BUNNY_TEST_ROOT_DIR, BUNNY_READY } from "./setup";
 import { getBunnyApi } from "../src/configs/bunny";
-import { uploadFileFromBuffer } from "../src/services/uploadFileFromBuffer";
-import { deleteFile } from "../src/services/deleteFile";
+import { uploadFileFromBuffer } from "../src/processors/uploadFileFromBuffer";
+import { deleteFile } from "../src/processors/deleteFile";
 
 describe("https-bunny deleteFile", () => {
   it("deletes a single object", async () => {

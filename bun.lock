@@ -34,6 +34,8 @@
       "name": "api",
       "dependencies": {
         "@hono/zod-validator": "^0.7.2",
+        "@repo/encryption": "workspace:*",
+        "@repo/file-storage": "workspace:*",
         "@repo/pdfs": "workspace:*",
         "@repo/qr-code": "workspace:*",
         "@scalar/hono-api-reference": "^0.9.16",
@@ -229,6 +231,15 @@
         "rimraf": "^5",
         "tsup": "^8",
         "typescript": "^5.6.0",
+      },
+    },
+    "packages/https-fileapi": {
+      "name": "https-fileapi",
+      "devDependencies": {
+        "@types/bun": "latest",
+      },
+      "peerDependencies": {
+        "typescript": "^5",
       },
     },
     "packages/middleware": {
@@ -1232,6 +1243,8 @@
     "hono-sessions": ["hono-sessions@0.8.0", "", { "dependencies": { "hono": "^4.0.0", "iron-webcrypto": "^1.2.1", "ohash": "^2" } }, "sha512-44nDuxcGTlk1hKE+7vH8KnNleKYnr8p3i/vkT8640jU8V0F1Tm873F5NdfXpctZax3CtnQ4cUKyEF1axXdkZrw=="],
 
     "hono-sessions-redis": ["hono-sessions-redis@1.1.1", "", { "dependencies": { "hono-sessions": "^0.3.4", "ioredis": "^5.3.2" } }, "sha512-CLXW0Ffwba08j+nlV9gBwrJHsgivIVNyrLEFPJxKTOx64005u+CTdpUGJZjd4st510nRDLxl5j3GyoHa9dLPXQ=="],
+
+    "https-fileapi": ["https-fileapi@workspace:packages/https-fileapi"],
 
     "https-proxy-agent": ["https-proxy-agent@7.0.6", "", { "dependencies": { "agent-base": "^7.1.2", "debug": "4" } }, "sha512-vK9P5/iUfdl95AI+JVyUuIcVtd4ofvtrOr3HNtM2yxC9bnMbEdp3x01OhQNnjb8IJYi38VlTE3mBXwcfvywuSw=="],
 

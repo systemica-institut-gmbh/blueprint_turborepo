@@ -1,8 +1,8 @@
 import { describe, it, expect } from "bun:test";
 import "./setup";
 import { BUNNY_TEST_ROOT_DIR, TMP_DOWNLOAD_DIR, BUNNY_READY } from "./setup";
-import { uploadFileFromBuffer } from "../src/services/uploadFileFromBuffer";
-import { downloadFile } from "../src/services/downloadFile";
+import { uploadFileFromBuffer } from "../src/processors/uploadFileFromBuffer";
+import { downloadFile } from "../src/processors/downloadFile";
 import fs from "fs/promises";
 
 describe("https-bunny downloadFile", () => {

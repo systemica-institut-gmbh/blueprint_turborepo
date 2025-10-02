@@ -1,7 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import "./setup";
 import { BUNNY_TEST_ROOT_DIR, BUNNY_READY } from "./setup";
-import { uploadFileFromPath } from "../src/services/uploadFileFromPath";
+import { uploadFileFromPath } from "../src/processors/uploadFileFromPath";
 import { getBunnyApi } from "../src/configs/bunny";
 import path from "path";
 
