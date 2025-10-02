@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dateStrict } from "./date";
+import { date, dateStrict } from "./date";
 
 // U for user, C for client
 export const cipherKind = z.enum(["U", "C"]);
@@ -84,7 +84,8 @@ export const cipher = z
     const fullYear = (Number(yy) < 50 ? 2000 : 1900) + Number(yy);
     const iso = `${fullYear}-${mm}-${dd}`;
     try {
-      dateStrict.parse(iso);
+      // validate calendar date strictly
+      date.parse(iso);
     } catch {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
