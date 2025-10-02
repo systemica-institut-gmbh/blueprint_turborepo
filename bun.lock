@@ -235,6 +235,9 @@
     },
     "packages/https-fileapi": {
       "name": "https-fileapi",
+      "dependencies": {
+        "@repo/utils": "workspace:*",
+      },
       "devDependencies": {
         "@types/bun": "latest",
       },
