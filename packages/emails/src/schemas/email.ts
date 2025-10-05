@@ -9,7 +9,7 @@ import { email } from "@repo/validation/zod/email";
 import { integer, positiveInteger } from "@repo/validation/zod/number";
 import { optionalBool } from "@repo/validation/zod/boolean";
 import { defaultConfig } from "../configs/email";
-import { asArray, asNonEmptyArray } from "@repo/validation/zod/array";
+import { asNonEmptyArray } from "@repo/validation/zod/array";
 
 // helper
 const emailOrList = z.union([email, asNonEmptyArray(email)]);
@@ -150,7 +150,10 @@ const addressUnion = z.union([
   z.object({ name: optionalNonEmptyString, address: email }).strict(),
 ]);
 
-const addressesUnion = z.union([addressUnion, asNonEmptyArray(addressUnion)]);
+const addressesUnion = z.union([
+  addressUnion, 
+  z.array(addressUnion).min(1)
+]);
 
 // Optional envelope (bounce and RCPT control)
 const envelopeSchema = z
@@ -202,8 +205,7 @@ export const sendEmailSchema = z
         z.any(),
       )
       .optional(),
-    // attachments: z.array(attachmentSchema).max(50).optional(),
-    attachments: asArray(attachmentSchema)
+    attachments: z.array(attachmentSchema)
       .refine((arr) => arr.length <= 50, "Maximum 50 attachments allowed")
       .optional(),
     ics: optionalNonEmptyString.refine(
@@ -244,7 +246,7 @@ export const sendEmailSchema = z
       let total = 0;
 
       for (let i = 0; i < v.attachments.length; i++) {
-        const att = v.attachments[i];
+        const att = v.attachments[i] as any;
         if (!att) continue;
 
         // unique cid
