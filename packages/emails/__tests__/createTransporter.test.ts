@@ -1,166 +1,257 @@
-// Set up mocks before any imports
-import { describe, it, expect, beforeEach, beforeAll, mock } from 'bun:test';
+import { describe, test, expect } from "bun:test";
+import { createTransport } from "../src/processors/createTransporter";
+import type { smtpConfig, senderConfig, createTransporter } from "../src/schemas/email";
 
-// Default config for tests
-const defaultConfig = {
-  emailHost: 'smtp.example.com',
-  emailPort: '587',
-  emailUser: 'user',
-  emailPassword: 'password',
-  emailFrom: 'from@example.com',
-  secure: false,
-  pool: false,
-  maxConnections: 5,
-  maxMessages: 100,
-  rateDelta: 1000,
-  rateLimit: 5,
-  connectionTimeout: 30000,
-  greetingTimeout: 30000,
-  socketTimeout: 30000,
-  rejectUnauthorized: true,
-  tlsMinVersion: 'TLSv1.2',
-  htmlToTextOptions: { wordwrap: 120 },
-};
-
-// Create a mock transport object
-const mockTransport = {
-  use: mock(() => mockTransport),
-  verify: mock(() => Promise.resolve(true)),
-  sendMail: mock(() => Promise.resolve({ messageId: 'test-message-id' })),
-} as unknown as import('nodemailer').Transporter;
-
-// Mock nodemailer's createTransport
-const mockCreateTransport = mock(() => mockTransport) as any;
-
-// Mock the nodemailer module
-mock.module('nodemailer', () => ({
-  createTransport: mockCreateTransport,
-  default: {
-    createTransport: mockCreateTransport,
-  },
-}));
-
-// Mock the configs module (correct path)
-const mockGetConfig = mock(() => ({ ...defaultConfig }));
-mock.module('../src/configs', () => ({
-  __esModule: true,
-  getConfig: mockGetConfig,
-  default: { getConfig: mockGetConfig },
-}));
-
-// Now import the module after all mocks are set up
-let createTransport: any;
-
-beforeAll(async () => {
-  // Import the module dynamically after mocks are set up
-  const module = await import('../src/processors/createTransporter');
-  createTransport = module.createTransport;
-});
-
-interface TransportOptions {
-  host: string;
-  port: number;
-  secure: boolean;
-  auth: {
-    user: string;
-    pass: string;
+describe("createTransporter", () => {
+  const validSmtpConfig: smtpConfig = {
+    host: "smtp.gmail.com",
+    port: 587,
+    user: "test@example.com",
+    password: "test-password"
   };
-  pool: boolean;
-  maxConnections: number;
-  maxMessages: number;
-  rateDelta: number;
-  rateLimit: number;
-  connectionTimeout: number;
-  greetingTimeout: number;
-  socketTimeout: number;
-  tls: {
-    minVersion: string;
-    rejectUnauthorized: boolean;
+
+  const validSenderConfig: senderConfig = {
+    from: "test@example.com",
+    alias: "Test Sender"
   };
-}
 
-describe('createTransport', () => {
-  beforeEach(() => {
-    // Reset all mocks
-    mockGetConfig.mockClear();
-    mockCreateTransport.mockClear();
-    mockTransport.use.mockClear();
-    mockTransport.verify.mockClear();
-    mockTransport.sendMail.mockClear();
-    
-    // Reset default mock implementation
-    mockGetConfig.mockImplementation(() => ({ ...defaultConfig }));
-    mockTransport.verify.mockImplementation(() => Promise.resolve(true));
-    mockTransport.sendMail.mockImplementation(() => Promise.resolve({ messageId: 'test-message-id' }));
-    mockCreateTransport.mockImplementation(() => mockTransport);
-  });
+  const validTransporterOptions: createTransporter = {
+    secure: true,
+    requireTLS: true,
+    rejectUnauthorized: true,
+    debug: false
+  };
 
-  it('should create a transporter with correct options', () => {
-    // Reset the config to ensure we're using the default
-    mockGetConfig.mockImplementation(() => ({ ...defaultConfig }));
-    
-    const transporter = createTransport();
+  test("should create transporter with valid configuration", () => {
+    const transporter = createTransport({
+      smtp: validSmtpConfig,
+      transporterOptions: validTransporterOptions,
+      sender: validSenderConfig
+    });
 
     expect(transporter).toBeDefined();
-    expect(mockCreateTransport).toHaveBeenCalled();
+    expect(typeof transporter.sendMail).toBe("function");
     
-    // Get the actual options passed to createTransport
-    const calls = mockCreateTransport.mock.calls;
-    expect(calls.length).toBeGreaterThan(0);
-    
-    const call = calls[0]!; // Non-null assertion since we've checked length > 0
-    expect(call).toBeDefined();
-    
-    const transportOptions = call[0];
-    expect(transportOptions).toBeDefined();
-    
-    // Verify the transport options
-    expect(transportOptions).toMatchObject({
-      host: defaultConfig.emailHost,
-      port: Number(defaultConfig.emailPort),
-      secure: defaultConfig.secure,
-      auth: {
-        user: defaultConfig.emailUser,
-        pass: defaultConfig.emailPassword,
-      },
-      pool: defaultConfig.pool,
-      maxConnections: defaultConfig.maxConnections,
-      maxMessages: defaultConfig.maxMessages,
-      rateDelta: defaultConfig.rateDelta,
-      rateLimit: defaultConfig.rateLimit,
-      connectionTimeout: defaultConfig.connectionTimeout,
-      greetingTimeout: defaultConfig.greetingTimeout,
-      socketTimeout: defaultConfig.socketTimeout,
-      tls: {
-        minVersion: defaultConfig.tlsMinVersion,
-        rejectUnauthorized: defaultConfig.rejectUnauthorized,
-      },
-    });
+    const options = (transporter as any).transporter?.options;
+    expect(options?.secure).toBe(true);
+    expect(options?.requireTLS).toBe(true);
+    expect(options?.tls?.rejectUnauthorized).toBe(true);
+    expect(options?.host).toBe("smtp.gmail.com");
+    expect(options?.port).toBe(587);
+    expect(options?.auth?.user).toBe("test@example.com");
   });
 
-  describe('validation', () => {
-    it('should validate required config fields', () => {
-      // Test missing required fields
-      const testConfig = { ...defaultConfig, emailHost: '', emailPort: '', emailUser: '', emailPassword: '' };
-      
-      // Mock getConfig to return our test config
-      mockGetConfig.mockImplementationOnce(() => testConfig);
+  test("should throw error for invalid SMTP configuration", () => {
+    const invalidSmtpConfig = {
+      host: "",
+      port: -1,
+      user: "invalid-email",
+      password: ""
+    };
 
-      expect(() => createTransport()).toThrow('Email configuration is not properly set.');
-    });
-
-    it('should validate email format', () => {
-      const invalidEmails = ['invalid-email', 'missing@', '@missing-username.com'];
-
-      invalidEmails.forEach((email) => {
-        // Create a new config object for each test case
-        const testConfig = { ...defaultConfig, emailFrom: email };
-        
-        // Mock getConfig to return our test config
-        mockGetConfig.mockImplementationOnce(() => testConfig);
-
-        expect(() => createTransport()).toThrow('Invalid from email address in configuration.');
+    expect(() => {
+      createTransport({
+        smtp: invalidSmtpConfig as any,
+        transporterOptions: validTransporterOptions,
+        sender: validSenderConfig
       });
+    }).toThrow();
+  });
+
+  test("should throw error for missing required SMTP fields", () => {
+    const incompleteSmtpConfig = {
+      host: "smtp.gmail.com",
+    };
+
+    expect(() => {
+      createTransport({
+        smtp: incompleteSmtpConfig as any,
+        transporterOptions: validTransporterOptions,
+        sender: validSenderConfig
+      });
+    }).toThrow();
+  });
+
+  test("should create transporter with minimal configuration", () => {
+    const transporter = createTransport({
+      smtp: validSmtpConfig,
+      transporterOptions: {},
+      sender: validSenderConfig
     });
+
+    expect(transporter).toBeDefined();
+    
+    const options = (transporter as any).transporter?.options;
+    expect(options?.host).toBe("smtp.gmail.com");
+    expect(options?.port).toBe(587);
+    expect(options?.auth?.user).toBe("test@example.com");
+  });
+
+  test("should apply sender configuration correctly", () => {
+    // Test with alias
+    const transporterWithAlias = createTransport({
+      smtp: validSmtpConfig,
+      transporterOptions: validTransporterOptions,
+      sender: validSenderConfig
+    });
+
+    expect(transporterWithAlias).toBeDefined();
+    expect((transporterWithAlias as any)._defaults?.from).toBe("\"Test Sender\" <test@example.com>");
+    expect(typeof transporterWithAlias.sendMail).toBe("function");
+
+    // Test without alias
+    const senderConfigWithoutAlias: senderConfig = {
+      from: "test@example.com"
+    };
+
+    const transporterWithoutAlias = createTransport({
+      smtp: validSmtpConfig,
+      transporterOptions: validTransporterOptions,
+      sender: senderConfigWithoutAlias
+    });
+
+    expect(transporterWithoutAlias).toBeDefined();
+    expect((transporterWithoutAlias as any)._defaults?.from).toBe("test@example.com");
+    expect(typeof transporterWithoutAlias.sendMail).toBe("function");
+  });
+
+  test("should handle debug mode correctly", () => {
+    const transporter = createTransport({
+      smtp: validSmtpConfig,
+      transporterOptions: { ...validTransporterOptions, debug: true },
+      sender: validSenderConfig
+    });
+
+    expect(transporter).toBeDefined();
+    
+    const options = (transporter as any).transporter?.options;
+    expect(options?.debug).toBe(true);
+    expect(options?.logger).toBe(true);
+  });
+
+  test("should enforce TLS security settings", () => {
+    const transporter = createTransport({
+      smtp: validSmtpConfig,
+      transporterOptions: {
+        secure: true,
+        requireTLS: true,
+        rejectUnauthorized: true,
+        tlsMinVersion: "TLSv1.2"
+      },
+      sender: validSenderConfig
+    });
+
+    expect(transporter).toBeDefined();
+    
+    const options = (transporter as any).transporter?.options;
+    expect(options?.secure).toBe(true);
+    expect(options?.requireTLS).toBe(true);
+    expect(options?.tls?.minVersion).toBe("TLSv1.2");
+    expect(options?.tls?.rejectUnauthorized).toBe(true);
+  });
+
+  test("should throw validation error for insecure security options", () => {
+    // Test secure: false
+    expect(() =>
+      createTransport({
+        smtp: validSmtpConfig,
+        transporterOptions: {
+          secure: false as any,
+          requireTLS: true,
+          rejectUnauthorized: true
+        }
+      })
+    ).toThrow();
+
+    // Test requireTLS: false
+    expect(() =>
+      createTransport({
+        smtp: validSmtpConfig,
+        transporterOptions: {
+          secure: true,
+          requireTLS: false as any,
+          rejectUnauthorized: true
+        }
+      })
+    ).toThrow();
+
+    // Test rejectUnauthorized: false
+    expect(() =>
+      createTransport({
+        smtp: validSmtpConfig,
+        transporterOptions: {
+          secure: true,
+          requireTLS: true,
+          rejectUnauthorized: false as any
+        }
+      })
+    ).toThrow();
+  });
+
+  test("should handle connection pooling options", () => {
+    const transporter = createTransport({
+      smtp: validSmtpConfig,
+      transporterOptions: {
+        secure: true,
+        requireTLS: true,
+        rejectUnauthorized: true,
+        pool: true,
+        maxConnections: 5,
+        maxMessages: 100
+      },
+      sender: validSenderConfig
+    });
+
+    expect(transporter).toBeDefined();
+    
+    const options = (transporter as any).transporter?.options;
+    expect(options?.pool).toBe(true);
+    expect(options?.maxConnections).toBe(5);
+    expect(options?.maxMessages).toBe(100);
+  });
+
+  test("should validate sender configuration", () => {
+    const invalidSenderConfig = {
+      from: "invalid-email",
+      alias: "Test Sender"
+    };
+
+    expect(() => {
+      createTransport({
+        smtp: validSmtpConfig,
+        transporterOptions: validTransporterOptions,
+        sender: invalidSenderConfig as any
+      });
+    }).toThrow();
+  });
+
+  test("should handle sender alias with newlines (should fail)", () => {
+    const invalidSenderConfig = {
+      from: "test@example.com",
+      alias: "Test\nSender"
+    };
+
+    expect(() => {
+      createTransport({
+        smtp: validSmtpConfig,
+        transporterOptions: validTransporterOptions,
+        sender: invalidSenderConfig as any
+      });
+    }).toThrow();
+  });
+
+  test("should create transporter without sender configuration", () => {
+    const transporter = createTransport({
+      smtp: validSmtpConfig,
+      transporterOptions: {
+        secure: true,
+        requireTLS: true,
+        rejectUnauthorized: true
+      }
+    });
+
+    expect(transporter).toBeDefined();
+    expect((transporter as any)._defaults?.from).toBeUndefined();
+    expect(typeof transporter.sendMail).toBe("function");
   });
 });

@@ -83,9 +83,9 @@ export const createTransport = ({
       tls: Object.keys(tlsOptions).length ? tlsOptions : undefined,
       name: validatedTransporter.servername,
       messageIdDomain: validatedTransporter.messageIdDomain,
+      debug: validatedTransporter.debug,
+      logger: validatedTransporter.debug,
     }),
-    debug: validatedTransporter.debug,
-    logger: validatedTransporter.debug,
     disableFileAccess: true,
     disableUrlAccess: true,
   };

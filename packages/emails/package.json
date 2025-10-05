@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@repo/shared": "workspace:*",
+    "@repo/validation": "workspace:*",
     "handlebars": "^4.7.8",
     "html-to-text": "^9.0.5",
     "nodemailer": "^7.0.6",

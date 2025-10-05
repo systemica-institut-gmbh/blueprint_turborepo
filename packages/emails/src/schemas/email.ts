@@ -343,7 +343,7 @@ export const createTransporterSchema = z
     messageIdDomain: optionalNonEmptyString,
 
     // debug
-    debug: optionalBool.default(false),
+    debug: optionalBool,
 
     htmlToTextOptions: z
       .object({

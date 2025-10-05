@@ -1,0 +1,342 @@
+import nodemailer from 'nodemailer';
+import { describe, test, expect, beforeEach } from "bun:test";
+import { createTransport } from "../src/processors/createTransporter";
+import { renderEmailTemplateProcessor } from "../src/processors/renderEmailTemplate";
+import { sendEmailProcessor } from "../src/processors/sendEmail";
+import type {
+  smtpConfig,
+  senderConfig,
+  createTransporter,
+} from "../src/schemas/email";
+import type { emailTemplate } from "../src/schemas/templateParameters";
+import type { sendEmail } from "../src/schemas/email";
+
+const createTestTransport = (config: any) => {
+  const transporter = createTransport(config);
+  // Override secure setting and port for test accounts
+  if (config.smtp.host.includes('ethereal.email')) {
+    (transporter as any).options.secure = false;
+    (transporter as any).options.port = 587;
+    (transporter as any).transporter.options.secure = false;
+    (transporter as any).transporter.options.port = 587;
+    console.log("Overridden secure setting to false and port to 587 for test account");
+  }
+  
+  return transporter;
+};
+
+describe("Email Sending Tests", async () => {
+  let transporter: any;
+  let smtpConfig: smtpConfig;
+  let senderConfig: senderConfig;
+  let transporterOptions: createTransporter;
+
+  const testAccount = await nodemailer.createTestAccount()
+
+  beforeEach(() => {
+    smtpConfig = {
+      host: testAccount.smtp.host,
+      port: testAccount.smtp.port,
+      user: testAccount.user,
+      password: testAccount.pass,
+    };
+
+    senderConfig = {
+      from: "test-9xd0cxq61@srv1.mail-tester.com",
+      alias: "Test Sender",
+    };
+
+    transporterOptions = {
+      debug: true,
+    };
+
+    transporter = createTestTransport({
+      smtp: smtpConfig,
+      transporterOptions,
+      sender: senderConfig,
+    });
+  });
+  
+
+  test("should complete full email sending workflow with schema validation", async () => {
+    // 1. Test basic text email
+    const textEmailParams: sendEmail = {
+      to: "test-9xd0cxq61@srv1.mail-tester.com",
+      subject: "Test Text Email",
+      text: "This is a test email message.",
+    };
+
+    const textMessageId = await sendEmailProcessor(transporter, textEmailParams);
+    expect(textMessageId).toBeDefined();
+    expect(typeof textMessageId).toBe("string");
+
+    // 2. Test HTML email
+    const htmlEmailParams: sendEmail = {
+      to: "test-9xd0cxq61@srv1.mail-tester.com",
+      subject: "Test HTML Email",
+      html: "<h1>Hello World</h1><p>This is a test email.</p>",
+    };
+
+    const htmlMessageId = await sendEmailProcessor(transporter, htmlEmailParams);
+    expect(htmlMessageId).toBeDefined();
+    expect(typeof htmlMessageId).toBe("string");
+
+    // 3. Test combined HTML and text email
+    const combinedEmailParams: sendEmail = {
+      to: "test-9xd0cxq61@srv1.mail-tester.com",
+      subject: "Test Combined Email",
+      html: "<h1>Hello World</h1><p>This is a test email.</p>",
+      text: "Hello World\n\nThis is a test email.",
+    };
+
+    const combinedMessageId = await sendEmailProcessor(transporter, combinedEmailParams);
+    expect(combinedMessageId).toBeDefined();
+    expect(typeof combinedMessageId).toBe("string");
+
+    // 4. Test multiple recipients
+    const multiRecipientParams: sendEmail = {
+      to: ["test-9xd0cxq61@srv1.mail-tester.com", "test-9xd0cxq61@srv1.mail-tester.com"],
+      cc: "test-9xd0cxq61@srv1.mail-tester.com",
+      bcc: "test-9xd0cxq61@srv1.mail-tester.com",
+      subject: "Test Multi-Recipient Email",
+      text: "This is a test email to multiple recipients.",
+    };
+
+    const multiMessageId = await sendEmailProcessor(transporter, multiRecipientParams);
+    expect(multiMessageId).toBeDefined();
+    expect(typeof multiMessageId).toBe("string");
+
+    // 5. Test email with attachments
+    const attachmentEmailParams: sendEmail = {
+      to: "test-9xd0cxq61@srv1.mail-tester.com",
+      subject: "Test Email with Attachments",
+      text: "This email has attachments.",
+      attachments: [
+        {
+          filename: "test.txt",
+          content: "This is test file content",
+          contentType: "text/plain",
+          sizeBytes: 25,
+        },
+      ],
+    };
+
+    const attachmentMessageId = await sendEmailProcessor(transporter, attachmentEmailParams);
+    expect(attachmentMessageId).toBeDefined();
+    // expect(typeof attachmentMessageId).toBe("string");
+
+    // 6. Test email with inline attachments
+    const inlineAttachmentParams: sendEmail = {
+      to: "test-9xd0cxq61@srv1.mail-tester.com",
+      subject: "Test Email with Inline Attachments",
+      html: '<p>Check out this image: <img src="cid:test-image.png" alt="Test" style="max-width: 200px; height: auto;"></p>',
+      attachments: [
+        {
+          filename: "test-image.png",
+          content: "test-image-base64",
+          contentType: "image/png",
+          cid: "test-image.png",
+          contentDisposition: "inline",
+          sizeBytes: 100,
+        },
+      ],
+    };
+
+    const inlineMessageId = await sendEmailProcessor(transporter, inlineAttachmentParams);
+    expect(inlineMessageId).toBeDefined();
+    expect(typeof inlineMessageId).toBe("string");
+
+    // 7. Test email with custom headers
+    const headerEmailParams: sendEmail = {
+      to: "test-9xd0cxq61@srv1.mail-tester.com",
+      subject: "Test Email with Headers",
+      text: "This email has custom headers.",
+      headers: {
+        "X-Priority": "1",
+        "X-Campaign-ID": "test-campaign",
+        "X-Custom-Header": "test-value",
+      },
+    };
+
+    const headerMessageId = await sendEmailProcessor(transporter, headerEmailParams);
+    expect(headerMessageId).toBeDefined();
+    expect(typeof headerMessageId).toBe("string");
+
+    // 8. Test full workflow: template rendering + email sending
+    const template: emailTemplate = {
+      salutation: {
+        firstname: "John",
+        surname: "Doe",
+      },
+      body: {
+        title: "Welcome to our service!",
+        message: "Thank you for joining us.",
+        highlights: ["Feature 1", "Feature 2"],
+      },
+      signoff: {
+        company: "Acme Corp",
+      },
+      footer: {
+        company: "Acme Corp",
+        streetAddress: "123 Main St",
+        postalCode: "12345",
+        city: "New York",
+        email: "contact@acme.com",
+      },
+    };
+
+    const { html, text } = await renderEmailTemplateProcessor("letter", template);
+    expect(html).toContain("John Doe");
+    expect(html).toContain("Acme Corp");
+    expect(text).toContain("John Doe");
+    expect(text).toContain("Acme Corp");
+
+    const workflowEmailParams: sendEmail = {
+      to: "test-9xd0cxq61@srv1.mail-tester.com",
+      subject: "Welcome to Acme Corp!",
+      html,
+      text,
+    };
+
+    const workflowMessageId = await sendEmailProcessor(transporter, workflowEmailParams);
+    expect(workflowMessageId).toBeDefined();
+    expect(typeof workflowMessageId).toBe("string");
+  });
+
+  test("should throw error for invalid email addresses", async () => {
+    const emailParams: sendEmail = {
+      to: "invalid-email",
+      subject: "Test Email",
+      text: "This should fail.",
+    };
+
+    expect(sendEmailProcessor(transporter, emailParams)).rejects.toThrow(
+      "Email validation failed",
+    );
+  });
+
+  test("should throw error for missing content", async () => {
+    const emailParams: sendEmail = {
+      to: "test-9xd0cxq61@srv1.mail-tester.com",
+      subject: "Test Email",
+      // missing html and text
+    };
+
+    expect(sendEmailProcessor(transporter, emailParams)).rejects.toThrow(
+      "Email validation failed",
+    );
+  });
+
+  test("should throw error for invalid subject with newlines", async () => {
+    const emailParams: sendEmail = {
+      to: "test-9xd0cxq61@srv1.mail-tester.com",
+      subject: "Test\nEmail", // contains newline
+      text: "This should fail.",
+    };
+
+    expect(sendEmailProcessor(transporter, emailParams)).rejects.toThrow(
+      "Email validation failed",
+    );
+  });
+
+  test("should throw error for invalid headers", async () => {
+    const emailParams: sendEmail = {
+      to: "test-9xd0cxq61@srv1.mail-tester.com",
+      subject: "Test Email",
+      text: "This should fail.",
+      headers: {
+        from: "invalid@example.com", // reserved header
+      },
+    };
+
+    expect(sendEmailProcessor(transporter, emailParams)).rejects.toThrow(
+      "Email validation failed",
+    );
+  });
+
+  test("should throw error for invalid transporter", async () => {
+    const emailParams: sendEmail = {
+      to: "test-9xd0cxq61@srv1.mail-tester.com",
+      subject: "Test Email",
+      text: "This should fail.",
+    };
+
+    expect(sendEmailProcessor(null as any, emailParams)).rejects.toThrow(
+      "No valid transporter provided",
+    );
+  });
+
+  test("should handle attachment size limits", async () => {
+    const emailParams: sendEmail = {
+      to: "test-9xd0cxq61@srv1.mail-tester.com",
+      subject: "Test Email with Large Attachment",
+      text: "This should fail due to size limit.",
+      attachments: [
+        {
+          filename: "large-file.txt",
+          content: "x".repeat(25 * 1024 * 1024), // 25MB
+          contentType: "text/plain",
+          sizeBytes: 25 * 1024 * 1024,
+        },
+      ],
+    };
+
+    expect(sendEmailProcessor(transporter, emailParams)).rejects.toThrow(
+      "Total attachments size exceeds",
+    );
+  });
+
+  test("should handle recipient limits", async () => {
+    const recipients = Array(101)
+      .fill(0)
+      .map((_, i) => `recipient${i}@example.com`);
+
+    const emailParams: sendEmail = {
+      to: recipients,
+      subject: "Test Email with Too Many Recipients",
+      text: "This should fail due to recipient limit.",
+    };
+
+    expect(sendEmailProcessor(transporter, emailParams)).rejects.toThrow(
+      "Total recipients (to+cc+bcc) exceeds",
+    );
+  });
+
+  test("should handle error in template rendering", async () => {
+    const invalidTemplate = {
+      salutation: {
+        firstname: "John",
+        // missing surname
+      },
+    };
+
+    expect(
+      renderEmailTemplateProcessor("letter", invalidTemplate as any),
+    ).rejects.toThrow("Template validation failed");
+  });
+
+  test("should handle error in email sending", async () => {
+    const template: emailTemplate = {
+      salutation: "Hello",
+      body: "Test message",
+      signoff: "Thanks",
+      footer: "Footer",
+    };
+
+    const { html, text } = await renderEmailTemplateProcessor(
+      "letter",
+      template,
+    );
+
+    const invalidEmailParams: sendEmail = {
+      to: "invalid-email",
+      subject: "Test Email",
+      html,
+      text,
+    };
+
+    expect(
+      sendEmailProcessor(transporter, invalidEmailParams),
+    ).rejects.toThrow("Email validation failed");
+  });
+});

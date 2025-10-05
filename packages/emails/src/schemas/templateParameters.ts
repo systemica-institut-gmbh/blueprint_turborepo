@@ -110,7 +110,7 @@ export const footerSchema = z
   })
   .strict()
   .superRefine((v, ctx) => {
-    const hasCompany = !!v.company && v.company.trim().length > 0;
+    const hasCompany = !!v.company && v.company?.trim().length > 0;
     const hasName =
       !!v.firstname &&
       v.firstname.trim().length > 0 &&
@@ -132,10 +132,49 @@ export const templateContentSchema = z.record(z.string(), z.any());
 export const emailTemplateSchema = z
   .object({
     logo: logoSchema.optional(),
-    salutation: z.union([salutationSchema, optionalNonEmptyString]),
+    salutation: z.preprocess(
+      (val) => {
+        // If it's an object, validate it with salutationSchema first
+        if (typeof val === 'object' && val !== null) {
+          const result = salutationSchema.safeParse(val);
+          if (!result.success) {
+            // Re-throw the original salutationSchema error
+            throw result.error;
+          }
+        }
+        return val;
+      },
+      z.union([salutationSchema, optionalNonEmptyString])
+    ),
     body: z.union([templateContentSchema, nonEmptyString]),
-    signoff: z.union([signoffSchema, optionalNonEmptyString]),
-    footer: z.union([footerSchema, optionalNonEmptyString]),
+    signoff: z.preprocess(
+      (val) => {
+        // If it's an object, validate it with signoffSchema first
+        if (typeof val === 'object' && val !== null) {
+          const result = signoffSchema.safeParse(val);
+          if (!result.success) {
+            // Re-throw the original signoffSchema error
+            throw result.error;
+          }
+        }
+        return val;
+      },
+      z.union([signoffSchema, optionalNonEmptyString])
+    ),
+    footer: z.preprocess(
+      (val) => {
+        // If it's an object, validate it with footerSchema first
+        if (typeof val === 'object' && val !== null) {
+          const result = footerSchema.safeParse(val);
+          if (!result.success) {
+            // Re-throw the original footerSchema error
+            throw result.error;
+          }
+        }
+        return val;
+      },
+      z.union([footerSchema, optionalNonEmptyString])
+    ),
   })
   .strict(); // Back to strict mode
 
