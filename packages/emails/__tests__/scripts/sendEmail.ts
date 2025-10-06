@@ -62,7 +62,7 @@ const handler = async () => {
   );
 
   const sendEmail: sendEmail = {
-    to: "test-9xd0cxq61@srv1.mail-tester.com",
+    to: TEST_EMAIL_CONFIG.recipient.to,
     subject: "This is test email",
     html,
     text,
@@ -79,9 +79,9 @@ const handler = async () => {
   };
 
   const messageId = await sendEmailProcessor(transporter, sendEmail);
-  console.log("Message ID:", messageId);
+  console.info("Message ID:", messageId);
 };
 
 handler()
-  .then(() => console.log("DONE...."))
+  .then(() => console.info("DONE...."))
   .catch((err) => console.error("ERROR....", err));

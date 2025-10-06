@@ -154,7 +154,7 @@ async function prepareBodyAndAttachments(
       const safety = await Promise.all(
         remote.map(async (path) => {
           try {
-            if (debug) console.log(`[DEBUG] Checking SSRF for ${path}`);
+            if (debug) console.info(`[DEBUG] Checking SSRF for ${path}`);
             return { path, ok: await isSafeRemoteUrl(path) };
           } catch (error) {
             console.error(`Error processing URL ${path}:`, error);

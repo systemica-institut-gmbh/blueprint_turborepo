@@ -20,7 +20,7 @@ const createTestTransport = (config: any) => {
     (transporter as any).options.port = 587;
     (transporter as any).transporter.options.secure = false;
     (transporter as any).transporter.options.port = 587;
-    console.log(
+    console.info(
       "Overridden secure setting to false and port to 587 for test account",
     );
   }
@@ -35,7 +35,7 @@ describe("Email Sending Tests", async () => {
   let transporterOptions: createTransporter;
   let recipientConfig: any;
 
-  const testAccount = await nodemailer.createTestAccount()
+  const testAccount = await nodemailer.createTestAccount();
 
   beforeEach(() => {
     smtpConfig = {

@@ -531,4 +531,94 @@ describe("renderEmailTemplate", () => {
       expect(result.text).toMatch(/Acme Corp/);
     });
   });
+
+  describe("CSS Variable Replacement and HTML Escaping", () => {
+    test("should replace CSS variables and escape HTML content", async () => {
+      const templateWithSecurityContent: emailTemplate = {
+        salutation: {
+          firstname: "<script>alert('xss')</script>",
+          surname: "Doe & Associates"
+        },
+        body: {
+          title: "Welcome to <b>Our Service</b>!",
+          message: "Thank you for joining us. We're excited to have you!",
+          highlights: ["Feature 1", "Feature 2", "Feature 3"]
+        },
+        signoff: {
+          company: "Acme Corp"
+        },
+        footer: {
+          firstname: "John & Jane",
+          surname: "Smith",
+          streetAddress: "123 Main St",
+          postalCode: "12345",
+          city: "New York",
+          email: "contact@acme.com",
+          website: "https://acme.com"
+        }
+      };
+
+      const result = await renderEmailTemplateProcessor("letter", templateWithSecurityContent);
+    
+      expect(result.html).not.toContain("var(--");
+      
+      expect(result.html).toContain("&lt;script&gt;alert(&#039;xss&#039;)&lt;/script&gt;");
+      expect(result.html).toContain("Doe &amp; Associates");
+      expect(result.html).toContain("John &amp; Jane");
+      expect(result.html).not.toContain("<script>alert('xss')</script>");
+      expect(result.html).not.toContain("Doe & Associates");
+      expect(result.html).not.toContain("John & Jane");
+    
+      expect(result.html).not.toContain("alert('xss')");
+      expect(result.html).not.toContain("John & Jane");
+      expect(result.html).not.toContain("<script>");
+      
+    });
+  });
+
+  describe("Path Security Validation", () => {
+    test("should reject malicious template names with path traversal", async () => {
+      const template = {
+        salutation: "Hello",
+        body: "Test content",
+        signoff: "Thanks",
+        footer: "Footer"
+      };
+
+      const maliciousNames = [
+        "../templates/base",
+        "../../../etc/passwd",
+        "..\\..\\windows\\system32",
+        "contents/../../../etc/passwd",
+        "letter/../base"
+      ];
+
+      for (const maliciousName of maliciousNames) {
+        expect(
+          renderEmailTemplateProcessor(maliciousName, template)
+        ).rejects.toThrow();
+      }
+    });
+
+    test("should reject absolute paths", async () => {
+      const template = {
+        salutation: "Hello",
+        body: "Test content",
+        signoff: "Thanks",
+        footer: "Footer"
+      };
+
+      const absolutePaths = [
+        "/etc/passwd",
+        "C:\\Windows\\System32",
+        "/home/user/secret"
+      ];
+
+      for (const absolutePath of absolutePaths) {
+        expect(
+          renderEmailTemplateProcessor(absolutePath, template)
+        ).rejects.toThrow();
+      }
+    });
+  });
 });

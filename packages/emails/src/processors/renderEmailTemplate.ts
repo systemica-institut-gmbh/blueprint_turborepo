@@ -3,6 +3,7 @@ import path from "path";
 import { htmlToText } from "html-to-text";
 import { getConfig, defaultConfig } from "../configs/email";
 import { emailTemplateSchema, type emailTemplate } from "../schemas/templateParameters";
+import { replaceCssVariables, validateAndResolvePath } from "@repo/utils";
 
 const CACHE_DEBUG = String(process.env.EMAIL_TEMPLATE_CACHE_DEBUG || "").toLowerCase() === "true";
 
@@ -162,7 +163,7 @@ class SimpleTemplateEngine {
         const trimmedKey = key.trim();
         const value = this.getNestedValue(data, trimmedKey);
         if (value === undefined) return '';
-        return String(value);
+        return this.escapeHtml(String(value));
       });
       
       return result;
@@ -211,39 +212,18 @@ class SimpleTemplateEngine {
    * Escapes HTML characters to prevent XSS
    */
   static escapeHtml(unsafe: string): string {
+    if (!unsafe) return unsafe;
+    
     return unsafe
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
+      .replace(/'/g, "&#039;")
+      .replace(/\0/g, "")
+      .replace(/[\x01-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
   }
 
-  /**
-   * Safe replacement that escapes values by default
-   */
-  static compileSafe(template: string): (data: Record<string, any>) => string {
-    return (data: Record<string, any>) => {
-      return template.replace(/\{\{([^}]+)\}\}/g, (match, key) => {
-        const trimmedKey = key.trim();
-        const value = data[trimmedKey];
-        if (value === undefined || value === null) return match;
-        return this.escapeHtml(String(value));
-      });
-    };
-  }
-
-  /**
-   * Unsafe replacement for HTML content (use only for trusted content)
-   */
-  static compileUnsafe(template: string): (data: Record<string, any>) => string {
-    return (data: Record<string, any>) => {
-      return template.replace(/\{\{([^}]+)\}\}/g, (match, key) => {
-        const trimmedKey = key.trim();
-        return String(data[trimmedKey] !== undefined ? data[trimmedKey] : match);
-      });
-    };
-  }
 }
 
 /**
@@ -358,15 +338,10 @@ async function loadAllTemplates(
   footerTemplate: string;
   contentTemplate: string;
 }> {
-  // Security: Sanitize contentFileName to prevent path traversal attacks.
-  // It should be a simple name, not a path.
-  const sanitized = path.basename(contentFileName);
-  if (sanitized !== contentFileName || 
-      sanitized.includes('..') || 
-      sanitized.includes('%') || 
-      !/^[a-zA-Z0-9_-]+$/.test(sanitized)) {
-    throw new Error(`Invalid contentFileName: ${contentFileName}`);
-  }
+  const validatedContentFileName = validateAndResolvePath(
+    `contents/${contentFileName}.html`,
+    templateFolder
+  );
 
   const loadTemplateWithFallback = async (primaryPath: string, fallbackPath: string): Promise<string> => {
     try {
@@ -386,7 +361,7 @@ async function loadAllTemplates(
     loadTemplateWithFallback(path.join(templateFolder, "components", "salutation.html"), path.join(fallbackTemplateFolder, "components", "salutation.html")),
     loadTemplateWithFallback(path.join(templateFolder, "components", "signoff.html"), path.join(fallbackTemplateFolder, "components", "signoff.html")),
     loadTemplateWithFallback(path.join(templateFolder, "components", "footer.html"), path.join(fallbackTemplateFolder, "components", "footer.html")),
-    loadTemplateWithFallback(path.join(templateFolder, "contents", `${contentFileName}.html`), path.join(fallbackTemplateFolder, "contents", `${contentFileName}.html`)),
+    loadTemplateWithFallback(validatedContentFileName, path.join(fallbackTemplateFolder, "contents", `${contentFileName}.html`)),
   ]);
 
   return { baseTemplate, logoTemplate, salutationTemplate, signoffTemplate, footerTemplate, contentTemplate };
@@ -428,25 +403,11 @@ function assembleAndRenderHtml(
   // 5. Render the entire template using the flattened template data
   let html = compiledTemplate(flattenedTemplate);
 
-  // 6. Apply CSS variable replacement
+  // 6. Apply CSS variable replacement using utils function
   const cssVars = config.cssVariables || {};
-  Object.entries(cssVars).forEach(([key, value]) => {
-    if (typeof value !== 'string') return;
-
-    // Security: Sanitize CSS values to prevent XSS
-    if (/[<>]/.test(value)) {
-      console.warn(`[Security] Potentially unsafe HTML characters in CSS value for key "${key}". Skipping replacement.`);
-      return;
-    }
-    if (/url\s*\(\s*['"]?\s*javascript:/i.test(value)) {
-      console.warn(`[Security] Potentially unsafe "javascript:" URL in CSS value for key "${key}". Skipping replacement.`);
-      return;
-    }
-
-    const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const pattern = new RegExp(`var\\(${escapedKey}\\)`, 'g');
-    html = html.replace(pattern, value);
-  });
+  if (Object.keys(cssVars).length > 0) {
+    html = replaceCssVariables(cssVars, html);
+  }
 
   return html;
 }
