@@ -1,5 +1,6 @@
 # dependencies (bun install)
 node_modules
+.turbo
 
 # output
 out
@@ -32,6 +33,7 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # Finder (MacOS) folder config
 .DS_Store
+.turbo
 
 # tests
 __tests__/tmp-download

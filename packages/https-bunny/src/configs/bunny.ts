@@ -1,32 +1,45 @@
 /* eslint-disable turbo/no-undeclared-env-vars */
 import { createHttps, type Instance } from "@repo/https";
 
-let cachedClient: Instance | null = null;
+let cachedHttp: Instance | null = null;
 
-export const getBunnyApi = (): Instance => {
-  if (cachedClient) return cachedClient;
+export interface BunnyConfig {
+  baseUrl: string;
+  apiKey: string;
+  zone: string;
+}
 
-  const zoneName = process.env.BUNNY_STORAGE_ZONE_NAME;
-  const accessToken = process.env.BUNNY_STORAGE_ACCESS_TOKEN;
-  const region = process.env.BUNNY_STORAGE_REGION || ""; // e.g. "ny", "la", "sg"; empty for DE region
+export function resolveEnvBunnyConfig(): BunnyConfig {
+  const zone = process.env.BUNNY_STORAGE_ZONE_NAME;
+  const apiKey = process.env.BUNNY_STORAGE_ACCESS_TOKEN;
+  const region = process.env.BUNNY_STORAGE_REGION || "";
   const baseHostname =
     process.env.BUNNY_STORAGE_BASE_HOSTNAME || "storage.bunnycdn.com";
 
-  if (!zoneName) throw new Error("BUNNY_STORAGE_ZONE_NAME is not set");
-  if (!accessToken) throw new Error("BUNNY_STORAGE_ACCESS_TOKEN is not set");
+  if (!zone) throw new Error("BUNNY_STORAGE_ZONE_NAME is not set");
+  if (!apiKey) throw new Error("BUNNY_STORAGE_ACCESS_TOKEN is not set");
 
   const hostPrefix = region ? `${region}.` : "";
   const storageHostname = `${hostPrefix}${baseHostname}`;
-  const baseURL = `https://${storageHostname}/${zoneName}/`;
+  const baseUrl = `https://${storageHostname}`;
 
-  cachedClient = createHttps({
-    baseURL,
-    headers: { AccessKey: accessToken },
-    // Let callers inspect status codes themselves instead of throwing
-    validateStatus: () => true,
-  });
-  return cachedClient;
-};
+  return { baseUrl, apiKey, zone };
+}
+
+export function getBunnyHttps(): Instance {
+  if (!cachedHttp) {
+    const { baseUrl, apiKey, zone } = resolveEnvBunnyConfig();
+    cachedHttp = createHttps({
+      baseURL: `${baseUrl}/${zone}/`,
+      headers: { AccessKey: apiKey },
+    });
+  }
+  return cachedHttp;
+}
+
+export function resetCachedBunnyHttps(): void {
+  cachedHttp = null;
+}
 
 export const getBunnyPullBaseUrl = (): string => {
   const pull = process.env.BUNNY_PULL_ZONE_URL;
@@ -41,7 +54,7 @@ export const getBunnyPullBaseUrl = (): string => {
 export const getBunnyStorageZone = (): string => {
   // Prefer deriving from initialized client baseURL
   try {
-    const api = getBunnyApi();
+    const api = getBunnyHttps();
     const base = (api as Instance).defaults?.baseURL || "";
     if (typeof base === "string" && base) {
       const url = new URL(base);

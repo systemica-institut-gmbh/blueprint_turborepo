@@ -12,6 +12,9 @@ export type Retry = {
   baseDelayMs: number;
   maxDelayMs?: number;
   retryOnHTTP?: number[];
+  jitterRatio?: number;
+  allowRetryMethods?: Method[];
+  retryAfterCapMs?: number;
 };
 
 export type Auth =
@@ -19,16 +22,55 @@ export type Auth =
   | { type: "apiKey"; header: string; value: string }
   | { type: "bearer"; token: string };
 
+export type AuthManager = {
+  getToken: () => Promise<string>;
+  refreshToken?: (reason?: unknown) => Promise<string>;
+  header?: string;
+  scheme?: string;
+};
+
+export type LoggerHooks = {
+  onRequest?: (ctx: {
+    url: string;
+    method: Method;
+    attempt: number;
+    requestId?: string;
+  }) => void;
+  onRetry?: (ctx: {
+    url: string;
+    method: Method;
+    attempt: number;
+    waitMs: number;
+    status?: number;
+    error?: unknown;
+  }) => void;
+  onResponse?: (ctx: {
+    url: string;
+    method: Method;
+    status: number;
+    attempt: number;
+    durationMs: number;
+  }) => void;
+  onError?: (ctx: {
+    url: string;
+    method: Method;
+    attempt: number;
+    error: unknown;
+  }) => void;
+};
+
 export interface HttpsConfig {
   baseURL?: string;
   headers?: HeadersInit;
   timeout?: number;
   retry?: Retry;
   auth?: Auth;
+  authManager?: AuthManager;
   idempotency?: { header: string; makeKey: () => string };
   paramsSerializer?: (p: Record<string, any>) => string;
   validateStatus?: (s: number) => boolean;
   credentials?: RequestCredentials;
+  logger?: LoggerHooks;
 }
 
 export interface RequestConfig extends HttpsConfig {

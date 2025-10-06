@@ -63,6 +63,11 @@ describe("raw mode error recovery via interceptor", () => {
     const res = await http.get("/y");
     expect(res.status).toBe(200);
     expect((res.data as any).ok).toBe(true);
+    const enhanced = res as any;
+    expect(enhanced.ok).toBe(true);
+    expect(await enhanced.jsonSafe()).toEqual({ ok: true });
+    expect(await enhanced.textSafe()).toBe(JSON.stringify({ ok: true }));
+    expect(() => enhanced.assertOk()).not.toThrow();
     server.stop(true);
   });
 });

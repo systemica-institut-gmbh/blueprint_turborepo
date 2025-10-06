@@ -12,6 +12,12 @@ const http = createHttps({ baseURL: "/api", timeout: 30_000 });
 const { data } = await http.get("/ping");
 ```
 
+Array payloads are serialized to JSON automatically:
+
+```ts
+await http.post("/items", [1, 2, { a: true }]);
+```
+
 ### Interceptors
 
 ```ts
@@ -31,6 +37,14 @@ http.interceptors.response.use(
     throw err;
   },
 );
+
+// Helpers like ok/jsonSafe/textSafe/assertOk are always present,
+// even if you return a cloned response from an interceptor.
+http.interceptors.response.use((res) => ({ ...res }));
+const { ok, jsonSafe } = await http.get("/ping");
+if (ok) {
+  const data = await jsonSafe<{ pong: boolean }>();
+}
 ```
 
 ### Retries & timeout
@@ -86,6 +100,8 @@ Notes:
 
 - Errors include: `status?`, `requestId?` (from `x-request-id` or
   `x-correlation-id`), `config`, optional `response`.
+- Bun sometimes surfaces network failures with status `0`; anything below `100`
+  is normalized to `undefined` (`isHttpsError(e).status` will be absent).
 - Customize success criteria via `validateStatus`.
 - Error interceptors can RECOVER by returning either a shaped
   `{ status, headers, data, url, config }` or a native `Response` (useful for

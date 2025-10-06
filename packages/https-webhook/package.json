@@ -1,0 +1,33 @@
+{
+  "name": "@repo/https-webhook",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --out-dir dist",
+    "dev": "tsup src/index.ts --format esm,cjs --dts --sourcemap --out-dir dist --watch",
+    "test": "bun test --dir ./__tests__"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "rimraf": "^5",
+    "tsup": "^8",
+    "typescript": "^5.6.0"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  }
+}

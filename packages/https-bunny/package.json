@@ -18,7 +18,8 @@
   "scripts": {
     "clean": "rimraf dist",
     "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --out-dir dist",
-    "dev": "tsup src/index.ts --format esm --dts --sourcemap --watch --out-dir dist"
+    "dev": "tsup src/index.ts --format esm --dts --sourcemap --watch --out-dir dist",
+    "test": "bun test --dir ./__tests__"
   },
   "devDependencies": {
     "tsup": "^8",
@@ -28,7 +29,8 @@
   "dependencies": {
     "@repo/https": "workspace:*",
     "@repo/utils": "workspace:*",
-    "file-type": "^21.0.0"
+    "file-type": "^21.0.0",
+    "zod": "^3.23.8"
   },
   "publishConfig": {
     "registry": "https://gitlab.com/api/v4/packages/npm/"

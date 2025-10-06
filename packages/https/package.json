@@ -18,9 +18,9 @@
   ],
   "scripts": {
     "clean": "rimraf dist",
-    "build": "tsup",
-    "dev": "tsup --watch",
-    "test": "bun test"
+    "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --out-dir dist",
+    "dev": "tsup src/index.ts --format esm,cjs --dts --sourcemap --out-dir dist --watch",
+    "test": "bun test --dir ./__tests__"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",

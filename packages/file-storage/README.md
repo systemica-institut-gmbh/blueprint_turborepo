@@ -26,12 +26,13 @@ src/
 │   └── index.ts          # Mongoose File model with encryption plugin
 └── processors/
     ├── deleteFile.ts     # Delete a single object
-    ├── deleteFolder.ts   # Recursively delete a folder prefix
+    ├── bulkDelete.ts     # Recursively delete a prefix in Bunny storage
     ├── downloadFile.ts   # Download to local filesystem (with optional auto-decrypt)
-    ├── transformers.ts   # encryptBuffer/decryptBuffer helpers
     ├── uploadFileFromBuffer.ts
     ├── uploadFileFromPath.ts
     └── index.ts
+└── utils/
+    └── encryption.ts     # encryptBuffer/decryptBuffer helpers
 ```
 
 ## Environment Variables
