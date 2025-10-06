@@ -10,17 +10,17 @@ import type { sendEmail } from "../../src/schemas/email";
 const handler = async () => {
   const transporter = createTransport({
     smtp: {
-      host: "smtp.gmail.com",
+      host: "stalwart.rrfo.de",
       port: 465,
-      user: "", // your email
-      password: "", // your password
+      user: "email-configuration@psyomat.de",
+      password: "LBi@Jue9_8-NjFvexmuJ@PpBR",
     },
     transporterOptions: {
       debug: false,
     },
     sender: {
-      from: "", // from email
-      alias: "", // from email alias
+      from: "email-configuration@psyomat.de",
+      alias: "Project Team",
     },
   });
 
@@ -61,15 +61,7 @@ const handler = async () => {
   );
 
   const sendEmail: sendEmail = {
-    to: [
-      {
-        name: "Vijay TEST",
-        address: "vijay.ambaliya098@gmail.com",
-      },
-      {
-        address: "test-9xd0cxq61@srv1.mail-tester.com",
-      },
-    ],
+    to: "test-9xd0cxq61@srv1.mail-tester.com",
     subject: "This is test email",
     html,
     text,
@@ -85,8 +77,10 @@ const handler = async () => {
     ],
   };
 
-  await sendEmailProcessor(transporter, sendEmail);
+  const messageId = await sendEmailProcessor(transporter, sendEmail);
+  console.log("Message ID:", messageId);
 };
+
 handler()
   .then(() => console.log("DONE...."))
   .catch((err) => console.error("ERROR....", err));
