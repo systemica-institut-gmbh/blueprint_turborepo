@@ -17,7 +17,7 @@ import { z } from "zod";
  * ```
  */
 export const asArray = <T extends z.ZodTypeAny>(item: T) =>
-  z.union([item, z.array(item)]).transform((v) => (Array.isArray(v) ? v : [v]));
+  z.preprocess((v) => (Array.isArray(v) ? v : [v]), z.array(item));
 
 /**
  * Higher-order function that creates a Zod schema for non-empty arrays.
@@ -43,9 +43,4 @@ export const asNonEmptyArray = <T extends z.ZodTypeAny>(
   item: T,
   msg = "At least one item is required",
 ) =>
-  z
-    .union([item, z.array(item)])
-    .transform((v) => (Array.isArray(v) ? v : [v]))
-    .refine((arr): arr is z.infer<T>[] => arr.length > 0, {
-      message: msg,
-    });
+  z.preprocess((v) => (Array.isArray(v) ? v : [v]), z.array(item).min(1, msg));
