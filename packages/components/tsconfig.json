@@ -1,0 +1,15 @@
+{
+  "extends": "@repo/typescript-config/react-library.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "jsx": "react-jsx",
+    "paths": {
+      "@repo/design-system": ["../design-system/src"],
+      "@repo/design-system/*": ["../design-system/src/*"],
+      "@repo/ui": ["../ui/src"],
+      "@repo/ui/*": ["../ui/src/*"]
+    }
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
+}

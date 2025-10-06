@@ -1,6 +1,6 @@
 import React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from './utils.js';
+import { cn } from './utils';
 
 // Enhanced heading variants that map to your design system tokens
 const headingVariants = cva(
