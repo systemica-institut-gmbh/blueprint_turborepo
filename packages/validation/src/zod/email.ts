@@ -34,9 +34,13 @@ function normalizeEmailLower(input: string): string {
  * ```
  */
 export const email = z
-  .email("Invalid email address")
-  .max(254, "Email too long")
-  .transform(normalizeEmailLower);
+  .string()
+  .transform(normalizeEmailLower)
+  .pipe(
+    z
+      .email({ message: "Invalid email address" })
+      .max(254, { message: "Email too long" }),
+  );
 
 /**
  * Optional email schema that treats empty strings and null/undefined as undefined.

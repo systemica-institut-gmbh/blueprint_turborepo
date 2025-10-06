@@ -36,6 +36,6 @@
     "@repo/utils": "workspace:*",
     "@repo/validation": "workspace:*",
     "qrcode": "^1.5.4",
-    "zod": "^3.23.8"
+    "zod": "^4.1.11"
   }
 }
