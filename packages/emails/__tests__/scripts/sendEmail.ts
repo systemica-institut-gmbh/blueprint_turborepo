@@ -86,8 +86,6 @@ const handler = async () => {
   };
 
   await sendEmailProcessor(transporter, sendEmail);
-
-  console.log(html);
 };
 handler()
   .then(() => console.log("DONE...."))
