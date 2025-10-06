@@ -6,21 +6,22 @@ import { renderEmailTemplateProcessor } from "../../src/processors/renderEmailTe
 import { sendEmailProcessor } from "../../src/processors/sendEmail";
 import type { emailTemplate } from "../../src/schemas/templateParameters";
 import type { sendEmail } from "../../src/schemas/email";
+import { TEST_EMAIL_CONFIG } from "../configs/email";
 
 const handler = async () => {
   const transporter = createTransport({
     smtp: {
-      host: "stalwart.rrfo.de",
-      port: 465,
-      user: "email-configuration@psyomat.de",
-      password: "LBi@Jue9_8-NjFvexmuJ@PpBR",
+      host: TEST_EMAIL_CONFIG.smtp.host,
+      port: TEST_EMAIL_CONFIG.smtp.port,
+      user: TEST_EMAIL_CONFIG.smtp.user,
+      password: TEST_EMAIL_CONFIG.smtp.password,
     },
     transporterOptions: {
       debug: false,
     },
     sender: {
-      from: "email-configuration@psyomat.de",
-      alias: "Project Team",
+      from: TEST_EMAIL_CONFIG.sender.from,
+      alias: TEST_EMAIL_CONFIG.sender.alias,
     },
   });
 

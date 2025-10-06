@@ -11,6 +11,24 @@ import { integer } from "@repo/validation/zod/number";
 // helper
 const optionalInteger = integer.optional();
 
+const createObjectOrStringField = (
+  objectSchema: z.ZodTypeAny,
+  stringSchema: z.ZodTypeAny,
+) => {
+  return z.preprocess(
+    (val) => {
+      if (typeof val === "object" && val !== null) {
+        const result = objectSchema.safeParse(val);
+        if (!result.success) {
+          throw result.error;
+        }
+      }
+      return val;
+    },
+    z.union([objectSchema, stringSchema]),
+  );
+};
+
 // Header (logo)
 export const logoSchema = z
   .object({
@@ -132,50 +150,11 @@ export const templateContentSchema = z.record(z.string(), z.any());
 export const emailTemplateSchema = z
   .object({
     logo: logoSchema.optional(),
-    salutation: z.preprocess(
-      (val) => {
-        // If it's an object, validate it with salutationSchema first
-        if (typeof val === 'object' && val !== null) {
-          const result = salutationSchema.safeParse(val);
-          if (!result.success) {
-            // Re-throw the original salutationSchema error
-            throw result.error;
-          }
-        }
-        return val;
-      },
-      z.union([salutationSchema, optionalNonEmptyString])
-    ),
+    salutation: createObjectOrStringField(salutationSchema, optionalNonEmptyString),
     body: z.union([templateContentSchema, nonEmptyString]),
-    signoff: z.preprocess(
-      (val) => {
-        // If it's an object, validate it with signoffSchema first
-        if (typeof val === 'object' && val !== null) {
-          const result = signoffSchema.safeParse(val);
-          if (!result.success) {
-            // Re-throw the original signoffSchema error
-            throw result.error;
-          }
-        }
-        return val;
-      },
-      z.union([signoffSchema, optionalNonEmptyString])
-    ),
-    footer: z.preprocess(
-      (val) => {
-        // If it's an object, validate it with footerSchema first
-        if (typeof val === 'object' && val !== null) {
-          const result = footerSchema.safeParse(val);
-          if (!result.success) {
-            // Re-throw the original footerSchema error
-            throw result.error;
-          }
-        }
-        return val;
-      },
-      z.union([footerSchema, optionalNonEmptyString])
-    ),
+    signoff: createObjectOrStringField(signoffSchema, optionalNonEmptyString),
+    footer: createObjectOrStringField(footerSchema, optionalNonEmptyString),
   })
-  .strict(); // Back to strict mode
+  .strict();
 
 export type emailTemplate = z.infer<typeof emailTemplateSchema>;
