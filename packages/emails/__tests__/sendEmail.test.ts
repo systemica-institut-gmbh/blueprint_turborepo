@@ -10,7 +10,7 @@ import type {
 } from "../src/schemas/email";
 import type { emailTemplate } from "../src/schemas/templateParameters";
 import type { sendEmail } from "../src/schemas/email";
-import { TEST_EMAIL_CONFIG } from "./configs/email";
+import { TEST_EMAIL_CONFIG } from "./configs/testConfig";
 
 const createTestTransport = (config: any) => {
   const transporter = createTransport(config);

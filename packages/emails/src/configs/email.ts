@@ -50,7 +50,8 @@ const DEFAULT_CONFIG = {
   MAX_TOTAL_ATTACHMENTS_BYTES: 20 * 1024 * 1024, // 20 MB
   MAX_TOTAL_RECIPIENTS: 100, // cap across to + cc + bcc
   MAX_TEMPLATE_SIZE: 1024 * 1024, // 1 MB
-  MAX_CACHE_SIZE: 30,
+  EMAIL_TEMPLATE_CACHE_MAX_SIZE: 100,
+  EMAIL_TEMPLATE_CACHE_TTL: 8 * 60 * 60 * 1000, // 8 hours
   senderDetails: {} as Partial<senderConfig>,
   transporterOptions: {} as Partial<createTransporter>,
   emailHost: "" as string,

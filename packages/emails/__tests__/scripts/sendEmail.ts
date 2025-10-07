@@ -6,7 +6,7 @@ import { renderEmailTemplateProcessor } from "../../src/processors/renderEmailTe
 import { sendEmailProcessor } from "../../src/processors/sendEmail";
 import type { emailTemplate } from "../../src/schemas/templateParameters";
 import type { sendEmail } from "../../src/schemas/email";
-import { TEST_EMAIL_CONFIG } from "../configs/email";
+import { TEST_EMAIL_CONFIG } from "../configs/testConfig";
 
 const handler = async () => {
   const transporter = createTransport({
