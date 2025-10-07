@@ -102,17 +102,17 @@ Uses Nodemailer with connection pooling and rate limiting.
 
 ### Key Functions
 
-- **`createTransporter`**: Creates a reusable SMTP transporter.
+- **`createTransport`**: Creates a reusable SMTP transporter.
 - **`sendEmailProcessor`**: Sends emails with attachments and CC/BCC support.
 
 ### Example Workflow
 
 ```typescript
-import { createTransporter } from "@blueprint/email/createTransporter";
+import { createTransport } from "@blueprint/email/createTransport";
 import { sendEmailProcessor } from "@blueprint/email/sendEmailProcessor";
 
 // 1. Create transporter
-const transporter = createTransporter();
+const transporter = createTransport();
 
 // 2. Send email
 const messageId = await sendEmailProcessor(transporter, {

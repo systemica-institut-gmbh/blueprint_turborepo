@@ -1,0 +1,37 @@
+<!-- Email footer - using CSS custom properties -->
+<div
+  style="
+    font-size: var(--font-size-12);
+    line-height: 1.5;
+    color: var(--text-color-secondary);
+    margin-bottom: 30px;
+  "
+>
+  {{#if footer.company}}
+    <p style="margin: 0; color: var(--text-color-secondary)">{{footer.company}}</p>
+  {{else if footer.firstname}}
+    <p style="margin: 0; color: var(--text-color-secondary)">{{footer.firstname}} {{footer.surname}}</p>
+  {{else}}
+    <p style="margin: 0; color: var(--text-color-secondary)">{{footer}}</p>
+  {{/if}}
+  {{#if footer.streetAddress}}<p style="margin: 0">{{footer.streetAddress}}</p>{{/if}}
+  {{#if footer.city}}<p style="margin: 0">{{footer.city}} {{footer.postalCode}}</p>{{/if}}
+  {{#if footer.vatId}}<p style="margin: 0">{{footer.vatId}}</p>{{/if}}
+  {{#if footer.phone}}<p style="padding-top: 10px; margin: 0">Telefon: {{footer.phone}}</p>{{/if}}
+  {{#if footer.email}}<p style="margin: 0">
+    Email:
+    <a
+      href="mailto:{{footer.email}}"
+      style="color: var(--text-color-secondary); text-decoration: none"
+      >{{footer.email}}</a
+    >
+  </p>{{/if}}
+  {{#if footer.website}}<p style="margin: 0">
+    Internet:
+    <a
+      href="{{footer.website}}"
+      style="color: var(--text-color-secondary); text-decoration: none"
+      >{{footer.website}}</a
+    >
+  </p>{{/if}}
+</div>
