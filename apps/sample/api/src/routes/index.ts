@@ -10,7 +10,6 @@ import { registerCookieRoutes } from "@repo/cookies/routes";
 import { registerContactRoutes } from "@repo/contact-form/routes";
 import { registerUsersRoutes } from "@repo/users/routes/users";
 import { registerClientsRoutes } from "@repo/clients/routes";
-import { registerEmailRoutes } from "@repo/emails/routes";
 
 const app = new Hono<{
   Variables: JwtVariables & {
@@ -25,6 +24,5 @@ registerCookieRoutes(app.basePath("/cookies"));
 registerContactRoutes(app.basePath("/contacts"));
 registerUsersRoutes(app.basePath("/users"));
 registerClientsRoutes(app.basePath("/clients"));
-registerEmailRoutes(app.basePath("/emails"));
 
 export default app;
