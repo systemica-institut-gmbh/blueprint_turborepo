@@ -10,6 +10,7 @@ import {
   replaceCssVariables,
   validateAndResolvePath,
   CacheManager,
+  escapeHtml,
 } from "@repo/utils";
 
 // Global template cache instance using centralized CacheManager
@@ -106,7 +107,7 @@ class SimpleTemplateEngine {
         const trimmedKey = key.trim();
         const value = this.getNestedValue(data, trimmedKey);
         if (value === undefined) return "";
-        return this.escapeHtml(String(value));
+        return escapeHtml(String(value));
       });
 
       return result;
@@ -157,21 +158,6 @@ class SimpleTemplateEngine {
     return result;
   }
 
-  /**
-   * Escapes HTML characters to prevent XSS
-   */
-  static escapeHtml(unsafe: string): string {
-    if (!unsafe) return unsafe;
-
-    return unsafe
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;")
-      .replace(/\0/g, "")
-      .replace(/[\x01-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
-  }
 }
 
 /**

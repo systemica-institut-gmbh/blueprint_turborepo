@@ -35,7 +35,9 @@ const handler = async () => {
         width: 150,
       },
     },
-    body: {},
+    body: {
+      letterContent: "Please find the attached document.",
+    },
     salutation: {
       firstname: "Srejon",
       surname: "Khan",
