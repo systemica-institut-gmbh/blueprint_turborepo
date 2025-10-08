@@ -1,6 +1,2 @@
-export { connectToMongoDb, mongoose } from "./processors/connectToMongoDb";
+export { connectToMongoDb, mongoose } from "./services/connectToMongoDb";
 export { pingMongoDb } from "./processors/pingMongoDb";
-export {
-  shutdownMongoDb,
-  autoGracefulShutdown,
-} from "./processors/autoGracefulShutdown";

@@ -1,6 +1,7 @@
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import mongoose, { type ConnectOptions } from "mongoose";
 import { getMongoConfig } from "../configs/mongodb";
+import { autoGracefulShutdown } from "../processors/autoGracefulShutdown";
 
 export async function connectToMongoDb(
   afterConnectCallback?: () => void,
@@ -46,6 +47,10 @@ export async function connectToMongoDb(
 
     await mongoose.connect(dbUrl, options);
     console.info(`Connected to ${dbUrl}`);
+
+    // Always install graceful shutdown hooks after establishing the connection
+    autoGracefulShutdown();
+
     afterConnectCallback?.();
   } catch (err) {
     console.error(`Error connecting to database: ${err}`);
