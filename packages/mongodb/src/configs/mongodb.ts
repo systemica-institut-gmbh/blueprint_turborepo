@@ -1,40 +1,25 @@
-import type { MongoConfig, ResolvedMongoConfig } from "../interfaces/mongodb";
-
-export const configs: Record<string, Partial<MongoConfig>> = {
-  default: {},
-};
-
-let currentKey: keyof typeof configs = "default";
-
-export function setConfig(configKey: keyof typeof configs): void {
-  if (configs[configKey]) {
-    currentKey = configKey;
-  } else {
-    throw new Error(`Config "${String(configKey)}" not found`);
-  }
-}
+import type { ResolvedMongoConfig } from "../interfaces/mongodb";
+import { requireEnvStr, requireEnvNum } from "@repo/utils";
 
 export function getMongoConfig(): ResolvedMongoConfig {
-  const cfg = configs[currentKey] || {};
-  const DB_URL = (cfg.DB_URL || process.env.DB_URL || "") as string;
-  const DB_URL_DEVELOPMENT = (cfg.DB_URL_DEVELOPMENT ||
-    process.env.DB_URL_DEVELOPMENT ||
-    "") as string;
-  const DB_TIMEOUT = Number(cfg.DB_TIMEOUT || process.env.DB_TIMEOUT || 5000);
-  const DB_POOL_SIZE = Number(
-    cfg.DB_POOL_SIZE || process.env.DB_POOL_SIZE || 10,
-  );
-  const DB_TEST_REPLSET_COUNT = Number(
-    cfg.DB_TEST_REPLSET_COUNT || process.env.DB_TEST_REPLSET_COUNT || 3,
-  );
-  const portsRaw =
-    cfg.DB_TEST_INSTANCE_PORTS || process.env.DB_TEST_INSTANCE_PORTS;
-  const DB_TEST_INSTANCE_PORTS: number[] = Array.isArray(portsRaw)
-    ? (portsRaw as (string | number)[]).map((v) => Number(v))
-    : String(portsRaw || "27070,27071,27072")
-        .split(",")
-        .map((v) => Number(v.trim()))
-        .filter((n) => !Number.isNaN(n));
+  const DB_URL = requireEnvStr("DB_URL");
+  const DB_URL_DEVELOPMENT = requireEnvStr("DB_URL_DEVELOPMENT");
+  const DB_TIMEOUT = requireEnvNum("DB_TIMEOUT");
+  const DB_POOL_SIZE = requireEnvNum("DB_POOL_SIZE");
+  const DB_TEST_REPLSET_COUNT = requireEnvNum("DB_TEST_REPLSET_COUNT");
+
+  const portsRaw = requireEnvStr("DB_TEST_INSTANCE_PORTS");
+  const DB_TEST_INSTANCE_PORTS = portsRaw
+    .split(",")
+    .map((v: string) => Number(v.trim()))
+    .filter((n: number) => !Number.isNaN(n));
+
+  if (DB_TEST_INSTANCE_PORTS.length === 0) {
+    throw new Error(
+      "Environment variable DB_TEST_INSTANCE_PORTS must contain at least one valid number",
+    );
+  }
+
   return {
     DB_URL,
     DB_URL_DEVELOPMENT,
@@ -43,15 +28,4 @@ export function getMongoConfig(): ResolvedMongoConfig {
     DB_TEST_REPLSET_COUNT,
     DB_TEST_INSTANCE_PORTS,
   };
-}
-
-export function addConfig(configKey: string): void {
-  configs[configKey] = {};
-}
-
-export function updateConfig(
-  configKey: string,
-  config: Partial<MongoConfig>,
-): void {
-  configs[configKey] = config;
 }

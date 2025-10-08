@@ -9,14 +9,13 @@ MongoDB utilities (precompiled) with clean barrel exports.
 - `shutdownMongoDb()`
 - `autoGracefulShutdown()`
 - `mongoose`
-- Config helpers: `getMongoConfig`, `setMongoConfig`, `addMongoConfig`,
-  `updateMongoConfig`
-- Types: `MongoConfig`, `ResolvedMongoConfig`
+- Config helpers: `getMongoConfig`
+- Types: `ResolvedMongoConfig`
 
 ## Configuration
 
-Config values are resolved from the active config first, then environment
-variables (fallback), similar to `@repo/pdfs` configs.
+Configuration is read strictly from environment variables (.env). All values are
+required; missing or invalid values will throw errors at runtime.
 
 Available keys:
 
@@ -28,47 +27,7 @@ Available keys:
 - `DB_TEST_INSTANCE_PORTS` (array or comma-separated string, default
   `27070,27071,27072`)
 
-### Example: set config programmatically
-
-```ts
-import {
-  setMongoConfig,
-  updateMongoConfig,
-  getMongoConfig,
-  connectToMongoDb,
-  pingMongoDb,
-  shutdownMongoDb,
-  autoGracefulShutdown,
-} from "@repo/mongodb";
-
-// select config key
-setMongoConfig("default");
-
-// override values (these take precedence over envs)
-updateMongoConfig("default", {
-  DB_URL_DEVELOPMENT: "mongodb://localhost:27017/mydb",
-  DB_TIMEOUT: 8000,
-  DB_POOL_SIZE: 20,
-  DB_TEST_REPLSET_COUNT: 3,
-  DB_TEST_INSTANCE_PORTS: [27070, 27071, 27072],
-});
-
-// read resolved config
-const cfg = getMongoConfig();
-console.log(cfg.DB_URL_DEVELOPMENT);
-
-// ping
-const isConnected = await pingMongoDb();
-console.log(isConnected);
-
-// auto-shutdown on process signals
-autoGracefulShutdown();
-
-// connect
-await connectToMongoDb();
-```
-
-### Example: use env fallbacks
+### Required environment variables
 
 ```env
 DB_URL=mongodb://prod:27017/app
@@ -77,4 +36,8 @@ DB_TIMEOUT=5000
 DB_POOL_SIZE=10
 DB_TEST_REPLSET_COUNT=3
 DB_TEST_INSTANCE_PORTS=27070,27071,27072
+### Notes
+
+- `DB_TEST_INSTANCE_PORTS` must be a comma-separated list of numbers.
+- `DB_TIMEOUT`, `DB_POOL_SIZE`, and `DB_TEST_REPLSET_COUNT` must be numbers.
 ```

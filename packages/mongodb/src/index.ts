@@ -4,10 +4,4 @@ export {
   shutdownMongoDb,
   autoGracefulShutdown,
 } from "./processors/autoGracefulShutdown";
-export type { MongoConfig, ResolvedMongoConfig } from "./interfaces/mongodb";
-export {
-  getMongoConfig,
-  setConfig as setMongoConfig,
-  addConfig as addMongoConfig,
-  updateConfig as updateMongoConfig,
-} from "./configs/mongodb";
+export type { ResolvedMongoConfig } from "./interfaces/mongodb";
