@@ -1,7 +1,7 @@
-import type { ResolvedMongoConfig } from "../interfaces/mongodb";
+import type { MongoConfig } from "../interfaces/mongodb";
 import { requireEnvStr, requireEnvNum } from "@repo/utils";
 
-export function getMongoConfig(): ResolvedMongoConfig {
+export function getMongoConfig(): MongoConfig {
   const DB_URL = requireEnvStr("DB_URL");
   const DB_URL_DEVELOPMENT = requireEnvStr("DB_URL_DEVELOPMENT");
   const DB_TIMEOUT = requireEnvNum("DB_TIMEOUT");
