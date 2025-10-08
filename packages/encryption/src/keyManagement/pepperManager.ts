@@ -1,13 +1,11 @@
 import sodium from "libsodium-wrappers";
-import type { EncryptionConfig } from "../types";
-import { KeyManagementError } from "../types";
-import { getConfig } from "../utils/config";
+import type { EncryptionConfig } from "../types/config";
+import { KeyManagementError } from "../types/errors";
+import { getConfig } from "../configs/encryption";
 import { logger } from "../utils/logger";
-// 1Password SDKs (loaded via require to avoid exporting SDK types)
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const { OnePasswordConnect } = require("@1password/connect");
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const { createClient: createOPClient } = require("@1password/sdk");
+// 1Password SDKs (ESM imports)
+import { OnePasswordConnect } from "@1password/connect";
+import { createClient as createOPClient } from "@1password/sdk";
 
 export interface Pepper {
   value: Uint8Array;

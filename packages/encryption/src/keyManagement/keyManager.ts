@@ -1,17 +1,15 @@
 import * as sodium from "libsodium-wrappers";
-import type { KEK } from "../types/index";
-import { KeyManagementError } from "../types/index";
-import { getConfig, getEnvKeyConfig, validateConfig } from "../utils/config";
+import type { KEK } from "../types/kek";
+import { KeyManagementError } from "../types/errors";
+import {
+  getConfig,
+  getEnvKeyConfig,
+  validateConfig,
+} from "../configs/encryption";
 import { logger } from "../utils/logger";
-// 1Password SDKs
-// - Connect Server SDK
-// - Service Account (Cloud) SDK
-// We keep types as 'any' to avoid imposing SDK type versions and to preserve
-// compatibility without leaking SDK types through our public API.
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const { OnePasswordConnect } = require("@1password/connect");
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const { createClient: createOPClient } = require("@1password/sdk");
+// 1Password SDKs (ESM imports)
+import { OnePasswordConnect } from "@1password/connect";
+import { createClient as createOPClient } from "@1password/sdk";
 
 /**
  * Manages Key Encryption Keys (KEKs) from either 1Password or environment variables
