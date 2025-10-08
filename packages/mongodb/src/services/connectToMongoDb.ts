@@ -57,5 +57,3 @@ export async function connectToMongoDb(
     process.exit(1);
   }
 }
-
-export { mongoose };
