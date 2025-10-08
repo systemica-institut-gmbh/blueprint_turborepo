@@ -4,4 +4,3 @@ export {
   shutdownMongoDb,
   autoGracefulShutdown,
 } from "./processors/autoGracefulShutdown";
-export type { ResolvedMongoConfig } from "./interfaces/mongodb";
