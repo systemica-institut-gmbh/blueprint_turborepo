@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export async function shutdownMongoDb(): Promise<void> {
+async function shutdownMongoDb(): Promise<void> {
   if (mongoose.connection.readyState !== 0) {
     try {
       await mongoose.connection.close();
