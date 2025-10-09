@@ -1,5 +1,6 @@
 import IORedis, { type RedisOptions } from "ioredis";
 import { getRedisConfig } from "../configs/redis";
+import { autoGracefulShutdown } from "../processors/autoGracefulShutdown";
 
 let client: IORedis | undefined;
 
@@ -23,6 +24,10 @@ export function connectToRedis(afterConnectCallback?: () => void): IORedis {
 
     client = new IORedis(REDIS_PORT, REDIS_HOST, options);
     console.info(`Connected to Redis on ${REDIS_HOST}:${REDIS_PORT}`);
+
+    // Install graceful shutdown hooks after establishing the connection
+    autoGracefulShutdown(client);
+
     afterConnectCallback?.();
   } catch (error) {
     console.error(

@@ -6,65 +6,48 @@ Redis utilities (precompiled) with clean barrel exports.
 
 - `connectToRedis(afterConnectCallback?)`
 - `pingRedis()`
-- `shutdownRedis()`
-- `autoGracefulShutdown()`
-- Config helpers: `getRedisConfig`, `setRedisConfig`, `addRedisConfig`,
-  `updateRedisConfig`
+- Config helpers: `getRedisConfig`
 - Types: `RedisConfig`, `ResolvedRedisConfig`
 
 ## Configuration
 
-Config values are resolved from the active config first, then environment
-variables (fallback), similar to `@repo/mongodb` configs.
+Configuration is read strictly from environment variables (.env). All values are
+required; missing or invalid values will throw errors at runtime.
 
 Available keys:
 
 - `REDIS_HOST`
 - `REDIS_PORT`
-- `REDIS_PASSWORD`
+- `REDIS_PASSWORD` (optional)
 - `REDIS_DB`
-- `REDIS_MAX_RETRIES_PER_REQUEST` (number or `null`)
+- `REDIS_MAX_RETRIES_PER_REQUEST` (number or `null` as string)
 
-### Example: set config programmatically
+### Required environment variables
+
+```env
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_PASSWORD=
+REDIS_DB=0
+# set to a number or the string "null" to disable
+REDIS_MAX_RETRIES_PER_REQUEST=null
+```
+
+### Example
 
 ```ts
-import {
-  setRedisConfig,
-  updateRedisConfig,
-  getRedisConfig,
-  connectToRedis,
-  pingRedis,
-  shutdownRedis,
-  autoGracefulShutdown,
-} from "@repo/redis";
+import { getRedisConfig, connectToRedis, pingRedis } from "@repo/redis";
 
-// select config key
-setRedisConfig("default");
-
-// override values (these take precedence over envs)
-updateRedisConfig("default", {
-  REDIS_HOST: "localhost",
-  REDIS_PORT: 6379,
-  REDIS_DB: 0,
-  REDIS_MAX_RETRIES_PER_REQUEST: null,
-});
-
-// read resolved config
+// read resolved config (throws if invalid/missing)
 const cfg = getRedisConfig();
 console.log(cfg.REDIS_HOST);
 
 // connect (returns a shared IORedis client)
 const client = connectToRedis();
 
-// optional: auto-shutdown on process signals
-autoGracefulShutdown(client);
-
 // ping
 const isAlive = await pingRedis(client);
 console.log(isAlive);
-
-// manual shutdown (if needed)
-await shutdownRedis(client);
 ```
 
 ### Example: use env fallbacks

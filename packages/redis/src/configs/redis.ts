@@ -1,35 +1,29 @@
-import type { RedisConfig, ResolvedRedisConfig } from "../interfaces/redis";
-
-export const configs: Record<string, Partial<RedisConfig>> = {
-  default: {},
-};
-
-let currentKey: keyof typeof configs = "default";
-
-export function setConfig(configKey: keyof typeof configs): void {
-  if (configs[configKey]) {
-    currentKey = configKey;
-  } else {
-    throw new Error(`Config "${String(configKey)}" not found`);
-  }
-}
+import type { ResolvedRedisConfig } from "../interfaces/redis";
+import { requireEnvNum, requireEnvStr } from "@repo/utils";
 
 export function getRedisConfig(): ResolvedRedisConfig {
-  const cfg = configs[currentKey] || {};
-  const REDIS_HOST = (cfg.REDIS_HOST ||
-    process.env.REDIS_HOST ||
-    "localhost") as string;
-  const REDIS_PORT = Number(cfg.REDIS_PORT || process.env.REDIS_PORT || 6379);
-  const REDIS_PASSWORD = (cfg.REDIS_PASSWORD ||
-    process.env.REDIS_PASSWORD ||
-    undefined) as string | undefined;
-  const REDIS_DB = Number(cfg.REDIS_DB || process.env.REDIS_DB || 0);
-  const m =
-    cfg.REDIS_MAX_RETRIES_PER_REQUEST ??
-    process.env.REDIS_MAX_RETRIES_PER_REQUEST ??
-    null;
+  const REDIS_HOST = requireEnvStr("REDIS_HOST");
+  const REDIS_PORT = requireEnvNum("REDIS_PORT");
+  const REDIS_DB = requireEnvNum("REDIS_DB");
+
+  // Optional: allow empty or unset password
+  const pwd = process.env.REDIS_PASSWORD;
+  const REDIS_PASSWORD = pwd && String(pwd).trim() !== "" ? pwd : undefined;
+
+  // Require a value; allow the string "null" to represent null
+  const rawRetries = requireEnvStr("REDIS_MAX_RETRIES_PER_REQUEST");
   const REDIS_MAX_RETRIES_PER_REQUEST =
-    m === null || m === "null" ? null : Number(m);
+    rawRetries === "null" ? null : Number(rawRetries);
+
+  if (
+    REDIS_MAX_RETRIES_PER_REQUEST !== null &&
+    Number.isNaN(REDIS_MAX_RETRIES_PER_REQUEST)
+  ) {
+    throw new Error(
+      "Environment variable REDIS_MAX_RETRIES_PER_REQUEST must be a number or 'null'",
+    );
+  }
+
   return {
     REDIS_HOST,
     REDIS_PORT,
@@ -37,15 +31,4 @@ export function getRedisConfig(): ResolvedRedisConfig {
     REDIS_DB,
     REDIS_MAX_RETRIES_PER_REQUEST,
   };
-}
-
-export function addConfig(configKey: string): void {
-  configs[configKey] = {};
-}
-
-export function updateConfig(
-  configKey: string,
-  config: Partial<RedisConfig>,
-): void {
-  configs[configKey] = config;
 }
