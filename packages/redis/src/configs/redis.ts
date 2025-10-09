@@ -1,7 +1,7 @@
-import type { ResolvedRedisConfig } from "../interfaces/redis";
+import type { RedisConfig } from "../interfaces/redis";
 import { requireEnvNum, requireEnvStr } from "@repo/utils";
 
-export function getRedisConfig(): ResolvedRedisConfig {
+export function getRedisConfig(): RedisConfig {
   const REDIS_HOST = requireEnvStr("REDIS_HOST");
   const REDIS_PORT = requireEnvNum("REDIS_PORT");
   const REDIS_DB = requireEnvNum("REDIS_DB");
