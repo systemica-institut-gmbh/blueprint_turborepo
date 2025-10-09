@@ -6,7 +6,6 @@ Redis utilities (precompiled) with clean barrel exports.
 
 - `connectToRedis(afterConnectCallback?)`
 - `pingRedis(client)`
-- Note: `getRedisConfig()` is internal and not exported from the package barrel.
 
 ## Configuration
 
