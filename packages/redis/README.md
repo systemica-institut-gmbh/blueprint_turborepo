@@ -5,9 +5,8 @@ Redis utilities (precompiled) with clean barrel exports.
 ## Exports
 
 - `connectToRedis(afterConnectCallback?)`
-- `pingRedis()`
-- Config helpers: `getRedisConfig`
-- Types: `RedisConfig`, `ResolvedRedisConfig`
+- `pingRedis(client)`
+- Note: `getRedisConfig()` is internal and not exported from the package barrel.
 
 ## Configuration
 
@@ -36,27 +35,23 @@ REDIS_MAX_RETRIES_PER_REQUEST=null
 ### Example
 
 ```ts
-import { getRedisConfig, connectToRedis, pingRedis } from "@repo/redis";
+import { connectToRedis, pingRedis } from "@repo/redis";
 
-// read resolved config (throws if invalid/missing)
-const cfg = getRedisConfig();
-console.log(cfg.REDIS_HOST);
-
-// connect (returns a shared IORedis client)
+// Connect (returns a shared IORedis client).
+// Graceful shutdown hooks are installed automatically (SIGINT/SIGTERM, etc.).
 const client = connectToRedis();
 
-// ping
+// Ping
 const isAlive = await pingRedis(client);
-console.log(isAlive);
+console.log("redis alive:", isAlive);
 ```
 
-### Example: use env fallbacks
+### Bun scripts (in this repo)
 
-```env
-REDIS_HOST=localhost
-REDIS_PORT=6379
-REDIS_PASSWORD=
-REDIS_DB=0
-# set to a number or the string "null" to disable
-REDIS_MAX_RETRIES_PER_REQUEST=null
+```bash
+# build once
+bun run -C packages/redis build
+
+# or watch during development
+bun run -C packages/redis dev
 ```
