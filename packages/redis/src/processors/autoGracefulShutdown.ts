@@ -3,7 +3,7 @@ import type IORedis from "ioredis";
 let installed = false;
 let didShutdown = false;
 
-export async function shutdownRedis(client?: IORedis): Promise<void> {
+async function shutdownRedis(client?: IORedis): Promise<void> {
   try {
     if (client) {
       await client.quit();
