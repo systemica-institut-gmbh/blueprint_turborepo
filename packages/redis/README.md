@@ -45,12 +45,15 @@ const isAlive = await pingRedis(client);
 console.log("redis alive:", isAlive);
 ```
 
-### Bun scripts (in this repo)
+### Bun scripts (workspace)
 
 ```bash
-# build once
-bun run -C packages/redis build
+# from the workspace root
 
-# or watch during development
-bun run -C packages/redis dev
+# build dependencies first (utils), then this package
+bun run --filter @repo/utils build
+bun run --filter @repo/redis build
+
+# or watch during development for this package
+bun run --filter @repo/redis dev
 ```
