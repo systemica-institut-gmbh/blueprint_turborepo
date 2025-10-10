@@ -5,7 +5,7 @@ export const defaultRetry: Retry = {
   baseDelayMs: 200,
   retryOnHTTP: [429, 500, 502, 503, 504],
   jitterRatio: 0.2,
-  allowRetryMethods: ["GET", "HEAD", "OPTIONS", "DELETE"],
+  allowRetryMethods: ["PUT", "POST", "GET", "HEAD", "OPTIONS", "DELETE"],
   retryAfterCapMs: 30_000,
 };
 

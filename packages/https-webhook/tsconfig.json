@@ -3,12 +3,11 @@
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "baseUrl": "./",
-    "verbatimModuleSyntax": true,
+    "baseUrl": ".",
+    "rootDir": ".",
     "strict": true,
     "skipLibCheck": true,
     "noUncheckedIndexedAccess": true,
-    "rootDir": ".",
     "outDir": "dist"
   },
   "include": ["src", "__tests__"],

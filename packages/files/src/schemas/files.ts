@@ -10,20 +10,34 @@ const extraFieldValueSchema = z.union([z.string(), z.number(), z.boolean()]);
 export const fileUploadMetadataSchema = z.object({
   targetPath: z.string().trim().min(1, "targetPath is required"),
   fileName: z.string().trim().min(1).optional(),
-  encrypt: z.boolean().optional().default(false),
   uploader: uploaderSchema.optional(),
   mime: z.string().trim().min(1).optional(),
   scopes: z.array(z.string().trim().min(1)).optional(),
   extraFields: z.record(extraFieldValueSchema).optional(),
 });
 
-export const requestFileUploadFromBufferInputSchema = fileUploadMetadataSchema.extend({
-  buffer: z.instanceof(Buffer),
-});
+const bufferLikeSchema = z.custom<Buffer | Blob>((value) => {
+  if (!value) {
+    return false;
+  }
+  if (Buffer.isBuffer(value)) {
+    return true;
+  }
+  if (typeof Blob !== "undefined" && value instanceof Blob) {
+    return true;
+  }
+  return false;
+}, "buffer must be a Buffer or Blob");
 
-export const requestFileUploadFromPathInputSchema = fileUploadMetadataSchema.extend({
-  filePath: z.string().trim().min(1, "filePath is required"),
-});
+export const requestFileUploadFromBufferInputSchema =
+  fileUploadMetadataSchema.extend({
+    buffer: bufferLikeSchema,
+  });
+
+export const requestFileUploadFromPathInputSchema =
+  fileUploadMetadataSchema.extend({
+    filePath: z.string().trim().min(1, "filePath is required"),
+  });
 
 export const finalizeFileUploadInputSchema = z.object({
   payload: z
@@ -36,18 +50,20 @@ export const finalizeFileUploadInputSchema = z.object({
 });
 
 export const downloadFileInputSchema = z.object({
-  file: z.object({
-    path: z.string().trim().min(1),
-    mimetype: z.string().trim().min(1),
-    envelope: z.record(z.unknown()).optional(),
-    isEncrypted: z.boolean(),
-    uploader: z
-      .object({
-        id: z.string().min(1).optional(),
-        model: z.string().min(1).optional(),
-      })
-      .optional(),
-  }).passthrough(),
+  file: z
+    .object({
+      path: z.string().trim().min(1),
+      mimetype: z.string().trim().min(1),
+      envelope: z.record(z.unknown()).optional(),
+      isEncrypted: z.boolean(),
+      uploader: z
+        .object({
+          id: z.string().min(1).optional(),
+          model: z.string().min(1).optional(),
+        })
+        .optional(),
+    })
+    .passthrough(),
   autoDecrypt: z.boolean().optional().default(true),
 });
 
@@ -65,4 +81,3 @@ export type RequestFileUploadFromPathInput = z.infer<
 >;
 export type DownloadFileInput = z.infer<typeof downloadFileInputSchema>;
 export type DeleteFileInput = z.infer<typeof deleteFileInputSchema>;
-

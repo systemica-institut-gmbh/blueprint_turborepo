@@ -1,14 +1,15 @@
 # @repo/files
 
 File storage and management package for the Blueprint Turborepo. It provides
-first‑class BunnyCDN integration, optional at‑rest encryption, Mongo‑backed file
-metadata, and convenient processors for uploading, downloading, and cleanup.
+first‑class BunnyCDN integration, mandatory at‑rest encryption, Mongo‑backed
+file metadata, and convenient processors for uploading, downloading, and
+cleanup.
 
 ## Highlights
 
 - **BunnyCDN integration** with configurable region and pull‑zone base URL
 - **Two upload modes**: from local path or from Buffer
-- **Optional encryption at rest** using `@repo/encryption` (envelope sealed and
+- **Mandatory encryption at rest** using `@repo/encryption` (envelope sealed and
   stored with file metadata)
 - **Mongo‑backed metadata** via a `File` Mongoose model
 - **Safe deletion** of single files and whole folder prefixes
@@ -19,17 +20,14 @@ metadata, and convenient processors for uploading, downloading, and cleanup.
 
 ```
 src/
-├── configs/
-│   ├── bunny.ts          # BunnyCDN axios client + helpers
-│   └── index.ts
 ├── models/
-│   └── index.ts          # Mongoose File model with encryption plugin
+│   └── file.ts           # Mongoose File model with encryption plugin
 └── processors/
-    ├── deleteFile.ts     # Delete a single object
-    ├── bulkDelete.ts     # Recursively delete a prefix in Bunny storage
+    ├── deleteFile.ts     # Delete a single object via @repo/https-bunny
     ├── downloadFile.ts   # Download to local filesystem (with optional auto-decrypt)
-    ├── uploadFileFromBuffer.ts
-    ├── uploadFileFromPath.ts
+    ├── finalizeFileUpload.ts
+    ├── requestFileUploadFromBuffer.ts
+    ├── requestFileUploadFromPath.ts
     └── index.ts
 └── utils/
     └── encryption.ts     # encryptBuffer/decryptBuffer helpers
@@ -37,10 +35,14 @@ src/
 
 ## Environment Variables
 
-The Bunny client requires the following variables:
+The processors auto-configure themselves from environment variables (Bun loads
+`.env` files automatically). Set the following in your deployment (Kubernetes
+secrets, External Secrets Operator, etc.):
+
+### Bunny Storage
 
 ```env
-# Bunny Storage (required)
+# Required
 BUNNY_STORAGE_ZONE_NAME=your-storage-zone-name
 BUNNY_STORAGE_ACCESS_TOKEN=your-bunnycdn-access-key
 BUNNY_PULL_ZONE_URL=https://your-pull-zone.example.com
@@ -48,23 +50,33 @@ BUNNY_PULL_ZONE_URL=https://your-pull-zone.example.com
 # Optional (defaults shown)
 BUNNY_STORAGE_REGION=""                  # e.g. "ny", "la", "sg"; empty => DE
 BUNNY_STORAGE_BASE_HOSTNAME=storage.bunnycdn.com
+```
 
-# Local download target default (used by downloadFile when target dir not provided)
+### FileAPI
+
+```env
+# Required for task submission + download
+FILEAPI_API_KEY=service-api-key
+FILEAPI_WEBHOOK_BASE_URL=https://your-app.example.com/api/fileapi/webhook
+FILEAPI_WEBHOOK_SECRET=fileapi-webhook-signing-secret
+FILEAPI_BASE_URL=https://fileapi.rrfo.de
+FILEAPI_REQUEST_TIMEOUT_MS=60000
+```
+
+Consumers should initialise the `@repo/https-fileapi` facade (defaults use the
+variables above) and expose a webhook endpoint using the provided handler to
+download results.
+
+### Local file target (optional)
+
+```env
 LOCAL_FILE_STORAGE_DIR=/frontend/public/components
 ```
 
-If any required env is missing, the package throws with a descriptive error.
+If any required value is missing, the helpers throw descriptive errors during
+initialization.
 
 ## API Reference
-
-### Configs
-
-- `bunnyApi()` → Axios instance configured for Bunny Storage (baseURL and
-  AccessKey header). It intentionally disables axios's default error throwing to
-  let callers inspect `response.status`.
-- `getBunnyPullBaseUrl()` → Resolved pull‑zone base URL (normalized, scheme
-  ensured).
-- `getBunnyStorageZone()` → Current storage zone name.
 
 ### Models
 
@@ -83,8 +95,6 @@ If any required env is missing, the package throws with a descriptive error.
   - `options`
     - `extension?: string` forced file extension if detection undesired
     - `mime?: string` content‑type metadata to persist
-    - `encrypt?: boolean` when true, content is sealed before upload and
-      envelope is persisted
     - `uploader?: { id: any; model: "User" | "Client" }` metadata for uploader
       linkage
 
@@ -112,31 +122,27 @@ If any required env is missing, the package throws with a descriptive error.
 ## Quick Start
 
 ```ts
-import {
-  uploadFileFromBuffer,
-  downloadFile,
-  deleteFile,
-} from "@repo/files";
+import { uploadFileFromBuffer, downloadFile, deleteFile } from "@repo/files";
 import fs from "fs/promises";
 
 // Ensure required envs are set: BUNNY_STORAGE_ZONE_NAME, BUNNY_STORAGE_ACCESS_TOKEN, BUNNY_PULL_ZONE_URL
 
 const pdf = await fs.readFile("./docs/sample.pdf");
 
-// Upload (encrypted)
-const file = await uploadFileFromBuffer(pdf, "invoices/2025/INV-001.pdf", {
-  encrypt: true,
-  mime: "application/pdf",
-  uploader: { id: "6651d6b...", model: "User" },
+// Submit to FileAPI (facade handles auth + defaults)
+const fileApi = createFileApi();
+await fileApi.sanitizeValidateMalwareScanFile({
+  file: new Blob([pdf], { type: "application/pdf" }),
+  fileName: "INV-001.pdf",
+  webhookUrl: "https://app.example.com/api/fileapi/webhook?job_id=123",
 });
-console.log(file.cdnUrl);
 
-// Download (auto-decrypts because it's encrypted and we stored the envelope)
-const localPath = await downloadFile(file.cdnUrl, "./downloads");
-console.log("Saved to:", localPath);
-
-// Delete
-await deleteFile("invoices/2025/INV-001.pdf");
+// Expose webhook (Hono example)
+const app = new Hono();
+fileApi.registerWebhookRoute(app, {
+  path: "/api/fileapi/webhook",
+  handlerOptions: { secret: process.env.FILEAPI_WEBHOOK_SECRET! },
+});
 ```
 
 ## Testing
@@ -166,7 +172,7 @@ storage paths).
 
 ## Dependencies
 
-- `axios` – HTTP client to call Bunny Storage API
-- `file-type` – Best‑effort type/extension detection
 - `mongoose` – File metadata persistence
+- `@repo/https-bunny` – Bunny Storage client + processors (GET/PUT/DELETE/list)
+- `@repo/https-fileapi` – File processing task submission + download helpers
 - `@repo/encryption` – Sealing/unsealing envelopes and Mongoose plugin

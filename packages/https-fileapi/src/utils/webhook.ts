@@ -3,7 +3,6 @@ import { isIP } from "node:net";
 import { normalizeIpLiteral, isRestrictedIp } from "@repo/https-webhook";
 
 const DEFAULT_DENY_PRIVATE = true;
-
 const DISALLOWED_HOSTNAMES = new Set(["localhost", "127.0.0.1", "0.0.0.0"]);
 
 export interface ResolverFn {
@@ -18,10 +17,33 @@ export interface WebhookSecurityOptions {
   skipHostResolution?: boolean;
 }
 
-function defaultResolver(hostname: string): Promise<string[]> {
-  return dnsLookup(hostname, { all: true }).then((entries) =>
-    entries.map((entry) => entry.address),
-  );
+async function defaultResolver(hostname: string): Promise<string[]> {
+  const bunLookup = (typeof Bun !== "undefined" && Bun.dns?.lookup) || null;
+
+  if (bunLookup) {
+    try {
+      const results = await bunLookup(hostname, {
+        all: true,
+      } as unknown as Record<string, unknown>);
+      const records = Array.isArray(results) ? results : [results];
+      const addresses = records
+        .map((entry) => {
+          if (entry && typeof entry === "object" && "address" in entry) {
+            return String(entry.address);
+          }
+          return String(entry ?? "");
+        })
+        .filter((value) => value.length > 0);
+      if (addresses.length > 0) {
+        return addresses;
+      }
+    } catch {
+      // fall through to node resolver
+    }
+  }
+
+  const entries = await dnsLookup(hostname, { all: true });
+  return entries.map((entry) => entry.address);
 }
 
 function hostnameMatches(host: string, pattern: string): boolean {
@@ -46,7 +68,7 @@ export async function validateWebhookUrl(
   let parsed: URL;
   try {
     parsed = new URL(rawUrl);
-  } catch (error) {
+  } catch {
     throw new WebhookSecurityError("webhookUrl must be a valid URL");
   }
 
@@ -103,7 +125,7 @@ export async function validateWebhookUrl(
   let addresses: string[];
   try {
     addresses = await resolver(host);
-  } catch (error) {
+  } catch {
     throw new WebhookSecurityError("Failed to resolve webhookUrl host");
   }
 
@@ -113,9 +135,7 @@ export async function validateWebhookUrl(
 
   for (const address of addresses) {
     const ip = normalizeIpLiteral(address.trim());
-    if (!ip) {
-      continue;
-    }
+    if (!ip) continue;
     if (denyPrivate && isRestrictedIp(ip)) {
       throw new WebhookSecurityError(
         "Resolved webhookUrl address is not allowed",

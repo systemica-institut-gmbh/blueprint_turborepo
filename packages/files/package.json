@@ -37,10 +37,9 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "axios": "^1.11.0",
-    "file-type": "^21.0.0",
     "mongoose": "^8.0.0",
     "@repo/encryption": "workspace:*",
-    "@repo/utils": "workspace:*"
+    "@repo/https-bunny": "workspace:*",
+    "@repo/https-fileapi": "workspace:*"
   }
 }

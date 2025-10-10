@@ -19,8 +19,7 @@
     "zod": "^4.0.17",
     "zod-openapi": "^5.3.1",
     "@repo/qr-code": "workspace:*",
-    "@repo/encryption": "workspace:*",
-    "@repo/file-storage": "workspace:*"
+    "@repo/encryption": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "^1.2.21",

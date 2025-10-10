@@ -1,7 +1,5 @@
-import {
-  fileApiWebhookPayloadSchema,
-  type FileApiWebhookPayload,
-} from "../schemas/webhook";
+import { createHash } from "crypto";
+
 import { getFirstHeaderValue, normalizeHeaders } from "../utils/headers";
 import { isRestrictedIp, normalizeIpLiteral } from "../utils/ip";
 import { verifySignature } from "../utils/signatures";
@@ -12,35 +10,56 @@ const DEFAULT_IDEMPOTENCY_CACHE_MAX_ENTRIES = 10_000;
 const DEFAULT_IDEMPOTENCY_CACHE_SWEEP_MS = 30_000;
 const DEFAULT_ALLOWED_METHODS: Array<"POST" | "PUT"> = ["POST"];
 const DEFAULT_DENY_PRIVATE_NETWORKS = true;
-const DEFAULT_FORWARDED_HEADER = "x-forwarded-for";
 const DEFAULT_TRUSTED_HEADERS = [
   "cf-connecting-ip",
   "x-real-ip",
   "x-forwarded-for",
 ];
+const DEFAULT_SIGNATURE_HEADER = "x-webhook-signature";
+const DEFAULT_TIMESTAMP_HEADER = "x-webhook-timestamp";
 
-export interface DuplicateCheckOutcome {
-  duplicate: boolean;
+export type DuplicateDecision = "drop" | "log" | "reprocess";
+
+export interface DuplicateStoreCheckResult {
+  first: boolean;
   ttlMsRemaining?: number;
 }
 
-interface InMemoryDuplicateTrackerOptions {
+export interface DuplicateStoreStats {
+  windowMs: number;
+  keys: number;
+}
+
+export interface DuplicateStore {
+  checkAndMark(
+    key: string,
+    ttlMs: number,
+    scope?: string,
+  ): Promise<boolean | DuplicateStoreCheckResult>;
+  release?(key: string, scope?: string): Promise<void>;
+  getStats?(): Promise<DuplicateStoreStats>;
+}
+
+interface InMemoryDuplicateStoreOptions {
   maxEntries: number;
   sweepIntervalMs: number;
 }
 
-function createInMemoryDuplicateTracker(
-  options: InMemoryDuplicateTrackerOptions,
-) {
+function createInMemoryDuplicateStore(
+  options: InMemoryDuplicateStoreOptions,
+): DuplicateStore {
   const { maxEntries, sweepIntervalMs } = options;
   const store = new Map<string, number>();
-  let lastSweep = 0;
+  let lastSweepMs = 0;
+
+  const compositeKey = (key: string, scope?: string) =>
+    scope ? `${scope}::${key}` : key;
 
   const sweepExpired = (now: number) => {
-    if (now - lastSweep < sweepIntervalMs) {
+    if (now - lastSweepMs < sweepIntervalMs) {
       return;
     }
-    lastSweep = now;
+    lastSweepMs = now;
     for (const [key, expiresAt] of store) {
       if (expiresAt <= now) {
         store.delete(key);
@@ -59,79 +78,99 @@ function createInMemoryDuplicateTracker(
   };
 
   return {
-    check: async (id: string): Promise<DuplicateCheckOutcome> => {
+    async checkAndMark(key: string, ttlMs: number, scope?: string) {
       const now = Date.now();
       sweepExpired(now);
-      const expiresAt = store.get(id);
-      if (!expiresAt) {
-        return { duplicate: false };
+
+      if (ttlMs <= 0) {
+        const composite = compositeKey(key, scope);
+        store.delete(composite);
+        return { first: true };
       }
-      if (expiresAt <= now) {
-        store.delete(id);
-        return { duplicate: false };
-      }
-      return { duplicate: true, ttlMsRemaining: expiresAt - now };
-    },
-    reserve: async (
-      id: string,
-      ttlSeconds: number,
-    ): Promise<DuplicateCheckOutcome> => {
-      const now = Date.now();
-      sweepExpired(now);
-      const existing = store.get(id);
+
+      const composite = compositeKey(key, scope);
+      const existing = store.get(composite);
       if (existing && existing > now) {
-        return {
-          duplicate: true,
-          ttlMsRemaining: existing - now,
-        };
+        return { first: false, ttlMsRemaining: existing - now };
       }
-      store.set(id, now + ttlSeconds * 1000);
+
+      store.set(composite, now + ttlMs);
       pruneToSize();
-      return { duplicate: false };
+      return { first: true };
     },
-    release: async (id: string) => {
-      store.delete(id);
+    async release(key: string, scope?: string) {
+      store.delete(compositeKey(key, scope));
     },
-    mark: async (id: string, ttlSeconds: number) => {
-      const now = Date.now();
-      sweepExpired(now);
-      store.set(id, now + ttlSeconds * 1000);
-      pruneToSize();
+    async getStats() {
+      return {
+        windowMs: options.sweepIntervalMs,
+        keys: store.size,
+      };
     },
   };
 }
 
-export interface WebhookHandlerOptions {
+export interface SignatureVerifierContext {
   secret: string;
+  payload: string;
+  signature: string;
+  timestamp: number;
+  headers: Record<string, string | string[]>;
+}
+
+export type SignatureVerifier = (
+  ctx: SignatureVerifierContext,
+) => boolean | Promise<boolean>;
+
+export interface DedupeContext<TPayload> {
+  payload: TPayload;
+  rawBody: string;
+  metadata: RequestMetadata;
+  explicitKey?: string | null;
+}
+
+export interface DedupePolicy<TPayload> {
+  windowMs?: number;
+  keyFn?: (ctx: DedupeContext<TPayload>) => string;
+  scopeFn?: (ctx: DedupeContext<TPayload>) => string | undefined;
+  onDuplicate?: (
+    ctx: DedupeContext<TPayload> & {
+      headers: Record<string, string | string[]>;
+      ttlMsRemaining?: number;
+    },
+  ) => Promise<DuplicateDecision> | DuplicateDecision;
+}
+
+export interface WebhookHandlerOptions<TPayload> {
+  secret: string;
+  payloadParser: (body: string) => TPayload;
+  getIdempotencyKey?: (payload: TPayload) => string | null | undefined;
+  signatureHeader?: string;
+  timestampHeader?: string;
+  verifySignature?: SignatureVerifier;
   toleranceSeconds?: number;
-  onEvent: (payload: FileApiWebhookPayload) => Promise<void> | void;
-  checkDuplicate?: (id: string) => Promise<boolean | DuplicateCheckOutcome>;
-  markDuplicate?: (id: string, ttlSeconds: number) => Promise<void>;
-  reserveDuplicate?: (
-    id: string,
-    ttlSeconds: number,
-  ) => Promise<boolean | DuplicateCheckOutcome>;
-  releaseDuplicate?: (id: string) => Promise<void>;
-  logger?: WebhookLogger;
+  onEvent: (payload: TPayload) => Promise<void> | void;
+  logger?: WebhookLogger<TPayload>;
   idempotencyTtlSeconds?: number;
   idempotencyCacheMaxEntries?: number;
   idempotencyCacheSweepMs?: number;
   allowedMethods?: Array<"POST" | "PUT">;
   allowedIps?: string[];
-  forwardedHeader?: string;
   trustedForwardedHeaders?: string[] | string;
   denyPrivateNetworks?: boolean;
+  duplicateStore?: DuplicateStore;
+  dedupePolicy?: DedupePolicy<TPayload>;
 }
 
-export type WebhookHandler = (
+export type WebhookHandler<TPayload> = (
   body: string,
   headers: Headers | Record<string, string | string[]>,
   req?: RequestLike,
 ) => Promise<Response>;
 
-export interface WebhookLogger {
+export interface WebhookLogger<TPayload> {
   onSuccess?: (ctx: {
-    payload: FileApiWebhookPayload;
+    payload: TPayload;
     headers: Record<string, string | string[]>;
     duplicate: boolean;
     ttlSecondsRemaining?: number;
@@ -144,7 +183,6 @@ export interface WebhookLogger {
       | "invalid-timestamp"
       | "timestamp-outside-tolerance"
       | "invalid-signature"
-      | "invalid-json"
       | "invalid-payload"
       | "handler-error"
       | "method-not-allowed"
@@ -173,10 +211,10 @@ type RequestLike =
       socket?: { remoteAddress?: string };
     };
 
-function resolveRequestMetadata(
+function resolveRequestMetadata<TPayload>(
   req: RequestLike,
   normalizedHeaders: Record<string, string | string[]>,
-  options: WebhookHandlerOptions,
+  options: WebhookHandlerOptions<TPayload>,
   trustedHeaderValues: string[] | undefined,
 ): RequestMetadata {
   const method = ("method" in req && req.method) || "POST";
@@ -216,9 +254,9 @@ function resolveRequestMetadata(
   return { method, remoteIp };
 }
 
-export function createWebhookHandler(
-  options: WebhookHandlerOptions,
-): WebhookHandler {
+export function createWebhookHandler<TPayload>(
+  options: WebhookHandlerOptions<TPayload>,
+): WebhookHandler<TPayload> {
   const {
     secret: rawSecret,
     toleranceSeconds = DEFAULT_TOLERANCE_SECONDS,
@@ -227,57 +265,39 @@ export function createWebhookHandler(
     idempotencyTtlSeconds = DEFAULT_IDEMPOTENCY_TTL_SECONDS,
     idempotencyCacheMaxEntries = DEFAULT_IDEMPOTENCY_CACHE_MAX_ENTRIES,
     idempotencyCacheSweepMs = DEFAULT_IDEMPOTENCY_CACHE_SWEEP_MS,
+    payloadParser,
+    signatureHeader = DEFAULT_SIGNATURE_HEADER,
+    timestampHeader = DEFAULT_TIMESTAMP_HEADER,
+    verifySignature: signatureVerifier,
+    getIdempotencyKey = (payload: TPayload) =>
+      (payload as any)?.idempotency_key ?? null,
   } = options;
 
   if (typeof rawSecret !== "string" || rawSecret.trim().length === 0) {
     throw new Error("Webhook secret must be a non-empty string");
   }
 
-  const secret = rawSecret;
+  const secret = rawSecret.trim();
 
-  const fallbackTracker = createInMemoryDuplicateTracker({
+  const fallbackStore = createInMemoryDuplicateStore({
     maxEntries: idempotencyCacheMaxEntries,
     sweepIntervalMs: idempotencyCacheSweepMs,
   });
 
-  const normalizeDuplicateOutcome = (
-    result: boolean | DuplicateCheckOutcome,
-  ): DuplicateCheckOutcome => {
-    return typeof result === "boolean" ? { duplicate: result } : result;
-  };
+  const defaultSignatureVerifier: SignatureVerifier = ({
+    secret: sigSecret,
+    payload: sigPayload,
+    signature: sig,
+    timestamp: sigTimestamp,
+  }) =>
+    verifySignature({
+      secret: sigSecret,
+      payload: sigPayload,
+      signature: sig,
+      timestamp: sigTimestamp,
+    });
 
-  const hasCustomDuplicateLogic = Boolean(
-    options.checkDuplicate ||
-      options.markDuplicate ||
-      options.reserveDuplicate ||
-      options.releaseDuplicate,
-  );
-
-  const checkDuplicate = options.checkDuplicate
-    ? async (id: string): Promise<DuplicateCheckOutcome> => {
-        const result = await options.checkDuplicate!(id);
-        return normalizeDuplicateOutcome(result);
-      }
-    : fallbackTracker.check;
-  const markDuplicate = options.markDuplicate ?? fallbackTracker.mark;
-  const reserveDuplicate = options.reserveDuplicate
-    ? async (
-        id: string,
-        ttlSeconds: number,
-      ): Promise<DuplicateCheckOutcome> => {
-        const result = await options.reserveDuplicate!(id, ttlSeconds);
-        return normalizeDuplicateOutcome(result);
-      }
-    : hasCustomDuplicateLogic
-      ? undefined
-      : fallbackTracker.reserve;
-  const releaseDuplicate = options.releaseDuplicate
-    ? async (id: string) => {
-        await options.releaseDuplicate!(id);
-      }
-    : hasCustomDuplicateLogic
-      ? undefined
-      : fallbackTracker.release;
+  const effectiveVerifier = signatureVerifier ?? defaultSignatureVerifier;
 
   return async function handle(
     body: string,
@@ -355,11 +375,14 @@ export function createWebhookHandler(
       return new Response(message, { status: 403 });
     }
 
+    const signatureHeaderKey = signatureHeader.toLowerCase();
+    const timestampHeaderKey = timestampHeader.toLowerCase();
+
     const trimmedSignature = getFirstHeaderValue(
-      normalizedHeaders["x-fileapi-signature"],
+      normalizedHeaders[signatureHeaderKey],
     );
     const trimmedTimestamp = getFirstHeaderValue(
-      normalizedHeaders["x-fileapi-timestamp"],
+      normalizedHeaders[timestampHeaderKey],
     );
 
     if (!trimmedSignature || !trimmedTimestamp) {
@@ -396,11 +419,12 @@ export function createWebhookHandler(
       });
     }
 
-    const valid = verifySignature({
+    const valid = await effectiveVerifier({
       secret,
       payload: body,
       signature: trimmedSignature,
       timestamp,
+      headers: normalizedHeaders,
     });
 
     if (!valid) {
@@ -413,57 +437,100 @@ export function createWebhookHandler(
       return new Response("Invalid signature", { status: 400 });
     }
 
-    let parsedBody: unknown;
+    let payload: TPayload;
     try {
-      parsedBody = JSON.parse(body);
+      payload = payloadParser(body);
     } catch (error) {
       logger?.onError?.({
-        reason: "invalid-json",
+        reason: "invalid-payload",
         status: 400,
         headers: normalizedHeaders,
         error,
         metadata,
       });
-      return new Response("Invalid JSON", { status: 400 });
+      return new Response("Invalid payload", { status: 400 });
     }
 
-    const parsed = fileApiWebhookPayloadSchema.safeParse(parsedBody);
-    if (!parsed.success) {
+    const idempotencyKey = getIdempotencyKey(payload);
+
+    if (!idempotencyKey) {
       logger?.onError?.({
         reason: "invalid-payload",
         status: 400,
         headers: normalizedHeaders,
-        error: parsed.error,
         metadata,
       });
-      return new Response("Invalid payload", { status: 400 });
+      return new Response("Missing idempotency key", { status: 400 });
     }
 
-    const payload = parsed.data;
+    const dedupePolicy = options.dedupePolicy ?? {};
+    const windowMs = dedupePolicy.windowMs ?? idempotencyTtlSeconds * 1000;
+    const keyFn =
+      dedupePolicy.keyFn ??
+      ((ctx: DedupeContext<TPayload>) => {
+        if (ctx.explicitKey && ctx.explicitKey.trim().length > 0) {
+          return ctx.explicitKey;
+        }
+        return createHash("sha256").update(ctx.rawBody).digest("hex");
+      });
+    const scopeFn = dedupePolicy.scopeFn ?? (() => undefined);
 
-    const useReservationFlow = Boolean(reserveDuplicate && releaseDuplicate);
+    const dedupeCtx: DedupeContext<TPayload> = {
+      payload,
+      rawBody: body,
+      metadata,
+      explicitKey: idempotencyKey,
+    };
 
-    const duplicateOutcome = useReservationFlow
-      ? await reserveDuplicate!(payload.idempotency_key, idempotencyTtlSeconds)
-      : await checkDuplicate(payload.idempotency_key);
+    const dedupeStore = options.duplicateStore ?? fallbackStore;
 
-    if (duplicateOutcome.duplicate) {
+    const resolvedKey = keyFn(dedupeCtx);
+    const scope = scopeFn(dedupeCtx);
+
+    const duplicateResult = await dedupeStore.checkAndMark(
+      resolvedKey,
+      windowMs,
+      scope,
+    );
+
+    const normalizedDuplicateResult: DuplicateStoreCheckResult =
+      typeof duplicateResult === "boolean"
+        ? { first: duplicateResult }
+        : duplicateResult;
+
+    if (!normalizedDuplicateResult.first) {
+      const decision = dedupePolicy.onDuplicate
+        ? await dedupePolicy.onDuplicate({
+            ...dedupeCtx,
+            headers: normalizedHeaders,
+            ttlMsRemaining: normalizedDuplicateResult.ttlMsRemaining,
+          })
+        : "drop";
+
       logger?.onSuccess?.({
         payload,
         headers: normalizedHeaders,
         duplicate: true,
-        ttlSecondsRemaining: duplicateOutcome.ttlMsRemaining
-          ? duplicateOutcome.ttlMsRemaining / 1000
+        ttlSecondsRemaining: normalizedDuplicateResult.ttlMsRemaining
+          ? normalizedDuplicateResult.ttlMsRemaining / 1000
           : undefined,
         metadata,
       });
-      return new Response(null, { status: 200 });
+
+      switch (decision) {
+        case "reprocess":
+          break;
+        case "log":
+        case "drop":
+        default:
+          return new Response(null, { status: 200 });
+      }
     }
 
     const releaseOnFailure = async () => {
-      if (useReservationFlow) {
+      if (dedupeStore.release) {
         try {
-          await releaseDuplicate!(payload.idempotency_key);
+          await dedupeStore.release(resolvedKey, scope);
         } catch {
           // best effort release; swallow errors to avoid masking handler issues
         }
@@ -483,7 +550,6 @@ export function createWebhookHandler(
       });
       return new Response("Webhook handler error", { status: 500 });
     }
-    await markDuplicate(payload.idempotency_key, idempotencyTtlSeconds);
 
     logger?.onSuccess?.({
       payload,

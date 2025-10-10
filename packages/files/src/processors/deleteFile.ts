@@ -1,4 +1,22 @@
-import { getBunnyApi as bunnyApi, getBunnyStorageZone } from "../configs/bunny";
+import {
+  createBunnyApi,
+  type BunnyApi,
+  type DeleteFileInput,
+} from "@repo/https-bunny";
+import type { FilterQuery } from "mongoose";
+import { File as FileModel } from "../models/file";
+import type { File as FileDoc } from "../models/file";
+import {
+  buildCdnCandidates,
+  normalizeStorageKey,
+  stripUrlSearchAndHash,
+  stripLeadingSlashes,
+} from "../utils/storage";
+
+export interface DeleteFileOptions {
+  bunnyApi?: BunnyApi;
+  deleteObject?: (input: DeleteFileInput) => Promise<unknown>;
+}
 
 /**
  * Deletes a file from BunnyCDN storage.
@@ -12,39 +30,104 @@ import { getBunnyApi as bunnyApi, getBunnyStorageZone } from "../configs/bunny";
  * Logs an error message if the file cannot be deleted.
  */
 
-export const deleteFile = async (pathname: string) => {
-  if (!pathname) {
+export const deleteFile = async (
+  pathname: string,
+  options: DeleteFileOptions = {},
+) => {
+  const rawPath = pathname?.trim();
+  const sanitizedPath = stripUrlSearchAndHash(rawPath ?? "");
+  if (!sanitizedPath) {
     throw new Error("File name is required");
   }
-  const api = bunnyApi();
-  const zone = getBunnyStorageZone();
-  let apiPath = pathname.trim();
-  // If input is a full URL, strip protocol + host; otherwise only strip a host-like first segment
-  if (/^https?:\/\//i.test(apiPath)) {
-    apiPath = apiPath.replace(/^https?:\/\/[^\/]+\//i, "");
-  } else {
-    const slashIndex = apiPath.indexOf("/");
-    const firstSegment =
-      slashIndex === -1 ? apiPath : apiPath.slice(0, slashIndex);
-    const looksLikeHost =
-      firstSegment.includes(".") || firstSegment.includes(":");
-    if (looksLikeHost) {
-      apiPath = apiPath.slice(firstSegment.length + 1);
-    }
+
+  const bunny = options.bunnyApi ?? createBunnyApi();
+  const deleteObject =
+    options.deleteObject ??
+    ((input: DeleteFileInput) => bunny.deleteFile(input));
+
+  const normalizedKey = normalizeStorageKey(sanitizedPath);
+
+  await deleteObject({ key: normalizedKey });
+  await removeFileRecord({
+    originalPath: rawPath ?? sanitizedPath,
+    sanitizedOriginalPath: sanitizedPath,
+    normalizedKey,
+  });
+};
+
+interface RemoveFileRecordInput {
+  originalPath: string;
+  sanitizedOriginalPath: string;
+  normalizedKey: string;
+}
+
+async function removeFileRecord({
+  originalPath,
+  sanitizedOriginalPath,
+  normalizedKey,
+}: RemoveFileRecordInput): Promise<void> {
+  const filter = buildDeletionFilter(
+    originalPath,
+    sanitizedOriginalPath,
+    normalizedKey,
+  );
+  if (!filter.$or || filter.$or.length === 0) {
+    return;
   }
-  // Remove leading slashes
-  apiPath = apiPath.replace(/^\/+/, "");
-  // If path still contains zone prefix (from full storage URL), drop it
-  if (zone) {
-    const zoneLower = zone.toLowerCase();
-    const pathLower = apiPath.toLowerCase();
-    if (pathLower.startsWith(`${zoneLower}/`)) {
-      apiPath = apiPath.slice(zone.length + 1);
+  await FileModel.deleteOne(filter).exec();
+}
+
+function buildDeletionFilter(
+  originalPath: string,
+  sanitizedOriginalPath: string,
+  normalizedKey: string,
+): FilterQuery<FileDoc> {
+  const orClauses: FilterQuery<FileDoc>[] = [];
+
+  const sanitizedOriginal = stripUrlSearchAndHash(originalPath);
+  const normalizedOriginal = stripLeadingSlashes(sanitizedOriginalPath);
+
+  orClauses.push({ path: normalizedKey });
+
+  if (normalizedOriginal && normalizedOriginal !== normalizedKey) {
+    orClauses.push({ path: normalizedOriginal });
+  }
+
+  if (sanitizedOriginal && sanitizedOriginal !== normalizedKey) {
+    orClauses.push({ path: sanitizedOriginal });
+  }
+
+  if (originalPath && originalPath !== sanitizedOriginal) {
+    orClauses.push({ path: originalPath });
+  }
+
+  if (originalPath) {
+    orClauses.push({ cdnUrl: sanitizedOriginal || originalPath });
+    if (sanitizedOriginal && sanitizedOriginal !== originalPath) {
+      orClauses.push({ cdnUrl: originalPath });
     }
   }
 
-  const res = await api.delete(apiPath);
-  if (res.status !== 200) {
-    throw new Error(`Failed to delete file. Status: ${res.status}`);
+  for (const candidate of buildCdnCandidates(
+    normalizedKey,
+    sanitizedOriginal,
+  )) {
+    orClauses.push({ cdnUrl: candidate });
   }
-};
+
+  return { $or: dedupeClauses(orClauses) };
+}
+
+function dedupeClauses(
+  clauses: FilterQuery<FileDoc>[],
+): FilterQuery<FileDoc>[] {
+  const seen = new Set<string>();
+  const deduped: FilterQuery<FileDoc>[] = [];
+  for (const clause of clauses) {
+    const key = JSON.stringify(clause);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    deduped.push(clause);
+  }
+  return deduped;
+}

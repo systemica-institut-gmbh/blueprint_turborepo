@@ -28,9 +28,7 @@
   },
   "dependencies": {
     "@repo/https": "workspace:*",
-    "@repo/utils": "workspace:*",
-    "file-type": "^21.0.0",
-    "zod": "^3.23.8"
+    "@repo/utils": "workspace:*"
   },
   "publishConfig": {
     "registry": "https://gitlab.com/api/v4/packages/npm/"

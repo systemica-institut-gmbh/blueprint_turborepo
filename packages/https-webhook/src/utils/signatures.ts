@@ -1,4 +1,3 @@
-import { fileApiWebhookPayloadSchema } from "../schemas/webhook";
 import { createHmac, timingSafeEqual } from "crypto";
 
 export interface VerifySignatureOptions {
@@ -31,8 +30,4 @@ export function verifySignature({
     return false;
   }
   return timingSafeEqual(expectedBuf, actualBuf);
-}
-
-export function parsePayload(body: string) {
-  return fileApiWebhookPayloadSchema.parse(JSON.parse(body));
 }

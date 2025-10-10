@@ -1,5 +1,9 @@
 import { describe, it, expect } from "bun:test";
-import { normalizeIpLiteral, isRestrictedIp } from "../src/utils/ip";
+import {
+  normalizeIpLiteral,
+  isRestrictedIp,
+  isIpAllowed,
+} from "../src/utils/ip";
 
 describe("ip utils", () => {
   it("normalizes bracketed IPv6 literals with ports", () => {
@@ -16,5 +20,14 @@ describe("ip utils", () => {
 
   it("flags unique-local IPv6 addresses", () => {
     expect(isRestrictedIp("fd00::1")).toBe(true);
+  });
+
+  it("allows public IPs when allowlist is empty", () => {
+    expect(isIpAllowed("203.0.113.10", [])).toBe(true);
+  });
+
+  it("allows only addresses present in the allowlist", () => {
+    expect(isIpAllowed("203.0.113.10", ["203.0.113.10"])).toBe(true);
+    expect(isIpAllowed("198.51.100.1", ["203.0.113.10"])).toBe(false);
   });
 });

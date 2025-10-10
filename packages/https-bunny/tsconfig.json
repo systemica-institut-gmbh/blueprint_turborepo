@@ -7,8 +7,12 @@
     "strict": true,
     "skipLibCheck": true,
     "noUncheckedIndexedAccess": true,
-    "rootDir": ".",
-    "outDir": "dist"
+    "baseUrl": ".",
+    "outDir": "dist",
+    "paths": {
+      "@repo/utils": ["../utils/src/index.ts"],
+      "@repo/utils/*": ["../utils/src/*"]
+    }
   },
   "include": ["src", "__tests__"],
   "exclude": ["dist"]

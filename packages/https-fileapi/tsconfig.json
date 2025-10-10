@@ -7,11 +7,13 @@
     "strict": true,
     "skipLibCheck": true,
     "noUncheckedIndexedAccess": true,
-    "rootDir": ".",
     "outDir": "dist",
     "baseUrl": "./",
     "paths": {
-      "@repo/https-webhook": ["../https-webhook/src/index.ts"]
+      "@repo/https-webhook": ["../https-webhook/src/index.ts"],
+      "@repo/https": ["../https/src/index.ts"],
+      "@repo/utils": ["../utils/src/index.ts"],
+      "@repo/utils/*": ["../utils/src/*"]
     }
   },
   "include": ["src", "__tests__"],

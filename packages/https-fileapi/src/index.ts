@@ -1,45 +1,31 @@
-export {
-  getFileApiClient,
-  getFileApiConfig,
-  setFileApiConfig,
-  resetCachedFileApi,
-} from "./clients/fileapi";
-export type { FileApiConfig } from "./clients/fileapi";
-export {
-  FileApiError,
-  FileApiAuthError,
-  FileApiConflictError,
-  FileApiNotFoundError,
-  FileApiValidationError,
-  FileApiRateLimitedError,
-  FileApiServerError,
-  FileApiRequestError,
-  FileApiNetworkError,
-  isFileApiError,
-  mapFileApiError,
-} from "./errors/fileapi";
-export {
-  createIssueTokenProcessor,
-  createProcessFileProcessor,
-  createDownloadFileProcessor,
-  createValidateSignatureProcessor,
-} from "./processors/fileapi";
+export { createFileApi } from "./api/fileapi";
 export type {
-  IssueTokenInput,
-  ProcessFileInput,
+  FileApi,
+  FileApiOptions,
+  FileApiTokenProvider,
   DownloadFileInput,
   ValidateSignatureInput,
-} from "./schemas/fileapi";
+  SanitizeValidateMalwareScanInput,
+} from "./api/fileapi";
+export { warmupFileApi } from "./api/fileapi";
+/** @internal - exposed for tests */
+export { __resetFileApiForTests__ } from "./api/fileapi";
+
 export {
-  issueTokenInputSchema,
-  processFileInputSchema,
-  downloadFileInputSchema,
-  validateSignatureInputSchema,
-} from "./schemas/fileapi";
-export { validateWebhookUrl, WebhookSecurityError } from "./utils/webhook";
-export type { WebhookSecurityOptions } from "./utils/webhook";
+  DEFAULT_FILEAPI_WEBHOOK_PATH,
+  DEFAULT_FILEAPI_WEBHOOK_SUMMARY,
+  DEFAULT_FILEAPI_WEBHOOK_TAGS,
+  registerFileApiWebhookRouteOnHono,
+  type RegisterFileApiWebhookRouteOnHonoOptions,
+} from "./routes/fileapi";
+
 export {
   createFileApiWebhookHandler,
+  createFileApiWebhookEndpoint,
   registerFileApiWebhookRoute,
-} from "./routes/webhook";
-export type { FileApiWebhookRouteDefinition } from "./routes/webhook";
+  type FileApiWebhookEndpoint,
+  type FileApiWebhookHandlerOptions,
+  type FileApiWebhookRouteDefinition,
+  type CreateWebhookEndpointOptions,
+  type FileApiWebhookPayload,
+} from "./webhooks/fileapi";

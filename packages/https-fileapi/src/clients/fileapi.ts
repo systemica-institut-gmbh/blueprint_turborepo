@@ -1,120 +1,126 @@
-import { createHttps, type Instance } from "@repo/https";
+import { createInitGuard } from "@repo/utils";
+import { createHttps, type Instance, type RequestConfig } from "@repo/https";
+import { resolveEnvFileApiConfig } from "../configs/fileapi";
 import { mapFileApiError } from "../errors/fileapi";
 
-export interface FileApiConfig {
-  baseUrl: string;
-  requestTimeoutMs: number;
-  apiKey?: string;
+const TOKEN_REFRESH_MARGIN_MS = 30_000;
+
+interface CachedTokenMeta {
+  token: string;
+  expiresAt?: number;
 }
 
-let cachedClient: Instance | null = null;
-let cachedConfig: FileApiConfig | null = null;
-
-function resolveEnvConfig(): FileApiConfig {
-  const baseUrl = process.env.FILEAPI_BASE_URL;
-  const apiKey = process.env.FILEAPI_API_KEY;
-  const timeoutRaw = process.env.FILEAPI_REQUEST_TIMEOUT_MS;
-
-  if (!baseUrl) {
-    throw new Error("FILEAPI_BASE_URL is not set");
-  }
-
-  const timeout = timeoutRaw ? Number.parseInt(timeoutRaw, 10) : 60_000;
-  if (Number.isNaN(timeout) || timeout <= 0) {
-    throw new Error("FILEAPI_REQUEST_TIMEOUT_MS must be a positive number");
-  }
-
-  return {
-    baseUrl: baseUrl.replace(/\/+$/, ""),
-    requestTimeoutMs: timeout,
-    apiKey,
-  };
+export interface FileApiClient {
+  instance: Instance;
+  getAuthToken(force?: boolean): Promise<string>;
+  reset(): void;
 }
 
-function sanitizeBaseUrl(value: string): string {
-  const trimmed = value.trim();
-  if (trimmed.length === 0) {
-    throw new Error("baseUrl must be a non-empty string");
-  }
-  return trimmed.replace(/\/+$/, "");
-}
+function createFileApiClient(): FileApiClient {
+  const config = resolveEnvFileApiConfig();
 
-function resolvePositiveTimeout(
-  timeout: number | undefined,
-  fallback: number,
-): number {
-  if (timeout === undefined) {
-    return fallback;
-  }
-  if (!Number.isFinite(timeout) || timeout <= 0) {
-    throw new Error("requestTimeoutMs must be a positive number");
-  }
-  return timeout;
-}
+  let cachedInstance: Instance | null = null;
+  let cachedToken: CachedTokenMeta | null = null;
 
-export function getFileApiConfig(): FileApiConfig {
-  if (!cachedConfig) {
-    cachedConfig = resolveEnvConfig();
-  }
-  return cachedConfig;
-}
+  const ensureInstance = (): Instance => {
+    if (cachedInstance) return cachedInstance;
 
-export function setFileApiConfig(config: Partial<FileApiConfig>): void {
-  const hasApiKey = Object.prototype.hasOwnProperty.call(config, "apiKey");
-
-  const envAvailable = typeof process.env.FILEAPI_BASE_URL === "string";
-  let envConfig: FileApiConfig | null = null;
-  const loadEnvConfig = () => {
-    if (!envConfig) {
-      envConfig = resolveEnvConfig();
-    }
-    return envConfig;
-  };
-
-  const prior = cachedConfig ?? (envAvailable ? loadEnvConfig() : undefined);
-
-  const baseSource =
-    config.baseUrl ?? prior?.baseUrl ?? loadEnvConfig().baseUrl;
-  const baseUrl = sanitizeBaseUrl(baseSource);
-
-  const timeoutFallback = prior?.requestTimeoutMs ?? 60_000;
-  const requestTimeoutMs = resolvePositiveTimeout(
-    config.requestTimeoutMs,
-    timeoutFallback,
-  );
-
-  const apiKey = hasApiKey
-    ? config.apiKey
-    : (prior?.apiKey ?? (envAvailable ? loadEnvConfig().apiKey : undefined));
-
-  cachedConfig = {
-    baseUrl,
-    requestTimeoutMs,
-    apiKey,
-  };
-
-  cachedClient = null;
-}
-
-export function resetCachedFileApi(): void {
-  cachedClient = null;
-}
-
-export function getFileApiClient(): Instance {
-  if (!cachedClient) {
-    const config = getFileApiConfig();
-    cachedClient = createHttps({
+    const client = createHttps({
       baseURL: config.baseUrl,
       timeout: config.requestTimeoutMs,
+      retry: {
+        retries: 3,
+        baseDelayMs: 200,
+        retryOnHTTP: [408, 425, 429, 500, 502, 503, 504],
+      },
     });
 
-    cachedClient.interceptors.response.use(
+    client.interceptors.response.use(
       (response) => response,
       (error) => {
         throw mapFileApiError(error);
       },
     );
-  }
 
-  return cachedClient;
+    client.defaults.authManager = {
+      header: "authorization",
+      scheme: "Bearer",
+      getToken: async () => getOrRefreshToken(),
+      refreshToken: async () => getOrRefreshToken(true),
+    };
+
+    cachedInstance = client;
+    return client;
+  };
+
+  const requestToken = async (client: Instance): Promise<CachedTokenMeta> => {
+    if (!config.apiKey) {
+      throw new Error("FILEAPI_API_KEY is not configured");
+    }
+
+    const response = await client.request({
+      url: `${config.baseUrl}/auth/token`,
+      method: "POST",
+      headers: { "X-API-Key": config.apiKey },
+      auth: { type: "none" },
+      raw: false,
+    } satisfies RequestConfig);
+
+    const data = (await response.jsonSafe<any>()) ?? {};
+    const token = String(data.token ?? "").trim();
+    if (!token) {
+      throw new Error("FileAPI token response missing token");
+    }
+
+    const expiresIn =
+      typeof data.expires_in === "number" ? data.expires_in : undefined;
+    const expiresAt = expiresIn ? Date.now() + expiresIn * 1000 : undefined;
+
+    return { token, expiresAt };
+  };
+
+  const getOrRefreshToken = async (force = false): Promise<string> => {
+    const client = ensureInstance();
+
+    if (!force && cachedToken) {
+      const { token, expiresAt } = cachedToken;
+      if (!expiresAt || expiresAt - TOKEN_REFRESH_MARGIN_MS > Date.now()) {
+        return token;
+      }
+    }
+
+    cachedToken = await requestToken(client);
+    return cachedToken.token;
+  };
+
+  return {
+    get instance() {
+      return ensureInstance();
+    },
+    getAuthToken: getOrRefreshToken,
+    reset() {
+      cachedInstance = null;
+      cachedToken = null;
+    },
+  } satisfies FileApiClient;
+}
+
+const fileApiClientGuard = createInitGuard({ create: createFileApiClient });
+
+export async function warmupFileApiClient(): Promise<void> {
+  await fileApiClientGuard.warmup();
+}
+
+export function resetFileApiClient(): void {
+  fileApiClientGuard.reset();
+}
+
+export async function getFileApiInstance(): Promise<Instance> {
+  const client = await fileApiClientGuard.init();
+  return client.instance;
+}
+
+export async function getFileApiToken(force = false): Promise<string> {
+  const client = await fileApiClientGuard.init();
+  return client.getAuthToken(force);
 }

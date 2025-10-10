@@ -26,7 +26,8 @@
   "scripts": {
     "clean": "rimraf dist",
     "build": "tsup",
-    "dev": "tsup --watch"
+    "dev": "tsup --watch",
+    "test": "echo 'no tests'"
   },
   "devDependencies": {
     "@types/bun": "latest",

@@ -1,17 +1,13 @@
-export { createStorageClient } from "./clients/storage/bunny";
+export { createBunnyApi } from "./api/bunny";
+export { getBunnyPullBaseUrl } from "./configs/bunny";
 export type {
-  StorageClient,
-  StorageClientConfig,
-} from "./clients/storage/bunny";
-export { createGetObjectProcessor } from "./processors/storage/getObject";
-export { createPutObjectProcessor } from "./processors/storage/putObject";
-export { createDeleteObjectProcessor } from "./processors/storage/deleteObject";
-export type { GetObjectProcessor } from "./processors/storage/getObject";
-export type { PutObjectProcessor } from "./processors/storage/putObject";
-export type { DeleteObjectProcessor } from "./processors/storage/deleteObject";
-export type {
-  GetObjectInput,
-  PutObjectInput,
-  DeleteObjectInput,
-  StorageRequestOptions,
-} from "./schemas/storage/bunny";
+  BunnyApi,
+  BunnyApiResponse,
+  UploadFileInput,
+  DownloadFileInput,
+  DeleteFileInput,
+  BunnyApiOptions,
+} from "./api/bunny";
+export { warmupBunnyApi } from "./api/bunny";
+/** @internal - exposed for tests */
+export { __resetBunnyApiForTests__ } from "./api/bunny";

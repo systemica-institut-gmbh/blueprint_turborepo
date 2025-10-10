@@ -1,12 +1,10 @@
-import { createHttps, type Instance, type RequestConfig } from "@repo/https";
-import { getBunnyHttps, resolveEnvBunnyConfig } from "../configs/bunny";
-
-export interface BunnyClientOptions {
-  baseUrl?: string;
-  apiKey?: string;
-  zone?: string;
-  http?: Instance;
-}
+import {
+  createHttps,
+  type HttpsConfig,
+  type Instance,
+  type RequestConfig,
+} from "@repo/https";
+import { resolveEnvBunnyConfig } from "../configs/bunny";
 
 export interface ResolvedBunnyClientConfig {
   baseUrl: string;
@@ -23,33 +21,47 @@ export interface BunnyClientContext {
   composePath: (key: string, opts?: { directory?: boolean }) => string;
 }
 
-export function createBunnyClientContext(
-  options?: BunnyClientOptions,
-): BunnyClientContext {
-  const shouldUseEnv =
-    !options?.http &&
-    (options?.apiKey === undefined || options?.zone === undefined);
+export const DEFAULT_BUNNY_TIMEOUT_MS = 30_000;
 
-  const envConfig = shouldUseEnv ? resolveEnvBunnyConfig() : undefined;
+export const DEFAULT_BUNNY_RETRY: HttpsConfig["retry"] = {
+  retries: 5,
+  baseDelayMs: 200,
+  jitterRatio: 0.2,
+  retryOnHTTP: [429, 500, 502, 503, 504],
+  allowRetryMethods: ["GET", "HEAD", "OPTIONS", "DELETE", "PUT", "POST"],
+  retryAfterCapMs: 60_000,
+};
+
+export const DEFAULT_BUNNY_IDEMPOTENCY = {
+  header: "Idempotency-Key",
+  makeKey: () => crypto.randomUUID(),
+};
+
+export function createBunnyClientContext(): BunnyClientContext {
+  const envConfig = resolveEnvBunnyConfig();
 
   const resolved: ResolvedBunnyClientConfig = {
-    baseUrl:
-      options?.baseUrl ?? envConfig?.baseUrl ?? "https://storage.bunnycdn.com",
-    apiKey: options?.apiKey ?? envConfig?.apiKey ?? "",
-    zone: options?.zone ?? envConfig?.zone ?? "",
+    baseUrl: envConfig.baseUrl,
+    apiKey: envConfig.apiKey,
+    zone: envConfig.zone,
   };
 
-  const hasExplicitOverrides =
-    options?.baseUrl !== undefined ||
-    options?.apiKey !== undefined ||
-    options?.zone !== undefined;
+  const baseConfig: HttpsConfig = {
+    timeout: DEFAULT_BUNNY_TIMEOUT_MS,
+    retry: DEFAULT_BUNNY_RETRY,
+    idempotency: DEFAULT_BUNNY_IDEMPOTENCY,
+  };
 
-  const http = resolveHttp(
-    options,
-    resolved,
-    shouldUseEnv,
-    hasExplicitOverrides,
-  );
+  const headers = new Headers(baseConfig.headers as HeadersInit | undefined);
+  if (resolved.apiKey) {
+    headers.set("AccessKey", resolved.apiKey);
+  }
+
+  const http = createHttps({
+    ...baseConfig,
+    baseURL: `${resolved.baseUrl}/${resolved.zone}/`,
+    headers,
+  });
 
   const encodeKey = (raw: string, { directory = false } = {}) => {
     if (typeof raw !== "string") {
@@ -134,7 +146,7 @@ export function createBunnyClientContext(
     cfg?: T,
   ): T => {
     const headers = new Headers(cfg?.headers as HeadersInit | undefined);
-    if (resolved.apiKey) {
+    if (resolved.apiKey && !headers.has("AccessKey")) {
       headers.set("AccessKey", resolved.apiKey);
     }
     return { ...cfg, headers } as T;
@@ -146,28 +158,4 @@ export function createBunnyClientContext(
     composePath,
     withAccessKey,
   };
-}
-
-function resolveHttp(
-  options: BunnyClientOptions | undefined,
-  resolved: ResolvedBunnyClientConfig,
-  shouldUseEnv: boolean,
-  hasExplicitOverrides: boolean,
-) {
-  if (options?.http) return options.http;
-  if (
-    hasExplicitOverrides ||
-    (!shouldUseEnv && resolved.zone && resolved.apiKey)
-  ) {
-    return createHttps({
-      baseURL: `${resolved.baseUrl}/${resolved.zone}/`,
-      headers: { AccessKey: resolved.apiKey },
-    });
-  }
-  return shouldUseEnv
-    ? getBunnyHttps()
-    : createHttps({
-        baseURL: `${resolved.baseUrl}/${resolved.zone}/`,
-        headers: { AccessKey: resolved.apiKey },
-      });
 }

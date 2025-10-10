@@ -1,171 +1,141 @@
 import type { RequestConfig, Response as HttpsResponse } from "@repo/https";
 import { mapBunnyError } from "../../errors/bunny";
-import {
-  createBunnyClientContext,
-  type BunnyClientContext,
-  type BunnyClientOptions,
-} from "../base";
+import { createBunnyClientContext } from "../base";
 
-export type StorageClientConfig = BunnyClientOptions;
-
-export interface StorageClient {
-  getObject(
-    key: string,
-    cfg?: Omit<RequestConfig, "url" | "method">,
-  ): Promise<Response>;
-  headObject(
-    key: string,
-    cfg?: Omit<RequestConfig, "url" | "method">,
-  ): Promise<Response>;
-  deleteObject(
-    key: string,
-    cfg?: Omit<RequestConfig, "url" | "method">,
-  ): Promise<Response>;
-  putObject(
-    key: string,
-    body: BodyInit | null,
-    cfg?: Omit<RequestConfig, "url" | "method" | "data">,
-  ): Promise<Response>;
-  list(
-    prefix: string,
-    cfg?: Omit<RequestConfig, "url" | "method">,
-  ): Promise<Response>;
+export interface StorageRequestOptions
+  extends Omit<RequestConfig, "url" | "method"> {
+  raw?: boolean;
 }
 
-export function createStorageClient(
-  config?: StorageClientConfig,
-): StorageClient {
-  const { http, composePath, withAccessKey } = createBunnyClientContext(config);
+export interface BunnyStorageClient {
+  getObject<T = unknown>(
+    key: string,
+    options?: StorageRequestOptions,
+  ): Promise<Response | HttpsResponse<T>>;
+  headObject(
+    key: string,
+    options?: StorageRequestOptions,
+  ): Promise<HttpsResponse | Response>;
+  deleteObject(
+    key: string,
+    options?: StorageRequestOptions,
+  ): Promise<Response | HttpsResponse>;
+  putObject<T = unknown>(
+    key: string,
+    body: BodyInit | null,
+    options?: StorageRequestOptions,
+  ): Promise<Response | HttpsResponse<T>>;
+  list<T = unknown>(
+    prefix: string,
+    options?: StorageRequestOptions,
+  ): Promise<Response | HttpsResponse<T>>;
+}
 
-  const toNativeResponse = (
-    res: Response | globalThis.Response | HttpsResponse,
-  ): Response => {
-    if (res instanceof Response) {
-      return res;
+export function createBunnyStorageClient(): BunnyStorageClient {
+  const { http, composePath, withAccessKey } = createBunnyClientContext();
+
+  const request = async <T = unknown>(
+    config: RequestConfig,
+    raw: boolean | undefined,
+  ): Promise<Response | HttpsResponse<T>> => {
+    if (raw === true) {
+      const response = await http.request({ ...config, raw: true });
+      return response as Response;
     }
 
-    if (
-      res &&
-      typeof res === "object" &&
-      "status" in res &&
-      "headers" in res &&
-      "data" in res
-    ) {
-      const { status, headers: initHeaders, data } = res as HttpsResponse;
-      const headers =
-        initHeaders instanceof Headers
-          ? new Headers(initHeaders)
-          : new Headers(initHeaders as HeadersInit | undefined);
-
-      let body: BodyInit | null | undefined = null;
-      if (data == null) {
-        body = null;
-      } else if (
-        typeof data === "string" ||
-        (typeof Blob !== "undefined" && data instanceof Blob) ||
-        data instanceof ArrayBuffer ||
-        data instanceof Uint8Array ||
-        (typeof FormData !== "undefined" && data instanceof FormData) ||
-        (typeof URLSearchParams !== "undefined" &&
-          data instanceof URLSearchParams) ||
-        (typeof ReadableStream !== "undefined" &&
-          data instanceof ReadableStream)
-      ) {
-        body = data as BodyInit;
-      } else {
-        if (!headers.has("content-type")) {
-          headers.set("content-type", "application/json");
-        }
-        body = JSON.stringify(data);
-      }
-
-      return new Response(body, { status, headers });
-    }
-
-    throw new TypeError("Unexpected response type from Bunny HTTP client");
+    const response = await http.request({ ...config, raw: false });
+    return response as HttpsResponse<T>;
   };
 
+  const normalize = (key: string, directory = false) =>
+    composePath(key, { directory });
+
   return {
-    async getObject(key, cfg) {
-      const path = composePath(key);
+    async getObject(key, options) {
+      const { raw, ...rest } = options ?? {};
       try {
-        const res = await http.request({
-          ...(withAccessKey(cfg) as RequestConfig),
-          url: path,
-          method: "GET",
-          raw: true,
-        });
-        return toNativeResponse(res);
+        return await request(
+          {
+            ...(withAccessKey(rest) as RequestConfig),
+            url: normalize(key),
+            method: "GET",
+          },
+          raw,
+        );
       } catch (err) {
         throw mapBunnyError(err);
       }
     },
-    async headObject(key, cfg) {
-      const path = composePath(key);
+    async headObject(key, options) {
+      const { raw, ...rest } = options ?? {};
       try {
-        // Bunny Storage does not officially expose HEAD; allow callers to inspect
-        // the response to detect availability while treating it as best-effort.
-        const res = await http.request({
-          ...(withAccessKey(cfg) as RequestConfig),
-          url: path,
-          method: "HEAD",
-          raw: true,
-          validateStatus: () => true,
-        });
-        return toNativeResponse(res);
-      } catch (err) {
-        throw mapBunnyError(err);
-      }
-    },
-    async deleteObject(key, cfg) {
-      const path = composePath(key);
-      try {
-        const res = toNativeResponse(
-          await http.request({
-            ...(withAccessKey(cfg) as RequestConfig),
-            url: path,
-            method: "DELETE",
-            raw: true,
+        return await request(
+          {
+            ...(withAccessKey(rest) as RequestConfig),
+            url: normalize(key),
+            method: "HEAD",
             validateStatus: () => true,
-          }),
+          },
+          raw,
         );
-        if ([200, 204, 404].includes(res.status)) return res;
-        const classified = mapBunnyError(
-          Object.assign(new Error(`Unexpected status ${res.status}`), {
-            status: res.status,
-          }),
-        );
-        throw classified;
       } catch (err) {
         throw mapBunnyError(err);
       }
     },
-    async putObject(key, body, cfg) {
-      const path = composePath(key);
+    async deleteObject(key, options) {
+      const { raw, ...rest } = options ?? {};
       try {
-        const res = await http.request({
-          ...(withAccessKey(cfg) as RequestConfig),
-          url: path,
-          method: "PUT",
-          data: body,
-          raw: true,
-          validateStatus: (s) => s === 201,
-        });
-        return toNativeResponse(res);
+        const res = await request(
+          {
+            ...(withAccessKey(rest) as RequestConfig),
+            url: normalize(key),
+            method: "DELETE",
+            validateStatus: () => true,
+          },
+          raw,
+        );
+        const status =
+          (res as Response).status ?? (res as HttpsResponse).status ?? 0;
+        if ([200, 204, 404].includes(status)) {
+          return res;
+        }
+        throw mapBunnyError(
+          Object.assign(new Error(`Unexpected status ${status}`), {
+            status,
+          }),
+        );
       } catch (err) {
         throw mapBunnyError(err);
       }
     },
-    async list(prefix, cfg) {
-      const path = composePath(prefix, { directory: true });
+    async putObject(key, body, options) {
+      const { raw, ...rest } = options ?? {};
       try {
-        const res = await http.request({
-          ...(withAccessKey(cfg) as RequestConfig),
-          url: path,
-          method: "GET",
-          raw: true,
-        });
-        return toNativeResponse(res);
+        return await request(
+          {
+            ...(withAccessKey(rest) as RequestConfig),
+            url: normalize(key),
+            method: "PUT",
+            data: body,
+            validateStatus: (s: number) => s === 201,
+          },
+          raw,
+        );
+      } catch (err) {
+        throw mapBunnyError(err);
+      }
+    },
+    async list(prefix, options) {
+      const { raw, ...rest } = options ?? {};
+      try {
+        return await request(
+          {
+            ...(withAccessKey(rest) as RequestConfig),
+            url: normalize(prefix, true),
+            method: "GET",
+          },
+          raw,
+        );
       } catch (err) {
         throw mapBunnyError(err);
       }

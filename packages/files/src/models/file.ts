@@ -1,5 +1,6 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
-import { applyEncryption } from "@repo/encryption";
+import { applyEncryption, type Envelope } from "@repo/encryption";
+import type { SchemaDefinitionProperty } from "mongoose";
 
 export enum FileProvider {
   BUNNY = "Bunny",
@@ -19,19 +20,24 @@ const schema = new Schema(
     size: { type: Number, required: true },
     path: { type: String, required: true, unique: true },
     filename: { type: String, required: true },
-    cdnUrl: { type: String, required: true, unique: true, lookup: true } as unknown,
+    cdnUrl: {
+      type: String,
+      required: true,
+      unique: true,
+      lookup: true,
+    } satisfies SchemaDefinitionProperty<string>,
     isEncrypted: { type: Boolean, required: true },
     envelope: {
       type: Schema.Types.Mixed,
       required: false,
       secret: false,
-    } as unknown,
+    } satisfies SchemaDefinitionProperty<Envelope | null>,
     metadata: {
       type: Schema.Types.Mixed,
       required: false,
       default: undefined,
       secret: false,
-    } as unknown,
+    } satisfies SchemaDefinitionProperty<Record<string, unknown> | undefined>,
   },
   { timestamps: true },
 );

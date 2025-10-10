@@ -1,24 +1,32 @@
-import { readFile } from "fs/promises";
-
-import { createRequestFileUploadFromBufferProcessor } from "./requestFileUploadFromBuffer";
 import {
   requestFileUploadFromPathInputSchema,
   type RequestFileUploadFromPathInput,
 } from "../schemas/files";
+import {
+  requestFileUploadFromBuffer,
+  type RequestFileUploadFromBufferProcessorOptions,
+} from "./requestFileUploadFromBuffer";
 
-export function createRequestFileUploadFromPathProcessor() {
-  const requestFromBuffer = createRequestFileUploadFromBufferProcessor();
-
-  return async function requestFileUploadFromPath(
-    input: RequestFileUploadFromPathInput,
-  ) {
-    const parsed = requestFileUploadFromPathInputSchema.parse(input);
-    const buffer = await readFile(parsed.filePath);
-
-    return requestFromBuffer({
-      ...parsed,
-      buffer,
-    });
-  };
+export interface RequestFileUploadFromPathProcessorOptions {
+  requestFromBuffer?: typeof requestFileUploadFromBuffer;
+  bufferOptions?: RequestFileUploadFromBufferProcessorOptions;
 }
 
+export async function requestFileUploadFromPath(
+  input: RequestFileUploadFromPathInput,
+  options: RequestFileUploadFromPathProcessorOptions = {},
+) {
+  const parsed = requestFileUploadFromPathInputSchema.parse(input);
+  const file = Bun.file(parsed.filePath);
+
+  const requestFromBuffer =
+    options.requestFromBuffer ?? requestFileUploadFromBuffer;
+
+  await requestFromBuffer(
+    {
+      ...parsed,
+      buffer: file,
+    },
+    options.bufferOptions,
+  );
+}

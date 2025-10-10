@@ -139,9 +139,13 @@ export function isRestrictedIp(ip: string): boolean {
 
 export function isIpAllowed(ip: string, allowlist: string[]): boolean {
   const normalizedIp = normalizeIpLiteral(ip);
-  const normalizedAllow = allowlist.map((entry) => normalizeIpLiteral(entry));
-  if (normalizedAllow.includes(normalizedIp)) {
-    return true;
+  const normalizedAllow = allowlist
+    .map((entry) => normalizeIpLiteral(entry))
+    .filter((entry) => entry.length > 0);
+
+  if (normalizedAllow.length === 0) {
+    return !isRestrictedIp(normalizedIp);
   }
-  return !isRestrictedIp(normalizedIp);
+
+  return normalizedAllow.includes(normalizedIp);
 }

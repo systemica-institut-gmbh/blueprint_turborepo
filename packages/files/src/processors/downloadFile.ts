@@ -1,10 +1,20 @@
-/* eslint-disable turbo/no-undeclared-env-vars */
 import fs from "fs";
 import path from "path";
 import process from "process";
-import { getBunnyApi as bunnyApi } from "../configs/bunny";
+import {
+  createBunnyApi,
+  getBunnyPullBaseUrl,
+  type BunnyApi,
+  type DownloadFileInput,
+} from "@repo/https-bunny";
 import { File as FileModel } from "../models/file";
-import { unseal } from "@repo/encryption";
+import { unseal, type Envelope } from "@repo/encryption";
+import { stripUrlSearchAndHash } from "../utils/storage";
+
+export interface DownloadFileOptions {
+  bunnyApi?: BunnyApi;
+  pullBaseResolver?: () => string;
+}
 
 /**
  * Downloads a file from a given URL and saves it locally.
@@ -21,16 +31,20 @@ export const downloadFile = async (
   fileUrl: string,
   targetDir?: string,
   autoDecrypt: boolean = true,
+  options: DownloadFileOptions = {},
 ): Promise<string> => {
   const defaultLocalStoragePath =
     process.env.LOCAL_FILE_STORAGE_DIR || "/frontend/public/components";
   const downloadedDirectory = targetDir || defaultLocalStoragePath;
+  const bunny = options.bunnyApi ?? createBunnyApi();
+  const resolvePullBase = options.pullBaseResolver ?? getBunnyPullBaseUrl;
 
   if (!fileUrl) {
     throw new Error("File URL is required");
   }
 
-  const fileName = path.basename(fileUrl);
+  const sanitizedUrl = sanitizeFileUrl(fileUrl);
+  const fileName = path.basename(sanitizedUrl);
   const filePath = path.join(downloadedDirectory, fileName);
 
   try {
@@ -40,34 +54,34 @@ export const downloadFile = async (
       // created target directory
     }
 
-    const storagePath = fileUrl
-      .replace(/^https?:\/\/[^/]+\/?/i, "")
-      .replace(/^\/+/, "");
-    const api = bunnyApi();
-    const res = await api.get(storagePath, { responseType: "stream" });
-    if (res.status !== 200 || !res.data) {
+    const pullBase = resolvePullBase();
+    const normalizedKey = normalizeStoragePath(fileUrl, pullBase);
+    const relativePath = normalizedKey;
+    const res = await bunny.downloadFile<ArrayBuffer>({
+      key: relativePath,
+      raw: true,
+    } satisfies DownloadFileInput & { raw: true });
+    if (!(res instanceof Response)) {
+      throw new Error(
+        "Expected raw download response to be a Response instance",
+      );
+    }
+    if (!res.ok) {
       throw new Error(`Failed to download file. Status: ${res.status}`);
     }
-    const chunks: Buffer[] = [];
-    await new Promise<void>((resolve, reject) => {
-      res.data.on("data", (c: Buffer) => chunks.push(c));
-      res.data.on("end", resolve);
-      res.data.on("error", (error: unknown) => reject(error));
-    });
-    // Concatenate to buffer
-    const raw = Buffer.concat(chunks);
+    const raw = Buffer.from(await res.arrayBuffer());
 
     // Try to find file record to determine if encrypted
-    const record = await FileModel.findOne({ cdnUrl: fileUrl }).lean();
+    const record = await FileModel.findOne({ path: normalizedKey }).lean();
     let outputBuffer = raw;
     if (record?.isEncrypted && record.envelope && autoDecrypt) {
-      const env = record.envelope as Record<string, unknown>;
+      const env = record.envelope as Envelope;
       // Replace ciphertext with downloaded content for unseal
       const merged = {
-        ...(env as Record<string, unknown>),
+        ...env,
         ciphertext: raw.toString("base64"),
       };
-      const decrypted = await unseal(merged as unknown);
+      const decrypted = await unseal(merged);
       const decryptedBuffer = Buffer.isBuffer(decrypted)
         ? Buffer.from(decrypted)
         : Buffer.from(decrypted as Buffer | string);
@@ -83,3 +97,23 @@ export const downloadFile = async (
     throw error;
   }
 };
+
+function normalizeStoragePath(fileUrl: string, pullBase: string): string {
+  const sanitizedUrl = sanitizeFileUrl(fileUrl);
+  const normalizedBase = pullBase.replace(/\/?$/, "");
+  const withoutBase = sanitizedUrl.startsWith(normalizedBase)
+    ? sanitizedUrl.slice(normalizedBase.length)
+    : sanitizedUrl.replace(/^https?:\/\/[^/]+/i, "");
+  return withoutBase.replace(/^\/+/, "");
+}
+
+function sanitizeFileUrl(fileUrl: string): string {
+  try {
+    const url = new URL(fileUrl);
+    url.search = "";
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return stripUrlSearchAndHash(fileUrl);
+  }
+}

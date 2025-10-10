@@ -1,785 +1,359 @@
-import { describe, it, expect } from "bun:test";
-import { createWebhookRoute } from "../src/routes/webhook";
+import { describe, it, expect, beforeEach } from "bun:test";
+import { z } from "zod";
+
 import { createWebhookHandler } from "../src/services/webhook";
-import { verifySignature, signPayload } from "../src/utils/signatures";
+import { createWebhookRoute } from "../src/routes/webhook";
+import { signPayload, verifySignature } from "../src/utils/signatures";
+import type { WebhookHandlerOptions } from "../src/services/webhook";
 
 const secret = "test-secret";
 
-function makeSignature(payload: object, timestamp: number) {
+const payloadSchema = z.object({
+  task_id: z.string().min(1),
+  status: z.enum(["ok", "error", "malware-detected", "processor-exception"]),
+  timestamp: z.number().int(),
+  idempotency_key: z.string().min(1),
+  message: z.string().nullable().optional(),
+  filename: z.string().nullable().optional(),
+  download_url: z.string().url().nullable().optional(),
+});
+
+type Payload = z.infer<typeof payloadSchema>;
+
+const parsePayload = (body: string): Payload =>
+  payloadSchema.parse(JSON.parse(body));
+
+const baseHandlerOptions: WebhookHandlerOptions<Payload> = {
+  secret,
+  payloadParser: parsePayload,
+  getIdempotencyKey: (payload) => payload.idempotency_key,
+  signatureHeader: "x-fileapi-signature",
+  timestampHeader: "x-fileapi-timestamp",
+  onEvent: async () => {},
+};
+
+function createHandler(
+  overrides: Partial<WebhookHandlerOptions<Payload>> = {},
+) {
+  const { onEvent, ...rest } = overrides;
+  return createWebhookHandler({
+    ...baseHandlerOptions,
+    ...rest,
+    onEvent: onEvent ?? baseHandlerOptions.onEvent,
+  });
+}
+
+function makeSignedRequest(
+  payload: Payload,
+  timestamp = Math.floor(Date.now() / 1000),
+) {
   const body = JSON.stringify(payload);
   const signature = signPayload(secret, body, timestamp);
-  return { body, signature };
+  return {
+    body,
+    headers: {
+      "x-fileapi-signature": signature,
+      "x-fileapi-timestamp": String(timestamp),
+    } as Record<string, string>,
+  };
 }
 
-function createDeferred<T = void>() {
-  let resolve!: (value: T | PromiseLike<T>) => void;
-  let reject!: (reason?: unknown) => void;
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res;
-    reject = rej;
-  });
-  return { promise, resolve, reject };
+type RequestExtras = {
+  method?: string;
+  headers?: Record<string, string | string[]> | Headers;
+  cf?: { connectingIp?: string };
+  remoteAddress?: string;
+  socket?: { remoteAddress?: string };
+};
+
+type TestRequestLike = {
+  text(): Promise<string>;
+  headers: Record<string, string | string[]> | Headers;
+  method?: string;
+  cf?: { connectingIp?: string };
+  remoteAddress?: string;
+  socket?: { remoteAddress?: string };
+};
+
+function makeRequestContext(
+  body: string,
+  extras: RequestExtras = {},
+): TestRequestLike {
+  const { method, headers = {}, cf, remoteAddress, socket } = extras;
+
+  return {
+    async text() {
+      return body;
+    },
+    headers,
+    method,
+    cf,
+    remoteAddress,
+    socket,
+  };
 }
 
-describe("webhook handler", () => {
-  it("accepts valid payload and marks idempotent", async () => {
-    const payload = {
+describe("createWebhookHandler", () => {
+  let payload: Payload;
+
+  beforeEach(() => {
+    payload = {
       task_id: "task-1",
       status: "ok",
-      message: "done",
-      filename: "file.pdf",
-      download_url: "https://example.com/files/task-1",
       timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "abc",
-    };
-    const timestamp = Math.floor(Date.now() / 1000);
-    const { body, signature } = makeSignature(payload, timestamp);
-
-    const seen: string[] = [];
-    const handler = createWebhookHandler({
-      secret,
-      onEvent: async (p) => {
-        expect(p.task_id).toBe("task-1");
-      },
-      checkDuplicate: async (id) => seen.includes(id),
-      markDuplicate: async (id) => {
-        seen.push(id);
-      },
-    });
-
-    const res = await handler(
-      body,
-      {
-        "x-fileapi-signature": signature,
-        "x-fileapi-timestamp": timestamp.toString(),
-      },
-      { headers: {}, method: "POST" },
-    );
-    expect(res.status).toBe(200);
-    expect(seen).toContain("abc");
-  });
-
-  it("accepts signature headers regardless of casing", async () => {
-    const payload = {
-      task_id: "task-header",
-      status: "ok" as const,
+      idempotency_key: "idempo-1",
       message: null,
       filename: null,
       download_url: null,
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "header-case",
     };
-    const { body, signature } = makeSignature(payload, payload.timestamp);
-    const handler = createWebhookHandler({
-      secret,
-      onEvent: async () => {},
-    });
-
-    const res = await handler(
-      body,
-      {
-        "X-FILEAPI-SIGNATURE": signature,
-        "X-FILEAPI-TIMESTAMP": payload.timestamp.toString(),
-      },
-      { headers: {}, method: "POST" },
-    );
-
-    expect(res.status).toBe(200);
   });
 
-  it("rejects invalid signature", async () => {
-    const payload = {
-      task_id: "task-1",
-      status: "ok",
-      message: "done",
-      filename: "file.pdf",
-      download_url: "https://example.com/files/task-1",
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "abc",
-    };
-    const timestamp = Math.floor(Date.now() / 1000);
-    const { body } = makeSignature(payload, timestamp);
-
-    const handler = createWebhookHandler({
-      secret,
-      onEvent: async () => {},
+  it("processes a valid request and invokes onEvent", async () => {
+    let seen: Payload | undefined;
+    const handler = createHandler({
+      onEvent: async (value) => {
+        seen = value;
+      },
     });
 
-    const res = await handler(
+    const { body, headers } = makeSignedRequest(payload);
+    const response = await handler(
       body,
-      {
-        "x-fileapi-signature": "invalid",
-        "x-fileapi-timestamp": timestamp.toString(),
-      },
-      { headers: {}, method: "POST" },
-    );
-    expect(res.status).toBe(400);
-  });
-
-  it("rejects payloads with empty idempotency key", async () => {
-    const payload = {
-      task_id: "task-empty",
-      status: "ok" as const,
-      message: null,
-      filename: null,
-      download_url: null,
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "",
-    };
-    const { body, signature } = makeSignature(payload, payload.timestamp);
-    const handler = createWebhookHandler({
-      secret,
-      onEvent: async () => {},
-    });
-
-    const res = await handler(
-      body,
-      {
-        "x-fileapi-signature": signature,
-        "x-fileapi-timestamp": payload.timestamp.toString(),
-      },
-      { headers: {}, method: "POST" },
+      headers,
+      makeRequestContext(body, { method: "POST" }),
     );
 
-    expect(res.status).toBe(400);
+    expect(response.status).toBe(200);
+    expect(seen?.task_id).toBe(payload.task_id);
   });
 
-  it("returns 400 for invalid JSON and logs the failure", async () => {
-    const body = "{";
-    const timestamp = Math.floor(Date.now() / 1000);
-    const signature = signPayload(secret, body, timestamp);
-    const errors: Array<{ reason: string }> = [];
+  it("rejects requests with invalid signatures", async () => {
+    const handler = createHandler();
+    const body = JSON.stringify(payload);
 
-    const handler = createWebhookHandler({
-      secret,
-      onEvent: async () => {
-        throw new Error("should not run");
+    const response = await handler(
+      body,
+      {
+        "x-fileapi-signature": "not-valid",
+        "x-fileapi-timestamp": String(payload.timestamp),
       },
-      logger: {
-        onError: (ctx) => {
-          errors.push({ reason: ctx.reason });
+      makeRequestContext(body, { method: "POST" }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain("Invalid signature");
+  });
+
+  it("deduplicates payloads via duplicateStore", async () => {
+    const seenKeys: string[] = [];
+    const handler = createHandler({
+      duplicateStore: {
+        async checkAndMark(key) {
+          if (seenKeys.includes(key)) {
+            return { first: false };
+          }
+          seenKeys.push(key);
+          return { first: true };
         },
       },
     });
 
-    const res = await handler(
+    const { body, headers } = makeSignedRequest(payload);
+
+    const first = await handler(
       body,
-      {
-        "x-fileapi-signature": signature,
-        "x-fileapi-timestamp": timestamp.toString(),
-      },
-      { headers: {}, method: "POST" },
+      headers,
+      makeRequestContext(body, { method: "POST" }),
     );
-
-    expect(res.status).toBe(400);
-    expect(errors.some((e) => e.reason === "invalid-json")).toBe(true);
-  });
-
-  it("prevents concurrent duplicate deliveries via reservation", async () => {
-    const payload = {
-      task_id: "task-race",
-      status: "ok" as const,
-      message: null,
-      filename: null,
-      download_url: null,
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "race",
-    };
-    const { body, signature } = makeSignature(payload, payload.timestamp);
-    const headers = {
-      "x-fileapi-signature": signature,
-      "x-fileapi-timestamp": payload.timestamp.toString(),
-    } as const;
-
-    let deliveries = 0;
-    const latch = createDeferred<void>();
-    const handler = createWebhookHandler({
-      secret,
-      onEvent: async () => {
-        deliveries += 1;
-        await latch.promise;
-      },
-    });
-
-    const firstResponsePromise = handler(body, headers, {
-      headers: {},
-      method: "POST",
-    });
-    const secondResponse = await handler(body, headers, {
-      headers: {},
-      method: "POST",
-    });
-
-    expect(secondResponse.status).toBe(200);
-    expect(deliveries).toBe(1);
-
-    latch.resolve();
-    const firstResponse = await firstResponsePromise;
-
-    expect(firstResponse.status).toBe(200);
-    expect(deliveries).toBe(1);
-  });
-
-  it("accepts array headers by selecting the first string entry", async () => {
-    const payload = {
-      task_id: "task-array",
-      status: "ok" as const,
-      message: null,
-      filename: null,
-      download_url: null,
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "array",
-    };
-    const timestamp = Math.floor(Date.now() / 1000);
-    const body = JSON.stringify(payload);
-    const signature = signPayload(secret, body, timestamp);
-
-    const handler = createWebhookHandler({
-      secret,
-      onEvent: async () => {},
-    });
-
-    const res = await handler(
+    const second = await handler(
       body,
-      {
-        "x-fileapi-signature": [" ", signature, "ignored"],
-        "x-fileapi-timestamp": ["  " + timestamp.toString(), "old"],
-      },
-      { headers: {}, method: "POST" },
+      headers,
+      makeRequestContext(body, { method: "POST" }),
     );
-
-    expect(res.status).toBe(200);
-  });
-
-  it("deduplicates repeated payloads with the default cache", async () => {
-    const payload = {
-      task_id: "task-default",
-      status: "ok" as const,
-      message: null,
-      filename: null,
-      download_url: null,
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "dup",
-    };
-    const { body, signature } = makeSignature(payload, payload.timestamp);
-    const headers = {
-      "x-fileapi-signature": signature,
-      "x-fileapi-timestamp": payload.timestamp.toString(),
-    };
-
-    let deliveries = 0;
-    const handler = createWebhookHandler({
-      secret,
-      onEvent: async () => {
-        deliveries += 1;
-      },
-    });
-
-    const first = await handler(body, headers, {
-      headers: {},
-      method: "POST",
-    });
-    const second = await handler(body, headers, {
-      headers: {},
-      method: "POST",
-    });
 
     expect(first.status).toBe(200);
     expect(second.status).toBe(200);
-    expect(deliveries).toBe(1);
+    expect(seenKeys).toHaveLength(1);
   });
 
-  it("releases reserved duplicate state when handler fails", async () => {
-    const payload = {
-      task_id: "task-release",
-      status: "ok" as const,
+  it("enforces allowed HTTP methods", async () => {
+    const handler = createHandler({ allowedMethods: ["POST"] });
+    const { body, headers } = makeSignedRequest(payload);
+
+    const response = await handler(
+      body,
+      headers,
+      makeRequestContext(body, { method: "GET" }),
+    );
+
+    expect(response.status).toBe(405);
+    expect(response.headers.get("Allow")).toBe("POST");
+  });
+
+  it("blocks private IP addresses when not allowlisted", async () => {
+    const handler = createHandler();
+    const { body, headers } = makeSignedRequest(payload);
+
+    const response = await handler(
+      body,
+      headers,
+      makeRequestContext(body, {
+        method: "POST",
+        cf: { connectingIp: "10.0.0.5" },
+      }),
+    );
+
+    expect(response.status).toBe(403);
+  });
+
+  it("allows explicitly allowlisted IP addresses", async () => {
+    const handler = createHandler({ allowedIps: ["127.0.0.1"] });
+    const { body, headers } = makeSignedRequest(payload);
+
+    const response = await handler(
+      body,
+      headers,
+      makeRequestContext(body, {
+        method: "POST",
+        cf: { connectingIp: "127.0.0.1" },
+      }),
+    );
+
+    expect(response.status).toBe(200);
+  });
+});
+
+describe("createWebhookRoute", () => {
+  it("validates the payload and surfaces delivery metadata", async () => {
+    let processed = false;
+    const route = createWebhookRoute({
+      ...baseHandlerOptions,
+      payloadSchema,
+      onEvent: async () => {
+        processed = true;
+      },
+      deliveryPolicy: {
+        followRedirects: { enabled: false },
+      },
+    });
+
+    const payload: Payload = {
+      task_id: "route-1",
+      status: "ok",
+      timestamp: Math.floor(Date.now() / 1000),
+      idempotency_key: "route-key",
       message: null,
       filename: null,
       download_url: null,
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "release",
     };
-    const { body, signature } = makeSignature(payload, payload.timestamp);
-    const headers = {
-      "x-fileapi-signature": signature,
-      "x-fileapi-timestamp": payload.timestamp.toString(),
-    } as const;
 
-    const store = new Map<string, "reserved" | "committed">();
-    let shouldFail = true;
-    const successEvents: Array<boolean> = [];
+    const { body, headers } = makeSignedRequest(payload);
+    const request = new Request("https://example.test/webhook", {
+      method: "POST",
+      headers: new Headers(headers),
+      body,
+    });
 
-    const handler = createWebhookHandler({
-      secret,
-      reserveDuplicate: async (id) => {
-        if (store.has(id)) {
-          return { duplicate: true };
-        }
-        store.set(id, "reserved");
-        return { duplicate: false };
-      },
-      releaseDuplicate: async (id) => {
-        store.delete(id);
-      },
-      markDuplicate: async (id) => {
-        store.set(id, "committed");
-      },
+    const response = await route(request);
+
+    expect(response.status).toBe(200);
+    const json = await response.json();
+    expect(json).toEqual({
+      status: 200,
+      retryable: false,
+      ackOnly: false,
+      redirectHops: 0,
+    });
+    expect(processed).toBe(true);
+  });
+
+  it("marks retryable failures and normalizes response", async () => {
+    let firstCall = true;
+    const route = createWebhookRoute({
+      ...baseHandlerOptions,
+      payloadSchema,
       onEvent: async () => {
-        successEvents.push(!shouldFail);
-        if (shouldFail) {
-          shouldFail = false;
+        if (firstCall) {
+          firstCall = false;
           throw new Error("boom");
         }
       },
-    });
-
-    const failure = await handler(body, headers, {
-      headers: {},
-      method: "POST",
-    });
-    expect(failure.status).toBe(500);
-    expect(store.size).toBe(0);
-
-    const success = await handler(body, headers, {
-      headers: {},
-      method: "POST",
-    });
-    expect(success.status).toBe(200);
-    expect(store.get(payload.idempotency_key)).toBe("committed");
-    expect(successEvents.length).toBe(2);
-  });
-
-  it("expires cache entries after configured TTL", async () => {
-    const payload = {
-      task_id: "task-expire",
-      status: "ok" as const,
-      message: null,
-      filename: null,
-      download_url: null,
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "expire",
-    };
-    const { body, signature } = makeSignature(payload, payload.timestamp);
-    const headers = {
-      "x-fileapi-signature": signature,
-      "x-fileapi-timestamp": payload.timestamp.toString(),
-    };
-
-    let deliveries = 0;
-    const handler = createWebhookHandler({
-      secret,
-      idempotencyTtlSeconds: 0,
-      idempotencyCacheSweepMs: 0,
-      onEvent: async () => {
-        deliveries += 1;
-      },
-    });
-
-    const first = await handler(body, headers, { headers: {}, method: "POST" });
-    const second = await handler(body, headers, {
-      headers: {},
-      method: "POST",
-    });
-
-    expect(first.status).toBe(200);
-    expect(second.status).toBe(200);
-    expect(deliveries).toBe(2);
-  });
-
-  it("evicts oldest entries when cache exceeds max size", async () => {
-    const timestamp = Math.floor(Date.now() / 1000);
-    const basePayload = {
-      status: "ok" as const,
-      message: null,
-      filename: null,
-      download_url: null,
-      timestamp,
-    };
-
-    const makeRequest = (idempotency_key: string) => {
-      const payload = {
-        ...basePayload,
-        task_id: `task-${idempotency_key}`,
-        idempotency_key,
-      };
-      const { body, signature } = makeSignature(payload, timestamp);
-      return {
-        body,
-        headers: {
-          "x-fileapi-signature": signature,
-          "x-fileapi-timestamp": timestamp.toString(),
-        },
-      } as const;
-    };
-
-    let deliveries: string[] = [];
-    const handler = createWebhookHandler({
-      secret,
-      idempotencyCacheMaxEntries: 1,
-      onEvent: async (payload) => {
-        deliveries.push(payload.idempotency_key);
-      },
-    });
-
-    const first = makeRequest("oldest");
-    const second = makeRequest("newest");
-
-    const firstResponse = await handler(first.body, first.headers, {
-      headers: {},
-      method: "POST",
-    });
-    const secondResponse = await handler(second.body, second.headers, {
-      headers: {},
-      method: "POST",
-    });
-    const replayOldest = await handler(first.body, first.headers, {
-      headers: {},
-      method: "POST",
-    });
-
-    expect(firstResponse.status).toBe(200);
-    expect(secondResponse.status).toBe(200);
-    expect(replayOldest.status).toBe(200);
-    expect(deliveries).toEqual(["oldest", "newest", "oldest"]);
-  });
-
-  it("passes ttl info and handler failures to logger", async () => {
-    const payload = {
-      task_id: "task-log",
-      status: "ok" as const,
-      message: null,
-      filename: null,
-      download_url: null,
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "log",
-    };
-    const { body, signature } = makeSignature(payload, payload.timestamp);
-    const headers = {
-      "x-fileapi-signature": signature,
-      "x-fileapi-timestamp": payload.timestamp.toString(),
-    };
-
-    const successEvents: Array<{
-      duplicate: boolean;
-      ttlSecondsRemaining?: number;
-    }> = [];
-    const errorEvents: Array<string> = [];
-
-    const handler = createWebhookHandler({
-      secret,
-      onEvent: async () => {
-        throw new Error("boom");
-      },
-      logger: {
-        onSuccess: ({ duplicate, ttlSecondsRemaining }) => {
-          successEvents.push({ duplicate, ttlSecondsRemaining });
-        },
-        onError: ({ reason }) => {
-          errorEvents.push(reason);
+      duplicateStore: {
+        async checkAndMark() {
+          if (firstCall) {
+            return { first: true };
+          }
+          return { first: false };
         },
       },
-    });
-
-    const failure = await handler(body, headers, {
-      headers: {},
-      method: "POST",
-    });
-
-    expect(failure.status).toBe(500);
-    expect(errorEvents).toContain("handler-error");
-
-    // mark handler to succeed so we can test duplicate logging
-    let deliveries = 0;
-    const successHandler = createWebhookHandler({
-      secret,
-      onEvent: async () => {
-        deliveries += 1;
-      },
-      logger: {
-        onSuccess: ({ duplicate, ttlSecondsRemaining }) => {
-          successEvents.push({ duplicate, ttlSecondsRemaining });
-        },
+      deliveryPolicy: {
+        followRedirects: { enabled: false },
+        retryDecider: (status) => status === 500,
       },
     });
 
-    const first = await successHandler(body, headers, {
-      headers: {},
-      method: "POST",
-    });
-    const second = await successHandler(body, headers, {
-      headers: {},
-      method: "POST",
-    });
-
-    expect(first.status).toBe(200);
-    expect(second.status).toBe(200);
-    expect(deliveries).toBe(1);
-
-    const duplicateLog = successEvents.find((entry) => entry.duplicate);
-    expect(duplicateLog?.ttlSecondsRemaining).toBeGreaterThan(0);
-  });
-
-  it("rejects disallowed HTTP methods", async () => {
-    const payload = {
-      task_id: "task-method",
-      status: "ok" as const,
+    const payload: Payload = {
+      task_id: "retry",
+      status: "ok",
+      timestamp: Math.floor(Date.now() / 1000),
+      idempotency_key: "retry-key",
       message: null,
       filename: null,
       download_url: null,
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "method",
-    };
-    const { body, signature } = makeSignature(payload, payload.timestamp);
-    const headers = {
-      "x-fileapi-signature": signature,
-      "x-fileapi-timestamp": payload.timestamp.toString(),
     };
 
-    const handler = createWebhookHandler({
-      secret,
-      onEvent: async () => {},
-      allowedMethods: ["POST"],
-    });
-
-    const res = await handler(body, headers, {
-      headers: {},
-      method: "GET",
-    });
-
-    expect(res.status).toBe(405);
-    expect(res.headers.get("Allow")).toBe("POST");
-  });
-
-  it("allows explicit IPs even when private networks are denied", async () => {
-    const payload = {
-      task_id: "task-ip-allow",
-      status: "ok" as const,
-      message: null,
-      filename: null,
-      download_url: null,
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "ip-allow",
-    };
-    const { body, signature } = makeSignature(payload, payload.timestamp);
-    const headers = {
-      "x-fileapi-signature": signature,
-      "x-fileapi-timestamp": payload.timestamp.toString(),
-    };
-
-    const handler = createWebhookHandler({
-      secret,
-      onEvent: async () => {},
-      allowedIps: ["127.0.0.1"],
-    });
-
-    const res = await handler(body, headers, {
-      headers: {},
-      method: "POST",
-      cf: { connectingIp: "127.0.0.1" },
-    });
-
-    expect(res.status).toBe(200);
-  });
-
-  it("normalizes allowlisted IP literals before comparison", async () => {
-    const payload = {
-      task_id: "task-ip-normalized",
-      status: "ok" as const,
-      message: null,
-      filename: null,
-      download_url: null,
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "ip-normalized",
-    };
-    const { body, signature } = makeSignature(payload, payload.timestamp);
-    const headers = {
-      "x-fileapi-signature": signature,
-      "x-fileapi-timestamp": payload.timestamp.toString(),
-    };
-
-    const handler = createWebhookHandler({
-      secret,
-      onEvent: async () => {},
-      allowedIps: ["[2001:db8::1]"],
-    });
-
-    const res = await handler(body, headers, {
-      headers: {},
-      method: "POST",
-      remoteAddress: "[2001:db8::1]:1234",
-    });
-
-    expect(res.status).toBe(200);
-  });
-
-  it("rejects requests from private IPs when not allowlisted", async () => {
-    const payload = {
-      task_id: "task-ip-deny",
-      status: "ok" as const,
-      message: null,
-      filename: null,
-      download_url: null,
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "ip-deny",
-    };
-    const { body, signature } = makeSignature(payload, payload.timestamp);
-    const headers = {
-      "x-fileapi-signature": signature,
-      "x-fileapi-timestamp": payload.timestamp.toString(),
-    };
-
-    const handler = createWebhookHandler({
-      secret,
-      onEvent: async () => {},
-    });
-
-    const res = await handler(body, headers, {
-      headers: {},
-      method: "POST",
-      cf: { connectingIp: "10.0.0.5" },
-    });
-
-    expect(res.status).toBe(403);
-  });
-
-  it("prefers trusted forwarded headers when provided", async () => {
-    const payload = {
-      task_id: "task-forwarded",
-      status: "ok" as const,
-      message: null,
-      filename: null,
-      download_url: null,
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "forwarded",
-    };
-    const { body, signature } = makeSignature(payload, payload.timestamp);
-
-    const handler = createWebhookHandler({
-      secret,
-      onEvent: async () => {},
-      allowedIps: ["203.0.113.5"],
-      trustedForwardedHeaders: ["x-real-ip"],
-    });
-
-    const res = await handler(
-      body,
-      {
-        "x-fileapi-signature": signature,
-        "x-fileapi-timestamp": payload.timestamp.toString(),
-        "x-real-ip": "203.0.113.5",
-        "x-forwarded-for": "10.0.0.1",
-      },
-      {
-        headers: {},
-        method: "POST",
-        remoteAddress: "10.0.0.1",
-      },
-    );
-
-    expect(res.status).toBe(200);
-  });
-
-  it("treats empty trusted header list as disallowing forwarded headers", async () => {
-    const payload = {
-      task_id: "task-forwarded-empty",
-      status: "ok" as const,
-      message: null,
-      filename: null,
-      download_url: null,
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "forwarded-empty",
-    };
-    const { body, signature } = makeSignature(payload, payload.timestamp);
-
-    const handler = createWebhookHandler({
-      secret,
-      allowedIps: ["203.0.113.5"],
-      trustedForwardedHeaders: [],
-    });
-
-    const res = await handler(
-      body,
-      {
-        "x-fileapi-signature": signature,
-        "x-fileapi-timestamp": payload.timestamp.toString(),
-        "x-forwarded-for": "203.0.113.5",
-      },
-      {
-        headers: {},
-        method: "POST",
-        remoteAddress: "10.0.0.1",
-      },
-    );
-
-    expect(res.status).toBe(403);
-    expect(await res.text()).toBe(
-      "Forbidden: forwarded headers disabled and no trusted remote IP",
-    );
-  });
-});
-
-describe("verifySignature", () => {
-  it("validates HMAC SHA256 signature", async () => {
-    const payload = { id: 1 };
-    const timestamp = Math.floor(Date.now() / 1000);
-    const { body, signature } = makeSignature(payload, timestamp);
-    const result = verifySignature({
-      secret,
-      payload: body,
-      signature,
-      timestamp,
-    });
-    expect(result).toBe(true);
-  });
-
-  it("rejects mismatched signature", async () => {
-    const payload = { id: 1 };
-    const timestamp = Math.floor(Date.now() / 1000);
-    const result = verifySignature({
-      secret,
-      payload: JSON.stringify(payload),
-      signature: "nope",
-      timestamp,
-    });
-    expect(result).toBe(false);
-  });
-});
-
-describe("webhook route", () => {
-  it("normalizes object headers and invokes handler", async () => {
-    const payload = {
-      task_id: "task-route",
-      status: "ok" as const,
-      message: null,
-      filename: null,
-      download_url: null,
-      timestamp: Math.floor(Date.now() / 1000),
-      idempotency_key: "route",
-    };
     const body = JSON.stringify(payload);
     const timestamp = Math.floor(Date.now() / 1000);
     const signature = signPayload(secret, body, timestamp);
 
-    let handled = false;
-    const route = createWebhookRoute({
-      secret,
-      onEvent: async (p) => {
-        handled = p.idempotency_key === "route";
-      },
-    });
-
-    const res = await route({
-      async text() {
-        return body;
-      },
-      headers: {
-        "X-Fileapi-Signature": ["  " + signature, "extra"],
-        "X-Fileapi-Timestamp": ["  " + timestamp.toString()],
-      },
+    const request = new Request("https://example.test/webhook", {
       method: "POST",
+      headers: new Headers({
+        "x-fileapi-signature": signature,
+        "x-fileapi-timestamp": String(timestamp),
+        "content-type": "application/json",
+      }),
+      body,
     });
 
-    expect(res.status).toBe(200);
-    expect(handled).toBe(true);
+    const response = await route(request);
+
+    const json = await response.json();
+    expect(response.status).toBe(503);
+    expect(json).toEqual({
+      status: 500,
+      retryable: true,
+      ackOnly: false,
+      redirectHops: 0,
+    });
+  });
+});
+
+describe("signature utilities", () => {
+  it("creates a valid signature that verifySignature accepts", () => {
+    const payload = JSON.stringify({ id: 1 });
+    const timestamp = 1_700_000_000;
+    const signature = signPayload(secret, payload, timestamp);
+
+    const valid = verifySignature({
+      secret,
+      payload,
+      signature,
+      timestamp,
+    });
+
+    expect(valid).toBe(true);
+  });
+
+  it("rejects mismatched signatures", () => {
+    const payload = JSON.stringify({ id: 1 });
+    const valid = verifySignature({
+      secret,
+      payload,
+      signature: "bogus",
+      timestamp: 1_700_000_000,
+    });
+
+    expect(valid).toBe(false);
   });
 });

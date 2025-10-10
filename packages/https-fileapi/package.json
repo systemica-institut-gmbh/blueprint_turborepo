@@ -1,5 +1,5 @@
 {
-  "name": "https-fileapi",
+  "name": "@repo/https-fileapi",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.cjs",
@@ -23,12 +23,15 @@
   },
   "devDependencies": {
     "@types/bun": "latest",
+    "hono": "^4.4.3",
     "rimraf": "^5",
     "tsup": "^8",
     "typescript": "^5.6.0"
   },
   "dependencies": {
     "zod": "^3.23.8",
-    "@repo/https-webhook": "workspace:*"
+    "@repo/https-webhook": "workspace:*",
+    "@repo/https": "workspace:*",
+    "@repo/utils": "workspace:*"
   }
 }
