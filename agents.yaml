@@ -42,7 +42,6 @@ project:
     # Install dependencies
     bun install
 
-
 modules:
   scan:
     enabled: true

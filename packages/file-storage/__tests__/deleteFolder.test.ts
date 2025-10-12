@@ -3,8 +3,9 @@ import "./setup";
 import { ensureDbConnected, SAMPLE_PDF_PATH } from "./setup";
 import mongoose from "mongoose";
 import fs from "fs/promises";
-import { bunnyApi } from "../src/configs";
-import { deleteFolder, uploadFileFromBuffer } from "../src/processors";
+import { getBunnyApi as bunnyApi } from "../src/configs/bunny";
+import { deleteFolder } from "../src/processors/deleteFolder";
+import { uploadFileFromBuffer } from "../src/processors/uploadFileFromBuffer";
 import { BUNNY_TEST_ROOT_DIR } from "./setup";
 
 describe("deleteFolder", () => {
@@ -29,11 +30,11 @@ describe("deleteFolder", () => {
     // Poll for eventual consistency
     const waitFor404 = async (url: string) => {
       const deadline = Date.now() + 10000; // up to 10s
-      // eslint-disable-next-line no-constant-condition
       while (true) {
         const status = (await api.get(url)).status;
         if (status === 404) return;
-        if (Date.now() > deadline) throw new Error(`Expected 404 for ${url}, got ${status}`);
+        if (Date.now() > deadline)
+          throw new Error(`Expected 404 for ${url}, got ${status}`);
         await new Promise((r) => setTimeout(r, 300));
       }
     };

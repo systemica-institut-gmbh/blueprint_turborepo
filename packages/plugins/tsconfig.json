@@ -25,13 +25,13 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noPropertyAccessFromIndexSignature": false,
-    
+
     "paths": {
       "@repo/plugins/*": ["./src/*"],
       "@repo/shared/*": ["../shared/src/*"],
       "@repo/users/*": ["../users/src/*"],
       "@repo/configs/*": ["../configs/src/*"],
-      "@repo/utils/*": ["../utils/src/*"],
+      "@repo/utils/*": ["../utils/src/*"]
     }
   },
   "include": ["src/**/*"],

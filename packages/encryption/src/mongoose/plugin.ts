@@ -1,7 +1,11 @@
 import { Schema, Document } from "mongoose";
 import sodium from "libsodium-wrappers";
 import { EnvelopeEncryption } from "../core/envelope";
-import { FieldEncryptionOptions, SchemaEncryptionOptions, Envelope } from "../types/index";
+import type {
+  FieldEncryptionOptions,
+  SchemaEncryptionOptions,
+  Envelope,
+} from "../types/index";
 import { logger } from "../utils/logger";
 import { KeyManager } from "../keyManagement/keyManager";
 import { hashWithPepper } from "../utils/argon2";
@@ -9,7 +13,10 @@ import { hashWithPepper } from "../utils/argon2";
 /**
  * Mongoose plugin for automatic field encryption
  */
-export function applyEncryption(schema: Schema, options?: SchemaEncryptionOptions) {
+export function applyEncryption(
+  schema: Schema,
+  options?: SchemaEncryptionOptions,
+) {
   const encryptionField = options?.encryptionField || "_encryption";
   const excludeFields = new Set(options?.excludeFields || []);
 
@@ -48,14 +55,19 @@ export function applyEncryption(schema: Schema, options?: SchemaEncryptionOption
     // Skip encryption for ObjectId fields - NEVER encrypt ObjectIds as it breaks indexing and references
     if (schemaType.instance === "ObjectId") {
       if (fieldOptions.secret === true) {
-        logger.warn(`Field ${pathname}: ObjectId fields should not be encrypted. Ignoring 'secret: true' flag.`);
+        logger.warn(
+          `Field ${pathname}: ObjectId fields should not be encrypted. Ignoring 'secret: true' flag.`,
+        );
       }
       shouldProcess = false;
     }
 
     // Skip encryption for certain field types that typically shouldn't be encrypted
     const nonEncryptableTypes = ["Boolean", "Date"];
-    if (nonEncryptableTypes.includes(schemaType.instance) && fieldOptions.secret !== true) {
+    if (
+      nonEncryptableTypes.includes(schemaType.instance) &&
+      fieldOptions.secret !== true
+    ) {
       shouldProcess = false;
     }
 
@@ -70,14 +82,19 @@ export function applyEncryption(schema: Schema, options?: SchemaEncryptionOption
  */
       // Step 1: Capture original transformation intentions
       const originalOptions = { ...schemaType.options };
-      const needsTransforms = originalOptions.lowercase || originalOptions.uppercase;
+      const needsTransforms =
+        originalOptions.lowercase || originalOptions.uppercase;
 
       // Step 2: Apply transformations in an EARLY pre-save hook (before encryption)
       if (needsTransforms) {
         schema.pre("save", function (this: any) {
           const value = this.get(pathname);
 
-          if (value !== undefined && value !== null && typeof value === "string") {
+          if (
+            value !== undefined &&
+            value !== null &&
+            typeof value === "string"
+          ) {
             let transformedValue = value;
 
             // Apply transformations in correct order
@@ -124,7 +141,10 @@ export function applyEncryption(schema: Schema, options?: SchemaEncryptionOption
           const fnString = fn.toString();
 
           // Block setters that would transform the data
-          if (fnString.includes("toLowerCase") || fnString.includes("toUpperCase")) {
+          if (
+            fnString.includes("toLowerCase") ||
+            fnString.includes("toUpperCase")
+          ) {
             return this; // Don't add the setter
           }
         }
@@ -135,7 +155,9 @@ export function applyEncryption(schema: Schema, options?: SchemaEncryptionOption
 
       // If both hash and lookup are set, disable lookup (cannot search hashed fields)
       if ((fieldOptions as any).hash === true && fieldOptions.lookup) {
-        logger.warn(`Field ${pathname}: 'hash: true' is incompatible with 'lookup: true'. Disabling lookup.`);
+        logger.warn(
+          `Field ${pathname}: 'hash: true' is incompatible with 'lookup: true'. Disabling lookup.`,
+        );
         (fieldOptions as any).lookup = false;
       }
 
@@ -187,7 +209,11 @@ export function applyEncryption(schema: Schema, options?: SchemaEncryptionOption
       if (this.isModified(fieldPath)) {
         // If we have a snapshot and the plaintext wasn't actually changed by the user,
         // restore original ciphertext and skip re-encryption
-        if (snapshot && snapshot[fieldPath] && value === snapshot[fieldPath].plaintext) {
+        if (
+          snapshot &&
+          snapshot[fieldPath] &&
+          value === snapshot[fieldPath].plaintext
+        ) {
           this.set(fieldPath, snapshot[fieldPath].ciphertext);
           continue;
         }
@@ -261,7 +287,12 @@ export function applyEncryption(schema: Schema, options?: SchemaEncryptionOption
     // Update encryption metadata if any fields were encrypted
     if (Object.keys(encryptionMetadata).length > 0) {
       const existingMetadata = this.get(encryptionField) || {};
-      this.set(encryptionField, Buffer.from(JSON.stringify({ ...existingMetadata, ...encryptionMetadata })));
+      this.set(
+        encryptionField,
+        Buffer.from(
+          JSON.stringify({ ...existingMetadata, ...encryptionMetadata }),
+        ),
+      );
     } else {
       // No fields were re-encrypted in this save operation.
       // If the document already has _encryption set (possibly by an external
@@ -306,7 +337,9 @@ export function applyEncryption(schema: Schema, options?: SchemaEncryptionOption
 
   // Post-find hooks to decrypt fields
   schema.post("find", async function (docs: Document[]) {
-    await Promise.all(docs.map((doc) => decryptDocument(doc, encryptedFields, encryptionField)));
+    await Promise.all(
+      docs.map((doc) => decryptDocument(doc, encryptedFields, encryptionField)),
+    );
   });
 
   schema.post("findOne", async function (doc: Document | null) {
@@ -344,14 +377,26 @@ export function applyEncryption(schema: Schema, options?: SchemaEncryptionOption
 
       // Transform query conditions for lookup fields
       if (query) {
-        let transformedQuery = await transformQueryForEncryptedFields(query, lookupFields);
+        let transformedQuery = await transformQueryForEncryptedFields(
+          query,
+          lookupFields,
+        );
 
         // Idempotent optimization for updateMany on lookup fields:
         // add $ne filters on blind indexes so docs with same plaintext are skipped
-        if (update && method === "updateMany" && update.$set && typeof update.$set === "object") {
+        if (
+          update &&
+          method === "updateMany" &&
+          update.$set &&
+          typeof update.$set === "object"
+        ) {
           const neFilters: any[] = [];
           for (const [key, value] of Object.entries(update.$set)) {
-            if (lookupFields.has(key) && value !== null && value !== undefined) {
+            if (
+              lookupFields.has(key) &&
+              value !== null &&
+              value !== undefined
+            ) {
               const indexValue = await createBlindIndex(String(value));
               neFilters.push({ [`${key}_idx`]: { $ne: indexValue } });
             }
@@ -362,9 +407,15 @@ export function applyEncryption(schema: Schema, options?: SchemaEncryptionOption
         }
 
         // For updateMany on encrypted fields, further restrict to only docs whose current plaintext differs
-        if (update && method === "updateMany" && update.$set && typeof update.$set === "object") {
+        if (
+          update &&
+          method === "updateMany" &&
+          update.$set &&
+          typeof update.$set === "object"
+        ) {
           const encryptedKeys = Object.keys(update.$set).filter(
-            (k) => encryptedFields.has(k) && !(encryptedFields.get(k) as any).hash,
+            (k) =>
+              encryptedFields.has(k) && !(encryptedFields.get(k) as any).hash,
           );
           if (encryptedKeys.length > 0 && this?.model) {
             try {
@@ -377,9 +428,13 @@ export function applyEncryption(schema: Schema, options?: SchemaEncryptionOption
               if (Array.isArray(idsToUpdate)) {
                 if (idsToUpdate.length === 0) {
                   // Force no-op
-                  transformedQuery = { $and: [transformedQuery, { _id: { $in: [] } }] };
+                  transformedQuery = {
+                    $and: [transformedQuery, { _id: { $in: [] } }],
+                  };
                 } else {
-                  transformedQuery = { $and: [transformedQuery, { _id: { $in: idsToUpdate } }] };
+                  transformedQuery = {
+                    $and: [transformedQuery, { _id: { $in: idsToUpdate } }],
+                  };
                 }
               }
             } catch {
@@ -455,7 +510,11 @@ async function decryptDocument(
   encryptionField: string,
 ): Promise<void> {
   // Skip if result is a lean object (no getters/setters)
-  if (!doc || typeof (doc as any).get !== "function" || typeof (doc as any).set !== "function") {
+  if (
+    !doc ||
+    typeof (doc as any).get !== "function" ||
+    typeof (doc as any).set !== "function"
+  ) {
     return;
   }
   const envelopeEncryption = new EnvelopeEncryption();
@@ -465,15 +524,26 @@ async function decryptDocument(
     : encFieldVal?.buffer
       ? encFieldVal.buffer
       : undefined;
-  const encryptionMetadata = rawMetaBuffer ? JSON.parse(rawMetaBuffer.toString("utf8")) : undefined;
+  const encryptionMetadata = rawMetaBuffer
+    ? JSON.parse(rawMetaBuffer.toString("utf8"))
+    : undefined;
 
   if (!encryptionMetadata) return;
 
-  const snapshot = ((doc as any).__encSnapshot = (doc as any).__encSnapshot || {}) as any;
+  const snapshot = ((doc as any).__encSnapshot =
+    (doc as any).__encSnapshot || {}) as any;
   snapshot._encryptionRaw = rawMetaBuffer ?? encFieldVal;
 
-  for (const [fieldPath, metadata] of Object.entries(encryptionMetadata as any)) {
-    if (fieldPath === "_id" || fieldPath === "__v" || fieldPath === "createdAt" || fieldPath === "updatedAt") continue;
+  for (const [fieldPath, metadata] of Object.entries(
+    encryptionMetadata as any,
+  )) {
+    if (
+      fieldPath === "_id" ||
+      fieldPath === "__v" ||
+      fieldPath === "createdAt" ||
+      fieldPath === "updatedAt"
+    )
+      continue;
 
     if (encryptedFields.has(fieldPath)) {
       try {
@@ -501,12 +571,16 @@ async function decryptDocument(
           // Handle case where MongoDB stores as Buffer
           cleanCiphertext = rawCiphertext.toString("utf8").trim();
         } else {
-          throw new Error(`Invalid ciphertext type for field ${fieldPath}: ${typeof rawCiphertext}`);
+          throw new Error(
+            `Invalid ciphertext type for field ${fieldPath}: ${typeof rawCiphertext}`,
+          );
         }
 
         // Validate base64 format
         if (!cleanCiphertext || !/^[A-Za-z0-9+/]+=*$/.test(cleanCiphertext)) {
-          throw new Error(`Invalid base64 ciphertext format for field ${fieldPath}`);
+          throw new Error(
+            `Invalid base64 ciphertext format for field ${fieldPath}`,
+          );
         }
 
         // Clean wrapped key data - handle the same issues
@@ -554,7 +628,9 @@ async function decryptDocument(
         const plaintext = await envelopeEncryption.unseal(envelope);
 
         // Convert plaintext to string for processing (unseal returns string or Buffer)
-        const plaintextStr = Buffer.isBuffer(plaintext) ? plaintext.toString("utf8") : plaintext;
+        const plaintextStr = Buffer.isBuffer(plaintext)
+          ? plaintext.toString("utf8")
+          : plaintext;
 
         // Convert back to original type using stored metadata
         let restoredValue: any = plaintextStr;
@@ -619,7 +695,10 @@ async function decryptDocument(
               break;
           }
         } catch (typeError) {
-          logger.warn(`Type conversion failed for field ${fieldPath}, using string value:`, typeError);
+          logger.warn(
+            `Type conversion failed for field ${fieldPath}, using string value:`,
+            typeError,
+          );
           restoredValue = plaintextStr; // Fallback to string
         }
         // Set the restored value
@@ -688,7 +767,10 @@ async function getBlindIndexKey(): Promise<Uint8Array> {
 /**
  * Transform query conditions to use blind indexes for lookup fields
  */
-async function transformQueryForEncryptedFields(query: any, lookupFields: Set<string>): Promise<any> {
+async function transformQueryForEncryptedFields(
+  query: any,
+  lookupFields: Set<string>,
+): Promise<any> {
   const transformed = { ...query };
 
   for (const [key, value] of Object.entries(query)) {
@@ -705,7 +787,9 @@ async function transformQueryForEncryptedFields(query: any, lookupFields: Set<st
       const queryValue = value as any;
       if (queryValue.$in && Array.isArray(queryValue.$in)) {
         const indexValues = await Promise.all(
-          queryValue.$in.map((v: any) => (typeof v === "string" ? createBlindIndex(v) : v)),
+          queryValue.$in.map((v: any) =>
+            typeof v === "string" ? createBlindIndex(v) : v,
+          ),
         );
         delete transformed[key];
         transformed[`${key}_idx`] = { $in: indexValues };
@@ -719,7 +803,9 @@ async function transformQueryForEncryptedFields(query: any, lookupFields: Set<st
       // Handle regex queries by converting to index lookups if possible
       else if (queryValue.$regex && queryValue.$options === "i") {
         // Case-insensitive regex not supported for encrypted fields
-        logger.warn(`Case-insensitive regex search not supported for encrypted field: ${key}`);
+        logger.warn(
+          `Case-insensitive regex search not supported for encrypted field: ${key}`,
+        );
         delete transformed[key];
         transformed[`${key}_idx`] = { $exists: false }; // Will return no results
       }
@@ -727,15 +813,29 @@ async function transformQueryForEncryptedFields(query: any, lookupFields: Set<st
 
     // Handle nested objects recursively (only for plain objects)
     // Avoid recursing into special BSON/Mongoose types (e.g., ObjectId, Date, Buffer)
-    else if (value !== null && typeof value === "object" && !Array.isArray(value) && !(value as any).$regex) {
+    else if (
+      value !== null &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      !(value as any).$regex
+    ) {
       const ctorName = (value as any)?.constructor?.name;
       const isBsonObjectId = (value as any)?._bsontype === "ObjectID";
-      const isPlainObject = Object.prototype.toString.call(value) === "[object Object]";
+      const isPlainObject =
+        Object.prototype.toString.call(value) === "[object Object]";
 
-      if (isBsonObjectId || ctorName === "ObjectId" || ctorName === "Date" || Buffer.isBuffer(value)) {
+      if (
+        isBsonObjectId ||
+        ctorName === "ObjectId" ||
+        ctorName === "Date" ||
+        Buffer.isBuffer(value)
+      ) {
         transformed[key] = value; // keep as-is
       } else if (isPlainObject) {
-        transformed[key] = await transformQueryForEncryptedFields(value, lookupFields);
+        transformed[key] = await transformQueryForEncryptedFields(
+          value,
+          lookupFields,
+        );
       } else {
         transformed[key] = value; // keep unknown object types as-is
       }
@@ -766,7 +866,10 @@ async function transformUpdateForEncryptedFields(
   let currentDoc: any | null = null;
   try {
     const op: string | undefined = ctx?.op;
-    const isSingle = op === "findOneAndUpdate" || op === "updateOne" || op === "findOneAndReplace";
+    const isSingle =
+      op === "findOneAndUpdate" ||
+      op === "updateOne" ||
+      op === "findOneAndReplace";
     if (isSingle && ctx?.model && typeof ctx.getFilter === "function") {
       const filter = ctx.getFilter();
       currentDoc = await ctx.model.collection.findOne(filter);
@@ -805,11 +908,22 @@ async function transformUpdateForEncryptedFields(
         } else {
           // If we have the current document, try to decrypt existing plaintext and compare
           let shouldReencrypt = true;
-          if (currentDoc && typeof currentDoc[key] === "string" && currentDoc._encryption) {
+          if (
+            currentDoc &&
+            typeof currentDoc[key] === "string" &&
+            currentDoc._encryption
+          ) {
             try {
-              const parsedMeta = parseEncryptionMetaForUpdate(currentDoc._encryption);
+              const parsedMeta = parseEncryptionMetaForUpdate(
+                currentDoc._encryption,
+              );
               const fieldMeta = parsedMeta?.[key];
-              if (fieldMeta && fieldMeta.wrappedDEK1 && fieldMeta.wrappedDEK2 && typeof fieldMeta.algorithm === "string") {
+              if (
+                fieldMeta &&
+                fieldMeta.wrappedDEK1 &&
+                fieldMeta.wrappedDEK2 &&
+                typeof fieldMeta.algorithm === "string"
+              ) {
                 const envelope: Envelope = {
                   ciphertext: currentDoc[key].trim(),
                   algorithm: fieldMeta.algorithm,
@@ -818,14 +932,19 @@ async function transformUpdateForEncryptedFields(
                   timestamp: fieldMeta.timestamp,
                 };
                 const plaintext = await envelopeEncryption.unseal(envelope);
-                const plaintextStr = Buffer.isBuffer(plaintext) ? plaintext.toString("utf8") : plaintext;
+                const plaintextStr = Buffer.isBuffer(plaintext)
+                  ? plaintext.toString("utf8")
+                  : plaintext;
 
                 // Normalize the new value same as pre-save path
                 let normalized = value as any;
                 if (typeof normalized !== "string") {
-                  if (Buffer.isBuffer(normalized)) normalized = normalized.toString("base64");
-                  else if (normalized instanceof Date) normalized = normalized.toISOString();
-                  else if (typeof normalized === "object") normalized = JSON.stringify(normalized);
+                  if (Buffer.isBuffer(normalized))
+                    normalized = normalized.toString("base64");
+                  else if (normalized instanceof Date)
+                    normalized = normalized.toISOString();
+                  else if (typeof normalized === "object")
+                    normalized = JSON.stringify(normalized);
                   else normalized = String(normalized);
                 }
 
@@ -853,7 +972,11 @@ async function transformUpdateForEncryptedFields(
             };
 
             // Create blind index if needed
-            if (lookupFields.has(key) && value !== null && value !== undefined) {
+            if (
+              lookupFields.has(key) &&
+              value !== null &&
+              value !== undefined
+            ) {
               const indexValue = await createBlindIndex(String(value));
               newSet[`${key}_idx`] = indexValue;
             }
@@ -873,7 +996,9 @@ async function transformUpdateForEncryptedFields(
 
   // Handle direct assignment updates (no $set provided)
   if (!transformed.$set) {
-    const directKeys = Object.keys(transformed).filter((k) => !k.startsWith("$"));
+    const directKeys = Object.keys(transformed).filter(
+      (k) => !k.startsWith("$"),
+    );
     if (directKeys.length > 0) {
       const newSet: any = {};
       const meta: Record<string, any> = {};
@@ -904,11 +1029,22 @@ async function transformUpdateForEncryptedFields(
           } else {
             // Idempotent check for single-document updates
             let shouldReencrypt = true;
-            if (currentDoc && typeof currentDoc[key] === "string" && currentDoc._encryption) {
+            if (
+              currentDoc &&
+              typeof currentDoc[key] === "string" &&
+              currentDoc._encryption
+            ) {
               try {
-                const parsedMeta = parseEncryptionMetaForUpdate(currentDoc._encryption);
+                const parsedMeta = parseEncryptionMetaForUpdate(
+                  currentDoc._encryption,
+                );
                 const fieldMeta = parsedMeta?.[key];
-                if (fieldMeta && fieldMeta.wrappedDEK1 && fieldMeta.wrappedDEK2 && typeof fieldMeta.algorithm === "string") {
+                if (
+                  fieldMeta &&
+                  fieldMeta.wrappedDEK1 &&
+                  fieldMeta.wrappedDEK2 &&
+                  typeof fieldMeta.algorithm === "string"
+                ) {
                   const envelope: Envelope = {
                     ciphertext: currentDoc[key].trim(),
                     algorithm: fieldMeta.algorithm,
@@ -917,13 +1053,18 @@ async function transformUpdateForEncryptedFields(
                     timestamp: fieldMeta.timestamp,
                   };
                   const plaintext = await envelopeEncryption.unseal(envelope);
-                  const plaintextStr = Buffer.isBuffer(plaintext) ? plaintext.toString("utf8") : plaintext;
+                  const plaintextStr = Buffer.isBuffer(plaintext)
+                    ? plaintext.toString("utf8")
+                    : plaintext;
 
                   let normalized = value as any;
                   if (typeof normalized !== "string") {
-                    if (Buffer.isBuffer(normalized)) normalized = normalized.toString("base64");
-                    else if (normalized instanceof Date) normalized = normalized.toISOString();
-                    else if (typeof normalized === "object") normalized = JSON.stringify(normalized);
+                    if (Buffer.isBuffer(normalized))
+                      normalized = normalized.toString("base64");
+                    else if (normalized instanceof Date)
+                      normalized = normalized.toISOString();
+                    else if (typeof normalized === "object")
+                      normalized = JSON.stringify(normalized);
                     else normalized = String(normalized);
                   }
 
@@ -945,7 +1086,11 @@ async function transformUpdateForEncryptedFields(
                 fieldType: "String",
                 originalType: typeof value,
               };
-              if (lookupFields.has(key) && value !== null && value !== undefined) {
+              if (
+                lookupFields.has(key) &&
+                value !== null &&
+                value !== undefined
+              ) {
                 const indexValue = await createBlindIndex(String(value));
                 newSet[`${key}_idx`] = indexValue;
               }
@@ -992,7 +1137,10 @@ export async function createBlindIndex(value: string): Promise<string> {
   const key = await getBlindIndexKey();
 
   // Create HMAC of the value
-  const hmac = sodium.crypto_auth(sodium.from_string(value.toLowerCase().trim()), key);
+  const hmac = sodium.crypto_auth(
+    sodium.from_string(value.toLowerCase().trim()),
+    key,
+  );
 
   // Return base64 encoded HMAC
   return sodium.to_base64(hmac, sodium.base64_variants.ORIGINAL);
@@ -1007,7 +1155,11 @@ async function computeIdsNeedingUpdate(
 ): Promise<any[] | null> {
   try {
     const cursor = collection.find(baseQuery, {
-      projection: { _id: 1, _encryption: 1, ...Object.fromEntries(encryptedKeys.map((k) => [k, 1])) },
+      projection: {
+        _id: 1,
+        _encryption: 1,
+        ...Object.fromEntries(encryptedKeys.map((k) => [k, 1])),
+      },
     });
     const docs = await cursor.toArray();
     if (!Array.isArray(docs) || docs.length === 0) return [];
@@ -1042,9 +1194,12 @@ async function computeIdsNeedingUpdate(
 
           let normalized = newVal as any;
           if (typeof normalized !== "string") {
-            if (Buffer.isBuffer(normalized)) normalized = normalized.toString("base64");
-            else if (normalized instanceof Date) normalized = normalized.toISOString();
-            else if (typeof normalized === "object") normalized = JSON.stringify(normalized);
+            if (Buffer.isBuffer(normalized))
+              normalized = normalized.toString("base64");
+            else if (normalized instanceof Date)
+              normalized = normalized.toISOString();
+            else if (typeof normalized === "object")
+              normalized = JSON.stringify(normalized);
             else normalized = String(normalized);
           }
           if (normalized !== ptStr) {

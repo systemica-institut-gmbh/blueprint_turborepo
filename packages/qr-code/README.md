@@ -1,198 +1,161 @@
-# @repo/qr-code
+## @repo/qr-code
 
-QR code generation package for the Blueprint Turborepo application. This package provides comprehensive QR code generation functionality including standard QR codes and EPC (European Payments Council) compliant payment QR codes.
-
-## Purpose
-
-This package handles QR code generation and provides:
-
-- Standard QR code generation with customizable options
-- EPC (European Payments Council) compliant payment QR codes
-- Support for various QR code formats and standards
-- Customizable styling and appearance options
-- Validation and error handling for QR code data
-- Integration with payment systems and banking standards
+QR code generation for the Blueprint Turborepo. Provides generic QR codes and
+EPC (European Payments Council) payment QR codes with strong validation, size
+limits, and Bun-first tooling.
 
 ## Structure
 
 ```
-src/
-├── constants/        # QR code configuration constants
-│   └── index.ts        # Default QR code options
-├── interfaces/       # TypeScript interfaces and types
-│   └── index.ts        # QR code generation interfaces
-├── processors/       # QR code generation processors
-│   ├── generateEpcQrCode.ts  # EPC payment QR code generator
+packages/qr-code/
+├── __tests__/
+│   ├── artifacts/                       # generated PNGs (git-ignored)
+│   ├── generateQrCode.test.ts
+│   └── generateEpcQrCode.test.ts
+├── src/
+│   ├── configs/qrCode.ts
+│   ├── processors/
+│   │   ├── generateQrCode.ts
+│   │   └── generateEpcQrCode.ts
+│   ├── schemas/epc.ts
+│   ├── utils/getUtf8ByteLength.ts
 │   └── index.ts
-├── schemas/          # Zod validation schemas
-│   └── index.ts        # QR code validation schemas
-└── index.ts          # Main package exports
+├── package.json
+├── tsconfig.json
+└── README.md
 ```
 
-## Key Features
+## Installation (within a workspace app)
 
-- **EPC QR Codes**: Generate European Payments Council compliant payment QR codes
-- **Standard QR Codes**: Basic QR code generation with custom data
-- **Customizable Styling**: Configurable colors, size, and error correction
-- **Data Validation**: Comprehensive validation for payment information
-- **Error Handling**: Robust error handling and validation
-- **TypeScript Support**: Full TypeScript support with type definitions
+```bash
+bun install
+```
 
-## Basic Usage
+## Public API
 
-### EPC QR Code Generation
+```ts
+import {
+  generateQrCodeProcessor,
+  generateEpcQrCodeProcessor,
+  type EpcQrCodePayload,
+  type GenerateQRCodeOptions,
+  CONFIG,
+} from "@repo/qr-code";
+```
 
-```typescript
-import { generateEpcQrCodeProcessor } from "@repo/qr-code/processors";
-import type { GenerateQrCodeOptions } from "@repo/qr-code/interfaces";
+### generateQrCodeProcessor
 
-const paymentData = {
+```ts
+function generateQrCodeProcessor(
+  text: string,
+  options?: Partial<GenerateQRCodeOptions>,
+): Promise<string>;
+```
+
+Example:
+
+```ts
+const dataUrl = await generateQrCodeProcessor("Hello World");
+// => "data:image/png;base64,iVBORw0KGgo..."
+```
+
+### generateEpcQrCodeProcessor
+
+```ts
+function generateEpcQrCodeProcessor(
+  payload: EpcQrCodePayload,
+  options?: Partial<GenerateQRCodeOptions>,
+): Promise<string>;
+```
+
+Example:
+
+```ts
+const payload: EpcQrCodePayload = {
   paymentAmount: 99.99,
-  reference: "INV-2024-001",
+  reference: "INV-2025-001",
   bic: "DEUTDEFF",
-  creditorName: "Acme Corporation",
+  creditorName: "Systemica Institut GmbH",
   iban: "DE89370400440532013000",
 };
 
-const options: GenerateQrCodeOptions = {
+const epcQr = await generateEpcQrCodeProcessor(payload, {
+  dotColor: "#000000",
+  backgroundColor: "#ffffff",
   width: 300,
-  margin: 2,
-  backgroundColor: "#FFFFFF",
-  dotColor: "#000000",
-};
-
-try {
-  const qrCodeDataUrl = await generateEpcQrCodeProcessor(paymentData, options);
-  // Returns: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..."
-} catch (error) {
-  console.error("QR code generation failed:", error.message);
-}
+  margin: 4,
+});
 ```
 
-### Standard QR Code Generation
+### Options and defaults
 
-```typescript
-import { generateQrCodeProcessor } from "@repo/qr-code/processors";
+Defaults are defined in `src/configs/qrCode.ts`:
 
-const qrData = "https://example.com";
-const options = {
-  width: 256,
-  margin: 1,
-  backgroundColor: "#FFFFFF",
-  dotColor: "#000000",
-};
-
-const qrCodeDataUrl = await generateQrCodeProcessor(qrData, options);
+```ts
+export const CONFIG = {
+  cssVariables: {
+    "--color-white": "#FFFFFF",
+    "--color-primary": "#ea4343",
+    "--color-dark-gray": "#0E0E0E",
+  },
+  qrCodeDefaults: {
+    margin: 4,
+    errorCorrectionLevel: "M" as const,
+    width: 300,
+    backgroundColor: "#ffffff00",
+    dotColor: "#000000",
+  },
+  epcQrCodeDefaults: {
+    version: "002" as const,
+    maxPayloadBytes: 331,
+  },
+  limits: {
+    maxTextBytes: 4096,
+  },
+} as const;
 ```
 
-## EPC QR Code Format
+- `dotColor` defaults to black; `backgroundColor` defaults to transparent.
+- You can pass CSS color variables directly using either `var(--token)` or
+  `--token` for `dotColor`/`backgroundColor`. They resolve against
+  `CONFIG.cssVariables`.
 
-The EPC QR code follows the European Payments Council standard with the following structure:
+### EPC format & validation
 
-```
-BCD
-002
-1
-SCT
-BIC
-Creditor Name
-IBAN
-EURAmount
-Purpose
-Remittance
-Reference
-```
-
-### Field Requirements
-
-- **BIC**: Bank Identifier Code (8-11 characters)
-- **Creditor Name**: Recipient name (max 70 characters)
-- **IBAN**: International Bank Account Number (spaces removed)
-- **Payment Amount**: Amount in EUR (0.01 to 999,999,999.99)
-- **Reference**: Payment reference (max 140 characters)
-
-## Configuration Options
-
-### GenerateQrCodeOptions Interface
-
-```typescript
-interface GenerateQrCodeOptions {
-  width?: number; // QR code width in pixels (default: 256)
-  margin?: number; // Margin around QR code (default: 2)
-  backgroundColor?: string; // Background color (default: "#FFFFFF")
-  dotColor?: string; // QR code dot color (default: "#000000")
-  errorCorrectionLevel?: "L" | "M" | "Q" | "H"; // Error correction level
-}
-```
-
-### Default Options
-
-```typescript
-const defaultQrCodeOptions = {
-  width: 256,
-  margin: 2,
-  backgroundColor: "#FFFFFF",
-  dotColor: "#000000",
-  errorCorrectionLevel: "M" as const,
-};
-```
-
-## Validation
-
-### EPC QR Code Validation
-
-The package includes comprehensive validation for EPC QR codes:
-
-- **Payment Amount**: Must be between 0.01 and 999,999,999.99
-- **Reference**: Maximum 140 characters
-- **BIC**: 8-11 character bank identifier
-- **Creditor Name**: Maximum 70 characters
-- **IBAN**: Valid IBAN format (spaces removed)
-- **Payload Size**: Total payload must not exceed 331 bytes
-
-### Error Handling
-
-```typescript
-try {
-  const qrCode = await generateEpcQrCodeProcessor(paymentData, options);
-} catch (error) {
-  if (error.message.includes("EPC QR payload exceeds")) {
-    // Handle payload size error
-  } else if (error.message.includes("validation failed")) {
-    // Handle validation error
-  } else {
-    // Handle other errors
-  }
-}
-```
-
-## Dependencies
-
-This package relies on:
-
-- `qrcode` - Core QR code generation library
-- `zod` - Runtime type validation
-- `@repo/shared` - Shared utilities and configurations
-
-## Environment Variables
-
-No specific environment variables are required for this package, but it integrates with the shared environment configuration from `@repo/shared`.
+- Service Tag: `BCD`, Version: `002`, Coding: `1`, Identification: `SCT`
+- Fields: `BIC`, `Creditor Name`, `IBAN`, `EUR{amount}`, `Purpose`,
+  `Remittance`, `Reference`
+- Validation (Zod):
+  - `paymentAmount`: 0.01 – 999,999,999.99 (two decimals)
+  - `reference`: non-empty, max 140 chars
+  - `bic`: 8–11 chars, uppercased
+  - `creditorName`: max 70 chars
+  - `iban`: validated (spaces tolerated, removed)
+- Size limits: generic text ≤ 4096 bytes; EPC payload ≤ 331 bytes. Oversized
+  inputs throw.
 
 ## Testing
 
-Run tests for the QR code package:
-
 ```bash
-cd packages/qr-code
 bun test
 ```
 
-## Contributing
+Generated PNGs are written to `__tests__/artifacts/` (git-ignored).
 
-When adding new QR code formats or processors:
+## Linting
 
-1. Add new processor in `src/processors/`
-2. Update interfaces in `src/interfaces/`
-3. Add validation schemas in `src/schemas/`
-4. Update exports in `src/index.ts`
-5. Add tests for new functionality
+```bash
+bun x eslint packages/qr-code/src
+```
+
+## Build
+
+```bash
+bun x turbo run build --filter=@repo/qr-code
+```
+
+## Notes
+
+- Bun-first workflows: `bun install`, `bun test`, `bun x eslint`.
+- Transparent background by default supports compositing.
+- Errors are wrapped with `cause` for better diagnostics in apps.

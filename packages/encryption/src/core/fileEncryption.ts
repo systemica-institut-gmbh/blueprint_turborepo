@@ -1,7 +1,8 @@
 import { promises as fs } from "fs";
 import { createReadStream } from "fs";
 import { EnvelopeEncryption } from "./envelope";
-import { Envelope, EncryptionError } from "../types/index";
+import type { Envelope } from "../types/index";
+import { EncryptionError } from "../types/index";
 import { logger } from "../utils/logger";
 
 /**

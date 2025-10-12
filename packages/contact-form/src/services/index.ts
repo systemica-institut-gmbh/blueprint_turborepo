@@ -2,10 +2,10 @@
 
 import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
 
-import { createTransporter } from "@repo/shared/processors/email/createTransporter";
+import { createTransport } from "@repo/emails/processors/createTransporter";
 
-import { renderEmailTemplateProcessor } from "@repo/shared/processors/email/renderEmailTemplateProcessor";
-import { sendEmailProcessor } from "@repo/shared/processors/email/sendEmailProcessor";
+import { renderEmailTemplateProcessor } from "@repo/emails/processors/renderEmailTemplate";
+import { sendEmailProcessor } from "@repo/emails/processors/sendEmail";
 import type { CreateContactPayload } from "../schemas";
 
 /**
@@ -78,11 +78,12 @@ export const createContactService = async (
   };
 
   // Call the email processors to send the email
-  const transporter = createTransporter();
-  const html = await renderEmailTemplateProcessor(template);
+  const transporter = createTransport();
+  const { html, text } = await renderEmailTemplateProcessor(template);
   const msgId = await sendEmailProcessor(transporter, {
     ...emailParams,
     html,
+    text,
   });
 
   // No files written to disk; nothing to clean up

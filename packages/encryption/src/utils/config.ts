@@ -1,5 +1,5 @@
 import { config as dotenvConfig } from "dotenv";
-import { EncryptionConfig } from "../types/index";
+import type { EncryptionConfig } from "../types/index";
 
 // Load environment variables
 dotenvConfig();

@@ -6,7 +6,9 @@ export const getAllUsersSchema = z.object({
   search: z.string().optional(),
   isArchived: z
     .string()
-    .transform((v) => (v ? v.split(",").map((archived) => archived.trim() === "true") : []))
+    .transform((v) =>
+      v ? v.split(",").map((archived) => archived.trim() === "true") : [],
+    )
     .pipe(z.array(z.boolean()))
     .optional(),
   dueInvoices: z
@@ -32,7 +34,9 @@ export const updateUserSchema = z
     lastName: z.string(),
     contactNumber: z.string(),
     website: z.string(),
-    avatar: z.instanceof(File).meta({ openapi: { type: "string", format: "binary" } }),
+    avatar: z
+      .instanceof(File)
+      .meta({ openapi: { type: "string", format: "binary" } }),
     address: z
       .object({
         streetAndHouseNumber: z.string(),
@@ -56,9 +60,15 @@ export const updateUserFormSchema = z.object({
   // Accept File-like objects (File/Blob) as long as they support arrayBuffer()
   avatar: z
     .any()
-    .refine((v) => v && typeof v === "object" && typeof (v as any).arrayBuffer === "function", {
-      message: "Invalid file",
-    })
+    .refine(
+      (v) =>
+        v &&
+        typeof v === "object" &&
+        typeof (v as any).arrayBuffer === "function",
+      {
+        message: "Invalid file",
+      },
+    )
     .meta({ openapi: { type: "string", format: "binary" } })
     .optional(),
   title: z.string().optional(),
@@ -97,7 +107,9 @@ export const handleUserAccountLockSchema = z.object({
   reason: z.string(),
 });
 
-export type HandleUserAccountLockPayload = z.infer<typeof handleUserAccountLockSchema>;
+export type HandleUserAccountLockPayload = z.infer<
+  typeof handleUserAccountLockSchema
+>;
 
 export const handleUserSendEmailSchema = z.object({
   subject: z.string(),
@@ -109,4 +121,6 @@ export const handleUserSendEmailSchema = z.object({
     .optional(),
 });
 
-export type HandleUserSendEmailPayload = z.infer<typeof handleUserSendEmailSchema>;
+export type HandleUserSendEmailPayload = z.infer<
+  typeof handleUserSendEmailSchema
+>;

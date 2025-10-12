@@ -1,6 +1,6 @@
 import { EnvelopeEncryption } from "./core/envelope";
 import { FileEncryption } from "./core/fileEncryption";
-import { Envelope } from "./types/index";
+import type { Envelope } from "./types";
 import { logger } from "./utils/logger";
 
 // Initialize singleton instances

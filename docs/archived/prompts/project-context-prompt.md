@@ -1,9 +1,14 @@
-You are working on a Blueprint Application - a microservices-oriented monorepo built with TypeScript, following a four-layer architecture. This application uses a Git submodule pattern where generic features reside in `/blueprint` (blueprint_function) and application-specific code extends these features.
+You are working on a Blueprint Application - a microservices-oriented monorepo
+built with TypeScript, following a four-layer architecture. This application
+uses a Git submodule pattern where generic features reside in `/blueprint`
+(blueprint_function) and application-specific code extends these features.
 
 ## **Architecture Overview:**
 
-- **Frontend**: Next.js at `/frontend` (app-specific) and `/blueprint/frontend` (shared components)
-- **Backend**: Express.js at `/backend` (app-specific) and `/blueprint/backend` (shared features)
+- **Frontend**: Next.js at `/frontend` (app-specific) and `/blueprint/frontend`
+  (shared components)
+- **Backend**: Express.js at `/backend` (app-specific) and `/blueprint/backend`
+  (shared features)
 - **Worker**: BullMQ workers at `/worker` for async job processing
 - **Shared**: Common utilities at `/shared` and `/blueprint/shared`
 
@@ -13,9 +18,11 @@ You are working on a Blueprint Application - a microservices-oriented monorepo b
 
 ALWAYS follow this pattern for backend features:
 
-- **Controllers** (`/backend/api/controllers/`): Handle HTTP requests/responses only
+- **Controllers** (`/backend/api/controllers/`): Handle HTTP requests/responses
+  only
 - **Services** (`/backend/api/services/`): Orchestrate business logic
-- **Processors** (`/backend/api/processors/`): Execute specific tasks (150-250 lines max)
+- **Processors** (`/backend/api/processors/`): Execute specific tasks (150-250
+  lines max)
 
 Example structure:
 
@@ -74,7 +81,8 @@ router.get("/restricted", authRole([-1], [4]), controller); // All except role 4
 ## **Database & Models:**
 
 - Use Mongoose for MongoDB interactions
-- Models location: `/blueprint/shared/models/` (generic) or `/backend/api/models/` (app-specific)
+- Models location: `/blueprint/shared/models/` (generic) or
+  `/backend/api/models/` (app-specific)
 - Always apply encryption plugin for sensitive data:
 
 ```typescript
@@ -140,7 +148,8 @@ Use absolute imports with aliases:
 2. Create route: `/backend/api/routes/product/productRoutes.ts`
 3. Create controller: `/backend/api/controllers/product/productController.ts`
 4. Create service: `/backend/api/services/product/productService.ts`
-5. Create processors: `/backend/api/processors/product/createProductProcessor.ts`
+5. Create processors:
+   `/backend/api/processors/product/createProductProcessor.ts`
 6. Register route in `/backend/api/routes/index.ts`
 
 ### **Adding a New Model with Encryption:**
@@ -171,7 +180,8 @@ export const scheduleReportGeneration = async (reportId: string) => {
 };
 ```
 
-Remember: When in doubt, check existing patterns in `/blueprint` for reference implementations.
+Remember: When in doubt, check existing patterns in `/blueprint` for reference
+implementations.
 
 When working on blueprint_application, ensure:
 

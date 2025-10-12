@@ -11,7 +11,7 @@ import {
 } from "../schemas/moduleSchema";
 
 export const createModuleService = async (
-  areaModulePayload: ValidatedCreateModuleSchemaType
+  areaModulePayload: ValidatedCreateModuleSchemaType,
 ): Promise<ServiceResponse> => {
   try {
     let page;
@@ -78,7 +78,7 @@ export const createModuleService = async (
 export const getAllModulesService = async (
   query: ValidatedGetAllModulesQuerySchemaType,
   pageId: string,
-  areaId: string
+  areaId: string,
 ): Promise<ServiceResponse> => {
   try {
     const pageNum = Number(query?.page ?? 1) || 1;
@@ -130,7 +130,7 @@ export const getAllModulesService = async (
 };
 
 export const updateModuleService = async (
-  payload: ValidatedUpdateModuleSchemaType
+  payload: ValidatedUpdateModuleSchemaType,
 ): Promise<ServiceResponse> => {
   try {
     const mod = await Module.findById({ _id: payload.moduleId });
@@ -140,7 +140,7 @@ export const updateModuleService = async (
     // Update items if provided (standalone allowed)
     if (payload.items)
       mod.items = payload.items.map(
-        (id: any) => new Types.ObjectId(id?._id ? id._id : id)
+        (id: any) => new Types.ObjectId(id?._id ? id._id : id),
       );
     await mod.save();
 
@@ -148,13 +148,13 @@ export const updateModuleService = async (
     if (payload.areaId) {
       await Area.updateOne(
         { _id: payload.areaId },
-        { $addToSet: { modules: mod._id } }
+        { $addToSet: { modules: mod._id } },
       );
     }
     if (payload.pageId) {
       await Page.updateOne(
         { _id: payload.pageId },
-        { $addToSet: { modules: mod._id } }
+        { $addToSet: { modules: mod._id } },
       );
     }
 
@@ -169,7 +169,7 @@ export const updateModuleService = async (
 };
 
 export const deleteModuleService = async (
-  payload: ValidatedDeleteModuleSchemaType
+  payload: ValidatedDeleteModuleSchemaType,
 ): Promise<ServiceResponse> => {
   try {
     const mod = await Module.findById({ _id: payload.moduleId });
@@ -179,12 +179,12 @@ export const deleteModuleService = async (
     if (payload.pageId)
       await Page.updateOne(
         { _id: payload.pageId },
-        { $pull: { modules: mod._id } }
+        { $pull: { modules: mod._id } },
       );
     if (payload.areaId)
       await Area.updateOne(
         { _id: payload.areaId },
-        { $pull: { modules: mod._id } }
+        { $pull: { modules: mod._id } },
       );
 
     await Module.findByIdAndDelete({ _id: payload.moduleId });

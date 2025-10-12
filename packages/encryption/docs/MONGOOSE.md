@@ -1,6 +1,7 @@
 # Mongoose Plugin Guide
 
-Transparent field encryption for Mongoose with blind indexes for equality queries.
+Transparent field encryption for Mongoose with blind indexes for equality
+queries.
 
 ## Usage
 
@@ -23,17 +24,24 @@ const User = mongoose.model("User", userSchema);
 
 ## Behavior
 
-- Encrypts fields on save; stores ciphertext in the field and envelope metadata in `_encryption`
-- Post hooks (init/find/findOne/findOneAndUpdate) decrypt fields to plaintext on loaded documents
-- Lookup fields get a deterministic blind index (HMAC over normalized value using a derived key)
-- Equality queries (`$eq`, `$in`) on lookup fields are transformed to operate on the blind index
-- Hash fields (`hash: true`) use Argon2id with a rotating pepper; no blind index support
+- Encrypts fields on save; stores ciphertext in the field and envelope metadata
+  in `_encryption`
+- Post hooks (init/find/findOne/findOneAndUpdate) decrypt fields to plaintext on
+  loaded documents
+- Lookup fields get a deterministic blind index (HMAC over normalized value
+  using a derived key)
+- Equality queries (`$eq`, `$in`) on lookup fields are transformed to operate on
+  the blind index
+- Hash fields (`hash: true`) use Argon2id with a rotating pepper; no blind index
+  support
 
 ## Hooks
 
-- Pre-save: transforms problematic setters (lowercase/uppercase) to avoid corrupting ciphertext
+- Pre-save: transforms problematic setters (lowercase/uppercase) to avoid
+  corrupting ciphertext
 - Pre query middleware: rewrites queries/updates for encrypted/lookup fields
-- Post-init/find/...: decrypts fields on loaded docs, clears `_encryption` on the model instance
+- Post-init/find/...: decrypts fields on loaded docs, clears `_encryption` on
+  the model instance
 
 ## Limitations
 
@@ -43,8 +51,8 @@ const User = mongoose.model("User", userSchema);
 
 ## Direct DB mutations
 
-- If ciphertext or metadata in the database is tampered/changed directly, decrypt may fail and the plugin leaves values as-is
-  on the model
+- If ciphertext or metadata in the database is tampered/changed directly,
+  decrypt may fail and the plugin leaves values as-is on the model
 
 ## Re-encrypting with current KEKs
 

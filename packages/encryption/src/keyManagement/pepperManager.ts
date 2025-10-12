@@ -1,5 +1,6 @@
 import sodium from "libsodium-wrappers";
-import { EncryptionConfig, KeyManagementError } from "../types";
+import type { EncryptionConfig } from "../types";
+import { KeyManagementError } from "../types";
 import { getConfig } from "../utils/config";
 import { logger } from "../utils/logger";
 // 1Password SDKs (loaded via require to avoid exporting SDK types)

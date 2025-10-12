@@ -1,4 +1,11 @@
-import { describe, test, expect, beforeAll, afterAll, beforeEach } from "bun:test";
+import {
+  describe,
+  test,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+} from "bun:test";
 import mongoose, { Schema, Document, Types } from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import sodium from "libsodium-wrappers";
@@ -44,7 +51,9 @@ describe("Mongoose plugin - simplified integration", () => {
     mongoServer = await MongoMemoryServer.create();
     await mongoose.connect(mongoServer.getUri());
 
-    const roleSchema = new Schema<IRole>({ name: { type: String, required: true } });
+    const roleSchema = new Schema<IRole>({
+      name: { type: String, required: true },
+    });
 
     const userSchema = new Schema<IUser>(
       {
@@ -117,12 +126,16 @@ describe("Mongoose plugin - simplified integration", () => {
     expect(fetchedDetails!.address).toBe("1 Main St");
 
     // Direct DB check: encrypted in storage, indexes exist
-    const uRaw = await mongoose.connection.db!.collection("users").findOne({ _id: user._id as any });
+    const uRaw = await mongoose.connection
+      .db!.collection("users")
+      .findOne({ _id: user._id as any });
     expect(typeof uRaw!.firstName).toBe("string");
     expect(uRaw!.firstName).not.toBe("Alice");
     expect(typeof uRaw!.email_idx).toBe("string"); // blind index
 
-    const dRaw = await mongoose.connection.db!.collection("userdetails").findOne({ _id: details._id as any });
+    const dRaw = await mongoose.connection
+      .db!.collection("userdetails")
+      .findOne({ _id: details._id as any });
     expect(dRaw!.phone).not.toBe("+123456789");
     expect(dRaw!.address).not.toBe("1 Main St");
 
@@ -141,7 +154,10 @@ describe("Mongoose plugin - simplified integration", () => {
     // Direct mutation via driver: change encrypted phone ciphertext
     await mongoose.connection
       .db!.collection("userdetails")
-      .updateOne({ _id: details._id as any }, { $set: { phone: "tampered", firstName: "tampered first name" } });
+      .updateOne(
+        { _id: details._id as any },
+        { $set: { phone: "tampered", firstName: "tampered first name" } },
+      );
 
     // Plugin should attempt decrypt on load; tamper will lead to nothing happens
     const afterTamper = await UserDetails.findById(details._id);
@@ -165,14 +181,20 @@ describe("Mongoose plugin - simplified integration", () => {
     expect(typeof beforeCipher).toBe("string");
 
     // Set the same firstName via updateOne
-    await User.updateOne({ _id: user._id as any }, { $set: { firstName: "Bob" } });
+    await User.updateOne(
+      { _id: user._id as any },
+      { $set: { firstName: "Bob" } },
+    );
     const afterSame = await coll.findOne({ _id: user._id as any });
     const afterSameCipher = (afterSame as any).firstName;
     // Should remain unchanged
     expect(afterSameCipher).toBe(beforeCipher);
 
     // Change the firstName value; should produce a different ciphertext
-    await User.updateOne({ _id: user._id as any }, { $set: { firstName: "Bobby" } });
+    await User.updateOne(
+      { _id: user._id as any },
+      { $set: { firstName: "Bobby" } },
+    );
     const afterChange = await coll.findOne({ _id: user._id as any });
     const afterChangeCipher = (afterChange as any).firstName;
     expect(afterChangeCipher).not.toBe(beforeCipher);
@@ -185,9 +207,24 @@ describe("Mongoose plugin - simplified integration", () => {
   test("updateMany preserves ciphertext for docs with same value; re-encrypts only changed ones", async () => {
     const role = await Role.create({ name: "user" });
 
-    const u1 = await User.create({ firstName: "Carol", lastName: "S", email: "c1@example.com", role: role._id });
-    const u2 = await User.create({ firstName: "Carol", lastName: "S", email: "c2@example.com", role: role._id });
-    const u3 = await User.create({ firstName: "Caroline", lastName: "S", email: "c3@example.com", role: role._id });
+    const u1 = await User.create({
+      firstName: "Carol",
+      lastName: "S",
+      email: "c1@example.com",
+      role: role._id,
+    });
+    const u2 = await User.create({
+      firstName: "Carol",
+      lastName: "S",
+      email: "c2@example.com",
+      role: role._id,
+    });
+    const u3 = await User.create({
+      firstName: "Caroline",
+      lastName: "S",
+      email: "c3@example.com",
+      role: role._id,
+    });
 
     const coll = mongoose.connection.db!.collection("users");
     const b1 = await coll.findOne({ _id: u1._id as any });

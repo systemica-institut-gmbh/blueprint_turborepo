@@ -4,7 +4,7 @@
     // Environment setup & latest features
     "lib": ["ESNext"],
     "target": "ESNext",
-    "module": "Preserve", 
+    "module": "Preserve",
     "moduleDetection": "force",
     "allowJs": true,
 
@@ -25,7 +25,7 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noPropertyAccessFromIndexSignature": false,
-    
+
     "paths": {
       "@repo/middleware/*": ["./src/*"]
     }

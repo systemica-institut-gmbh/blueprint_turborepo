@@ -7,7 +7,8 @@ Quick setup guide for the Blueprint Turborepo project.
 Install these first:
 
 - **Bun**: `curl -fsSL https://bun.sh/install | bash`
-- **Docker Desktop**: [Download here](https://www.docker.com/products/docker-desktop/)
+- **Docker Desktop**:
+  [Download here](https://www.docker.com/products/docker-desktop/)
 - **Git**: [Download here](https://git-scm.com/downloads)
 
 ## Quick Start
@@ -28,7 +29,8 @@ docker compose -f apps/sample/infra/compose.yaml up -d
 cd apps/sample/api && bun run dev
 ```
 
-✅ **API runs at**: `http://localhost:3000` | **Docs**: `http://localhost:3000/docs`
+✅ **API runs at**: `http://localhost:3000` | **Docs**:
+`http://localhost:3000/docs`
 
 ## Tech Stack
 

@@ -1,4 +1,4 @@
-import { bunnyApi } from "../configs";
+import { getBunnyApi as bunnyApi } from "../configs/bunny";
 
 /**
  * Deletes a Bunny Storage directory prefix recursively using a single DELETE call.
@@ -16,8 +16,9 @@ export const deleteFolder = async (prefix: string): Promise<void> => {
     if (res.status === 404) return; // treat not found as no-op
     if (res.status === 400) throw new Error("Object delete failed");
     throw new Error(`Failed to delete folder. Status: ${res.status}`);
-  } catch (error: any) {
-    const status = error?.response?.status ?? error?.status;
+  } catch (error: unknown) {
+    const anyErr = error as { response?: { status?: number }; status?: number };
+    const status = anyErr?.response?.status ?? anyErr?.status;
     if (status === 404) return; // treat not found as no-op
     if (status === 400) throw new Error("Object delete failed");
     throw error;

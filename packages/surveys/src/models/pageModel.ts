@@ -21,7 +21,7 @@ const PageSchema = new Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export type Page = InferSchemaType<typeof PageSchema>;

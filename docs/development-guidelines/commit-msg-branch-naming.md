@@ -2,7 +2,11 @@
 
 Hello Team,
 
-To enhance our workflow, we should adopt a clear commit message and branch naming convention. Instead of bundling everything into a single commit, splitting changes into multiple commits will make it easier to locate specific changes or debug issues in the future. This practice improves both efficiency and collaboration.
+To enhance our workflow, we should adopt a clear commit message and branch
+naming convention. Instead of bundling everything into a single commit,
+splitting changes into multiple commits will make it easier to locate specific
+changes or debug issues in the future. This practice improves both efficiency
+and collaboration.
 
 ## Commit Message Format
 
@@ -42,7 +46,8 @@ To enhance our workflow, we should adopt a clear commit message and branch namin
 
 ## Branch Naming Convention
 
-To maintain consistency across the team, we should follow a similar naming convention for our branches. For example:
+To maintain consistency across the team, we should follow a similar naming
+convention for our branches. For example:
 
 ```text
 <type>/<short-description>
@@ -55,6 +60,8 @@ To maintain consistency across the team, we should follow a similar naming conve
 - `docs/swagger-api-docs`
 - `chore/update-gitignore`
 
-Please share any thoughts or suggestions in a new PR if you have additional ideas.
+Please share any thoughts or suggestions in a new PR if you have additional
+ideas.
 
-For more detailed guidelines, refer to the [Commit Message Convention](https://gist.github.com/qoomon/5dfcdf8eec66a051ecd85625518cfd13).
+For more detailed guidelines, refer to the
+[Commit Message Convention](https://gist.github.com/qoomon/5dfcdf8eec66a051ecd85625518cfd13).

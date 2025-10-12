@@ -26,7 +26,7 @@ const ItemSchema = new Schema(
       ],
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export type Item = InferSchemaType<typeof ItemSchema>;

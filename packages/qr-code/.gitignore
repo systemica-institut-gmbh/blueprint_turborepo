@@ -32,3 +32,13 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # Finder (MacOS) folder config
 .DS_Store
+
+# test artifacts
+__tests__/artifacts/
+
+# prevent compiled artifacts in src
+src/**/*.js
+src/**/*.js.map
+src/**/*.map
+src/**/*.d.ts
+src/**/*.d.ts.map

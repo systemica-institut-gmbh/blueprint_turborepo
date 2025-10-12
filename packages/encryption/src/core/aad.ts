@@ -35,11 +35,20 @@ export const DEFAULT_WRAP_VERSION = "v1";
 export const DEFAULT_CONTEXT = "KWv1AEAD"; // 8 chars, also used for KDF context
 
 export function buildWrapHeader(kid: string, kver: string): WrapHeader {
-  return { kid, kver, alg: DEFAULT_ALG, wrapVersion: DEFAULT_WRAP_VERSION, context: DEFAULT_CONTEXT };
+  return {
+    kid,
+    kver,
+    alg: DEFAULT_ALG,
+    wrapVersion: DEFAULT_WRAP_VERSION,
+    context: DEFAULT_CONTEXT,
+  };
 }
 
 export function encodeAAD(header: WrapHeader): Uint8Array {
-  const toField = (tag: AADTag, str: string | Uint8Array): [number, Uint8Array] => {
+  const toField = (
+    tag: AADTag,
+    str: string | Uint8Array,
+  ): [number, Uint8Array] => {
     const val = typeof str === "string" ? sodium.from_string(str) : str;
     if (val.length > 0xffff) {
       throw new Error("AAD field too long");
@@ -72,7 +81,12 @@ export function encodeAAD(header: WrapHeader): Uint8Array {
 export function deriveAeadKey(kek: KEK): Uint8Array {
   const subkeyLen = 32;
   const subkeyId = parseVersionToId(kek.version);
-  return sodium.crypto_kdf_derive_from_key(subkeyLen, subkeyId, DEFAULT_CONTEXT, kek.key);
+  return sodium.crypto_kdf_derive_from_key(
+    subkeyLen,
+    subkeyId,
+    DEFAULT_CONTEXT,
+    kek.key,
+  );
 }
 
 function parseVersionToId(version: string): number {
@@ -83,13 +97,16 @@ function parseVersionToId(version: string): number {
 
 // Bounded per-(kid,kver) LRU nonce cache to guard against in-process reuse
 const NONCE_LRU_CAP = 32;
-const nonceCache: Map<string, { recent: string[]; set: Set<string> }> = new Map();
+const nonceCache: Map<string, { recent: string[]; set: Set<string> }> =
+  new Map();
 
 export function generateUniqueNonce(kid: string, kver: string): Uint8Array {
   const key = `${kid}:${kver}`;
   const entry = nonceCache.get(key) || { recent: [], set: new Set<string>() };
   for (let i = 0; i < 3; i++) {
-    const nonce = sodium.randombytes_buf(sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES);
+    const nonce = sodium.randombytes_buf(
+      sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES,
+    );
     const b64 = sodium.to_base64(nonce, sodium.base64_variants.ORIGINAL);
     if (!entry.set.has(b64)) {
       entry.recent.push(b64);
@@ -103,5 +120,7 @@ export function generateUniqueNonce(kid: string, kver: string): Uint8Array {
     }
   }
   // Practically unreachable, but return a fresh nonce regardless
-  return sodium.randombytes_buf(sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES);
+  return sodium.randombytes_buf(
+    sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES,
+  );
 }

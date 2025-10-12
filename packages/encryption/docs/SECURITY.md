@@ -1,7 +1,8 @@
 # Security Design
 
-This package implements hardened envelope encryption with strict header binding, domain-separated subkeys, nonce safety,
-uniform error surfaces, and memory hygiene.
+This package implements hardened envelope encryption with strict header binding,
+domain-separated subkeys, nonce safety, uniform error surfaces, and memory
+hygiene.
 
 ## AEAD
 
@@ -11,9 +12,11 @@ uniform error surfaces, and memory hygiene.
 ## AAD and headers
 
 - Canonical TLV AAD binds ciphertext to a self-describing header
-- Header fields: `kid`, `kver`, `alg`, `wrapVersion`, `context`, plus schema version
+- Header fields: `kid`, `kver`, `alg`, `wrapVersion`, `context`, plus schema
+  version
 - AAD wire format: `[tag:1][len:2 big-endian][value:len] ...` in fixed order
-- On unwrap, AAD is derived from the stored header; KEK id/version are verified before decrypt
+- On unwrap, AAD is derived from the stored header; KEK id/version are verified
+  before decrypt
 
 ## Key separation
 
@@ -27,17 +30,21 @@ uniform error surfaces, and memory hygiene.
 
 ## Uniform errors
 
-- External errors are generic (e.g., "Failed to decrypt data") to avoid side-channel leakage
+- External errors are generic (e.g., "Failed to decrypt data") to avoid
+  side-channel leakage
 - Internals log detailed codes for diagnosis
 
 ## Memory hygiene
 
-- Sensitive buffers (derived AEAD keys, AAD buffers) are zeroed with `sodium.memzero` after use
+- Sensitive buffers (derived AEAD keys, AAD buffers) are zeroed with
+  `sodium.memzero` after use
 
 ## API correctness
 
-- AEAD decrypt signature: `crypto_aead_xchacha20poly1305_ietf_decrypt(secret_nonce=null, ciphertext, aad, nonce, key)`
-- AAD is never null during wrapping/unwrapping of DEKs; plaintext decrypt of data uses `aad=null`
+- AEAD decrypt signature:
+  `crypto_aead_xchacha20poly1305_ietf_decrypt(secret_nonce=null, ciphertext, aad, nonce, key)`
+- AAD is never null during wrapping/unwrapping of DEKs; plaintext decrypt of
+  data uses `aad=null`
 
 ## Threat considerations
 

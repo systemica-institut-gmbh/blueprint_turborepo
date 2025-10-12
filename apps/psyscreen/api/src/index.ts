@@ -1,4 +1,4 @@
-import { loadConfig } from "@repo/shared/utils/env/loadConfig";
+import { loadConfig } from "@repo/utils";
 
 loadConfig(__dirname, "../.."); // Load the shared .env
 loadConfig(__dirname, ".."); // Load api/.env last
@@ -54,7 +54,7 @@ app.use(
       httpOnly: true, // Recommended to avoid XSS attacks
       secure: process.env.NODE_ENV === "production",
     },
-  })
+  }),
 );
 
 app.onError((error, c) => {
@@ -68,7 +68,7 @@ app.onError((error, c) => {
   } else {
     return c.json(
       { message: error?.message || "Internal server error", error },
-      500
+      500,
     );
   }
 });
@@ -85,7 +85,7 @@ app.use(
     allowHeaders: ["Content-Type", "Authorization", "x-access-token"],
     exposeHeaders: ["x-access-token"],
     credentials: true,
-  })
+  }),
 );
 
 const init = async () => {
@@ -126,14 +126,14 @@ const init = async () => {
           },
         ],
       },
-    })
+    }),
   );
   app.get(
     "/docs",
     Scalar({
       theme: "purple",
       url: "/openapi",
-    })
+    }),
   );
 };
 

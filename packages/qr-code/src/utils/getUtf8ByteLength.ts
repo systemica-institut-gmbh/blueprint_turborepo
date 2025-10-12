@@ -1,36 +1,101 @@
-/**
- * Returns the UTF-8 byte length of various input types.
- * - string: encodes to UTF-8 and returns length
- * - Uint8Array: returns byteLength
- * - object/array: deterministically stringifies (stable key order) then measures
- * - other primitives: stringifies then measures
- */
+const encoder =
+  typeof TextEncoder !== "undefined" ? new TextEncoder() : undefined;
 
-const stableStringify = (value: unknown): string => {
-  if (value === null || typeof value !== "object") {
-    return JSON.stringify(value);
+const byteLen = (s: string): number => {
+  if (
+    typeof Buffer !== "undefined" &&
+    typeof Buffer.byteLength === "function"
+  ) {
+    return Buffer.byteLength(s, "utf8");
   }
+  if (encoder) return encoder.encode(s).length;
+  if (typeof Blob !== "undefined") return new Blob([s]).size;
+  return unescape(encodeURIComponent(s)).length;
+};
+
+const canonicalize = (value: unknown, stack = new Set<any>()): any => {
+  if (value === null) return null;
+
+  const t = typeof value;
+  if (t === "string" || t === "number" || t === "boolean") return value;
+  if (t === "bigint") return (value as bigint).toString();
+  if (t === "undefined" || t === "function" || t === "symbol") return undefined;
+
+  if (value && typeof (value as any).toJSON === "function") {
+    return canonicalize((value as any).toJSON(), stack);
+  }
+
+  if (value instanceof ArrayBuffer)
+    return value.byteLength === 0 ? [] : Array.from(new Uint8Array(value));
+  if (ArrayBuffer.isView(value as any)) {
+    const v = value as ArrayBufferView;
+    return Array.from(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
+  }
+
+  if (typeof Blob !== "undefined" && value instanceof Blob) {
+    return { _blob: true, size: value.size, type: (value as Blob).type || "" };
+  }
+
+  if (value instanceof RegExp) return value.toString();
+
+  if (value instanceof Map) {
+    const entries: Array<[string, any]> = [];
+    for (const [k, v] of value.entries()) {
+      const kCanon = canonicalize(k, stack);
+      entries.push([JSON.stringify(kCanon), canonicalize(v, stack)]);
+    }
+    entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return entries;
+  }
+
+  if (value instanceof Set) {
+    const arr = Array.from(value, (v) => canonicalize(v, stack));
+    arr.sort((a, b) => {
+      const sa = JSON.stringify(a);
+      const sb = JSON.stringify(b);
+      return sa < sb ? -1 : sa > sb ? 1 : 0;
+    });
+    return arr;
+  }
+
+  if (stack.has(value as object)) return "[Circular]";
+  stack.add(value as object);
+
   if (Array.isArray(value)) {
-    return `[${value.map((item) => stableStringify(item)).join(",")}]`;
+    const out = Array(value.length);
+    for (let i = 0; i < value.length; i++) {
+      const v = canonicalize(value[i], stack);
+      out[i] = v === undefined ? null : v;
+    }
+    stack.delete(value as object);
+    return out;
   }
-  const entries = Object.entries(value as Record<string, unknown>).sort(
-    ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)
-  );
-  return `{${entries
-    .map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`)
-    .join(",")}}`;
+
+  const keys = Object.keys(value as Record<string, unknown>).sort();
+  const out: Record<string, any> = {};
+  for (const k of keys) {
+    const v = canonicalize((value as any)[k], stack);
+    if (v !== undefined) out[k] = v;
+  }
+  stack.delete(value as object);
+  return out;
 };
 
-export const getUtf8ByteLength = (
-  input: string | Uint8Array | Record<string, unknown> | unknown[]
-): number => {
-  const encoder = new TextEncoder();
-  if (typeof input === "string") {
-    return encoder.encode(input).length;
-  }
-  if (input instanceof Uint8Array) {
-    return input.byteLength;
-  }
-  const asString = stableStringify(input as unknown);
-  return encoder.encode(asString).length;
-};
+const canonicalJSONStringify = (input: unknown): string =>
+  JSON.stringify(canonicalize(input));
+
+export function utf8Size(
+  input: unknown,
+  opts: { canonical?: boolean } = { canonical: true },
+): number {
+  if (typeof input === "string") return byteLen(input);
+  if (input instanceof ArrayBuffer) return input.byteLength;
+  if (ArrayBuffer.isView(input as any))
+    return (input as ArrayBufferView).byteLength;
+  if (typeof Blob !== "undefined" && input instanceof Blob) return input.size;
+
+  const s = opts.canonical
+    ? canonicalJSONStringify(input)
+    : (JSON.stringify(input) ?? String(input));
+  return byteLen(s);
+}

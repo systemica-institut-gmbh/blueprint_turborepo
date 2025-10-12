@@ -61,7 +61,7 @@ export const registerSurveysRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.get(
@@ -75,7 +75,7 @@ export const registerSurveysRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.post(
@@ -89,7 +89,7 @@ export const registerSurveysRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.patch(
@@ -105,7 +105,7 @@ export const registerSurveysRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.delete(
@@ -119,7 +119,7 @@ export const registerSurveysRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   /* ----------------------------------- PAGE ROUTES--------------------------------- */
@@ -135,12 +135,12 @@ export const registerSurveysRoutes = (app: App) => {
 
       const { status, ...rest } = await getAllSurveyPagesService(
         surveyId,
-        query
+        query,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.get(
@@ -154,7 +154,7 @@ export const registerSurveysRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.post(
@@ -168,12 +168,12 @@ export const registerSurveysRoutes = (app: App) => {
 
       const { status, ...rest } = await createSurveyPageService(
         surveyId,
-        payload
+        payload,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.patch(
@@ -188,12 +188,12 @@ export const registerSurveysRoutes = (app: App) => {
       const { status, ...rest } = await updateSurveyPageService(
         surveyId,
         pageId,
-        payload
+        payload,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.delete(
@@ -207,7 +207,7 @@ export const registerSurveysRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   /* -----------------------------------AREA ROUTES--------------------------------- */
@@ -225,7 +225,7 @@ export const registerSurveysRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.post(
@@ -241,7 +241,7 @@ export const registerSurveysRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // TODO : need to update this patch api as per the creation of the area (could not complete)
@@ -257,12 +257,12 @@ export const registerSurveysRoutes = (app: App) => {
       const { status, ...rest } = await updateAreaService(
         pageId,
         areaId,
-        payload
+        payload,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.delete(
@@ -276,7 +276,7 @@ export const registerSurveysRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   /* ------------------------------------MODULE ROUTES--------------------------------- */
@@ -291,12 +291,12 @@ export const registerSurveysRoutes = (app: App) => {
       const { status, ...rest } = await getAllModulesService(
         query,
         pageId,
-        areaId
+        areaId,
       );
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.post(
@@ -310,7 +310,7 @@ export const registerSurveysRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.patch(
@@ -324,7 +324,7 @@ export const registerSurveysRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.delete(
@@ -338,6 +338,6 @@ export const registerSurveysRoutes = (app: App) => {
 
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 };

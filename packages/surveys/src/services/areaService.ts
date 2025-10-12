@@ -11,7 +11,7 @@ import type {
 
 export const createAreaService = async (
   areaContentPayload: ValidatedCreateAreaSchemaType,
-  pageId?: string
+  pageId?: string,
 ): Promise<ServiceResponse> => {
   try {
     let referencePage;
@@ -58,7 +58,7 @@ export const createAreaService = async (
 
 export const getAllAreasService = async (
   pageId: string,
-  query: ValidatedgetAllAreasQuerySchemaType
+  query: ValidatedgetAllAreasQuerySchemaType,
 ): Promise<ServiceResponse> => {
   try {
     const skip = (Number(query.page) - 1) * Number(query.limit);
@@ -88,7 +88,7 @@ export const getAllAreasService = async (
 export const updateAreaService = async (
   pageId: string,
   areaId: string,
-  payload: ValidatedUpdateAreaSchemaType
+  payload: ValidatedUpdateAreaSchemaType,
 ): Promise<ServiceResponse> => {
   try {
     const area = await Area.findById({ _id: areaId });
@@ -96,18 +96,18 @@ export const updateAreaService = async (
 
     if (payload.modules)
       area.modules = payload.modules.map(
-        (id: any) => new Types.ObjectId(id?._id ? id._id : id)
+        (id: any) => new Types.ObjectId(id?._id ? id._id : id),
       );
     if (payload.items)
       area.items = payload.items.map(
-        (id: any) => new Types.ObjectId(id?._id ? id._id : id)
+        (id: any) => new Types.ObjectId(id?._id ? id._id : id),
       );
     await area.save();
 
     if (pageId) {
       await Page.updateOne(
         { _id: pageId },
-        { $addToSet: { areas: area._id } } // attach later
+        { $addToSet: { areas: area._id } }, // attach later
       );
     }
 
@@ -119,7 +119,7 @@ export const updateAreaService = async (
 
 export const deleteAreaService = async (
   pageId: string,
-  areaId: string
+  areaId: string,
 ): Promise<ServiceResponse> => {
   try {
     if (pageId) {

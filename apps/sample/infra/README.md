@@ -1,6 +1,7 @@
 # Sample app dev infra
 
-This folder contains Docker Compose for local development services used by `apps/sample`.
+This folder contains Docker Compose for local development services used by
+`apps/sample`.
 
 ## Services
 

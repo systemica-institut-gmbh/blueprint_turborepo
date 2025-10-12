@@ -2,9 +2,12 @@
 
 ## TL;DR
 
-- **Route (Hono)**: Defines HTTP endpoints, validates input (Zod via `hono-openapi/zod`), calls service, and shapes HTTP response.
-- **Service**: Orchestrates business logic and may call one or more processors. Returns a standardized `ServiceResponse`.
-- **Processor**: Performs a specific IO/integration task (email, storage, PDF, etc.). Stateless and testable.
+- **Route (Hono)**: Defines HTTP endpoints, validates input (Zod via
+  `hono-openapi/zod`), calls service, and shapes HTTP response.
+- **Service**: Orchestrates business logic and may call one or more processors.
+  Returns a standardized `ServiceResponse`.
+- **Processor**: Performs a specific IO/integration task (email, storage, PDF,
+  etc.). Stateless and testable.
 
 ---
 
@@ -13,24 +16,34 @@
 ### Service Layer
 
 - **Focus**: Orchestration and Business Logic
-- **Definition**: Acts as an intermediary between routes (HTTP layer) and processors (infrastructure tasks).
-- **Purpose**: Contains business logic, transactions, error handling, and invokes processors. Returns a `ServiceResponse` with `status`, optional `message`, and payload.
-- **Contract**: Services should not throw for expected failures; instead, return `{ status, message }` consistently.
+- **Definition**: Acts as an intermediary between routes (HTTP layer) and
+  processors (infrastructure tasks).
+- **Purpose**: Contains business logic, transactions, error handling, and
+  invokes processors. Returns a `ServiceResponse` with `status`, optional
+  `message`, and payload.
+- **Contract**: Services should not throw for expected failures; instead, return
+  `{ status, message }` consistently.
 
 ### Processor Layer
 
 - **Focus**: Task Execution
-- **Definition**: Performs a specific task as directed by the service. Single Responsibility Principle.
-- **Purpose**: Encapsulates IO/integration (email, storage, Redis, PDF). Promotes modularity and reusability.
-- **Analogy**: Specialists focusing on concrete tasks, like generating PDFs or sending emails.
+- **Definition**: Performs a specific task as directed by the service. Single
+  Responsibility Principle.
+- **Purpose**: Encapsulates IO/integration (email, storage, Redis, PDF).
+  Promotes modularity and reusability.
+- **Analogy**: Specialists focusing on concrete tasks, like generating PDFs or
+  sending emails.
 
 ---
 
 ## Routes (Hono)
 
-- Route registrars live in `packages/<resource>/src/routes/*` and expose `register<Resource>Routes(app)`
-- Validate input with Zod via `hono-openapi/zod` and document via `hono-openapi`'s `describeRoute`
-- Apply auth via `authenticateUser` (roles with `RoleEnum`), keep handlers thin, and delegate to services
+- Route registrars live in `packages/<resource>/src/routes/*` and expose
+  `register<Resource>Routes(app)`
+- Validate input with Zod via `hono-openapi/zod` and document via
+  `hono-openapi`'s `describeRoute`
+- Apply auth via `authenticateUser` (roles with `RoleEnum`), keep handlers thin,
+  and delegate to services
 
 ### Example (Users)
 
@@ -55,7 +68,7 @@ export const registerUsersRoutes = (app: App) => {
       const { status, ...rest } = await createUserService(payload);
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 };
 ```
@@ -86,7 +99,8 @@ export const registerUsersRoutes = (app: App) => {
 - Named after the operation (verb-based); aim for 150–250 LOC
 - Do not call other processors directly; services orchestrate
 - Stateless, no hidden side effects, easily testable
-- Live under `packages/<resource>/src/processors/*` or `packages/shared/src/processors/*`
+- Live under `packages/<resource>/src/processors/*` or
+  `packages/shared/src/processors/*`
 
 ### Correct Processor Examples
 
@@ -106,7 +120,8 @@ export const registerUsersRoutes = (app: App) => {
 - Input validation: Zod schemas in `packages/<resource>/src/schemas/*`
 - Auth: `authenticateUser` with roles from `RoleEnum`
 - Responses: `ServiceResponse` from `@repo/shared/interfaces/http/response`
-- Env loading: `@repo/utils/env/loadConfig` (shared `.env` first, then app overrides)
+- Env loading: `@repo/utils/env/loadConfig` (shared `.env` first, then app
+  overrides)
 - Route composition: `apps/sample/api/src/routes/index.ts`
 
 ---

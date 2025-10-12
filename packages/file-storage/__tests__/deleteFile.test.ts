@@ -2,9 +2,10 @@ import { describe, expect, test } from "bun:test";
 import "./setup";
 import { ensureDbConnected } from "./setup";
 import mongoose from "mongoose";
-import { bunnyApi } from "../src/configs";
+import { getBunnyApi as bunnyApi } from "../src/configs/bunny";
 import fs from "fs/promises";
-import { uploadFileFromBuffer, deleteFile } from "../src/processors";
+import { uploadFileFromBuffer } from "../src/processors/uploadFileFromBuffer";
+import { deleteFile } from "../src/processors/deleteFile";
 import { BUNNY_TEST_ROOT_DIR, SAMPLE_PDF_PATH } from "./setup";
 
 describe("deleteFile", () => {
