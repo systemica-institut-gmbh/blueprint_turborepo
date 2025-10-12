@@ -69,7 +69,7 @@ export const socialLinks: SocialLink[] = [
 ];
 
 export const footerConfig = {
-  logo: "/assets/images/logo.svg",
+  logo: "logo/rotter-kollegen.svg",
   logoAlt: "Blueprint Logo",
   description:
     "Building modern web applications with cutting-edge technology. Empowering developers to create amazing digital experiences.",

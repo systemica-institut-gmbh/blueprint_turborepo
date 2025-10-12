@@ -24,7 +24,7 @@ export default function HomePage() {
             <H1 className="mb-6">
               Welcome to Blueprint Demo
             </H1>
-            <Paragraph size="lg" textColor="secondary" className="mb-8">
+            {/* <Paragraph size="lg" textColor="secondary" className="mb-8">
               This is a demo app showcasing the reusable header and cookie banner components from @repo/components package.
               Scroll down to see the header transform and cookie banner in action.
             </Paragraph>
@@ -35,7 +35,7 @@ export default function HomePage() {
               <Button size="lg" variant="outline" asChild>
                 <Link href="/about">Learn More</Link>
               </Button>
-            </div>
+            </div> */}
           </div>
         </div>
       </section>
