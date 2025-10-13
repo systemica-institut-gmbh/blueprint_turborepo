@@ -19,3 +19,5 @@ export {
   type InitGuardHandle,
   type InitGuardOptions,
 } from "./init/createInitGuard";
+export { escapeHtml } from "./security/htmlEscape";
+export { configManager, createConfigManager } from "./config/configManager";

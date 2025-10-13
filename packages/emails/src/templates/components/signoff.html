@@ -1,0 +1,12 @@
+<div>
+  <div style="margin-top: 20px; margin-bottom: 30px;">
+    <div>Freundliche Grüße</div>
+    {{#if signoff.company}}
+      <div>{{signoff.company}}</div>
+    {{else if signoff.firstname}}
+      <div>{{signoff.firstname}} {{signoff.surname}}</div>
+    {{else}}
+      <div>{{signoff}}</div>
+    {{/if}}
+  </div>
+</div>

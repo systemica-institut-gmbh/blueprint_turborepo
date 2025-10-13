@@ -28,7 +28,8 @@ export const bic = z
 // - BIC optional by default
 // - If BIC is present, its country must match IBAN country
 export const bankTransfer = (opts?: { requireBic?: boolean }) => {
-  const requireBic = opts?.requireBic ?? false;
+  // In our domain, if an IBAN is present, BIC must be present and valid.
+  const requireBic = opts?.requireBic ?? true;
 
   return z
     .object({
@@ -38,16 +39,29 @@ export const bankTransfer = (opts?: { requireBic?: boolean }) => {
     })
     .strict()
     .superRefine((v, ctx) => {
-      if (v.bic) {
-        const ibanCC = v.iban?.slice(0, 2).toUpperCase();
-        const bicCC = v.bic.slice(4, 6).toUpperCase();
-        if (ibanCC !== bicCC) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ["bic"],
-            message: "BIC country must match IBAN country.",
-          });
-        }
+      if (!v.bic) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["bic"],
+          message: "BIC is required when IBAN is provided.",
+        });
+        return;
+      }
+      const ibanCC = v.iban?.slice(0, 2).toUpperCase();
+      const bicCC = v.bic.slice(4, 6).toUpperCase();
+      if (ibanCC !== bicCC) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["bic"],
+          message: "BIC country must match IBAN country.",
+        });
       }
     });
+};
+
+// Formatting for output: "DE21 1234 5678 9012 3456 78"
+export const formatIBAN = (s: string, sep = " ") => {
+  const e = electronicFormatIBAN(s ?? "");
+  if (!e) return "";
+  return e.match(/.{1,4}/g)?.join(sep) ?? e;
 };
