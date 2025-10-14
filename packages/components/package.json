@@ -1,0 +1,41 @@
+{
+  "name": "@repo/components",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./header": "./src/header/index.ts",
+    "./header/*": "./src/header/*.tsx",
+    "./cookie": "./src/cookie/index.ts",
+    "./cookie/*": "./src/cookie/*.tsx",
+    "./footer": "./src/footer/index.ts",
+    "./footer/*": "./src/footer/*.tsx"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit",
+    "format": "prettier -w .",
+    "format:check": "prettier -c ."
+  },
+  "dependencies": {
+    "@repo/design-system": "*",
+    "@repo/ui": "*",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.0",
+    "lucide-react": "^0.263.1",
+    "next": "^15.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwind-merge": "^3.3.1"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "*",
+    "@repo/typescript-config": "*",
+    "@types/node": "^22.15.3",
+    "@types/react": "19.1.0",
+    "@types/react-dom": "19.1.1",
+    "eslint": "^9.33.0",
+    "typescript": "5.9.2"
+  }
+}

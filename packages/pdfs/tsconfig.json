@@ -1,14 +1,23 @@
 {
   "extends": "@repo/typescript-config/base.json",
   "compilerOptions": {
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "verbatimModuleSyntax": true,
     "strict": true,
     "skipLibCheck": true,
-    "noUncheckedIndexedAccess": true,
-    "rootDir": "src",
-    "outDir": "dist"
+    "outDir": "./dist",
+    "module": "Preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "paths": {
+      "@repo/design-system": ["../design-system/src/index.ts"],
+      "@repo/design-system/*": ["../design-system/src/*"],
+      "@repo/validation/*": ["../validation/src/*"],
+      "@repo/utils": ["../utils/src/index.ts"],
+      "@repo/utils/*": ["../utils/src/*"]
+    }
   },
-  "include": ["src"]
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts"]
 }

@@ -4,6 +4,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{{emailSubject}}</title>
+    <style>
+      /* Email-safe CSS reset */
+      body, table, td, div, p, a {
+        -webkit-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
+      }
+      table, td {
+        mso-table-lspace: 0pt;
+        mso-table-rspace: 0pt;
+      }
+      img {
+        -ms-interpolation-mode: bicubic;
+        border: 0;
+        height: auto;
+        line-height: 100%;
+        outline: none;
+        text-decoration: none;
+      }
+    </style>
   </head>
 
   <body
@@ -32,23 +51,23 @@
       >
         <tr>
           <td style="padding: 20px">
-          <!-- Email logo -->
-          {{> logo}}
+            <!-- Email logo -->
+            {{> logo}}
 
-          <!-- Email salutation -->
-          {{> salutation}}
+            <!-- Email salutation -->
+            {{> salutation}}
 
-          <!-- Email content -->
-          {{> content}}
+            <!-- Email content -->
+            {{> content}}
 
-          <!-- Email signoff -->
-          {{> signoff}}
+            <!-- Email signoff -->
+            {{> signoff}}
 
-          <!-- Email footer -->
-          {{> footer}}
-        </td>
-      </tr>
-    </table>
-  </center>
-</body>
+            <!-- Email footer -->
+            {{> footer}}
+          </td>
+        </tr>
+      </table>
+    </center>
+  </body>
 </html>
