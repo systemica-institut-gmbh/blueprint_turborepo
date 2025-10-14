@@ -32,14 +32,14 @@ import {
 import { Hono } from "hono";
 import type { App } from "@repo/configs/hono/app";
 import { registerAuthRoutes } from "..";
-import { connectToMongoDB } from "@repo/configs/mongodb";
+import { connectToMongoDb } from "@repo/mongodb";
 import mongoose from "mongoose";
 
 describe("Auth Google Routes", () => {
   let app: App;
 
   beforeAll(async () => {
-    await connectToMongoDB();
+    await connectToMongoDb();
   });
 
   beforeEach(async () => {

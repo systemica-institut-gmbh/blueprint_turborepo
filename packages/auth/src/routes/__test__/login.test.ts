@@ -28,7 +28,7 @@ import {
 import { Hono } from "hono";
 import type { App } from "@repo/configs/hono/app";
 import { registerAuthRoutes } from "..";
-import { connectToMongoDB } from "@repo/configs/mongodb";
+import { connectToMongoDB } from "@repo/mongodb";
 import mongoose from "mongoose";
 
 describe("Login Routes", () => {

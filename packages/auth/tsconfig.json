@@ -7,9 +7,9 @@
     "declaration": true,
     "declarationMap": true,
     "composite": false,
-    "module": "CommonJS",
-    "moduleResolution": "node",
-    "verbatimModuleSyntax": false,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "verbatimModuleSyntax": true,
 
     // Interop for CJS packages
     "esModuleInterop": true,
