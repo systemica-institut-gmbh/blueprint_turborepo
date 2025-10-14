@@ -1,4 +1,4 @@
-import { type App } from "@repo/shared/hono/app";
+import { type App } from "@repo/hono";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 
@@ -14,15 +14,17 @@ import {
   validateOtpInputSchema,
   validatePasskeySignupOptionSchema,
   validateGetRecoveryCodesSchema,
+} from "../schemas/auth";
+import {
   disable2FASchema,
   updateOtpSchema,
   validateGetTotpSchema,
   validateOtpSchema,
-  resetPasswordSchema,
-  forgotPasswordSchema,
-} from "../schemas";
+} from "../schemas/totp";
 
-import { authenticateUser } from "../middlewares";
+import { resetPasswordSchema, forgotPasswordSchema } from "../schemas/password";
+
+import { authenticateUser } from "../middlewares/auth";
 
 import {
   emailSigninService,
@@ -42,13 +44,17 @@ import {
   forgotPasswordService,
   resetPasswordService,
   disable2FAService,
+} from "../services/auth";
+import {
   generateRegistrationOptionService,
   generateSigninOptionService,
+} from "../services/passkey";
+import {
   getTotpService,
   getTotpStatusService,
   updateOtpService,
   validateOtpService,
-} from "../services";
+} from "../services/totp";
 
 export const registerAuthRoutes = (app: App) => {
   app.use(describeRoute({ tags: ["Auth"] }));

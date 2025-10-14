@@ -8,15 +8,12 @@ import type { Session } from "hono-sessions";
 
 import { UserDetails } from "@repo/users/models/userDetails";
 import { User } from "@repo/users/models/user";
-import {
-  AuthMethod,
-  AuthDetail,
-  Password,
-  ResetPassword,
-  Passkey,
-  Totp,
-  Role,
-} from "../models";
+import { AuthMethod, AuthDetail } from "../models/authDetail";
+import { Password } from "../models/password";
+import { ResetPassword } from "../models/resetPassword";
+import { Passkey } from "../models/passkey";
+import { Totp } from "../models/totp";
+import { Role } from "../models/role";
 
 import { validateTotpProcessor } from "../processors/totp/validateTotp";
 import { renderEmailTemplateProcessor } from "@repo/emails/processors/renderEmailTemplate";
@@ -24,17 +21,15 @@ import { sendEmailProcessor } from "@repo/emails/processors/sendEmail";
 import { verifyPasskeyResponseProcessor } from "../processors/passkey/verifyPasskeyResponse";
 import { validateRecoveryPhraseProcessor } from "../processors/recovery/validateRecoveryPhrase";
 import { regenerateRecoveryCodesProcessor } from "../processors/recovery/regenerateRecoveryCodes";
-import {
-  verifyGoogleIdTokenProcessor,
-  getGoogleUserProfileProcessor,
-  getGoogleAuthClientProcessor,
-} from "../processors/google";
+import { verifyGoogleIdTokenProcessor } from "../processors/google/verifyIdToken";
+import { getGoogleUserProfileProcessor } from "../processors/google/getUserProfile";
+import { getGoogleAuthClientProcessor } from "../processors/google/getOAuthClient";
 
 import { createTransport } from "@repo/emails/processors/createTransporter";
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import { baseRoleTypes } from "../constants/role";
 
-import { getConfig } from "../configs";
+import { getConfig } from "../configs/auth";
 import { File } from "@repo/file-storage/models";
 
 import { type CookieOptions } from "hono/utils/cookie";

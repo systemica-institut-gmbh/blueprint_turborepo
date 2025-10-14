@@ -34,7 +34,7 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 .DS_Store
 
 # Test results
-src/__test__
+__tests__/result
 
 # prevent compiled artifacts in src
 src/**/*.js

@@ -3,7 +3,9 @@ import { setCookie } from "hono/cookie";
 
 import { User } from "@repo/users/models/user";
 import { UserDetails } from "@repo/users/models/userDetails";
-import { type Role, AuthDetail, Totp } from "../models";
+import { type Role } from "./auth";
+import { AuthDetail } from "../models/authDetail";
+import { Totp } from "../models/totp";
 
 import { generateTotpProcessor } from "../processors/totp/generateTotp";
 import { validateTotpProcessor } from "../processors/totp/validateTotp";
@@ -19,7 +21,7 @@ import type {
   ValidateUpdateOtpPayload,
 } from "../schemas";
 
-import { getConfig } from "../configs";
+import { getConfig } from "../configs/auth";
 
 const authConfig = getConfig();
 

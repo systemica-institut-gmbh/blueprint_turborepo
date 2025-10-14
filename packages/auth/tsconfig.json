@@ -26,5 +26,5 @@
     "baseUrl": "."
   },
   "include": ["src"],
-  "exclude": ["src/routes/__test__/**"]
+  "exclude": ["__tests__/**"]
 }
