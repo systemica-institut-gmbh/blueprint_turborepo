@@ -10,30 +10,22 @@ export const createToken = async (
   algorithm: SignatureAlgorithm,
   expiresIn: number,
 ): Promise<string> => {
-  try {
-    const currentTime = Date.now();
+  const currentTime = Date.now();
 
-    const exp = Math.floor(currentTime / 1000) + expiresIn;
+  const exp = Math.floor(currentTime / 1000) + expiresIn;
 
-    let token: string;
-    if (algorithm === "EdDSA") {
-      token = await sign(
-        { ...payload.jwtPayload, exp },
-        JSON.parse(process.env.PRIVATE_JWK!),
-        algorithm,
-      );
-    } else {
-      token = await sign(
-        { ...payload.jwtPayload, exp },
-        process.env.JWT_SECRET!,
-        algorithm,
-      );
-    }
-
-    return token;
-  } catch (error) {
-    throw error;
+  if (algorithm === "EdDSA") {
+    return await sign(
+      { ...payload.jwtPayload, exp },
+      JSON.parse(process.env.PRIVATE_JWK!),
+      algorithm,
+    );
   }
+  return await sign(
+    { ...payload.jwtPayload, exp },
+    process.env.JWT_SECRET!,
+    algorithm,
+  );
 };
 
 export const verifyToken = async (

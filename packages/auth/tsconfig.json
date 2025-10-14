@@ -23,7 +23,15 @@
     "noImplicitOverride": true,
 
     // Aliases (resolved via package exports at runtime)
-    "baseUrl": "."
+    "baseUrl": ".",
+    "paths": {
+      "@repo/users/*": ["../users/src/*"],
+      "@repo/shared/*": ["../shared/src/*"],
+      "@repo/emails/*": ["../emails/src/*"],
+      "@repo/file-storage/*": ["../file-storage/src/*"],
+      "@repo/mongodb/*": ["../mongodb/src/*"],
+      "@repo/mongodb": ["../mongodb/src/index.ts"]
+    }
   },
   "include": ["src"],
   "exclude": ["__tests__/**"]
