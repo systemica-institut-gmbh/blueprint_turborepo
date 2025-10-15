@@ -6,6 +6,7 @@
   "devDependencies": {
     "@types/bun": "latest"
   },
+  "dependencies": {},
   "peerDependencies": {
     "typescript": "^5"
   }

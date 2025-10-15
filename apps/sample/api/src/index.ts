@@ -14,14 +14,12 @@ import { sessionMiddleware } from "hono-sessions";
 import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
-import "./configs/email";
 
 // @ts-ignore (TODO: fix this)
 import { RedisStoreAdapter } from "hono-sessions-redis";
 import { rateLimiter } from "@repo/middleware/rateLimiter";
-import { connectToMongoDB } from "@repo/configs/mongodb";
-import { initBullMQ } from "../../../../packages/configs/src/bullMQ";
-import { initRedisClient } from "../../../../packages/configs/src/redis";
+import { connectToMongoDb } from "@repo/mongodb";
+import { connectToRedis } from "@repo/redis";
 import routes from "./routes";
 import { seedInitialDataProcessor } from "@repo/seeders/processors";
 import { exportSampleLetter } from "./scripts/exportSampleLetter";
@@ -29,7 +27,7 @@ import { exportSampleLetter } from "./scripts/exportSampleLetter";
 const app = new Hono();
 
 // Initialize Redis client for sessions
-const redisClient = initRedisClient();
+const redisClient = connectToRedis();
 
 const store = new RedisStoreAdapter({
   prefix: "AppPrefix:",
@@ -90,13 +88,11 @@ app.use(
 );
 
 const init = async () => {
-  const bull = initBullMQ();
-
-  // fetching all queues
-  await bull.fetchQueuesFromRedis();
-
   // Connect to the database
-  await connectToMongoDB();
+  await connectToMongoDb();
+
+  // Connect to the Redis
+  await connectToRedis();
 
   // Seed initial data
   await seedInitialDataProcessor();
