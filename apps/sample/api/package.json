@@ -21,7 +21,8 @@
     "zod-openapi": "^5.3.1",
     "@repo/qr-code": "workspace:*",
     "@repo/mongodb": "workspace:*",
-    "@repo/redis": "workspace:*"
+    "@repo/redis": "workspace:*",
+    "@repo/encryption": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "^1.2.21",

@@ -1,16 +1,16 @@
 <div
   style="
-    font-family: Arial, sans-serif;
-    font-size: 16px;
-    color: var(--text-color);
-    line-height: 26px;
+    font-family: var(--font-family);
+    font-size: var(--font-size-16);
+    color: var(--text-color-primary);
+    line-height: 1.6;
   "
 >
   <div style="margin: 10px 0">
     <p>Hello {{recipientGreetingName}},</p>
 
     <p>
-      <strong>Formal Payment Reminder</strong>
+      <strong style="color: var(--text-color-primary)">Formal Payment Reminder</strong>
     </p>
 
     <p>
@@ -29,11 +29,15 @@
         border-radius: 4px;
       "
     >
-      <p style="margin: 5px 0">
+      <p style="margin: 5px 0; color: var(--text-color-primary)">
         <strong>Invoice Number:</strong> {{invoiceId}}
       </p>
-      <p style="margin: 5px 0"><strong>Amount Due:</strong> {{amount}}</p>
-      <p style="margin: 5px 0"><strong>Due Date:</strong> {{dueDate}}</p>
+      <p style="margin: 5px 0; color: var(--text-color-primary)">
+        <strong>Amount Due:</strong> {{amount}}
+      </p>
+      <p style="margin: 5px 0; color: var(--text-color-primary)">
+        <strong>Due Date:</strong> {{dueDate}}
+      </p>
     </div>
 
     <p>

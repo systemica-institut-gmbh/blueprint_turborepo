@@ -1,5 +1,6 @@
 import path from "path";
 import fs from "fs";
+import { defaultTheme, getLegacyCSSVariables } from "@repo/design-system";
 
 const pkgRoot = path.resolve(__dirname, "..");
 const distTemplates = path.join(pkgRoot, "templates");
@@ -8,36 +9,21 @@ const resolvedTemplates = fs.existsSync(distTemplates)
   ? distTemplates
   : srcTemplates;
 
+// Generate CSS variables from design system theme
+const designSystemCssVariables = getLegacyCSSVariables(defaultTheme);
+
 export const configs: Record<string, any> = {
   default: {
     templateFolderPath: resolvedTemplates,
+    // Use CSS variables from design system
     cssVariables: {
-      "--font-family": "Inter",
-      // font sizes
-      "--font-size-10": "10px",
-      "--font-size-12": "12px",
-      "--font-size-14": "14px",
-      "--font-size-16": "16px",
-      "--font-size-18": "18px",
-      "--font-size-20": "20px",
-      "--font-size-24": "24px",
-
-      // font weights
-      "--font-weight-500": "500",
-      "--font-weight-600": "600",
-      "--font-weight-700": "700",
-
-      // colors
-      "--text-primary": "#707070",
-      "--color-white": "#FFFFFF",
-      "--color-primary": "#ea4343",
-      "--color-dark-gray": "#0E0E0E",
-      "--color-smoky": "#F3F3F3",
-      "--color-gray": "#3C3C3C",
+      ...designSystemCssVariables,
+      // You can still override specific variables if needed
+      // "--custom-variable": "custom-value",
     },
     MAX_BROWSER_AGE_MS: 60 * 60 * 1000, // 1 hour
-    MAX_BROWSER_USAGE: 1000, // e.g., recycle after 1000 PDFs
-    MAX_PAGE_POOL_SIZE: 100, // Maximum number of pages to keep in pool
+    MAX_BROWSER_USAGE: 1000,
+    MAX_PAGE_POOL_SIZE: 100,
     FORMAT: "A4",
     ORIENTATION: {
       PORTRAIT: "portrait",
@@ -75,7 +61,6 @@ export function getConfig() {
 }
 
 export function addConfig(configKey: string): void {
-  // add config to configs
   configs[configKey] = {};
 }
 
@@ -83,6 +68,17 @@ export function updateConfig(
   configKey: string,
   config: Record<string, any>,
 ): void {
-  // update config in configs
-  configs[configKey] = config;
+  configs[configKey] = { ...configs[configKey], ...config };
+}
+
+/**
+ * Get CSS variables for a specific theme
+ * @param themeName - The theme to use ('default' or 'dark')
+ * @returns CSS variables object
+ */
+export function getThemeCssVariables(themeName: 'default' | 'dark' = 'default'): Record<string, string> {
+  const theme = themeName === 'dark' 
+    ? require("@repo/design-system").darkTheme 
+    : defaultTheme;
+  return getLegacyCSSVariables(theme);
 }
