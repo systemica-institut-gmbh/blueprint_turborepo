@@ -17,7 +17,7 @@ import { Role } from "../models/role";
 
 import { validateTotpProcessor } from "../processors/totp/validateTotp";
 import { renderEmailTemplateProcessor } from "@repo/emails/processors/renderEmailTemplate";
-import { sendEmailProcessor } from "@repo/emails/processors/sendEmail";
+import { sendEmailProcessor } from "@repo/emails";
 import { verifyPasskeyResponseProcessor } from "../processors/passkey/verifyPasskeyResponse";
 import { validateRecoveryPhraseProcessor } from "../processors/recovery/validateRecoveryPhrase";
 import { regenerateRecoveryCodesProcessor } from "../processors/recovery/regenerateRecoveryCodes";

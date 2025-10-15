@@ -27,10 +27,7 @@
     "paths": {
       "@repo/users/*": ["../users/src/*"],
       "@repo/shared/*": ["../shared/src/*"],
-      "@repo/emails/*": ["../emails/src/*"],
-      "@repo/file-storage/*": ["../file-storage/src/*"],
-      "@repo/mongodb/*": ["../mongodb/src/*"],
-      "@repo/mongodb": ["../mongodb/src/index.ts"]
+      "@repo/file-storage/*": ["../file-storage/src/*"]
     }
   },
   "include": ["src"],

@@ -41,6 +41,7 @@
     "hono-sessions": "^0.8.0",
     "qrcode": "^1.5.4",
     "speakeasy": "^2.0.0",
-    "@repo/mongodb": "workspace:*"
+    "@repo/mongodb": "workspace:*",
+    "@repo/emails": "workspace:*"
   }
 }
