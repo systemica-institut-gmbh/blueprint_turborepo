@@ -1,7 +1,7 @@
 import { describeRoute } from "hono-openapi";
 import { validator as zValidator } from "hono-openapi/zod";
 
-import type { App } from "@repo/configs/hono/app";
+import type { App } from "@repo/hono";
 
 import { createContactSchema } from "../schemas";
 import { createContactService } from "../services";

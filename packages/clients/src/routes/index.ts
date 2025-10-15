@@ -1,4 +1,4 @@
-import { type App } from "@repo/configs/hono/app";
+import { type App } from "@repo/hono";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 

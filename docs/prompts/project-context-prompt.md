@@ -213,7 +213,7 @@ Use workspace aliases defined in package.json:
 
 ```typescript
 // packages/users/src/routes/users.ts
-import { App } from "@repo/configs/hono/app";
+import { App } from "@repo/hono";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 import { authenticateUser } from "@repo/auth/middlewares";
