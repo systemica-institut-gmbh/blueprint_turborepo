@@ -22,4 +22,10 @@ export default [
       sourceType: "module",
     },
   },
+  {
+    files: ["packages/**"],
+    rules: {
+      "turbo/no-undeclared-env-vars": "off",
+    },
+  },
 ];
