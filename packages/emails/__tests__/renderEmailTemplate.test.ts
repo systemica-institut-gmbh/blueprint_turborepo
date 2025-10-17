@@ -1,28 +1,41 @@
-import { describe, test, expect } from "bun:test";
+import { describe, test, expect, beforeAll } from "bun:test";
 import { renderEmailTemplateProcessor } from "../src/processors/renderEmailTemplate";
 import type { emailTemplate } from "../src/schemas/templateParameters";
 
 describe("renderEmailTemplate", () => {
+  beforeAll(() => {
+    // Minimal env so getEmailConfig() does not fail in tests that only render templates
+    process.env.SMTP_HOST = process.env.SMTP_HOST || "localhost";
+    process.env.SMTP_PORT = process.env.SMTP_PORT || "587";
+    process.env.SMTP_USER = process.env.SMTP_USER || "test@example.com";
+    process.env.SMTP_PASSWORD = process.env.SMTP_PASSWORD || "password";
+    process.env.EMAIL_SECURE = process.env.EMAIL_SECURE || "false";
+    process.env.EMAIL_REQUIRE_TLS = process.env.EMAIL_REQUIRE_TLS || "false";
+    process.env.EMAIL_REJECT_UNAUTHORIZED =
+      process.env.EMAIL_REJECT_UNAUTHORIZED || "false";
+    process.env.EMAIL_FROM = process.env.EMAIL_FROM || "test@example.com";
+    process.env.EMAIL_ALIAS = process.env.EMAIL_ALIAS || "Test Sender";
+  });
   const validTemplate: emailTemplate = {
     logo: {
       logo: {
         url: "https://example.com/logo.png",
         alt: "Test Logo",
         width: 150,
-        height: 150
-      }
+        height: 150,
+      },
     },
     salutation: {
       firstname: "John",
-      surname: "Doe"
+      surname: "Doe",
     },
     body: {
       title: "Welcome to our service!",
       message: "Thank you for joining us.",
-      highlights: ["Feature 1", "Feature 2", "Feature 3"]
+      highlights: ["Feature 1", "Feature 2", "Feature 3"],
     },
     signoff: {
-      company: "Acme Corp"
+      company: "Acme Corp",
     },
     footer: {
       company: "Acme Corp",
@@ -35,14 +48,16 @@ describe("renderEmailTemplate", () => {
       website: "https://acme.com",
       vatId: "DE276543210",
       phone: "+49 30 1234567",
-    }
+    },
   };
 
   describe("Basic Functionality", () => {
-
     test("should render template with valid data", async () => {
-      const result = await renderEmailTemplateProcessor("letter", validTemplate);
-      
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        validTemplate,
+      );
+
       expect(result).toBeDefined();
       expect(result.html).toContain("John Doe");
       expect(result.html).toContain("Acme Corp");
@@ -54,12 +69,15 @@ describe("renderEmailTemplate", () => {
       const templateWithStringBody: emailTemplate = {
         ...validTemplate,
         body: {
-          letterContent: "This is a simple string message."
-        }
+          letterContent: "This is a simple string message.",
+        },
       };
 
-      const result = await renderEmailTemplateProcessor("letter", templateWithStringBody);
-      
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        templateWithStringBody,
+      );
+
       expect(result.html).toBeDefined();
       expect(result.text).toBeDefined();
       expect(result.html).toContain("This is a simple string message.");
@@ -71,20 +89,23 @@ describe("renderEmailTemplate", () => {
         salutation: "Hello",
         body: "Test message",
         signoff: "Thanks",
-        footer: "Footer"
+        footer: "Footer",
       };
 
-      const result = await renderEmailTemplateProcessor("letter", minimalTemplate);
-      
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        minimalTemplate,
+      );
+
       expect(result.html).toBeDefined();
       expect(result.text).toBeDefined();
       expect(result.html.length).toBeGreaterThan(0);
       expect(result.text.length).toBeGreaterThan(0);
-      
+
       expect(result.html).toContain("Hello");
       expect(result.html).toContain("Thanks");
       expect(result.html).toContain("Footer");
-      
+
       expect(result.text).toContain("Hello");
       expect(result.text).toContain("Thanks");
       expect(result.text).toContain("Footer");
@@ -92,15 +113,17 @@ describe("renderEmailTemplate", () => {
   });
 
   describe("Salutation", () => {
-
     test("should handle template with string salutation", async () => {
       const templateWithStringSalutation: emailTemplate = {
         ...validTemplate,
-        salutation: "Hello there!"
+        salutation: "Hello there!",
       };
 
-      const result = await renderEmailTemplateProcessor("letter", templateWithStringSalutation);
-      
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        templateWithStringSalutation,
+      );
+
       expect(result.html).toContain("Hello there!");
     });
 
@@ -109,12 +132,15 @@ describe("renderEmailTemplate", () => {
         ...validTemplate,
         salutation: {
           firstname: "Jane",
-          surname: "Smith"
-        }
+          surname: "Smith",
+        },
       };
 
-      const result = await renderEmailTemplateProcessor("letter", templateWithNameSalutation);
-      
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        templateWithNameSalutation,
+      );
+
       expect(result.html).toContain("Jane Smith");
       expect(result.text).toContain("Jane Smith");
     });
@@ -122,26 +148,26 @@ describe("renderEmailTemplate", () => {
     test("should throw error for salutation with only firstname", async () => {
       const invalidTemplate = {
         salutation: {
-          firstname: "John"
+          firstname: "John",
           // missing surname
-        }
+        },
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any)
+        renderEmailTemplateProcessor("letter", invalidTemplate as any),
       ).rejects.toThrow("Provide firstname and surname for salutation.");
     });
 
     test("should throw error for salutation with only surname", async () => {
       const invalidTemplate = {
         salutation: {
-          surname: "Doe"
+          surname: "Doe",
           // missing firstname
-        }
+        },
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any)
+        renderEmailTemplateProcessor("letter", invalidTemplate as any),
       ).rejects.toThrow("Provide firstname and surname for salutation.");
     });
 
@@ -149,12 +175,12 @@ describe("renderEmailTemplate", () => {
       const invalidTemplate = {
         salutation: {
           firstname: "",
-          surname: "Doe"
-        }
+          surname: "Doe",
+        },
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any)
+        renderEmailTemplateProcessor("letter", invalidTemplate as any),
       ).rejects.toThrow("Provide firstname and surname for salutation.");
     });
 
@@ -162,26 +188,28 @@ describe("renderEmailTemplate", () => {
       const invalidTemplate = {
         salutation: {
           firstname: "John",
-          surname: ""
-        }
+          surname: "",
+        },
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any)
+        renderEmailTemplateProcessor("letter", invalidTemplate as any),
       ).rejects.toThrow("Provide firstname and surname for salutation.");
     });
   });
 
   describe("Signoff", () => {
-
     test("should handle template with string signoff", async () => {
       const templateWithStringSignoff: emailTemplate = {
         ...validTemplate,
-        signoff: "Best regards"
+        signoff: "Best regards",
       };
 
-      const result = await renderEmailTemplateProcessor("letter", templateWithStringSignoff);
-      
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        templateWithStringSignoff,
+      );
+
       expect(result.html).toContain("Best regards");
     });
 
@@ -189,12 +217,15 @@ describe("renderEmailTemplate", () => {
       const templateWithCompanySignoff: emailTemplate = {
         ...validTemplate,
         signoff: {
-          company: "Acme Corp"
-        }
+          company: "Acme Corp",
+        },
       };
 
-      const result = await renderEmailTemplateProcessor("letter", templateWithCompanySignoff);
-      
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        templateWithCompanySignoff,
+      );
+
       expect(result.html).toBeDefined();
       expect(result.text).toBeDefined();
       expect(result.html).toContain("Acme Corp");
@@ -207,12 +238,15 @@ describe("renderEmailTemplate", () => {
         ...validTemplate,
         signoff: {
           firstname: "Jane",
-          surname: "Smith"
-        }
+          surname: "Smith",
+        },
       };
 
-      const result = await renderEmailTemplateProcessor("letter", templateWithNameSignoff);
-      
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        templateWithNameSignoff,
+      );
+
       expect(result.html).toBeDefined();
       expect(result.text).toBeDefined();
       expect(result.html).toContain("Jane Smith");
@@ -223,53 +257,61 @@ describe("renderEmailTemplate", () => {
     test("should throw error for signoff with only firstname", async () => {
       const invalidTemplate = {
         signoff: {
-          firstname: "John"
+          firstname: "John",
           // missing surname and no company
-        }
+        },
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any)
-      ).rejects.toThrow("Provide either company or both firstname and surname for signoff.");
+        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+      ).rejects.toThrow(
+        "Provide either company or both firstname and surname for signoff.",
+      );
     });
 
     test("should throw error for signoff with only surname", async () => {
       const invalidTemplate = {
         signoff: {
-          surname: "Doe"
+          surname: "Doe",
           // missing firstname and no company
-        }
+        },
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any)
-      ).rejects.toThrow("Provide either company or both firstname and surname for signoff.");
+        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+      ).rejects.toThrow(
+        "Provide either company or both firstname and surname for signoff.",
+      );
     });
 
     test("should throw error for signoff with empty firstname", async () => {
       const invalidTemplate = {
         signoff: {
           firstname: "",
-          surname: "Doe"
-        }
+          surname: "Doe",
+        },
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any)
-      ).rejects.toThrow("Provide either company or both firstname and surname for signoff.");
+        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+      ).rejects.toThrow(
+        "Provide either company or both firstname and surname for signoff.",
+      );
     });
 
     test("should throw error for signoff with empty surname", async () => {
       const invalidTemplate = {
         signoff: {
           firstname: "John",
-          surname: ""
-        }
+          surname: "",
+        },
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any)
-      ).rejects.toThrow("Provide either company or both firstname and surname for signoff.");
+        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+      ).rejects.toThrow(
+        "Provide either company or both firstname and surname for signoff.",
+      );
     });
 
     test("should prioritize company over name when both are provided", async () => {
@@ -277,13 +319,16 @@ describe("renderEmailTemplate", () => {
         signoff: {
           company: "Acme Corp",
           firstname: "John",
-          surname: "Doe"
+          surname: "Doe",
         },
-        body: "Test message"
+        body: "Test message",
       };
 
-      const result = await renderEmailTemplateProcessor("letter", templateWithBoth as any);
-      
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        templateWithBoth as any,
+      );
+
       // Company should be used, not the name
       expect(result.html).toContain("Acme Corp");
       expect(result.html).not.toContain("John Doe");
@@ -293,15 +338,17 @@ describe("renderEmailTemplate", () => {
   });
 
   describe("Footer", () => {
-
     test("should handle template with string footer", async () => {
       const templateWithStringFooter: emailTemplate = {
         ...validTemplate,
-        footer: "Company Footer"
+        footer: "Company Footer",
       };
 
-      const result = await renderEmailTemplateProcessor("letter", templateWithStringFooter);
-      
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        templateWithStringFooter,
+      );
+
       expect(result.html).toBeDefined();
       expect(result.text).toBeDefined();
       expect(result.html).toContain("Company Footer");
@@ -321,12 +368,15 @@ describe("renderEmailTemplate", () => {
           email: "contact@test.com",
           website: "https://test.com",
           vatId: "DE123456789",
-          phone: "+1 555 123-4567"
-        }
+          phone: "+1 555 123-4567",
+        },
       };
 
-      const result = await renderEmailTemplateProcessor("letter", templateWithCompleteFooter);
-      
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        templateWithCompleteFooter,
+      );
+
       expect(result.html).toBeDefined();
       expect(result.text).toBeDefined();
       expect(result.html).toContain("Test Company");
@@ -346,14 +396,16 @@ describe("renderEmailTemplate", () => {
           firstname: "John",
           streetAddress: "123 Main St",
           postalCode: "12345",
-          city: "New York"
+          city: "New York",
           // missing surname and no company
-        }
+        },
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any)
-      ).rejects.toThrow("Provide either company or both firstname and surname for footer.");
+        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+      ).rejects.toThrow(
+        "Provide either company or both firstname and surname for footer.",
+      );
     });
 
     test("should throw error for footer with only surname", async () => {
@@ -362,14 +414,16 @@ describe("renderEmailTemplate", () => {
           surname: "Doe",
           streetAddress: "123 Main St",
           postalCode: "12345",
-          city: "New York"
+          city: "New York",
           // missing firstname and no company
-        }
+        },
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any)
-      ).rejects.toThrow("Provide either company or both firstname and surname for footer.");
+        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+      ).rejects.toThrow(
+        "Provide either company or both firstname and surname for footer.",
+      );
     });
 
     test("should throw error for footer with empty firstname", async () => {
@@ -379,13 +433,15 @@ describe("renderEmailTemplate", () => {
           surname: "Doe",
           streetAddress: "123 Main St",
           postalCode: "12345",
-          city: "New York"
-        }
+          city: "New York",
+        },
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any)
-      ).rejects.toThrow("Provide either company or both firstname and surname for footer.");
+        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+      ).rejects.toThrow(
+        "Provide either company or both firstname and surname for footer.",
+      );
     });
 
     test("should throw error for footer with empty surname", async () => {
@@ -395,13 +451,15 @@ describe("renderEmailTemplate", () => {
           surname: "",
           streetAddress: "123 Main St",
           postalCode: "12345",
-          city: "New York"
-        }
+          city: "New York",
+        },
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any)
-      ).rejects.toThrow("Provide either company or both firstname and surname for footer.");
+        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+      ).rejects.toThrow(
+        "Provide either company or both firstname and surname for footer.",
+      );
     });
 
     test("should accept footer with company only", async () => {
@@ -410,12 +468,15 @@ describe("renderEmailTemplate", () => {
           company: "Acme Corp",
           streetAddress: "123 Main St",
           postalCode: "12345",
-          city: "New York"
+          city: "New York",
         },
-        body: "Test message"
+        body: "Test message",
       };
 
-      const result = await renderEmailTemplateProcessor("letter", validTemplate as any);
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        validTemplate as any,
+      );
       expect(result.html).toBeDefined();
       expect(result.text).toBeDefined();
     });
@@ -427,12 +488,15 @@ describe("renderEmailTemplate", () => {
           surname: "Doe",
           streetAddress: "123 Main St",
           postalCode: "12345",
-          city: "New York"
+          city: "New York",
         },
-        body: "Test message"
+        body: "Test message",
       };
 
-      const result = await renderEmailTemplateProcessor("letter", validTemplate as any);
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        validTemplate as any,
+      );
       expect(result.html).toBeDefined();
       expect(result.text).toBeDefined();
     });
@@ -445,13 +509,16 @@ describe("renderEmailTemplate", () => {
           surname: "Doe",
           streetAddress: "123 Main St",
           postalCode: "12345",
-          city: "New York"
+          city: "New York",
         },
-        body: "Test message"
+        body: "Test message",
       };
 
-      const result = await renderEmailTemplateProcessor("letter", templateWithBoth as any);
-      
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        templateWithBoth as any,
+      );
+
       // Company should be used, not the name
       expect(result.html).toContain("Acme Corp");
       expect(result.html).not.toContain("John Doe");
@@ -461,7 +528,6 @@ describe("renderEmailTemplate", () => {
   });
 
   describe("Logo", () => {
-
     test("should handle template with logo data", async () => {
       const templateWithLogo: emailTemplate = {
         ...validTemplate,
@@ -470,18 +536,21 @@ describe("renderEmailTemplate", () => {
             url: "https://example.com/logo.png",
             alt: "Company Logo",
             width: 200,
-            height: 100
+            height: 100,
           },
-        }
+        },
       };
 
-      const result = await renderEmailTemplateProcessor("letter", templateWithLogo);
-      
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        templateWithLogo,
+      );
+
       expect(result.html).toBeDefined();
       expect(result.text).toBeDefined();
       expect(result.html.length).toBeGreaterThan(0);
       expect(result.text.length).toBeGreaterThan(0);
-      
+
       expect(result.html).toContain("Company Logo");
       expect(result.html).toContain('width="200"');
       expect(result.html).toContain('height="100"');
@@ -489,43 +558,49 @@ describe("renderEmailTemplate", () => {
     });
   });
 
-
   describe("CID and Text Processing", () => {
     test("should process CIDs for inline assets", async () => {
       const templateWithCid = {
         ...validTemplate,
-        body: 'Check out this image: <img src="cid:test-image.png" alt="Test">'
+        body: 'Check out this image: <img src="cid:test-image.png" alt="Test">',
       };
 
-      const result = await renderEmailTemplateProcessor("letter", templateWithCid, {
-        messageIdSeed: "test-seed",
-        messageIdDomain: "example.com"
-      });
-      
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        templateWithCid,
+        {
+          messageIdSeed: "test-seed",
+          messageIdDomain: "example.com",
+        },
+      );
+
       expect(result.html).toBeDefined();
       expect(result.text).toBeDefined();
       expect(result.inline).toBeDefined();
       expect(Array.isArray(result.inline)).toBe(true);
-      
+
       // Check that CID references are processed
       if (result.inline.length > 0) {
-        expect(result.inline[0]).toHaveProperty('cid');
-        expect(result.inline[0]).toHaveProperty('content');
-        expect(result.inline[0]).toHaveProperty('contentType');
+        expect(result.inline[0]).toHaveProperty("cid");
+        expect(result.inline[0]).toHaveProperty("content");
+        expect(result.inline[0]).toHaveProperty("contentType");
       }
     });
 
     test("should generate plain text version", async () => {
-      const result = await renderEmailTemplateProcessor("letter", validTemplate);
-      
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        validTemplate,
+      );
+
       expect(result.text).toBeDefined();
       expect(result.text.length).toBeGreaterThan(0);
       expect(result.text).toContain("John Doe");
       expect(result.text).toContain("Acme Corp");
-      
+
       // Verify plain text doesn't contain HTML tags
       expect(result.text).not.toMatch(/<[^>]*>/);
-      
+
       // Verify it's properly formatted plain text
       expect(result.text).toMatch(/John Doe/);
       expect(result.text).toMatch(/Acme Corp/);
@@ -537,15 +612,15 @@ describe("renderEmailTemplate", () => {
       const templateWithSecurityContent: emailTemplate = {
         salutation: {
           firstname: "<script>alert('xss')</script>",
-          surname: "Doe & Associates"
+          surname: "Doe & Associates",
         },
         body: {
           title: "Welcome to <b>Our Service</b>!",
           message: "Thank you for joining us. We're excited to have you!",
-          highlights: ["Feature 1", "Feature 2", "Feature 3"]
+          highlights: ["Feature 1", "Feature 2", "Feature 3"],
         },
         signoff: {
-          company: "Acme Corp"
+          company: "Acme Corp",
         },
         footer: {
           firstname: "John & Jane",
@@ -554,25 +629,29 @@ describe("renderEmailTemplate", () => {
           postalCode: "12345",
           city: "New York",
           email: "contact@acme.com",
-          website: "https://acme.com"
-        }
+          website: "https://acme.com",
+        },
       };
 
-      const result = await renderEmailTemplateProcessor("letter", templateWithSecurityContent);
-    
+      const result = await renderEmailTemplateProcessor(
+        "letter",
+        templateWithSecurityContent,
+      );
+
       expect(result.html).not.toContain("var(--");
-      
-      expect(result.html).toContain("&lt;script&gt;alert(&#039;xss&#039;)&lt;/script&gt;");
+
+      expect(result.html).toContain(
+        "&lt;script&gt;alert(&#039;xss&#039;)&lt;/script&gt;",
+      );
       expect(result.html).toContain("Doe &amp; Associates");
       expect(result.html).toContain("John &amp; Jane");
       expect(result.html).not.toContain("<script>alert('xss')</script>");
       expect(result.html).not.toContain("Doe & Associates");
       expect(result.html).not.toContain("John & Jane");
-    
+
       expect(result.html).not.toContain("alert('xss')");
       expect(result.html).not.toContain("John & Jane");
       expect(result.html).not.toContain("<script>");
-      
     });
   });
 
@@ -582,7 +661,7 @@ describe("renderEmailTemplate", () => {
         salutation: "Hello",
         body: "Test content",
         signoff: "Thanks",
-        footer: "Footer"
+        footer: "Footer",
       };
 
       const maliciousNames = [
@@ -590,12 +669,12 @@ describe("renderEmailTemplate", () => {
         "../../../etc/passwd",
         "..\\..\\windows\\system32",
         "contents/../../../etc/passwd",
-        "letter/../base"
+        "letter/../base",
       ];
 
       for (const maliciousName of maliciousNames) {
         expect(
-          renderEmailTemplateProcessor(maliciousName, template)
+          renderEmailTemplateProcessor(maliciousName, template),
         ).rejects.toThrow();
       }
     });
@@ -605,18 +684,18 @@ describe("renderEmailTemplate", () => {
         salutation: "Hello",
         body: "Test content",
         signoff: "Thanks",
-        footer: "Footer"
+        footer: "Footer",
       };
 
       const absolutePaths = [
         "/etc/passwd",
         "C:\\Windows\\System32",
-        "/home/user/secret"
+        "/home/user/secret",
       ];
 
       for (const absolutePath of absolutePaths) {
         expect(
-          renderEmailTemplateProcessor(absolutePath, template)
+          renderEmailTemplateProcessor(absolutePath, template),
         ).rejects.toThrow();
       }
     });
