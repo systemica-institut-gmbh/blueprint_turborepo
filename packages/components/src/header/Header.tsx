@@ -1,201 +1,111 @@
 "use client";
 
 import Link from "next/link";
+import { Button, cn } from "@repo/ui";
+import { Menu, X, ChevronLeft } from "lucide-react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { useState, useEffect } from "react";
-import { Menu, X, ChevronLeft, User, UserPlus } from "lucide-react";
-import { Button } from "@repo/ui/button";
-import { cn } from "@repo/ui/utils";
 import type { HeaderProps, MenuItem } from "./types";
-import { MenuContent } from "./MenuContent";
+import MenuContent from "./menu-content";
 
-export function Header({
-  logo = "/assets/images/logo.svg",
-  iconLogo = "/assets/images/logo-sm.svg",
-  menus = [],
-  showAuthButtons = true,
-  ctaText = "Get Started",
-  ctaHref = "/auth/signup",
-  signInText = "Sign In",
-  signInHref = "/auth/signin",
-  className,
-  scrollThreshold = 20,
-}: HeaderProps) {
-  const [isScrolled, setIsScrolled] = useState(false);
+export function Header({ logo, logo2, menus, auth, className }: HeaderProps) {
+  type MenuType = MenuItem;
   const [isSidebar, setSidebar] = useState(false);
-  const [mobilePanel, setMobilePanel] = useState<MenuItem | null>(null);
+  const pathname = usePathname();
+  const [mobilePanel, setMobilePanel] = useState<null | MenuType>(null);
   const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > scrollThreshold);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [scrollThreshold]);
-
-  // Close mobile menu on route change (if using Next.js router)
   useEffect(() => {
     setSidebar(false);
     setMobilePanel(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+
+    handleScroll(); // Check on mount
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const handleMouseEnter = (menuName: string) => {
+    setHoveredMenu(menuName);
+  };
+
+  const handleMouseLeave = () => {
+    setHoveredMenu(null);
+  };
 
   return (
     <>
-      {/* Desktop/Tablet Header */}
+      {/* Black backdrop overlay for desktop hover menus */}
+      <div
+        className={cn(
+          "fixed inset-0 bg-black/95 z-40 transition-opacity duration-200 hidden lg:block",
+          hoveredMenu ? "opacity-100" : "opacity-0 pointer-events-none"
+        )}
+      />
+
       <header
         className={cn(
-          "sticky top-0 z-50 transition-all duration-300 bg-background",
-          isScrolled && "shadow-lg backdrop-blur-md bg-background/95 border-b border-border",
+          "sticky top-0 z-50 bg-background backdrop-blur-sm",
+          isSidebar && "h-0",
           className
         )}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo and Mobile Menu Button */}
-            <div className="flex items-center gap-4">
-              <Button
-                size="icon"
-                variant="ghost"
-                className="lg:hidden"
-                onClick={() => setSidebar(true)}
-              >
-                <Menu className="h-5 w-5" />
-              </Button>
-
-              <Link href="/" className="flex items-center">
+        <div className="container mx-auto px-4 w-full">
+          <div className="flex items-center justify-between h-14 w-full">
+            {/* Logo - Left Side - Changes to icon when scrolled */}
+            <Link
+              href="/"
+              className={cn(
+                "flex items-center gap-2 transition-all duration-300",
+                isSidebar && "lg:flex hidden"
+              )}
+            >
+              {typeof (isScrolled && logo2 ? logo2 : logo) === "string" ? (
                 <Image
-                  src={isScrolled ? iconLogo : logo}
+                  src={(isScrolled && logo2 ? logo2 : logo) as string}
                   width={isScrolled ? 40 : 130}
                   height={40}
-                  alt="Logo"
+                  alt="logo"
                   className="transition-all duration-300"
                 />
-              </Link>
-            </div>
+              ) : (
+                isScrolled && logo2 ? logo2 : logo
+              )}
+            </Link>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center space-x-1">
+            {/* Desktop Menu - Center/Right */}
+            <ul className="hidden lg:flex items-center text-sm">
               {menus.map((menu) => (
-                <div
+                <li
                   key={menu.name}
-                  className="relative"
-                  onMouseEnter={() => setHoveredMenu(menu.name)}
-                  onMouseLeave={() => setHoveredMenu(null)}
+                  onMouseEnter={() => (menu.content || menu.columns) && handleMouseEnter(menu.name)}
+                  onMouseLeave={handleMouseLeave}
                 >
                   {menu.href ? (
                     <Link
                       href={menu.href}
-                      className="px-4 py-2 text-sm font-medium text-text-primary hover:text-primary transition-colors"
-                    >
-                      {menu.name}
-                    </Link>
-                  ) : (
-                    <button className="px-4 py-2 text-sm font-medium text-text-primary hover:text-primary transition-colors">
-                      {menu.name}
-                    </button>
-                  )}
-
-                  {/* Dropdown Menu */}
-                  {hoveredMenu === menu.name && (menu.columns || menu.content) && (
-                    <div className="absolute left-0 top-full pt-2 w-screen -translate-x-1/3">
-                      <div className="bg-background border border-border rounded-lg shadow-xl p-6 max-w-7xl mx-auto">
-                        {menu.content ? (
-                          menu.content
-                        ) : menu.columns ? (
-                          <MenuContent columns={menu.columns} />
-                        ) : null}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </nav>
-
-            {/* Auth Buttons (Desktop) */}
-            {showAuthButtons && (
-              <div className="hidden lg:flex items-center gap-3">
-                <Button variant="ghost" size="sm" asChild>
-                  <Link href={signInHref}>
-                    <User className="h-4 w-4" />
-                    {signInText}
-                  </Link>
-                </Button>
-                <Button size="sm" asChild>
-                  <Link href={ctaHref}>{ctaText}</Link>
-                </Button>
-              </div>
-            )}
-
-            {/* Mobile Auth Button */}
-            {showAuthButtons && (
-              <Button size="sm" variant="ghost" className="lg:hidden" asChild>
-                <Link href={signInHref}>
-                  <User className="h-5 w-5" />
-                </Link>
-              </Button>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile Menu Overlay */}
-      <div
-        className={cn(
-          "fixed inset-0 z-[100] bg-background transition-transform duration-300 ease-in-out lg:hidden",
-          isSidebar ? "translate-x-0" : "-translate-x-full"
-        )}
-      >
-        {/* Mobile Header */}
-        <div className="flex items-center justify-between p-4 border-b border-border">
-          {mobilePanel && (
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={() => setMobilePanel(null)}
-            >
-              <ChevronLeft className="h-6 w-6" />
-            </Button>
-          )}
-
-          <div className="flex-1" />
-
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => {
-              setSidebar(false);
-              setMobilePanel(null);
-            }}
-          >
-            <X className="h-6 w-6" />
-          </Button>
-        </div>
-
-        {/* Mobile Menu Content */}
-        <div className="flex h-[calc(100vh-73px)] overflow-hidden">
-          {/* Main Menu */}
-          <div
-            className={cn(
-              "w-full flex-shrink-0 overflow-y-auto p-6 transition-transform duration-300",
-              mobilePanel ? "-translate-x-full" : "translate-x-0"
-            )}
-          >
-            <ul className="space-y-4">
-              {menus.map((menu) => (
-                <li key={menu.name}>
-                  {menu.href && !menu.content && !menu.columns ? (
-                    <Link
-                      href={menu.href}
-                      className="block text-2xl font-semibold text-text-primary"
-                      onClick={() => setSidebar(false)}
+                      className={cn(
+                        "py-2 px-4 tracking-wide transition-colors inline-block",
+                        hoveredMenu === menu.name ? "font-bold text-primary" : "font-normal hover:text-primary"
+                      )}
+                      style={{ fontWeight: hoveredMenu === menu.name ? 700 : 400 }}
                     >
                       {menu.name}
                     </Link>
                   ) : (
                     <button
-                      className="w-full text-left text-2xl font-semibold text-text-primary"
-                      onClick={() => setMobilePanel(menu)}
+                      className={cn(
+                        "py-2 px-4 tracking-wide transition-colors",
+                        hoveredMenu === menu.name ? "font-bold text-primary" : "font-normal hover:text-primary"
+                      )}
+                      style={{ fontWeight: hoveredMenu === menu.name ? 700 : 400 }}
                     >
                       {menu.name}
                     </button>
@@ -204,41 +114,149 @@ export function Header({
               ))}
             </ul>
 
-            {/* Mobile Auth Buttons */}
-            {showAuthButtons && (
-              <div className="mt-8 space-y-3">
-                <Button variant="outline" size="lg" className="w-full" asChild>
-                  <Link href={signInHref}>
-                    <User className="h-4 w-4" />
-                    {signInText}
-                  </Link>
+            {/* Auth Buttons - Desktop */}
+            {auth && (
+              <div className="hidden lg:flex items-center gap-2 ml-4">
+                <Button asChild variant="ghost" size="sm">
+                  <Link href={auth.login.url}>{auth.login.title}</Link>
                 </Button>
-                <Button size="lg" className="w-full" asChild>
-                  <Link href={ctaHref}>{ctaText}</Link>
+                <Button asChild size="sm">
+                  <Link href={auth.signup.url}>{auth.signup.title}</Link>
                 </Button>
               </div>
             )}
-          </div>
 
-          {/* Submenu Panel */}
-          <div
-            className={cn(
-              "w-full flex-shrink-0 overflow-y-auto p-6 transition-transform duration-300 absolute inset-0 bg-background",
-              mobilePanel ? "translate-x-0" : "translate-x-full"
-            )}
-          >
-            {mobilePanel && (
-              <div className="animate-in slide-in-from-right duration-300">
-                {mobilePanel.content ? (
-                  mobilePanel.content
-                ) : mobilePanel.columns ? (
-                  <MenuContent columns={mobilePanel.columns} />
-                ) : null}
-              </div>
+            {/* Mobile Hamburger - Right Side */}
+            {!isSidebar && (
+              <Button
+                size="icon"
+                variant="outline"
+                className="border-0 !bg-background lg:hidden"
+                onClick={() => setSidebar(true)}
+              >
+                <Menu className="size-5" />
+              </Button>
             )}
           </div>
         </div>
-      </div>
+
+        {/* Mega Menu Dropdown - Seamless Extension of Header */}
+        {hoveredMenu && (
+          <div
+            className="hidden lg:block bg-black text-white"
+            onMouseEnter={() => handleMouseEnter(hoveredMenu)}
+            onMouseLeave={handleMouseLeave}
+          >
+            <div className="container mx-auto px-4 py-8">
+              {menus.find((m) => m.name === hoveredMenu)?.content ? (
+                menus.find((m) => m.name === hoveredMenu)?.content
+              ) : menus.find((m) => m.name === hoveredMenu)?.columns ? (
+                <MenuContent
+                  columns={menus.find((m) => m.name === hoveredMenu)!.columns!}
+                  className="mx-auto"
+                />
+              ) : null}
+            </div>
+          </div>
+        )}
+
+        {/* Mobile menu overlay */}
+        <div
+          className={cn(
+            "fixed inset-0 z-[100] w-full h-screen bg-background transition-transform duration-300 ease-in-out lg:hidden overflow-hidden",
+            isSidebar ? "translate-x-0" : "-translate-x-full"
+          )}
+          style={{ pointerEvents: isSidebar ? "auto" : "none" }}
+        >
+          {/* Top bar */}
+          <div className="relative container mx-auto px-4 py-4 h-14">
+            {(mobilePanel?.columns || mobilePanel?.content) && (
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => setMobilePanel(null)}
+                className="hover:bg-transparent absolute left-4 top-1/2 -translate-y-1/2"
+              >
+                <ChevronLeft style={{ width: "24px", height: "24px" }} />
+              </Button>
+            )}
+
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => {
+                setSidebar(false);
+                setMobilePanel(null);
+              }}
+              className="hover:bg-transparent absolute right-4 top-1/2 -translate-y-1/2"
+            >
+              <X style={{ width: "24px", height: "24px" }} />
+            </Button>
+          </div>
+
+          {/* Sliding panels */}
+          <div className="flex-1 relative h-[calc(100vh-calc(var(--spacing)*4))] overflow-hidden">
+            <div
+              className="flex w-full h-full transition-transform duration-300 ease-in-out"
+              style={{
+                transform: mobilePanel ? "translateX(-100vw)" : "translateX(0vw)",
+              }}
+            >
+              {/* Main menu panel */}
+              <div className="w-full flex-shrink-0 h-full overflow-y-auto">
+                <ul className="flex flex-col gap-3 py-6 px-12">
+                  {menus.map((menu) => (
+                    <li key={menu.name}>
+                      {menu.href && !menu.content && !menu.columns ? (
+                        <Link
+                          href={menu.href}
+                          className="block text-2xl font-semibold text-left"
+                          onClick={() => setSidebar(false)}
+                        >
+                          {menu.name}
+                        </Link>
+                      ) : (
+                        <button
+                          className="w-full text-left text-2xl font-semibold"
+                          onClick={() => {
+                            if (menu.content || menu.columns) {
+                              setMobilePanel(menu);
+                            } else if (menu.href) {
+                              window.location.href = menu.href;
+                              setSidebar(false);
+                            }
+                          }}
+                        >
+                          {menu.name}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              {/* Submenu panel */}
+              <div className="w-full flex-shrink-0 h-full overflow-y-auto bg-background/90 backdrop-blur-lg">
+                {mobilePanel && (
+                  <div className="px-12 py-6">
+                    {mobilePanel.content ? (
+                      <div className="animate-in slide-in-from-right duration-300">
+                        {mobilePanel.content}
+                      </div>
+                    ) : mobilePanel.columns ? (
+                      <div className="animate-in slide-in-from-right duration-300">
+                        <MenuContent
+                          columns={mobilePanel.columns}
+                          className="mx-auto"
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
     </>
   );
 }

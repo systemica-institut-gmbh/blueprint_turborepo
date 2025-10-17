@@ -27,5 +27,37 @@ export {
   type TextVariants
 } from './text';
 
+// Shadcn Components
+export {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription
+} from './sheet';
+
+export {
+  NavigationMenu,
+  NavigationMenuList,
+  NavigationMenuItem,
+  NavigationMenuTrigger,
+  NavigationMenuContent,
+  NavigationMenuLink
+} from './navigation-menu';
+
+export {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent
+} from './accordion';
+
+export {
+  HoverCard,
+  HoverCardTrigger,
+  HoverCardContent
+} from './hover-card';
+
 // Utilities
 export { cn } from './utils';
