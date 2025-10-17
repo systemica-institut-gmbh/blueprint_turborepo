@@ -25,23 +25,11 @@ export interface HeaderProps {
   /** Logo element (string path or ReactNode) */
   logo: string | ReactNode;
 
-  /** Logo element for scrolled state (icon version) */
-  logo2?: string | ReactNode;
+  /** Optional logo icon for scrolled state (string path or ReactNode) */
+  logoIcon?: string | ReactNode;
 
   /** Menu items configuration */
   menus: MenuItem[];
-
-  /** Authentication buttons configuration */
-  auth?: {
-    login: {
-      title: string;
-      url: string;
-    };
-    signup: {
-      title: string;
-      url: string;
-    };
-  };
 
   /** Custom className */
   className?: string;

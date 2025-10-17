@@ -34,14 +34,21 @@ export function MenuContent({ columns, className }: MenuContentProps) {
                 <Link
                   href={link.href}
                   className={cn(
-                    "block text-sm text-text-secondary hover:text-primary transition-colors",
+                    "relative inline-block text-sm text-text-secondary hover:text-primary transition-colors group",
                     column.variant === "feature" && linkIdx === 0 && "text-primary font-medium"
                   )}
                 >
                   <div className="flex items-start gap-2">
                     {link.icon && <span className="mt-0.5">{link.icon}</span>}
                     <div>
-                      <div>{link.name}</div>
+                      {/* Invisible bold text to prevent layout shift */}
+                      <div className="invisible font-bold" aria-hidden="true">
+                        {link.name}
+                      </div>
+                      {/* Actual visible text */}
+                      <div className="absolute top-0 left-0 group-hover:font-bold transition-all">
+                        {link.name}
+                      </div>
                       {link.description && (
                         <div className="text-xs text-text-muted mt-0.5">
                           {link.description}
@@ -63,9 +70,16 @@ export function MenuContent({ columns, className }: MenuContentProps) {
                   <li key={linkIdx}>
                     <Link
                       href={link.href}
-                      className="block text-sm text-text-secondary hover:text-primary transition-colors"
+                      className="relative inline-block text-sm text-text-secondary hover:text-primary transition-colors group"
                     >
-                      {link.name}
+                      {/* Invisible bold text to prevent layout shift */}
+                      <span className="invisible font-bold" aria-hidden="true">
+                        {link.name}
+                      </span>
+                      {/* Actual visible text */}
+                      <span className="absolute inset-0 flex items-center group-hover:font-bold transition-all">
+                        {link.name}
+                      </span>
                     </Link>
                   </li>
                 ))}
@@ -77,3 +91,5 @@ export function MenuContent({ columns, className }: MenuContentProps) {
     </div>
   );
 }
+
+export default MenuContent;

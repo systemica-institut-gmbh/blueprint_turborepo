@@ -10,6 +10,6 @@
       "@repo/ui/*": ["../ui/src/*"]
     }
   },
-  "include": ["src"],
+  "include": ["src", "src/header/.tsx"],
   "exclude": ["node_modules", "dist"]
 }

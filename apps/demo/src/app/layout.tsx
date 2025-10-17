@@ -25,7 +25,7 @@ async function handleNewsletterSubmit(email: string) {
   }
 }
 
-// Header menu items
+// Header menu items - expanded with more options
 const menus = [
   {
     name: "Home",
@@ -74,6 +74,79 @@ const menus = [
       },
     ],
   },
+  {
+    name: "Services",
+    columns: [
+      {
+        title: "Our Services",
+        main: [
+          { name: "Consulting", href: "/services/consulting" },
+          { name: "Implementation", href: "/services/implementation" },
+          { name: "Training", href: "/services/training" },
+          { name: "Support Plans", href: "/services/support" },
+        ],
+      },
+      {
+        title: "Solutions",
+        main: [
+          { name: "For Business", href: "/solutions/business" },
+          { name: "For Enterprise", href: "/solutions/enterprise" },
+          { name: "For Education", href: "/solutions/education" },
+          { name: "For Healthcare", href: "/solutions/healthcare" },
+        ],
+      },
+    ],
+  },
+  {
+    name: "Resources",
+    columns: [
+      {
+        title: "Learn",
+        main: [
+          { name: "Documentation", href: "/docs" },
+          { name: "Tutorials", href: "/tutorials" },
+          { name: "Blog", href: "/blog" },
+          { name: "Case Studies", href: "/case-studies" },
+          { name: "Webinars", href: "/webinars" },
+        ],
+      },
+      {
+        title: "Community",
+        main: [
+          { name: "Forums", href: "/forums" },
+          { name: "Events", href: "/events" },
+          { name: "Developer Portal", href: "/developers" },
+          { name: "Partner Program", href: "/partners" },
+        ],
+      },
+    ],
+  },
+  {
+    name: "Pricing",
+    href: "/pricing",
+  },
+  {
+    name: "About",
+    columns: [
+      {
+        title: "Company",
+        main: [
+          { name: "About Us", href: "/about" },
+          { name: "Careers", href: "/careers" },
+          { name: "Press", href: "/press" },
+          { name: "Contact", href: "/contact" },
+        ],
+      },
+      {
+        title: "Legal",
+        main: [
+          { name: "Privacy Policy", href: "/privacy" },
+          { name: "Terms of Service", href: "/terms" },
+          { name: "Cookie Policy", href: "/cookies" },
+        ],
+      },
+    ],
+  },
 ];
 
 export default function RootLayout({
@@ -87,6 +160,7 @@ export default function RootLayout({
         <CookieProvider>
           <Header
             logo="/logo/rotter-kollegen-logo.svg"
+            logoIcon="/logo/rotter-kollegen-favicon.svg"
             menus={menus}
           />
 

@@ -7,9 +7,9 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import type { HeaderProps, MenuItem } from "./types";
-import MenuContent from "./menu-content";
+import MenuContent from "./MenuContext";
 
-export function Header({ logo, logo2, menus, auth, className }: HeaderProps) {
+export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
   type MenuType = MenuItem;
   const [isSidebar, setSidebar] = useState(false);
   const pathname = usePathname();
@@ -24,10 +24,9 @@ export function Header({ logo, logo2, menus, auth, className }: HeaderProps) {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      setIsScrolled(window.scrollY > 10);
     };
 
-    handleScroll(); // Check on mount
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -45,21 +44,21 @@ export function Header({ logo, logo2, menus, auth, className }: HeaderProps) {
       {/* Black backdrop overlay for desktop hover menus */}
       <div
         className={cn(
-          "fixed inset-0 bg-black/95 z-40 transition-opacity duration-200 hidden lg:block",
+          "fixed inset-0 bg-black/50 z-40 transition-opacity duration-200 hidden lg:block",
           hoveredMenu ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
       />
 
       <header
         className={cn(
-          "sticky top-0 z-50 bg-background backdrop-blur-sm",
+          "sticky top-0 z-50 bg-background backdrop-blur-sm transition-all duration-300",
           isSidebar && "h-0",
           className
         )}
       >
         <div className="container mx-auto px-4 w-full">
           <div className="flex items-center justify-between h-14 w-full">
-            {/* Logo - Left Side - Changes to icon when scrolled */}
+            {/* Logo - Left Side with scroll transition */}
             <Link
               href="/"
               className={cn(
@@ -67,64 +66,88 @@ export function Header({ logo, logo2, menus, auth, className }: HeaderProps) {
                 isSidebar && "lg:flex hidden"
               )}
             >
-              {typeof (isScrolled && logo2 ? logo2 : logo) === "string" ? (
-                <Image
-                  src={(isScrolled && logo2 ? logo2 : logo) as string}
-                  width={isScrolled ? 40 : 130}
-                  height={40}
-                  alt="logo"
-                  className="transition-all duration-300"
-                />
+              {typeof logo === "string" ? (
+                <div className="relative">
+                  {/* Full Logo */}
+                  <Image
+                    src={logo}
+                    width={isScrolled ? 40 : 130}
+                    height={40}
+                    alt="logo"
+                    className="transition-all duration-300"
+                  />
+                  {/* Icon Logo (if provided) */}
+                  {logoIcon && typeof logoIcon === "string" && (
+                    <Image
+                      src={logoIcon}
+                      width={40}
+                      height={40}
+                      alt="logo icon"
+                      className={cn(
+                        "absolute left-0 top-0 transition-opacity duration-300",
+                        isScrolled ? "opacity-100" : "opacity-0"
+                      )}
+                    />
+                  )}
+                </div>
               ) : (
-                isScrolled && logo2 ? logo2 : logo
+                logo
               )}
             </Link>
 
-            {/* Desktop Menu - Center/Right */}
-            <ul className="hidden lg:flex items-center text-sm">
-              {menus.map((menu) => (
-                <li
-                  key={menu.name}
-                  onMouseEnter={() => (menu.content || menu.columns) && handleMouseEnter(menu.name)}
-                  onMouseLeave={handleMouseLeave}
-                >
-                  {menu.href ? (
-                    <Link
-                      href={menu.href}
-                      className={cn(
-                        "py-2 px-4 tracking-wide transition-colors inline-block",
-                        hoveredMenu === menu.name ? "font-bold text-primary" : "font-normal hover:text-primary"
-                      )}
-                      style={{ fontWeight: hoveredMenu === menu.name ? 700 : 400 }}
-                    >
-                      {menu.name}
-                    </Link>
-                  ) : (
-                    <button
-                      className={cn(
-                        "py-2 px-4 tracking-wide transition-colors",
-                        hoveredMenu === menu.name ? "font-bold text-primary" : "font-normal hover:text-primary"
-                      )}
-                      style={{ fontWeight: hoveredMenu === menu.name ? 700 : 400 }}
-                    >
-                      {menu.name}
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
+            {/* Desktop Menu - Center-Right */}
+            <nav className="hidden lg:flex items-center gap-1 ml-auto">
+              <ul className="flex items-center text-sm">
+                {menus.map((menu) => (
+                  <li
+                    key={menu.name}
+                    onMouseEnter={() => (menu.content || menu.columns) && handleMouseEnter(menu.name)}
+                    onMouseLeave={handleMouseLeave}
+                  >
+                    {menu.href ? (
+                      <Link
+                        href={menu.href}
+                        className="relative inline-block hover:text-primary font-normal py-2 px-4 tracking-wide transition-colors"
+                      >
+                        {/* Invisible bold text to prevent layout shift */}
+                        <span className="invisible font-bold" aria-hidden="true">
+                          {menu.name}
+                        </span>
+                        <span className="absolute inset-0 flex items-center justify-center">
+                          {menu.name}
+                        </span>
+                      </Link>
+                    ) : (
+                      <button
+                        className="relative inline-block hover:text-primary font-normal py-2 px-4 tracking-wide transition-colors"
+                      >
+                        {/* Invisible bold text to prevent layout shift */}
+                        <span className="invisible font-bold" aria-hidden="true">
+                          {menu.name}
+                        </span>
+                        <span className="absolute inset-0 flex items-center justify-center">
+                          {menu.name}
+                        </span>
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
 
-            {/* Auth Buttons - Desktop */}
-            {auth && (
-              <div className="hidden lg:flex items-center gap-2 ml-4">
-                <Button asChild variant="ghost" size="sm">
-                  <Link href={auth.login.url}>{auth.login.title}</Link>
-                </Button>
-                <Button asChild size="sm">
-                  <Link href={auth.signup.url}>{auth.signup.title}</Link>
-                </Button>
+              {/* Auth Buttons */}
+              <div className="flex items-center gap-2 ml-4 pl-4 border-l border-border/30">
+                <Link href="/signin">
+                  <Button variant="ghost" size="sm" className="font-medium">
+                    Sign In
+                  </Button>
+                </Link>
+                <Link href="/signup">
+                  <Button size="sm" className="font-medium">
+                    Sign Up
+                  </Button>
+                </Link>
               </div>
-            )}
+            </nav>
 
             {/* Mobile Hamburger - Right Side */}
             {!isSidebar && (
@@ -143,7 +166,7 @@ export function Header({ logo, logo2, menus, auth, className }: HeaderProps) {
         {/* Mega Menu Dropdown - Seamless Extension of Header */}
         {hoveredMenu && (
           <div
-            className="hidden lg:block bg-black text-white"
+            className="hidden lg:block bg-background backdrop-blur-sm"
             onMouseEnter={() => handleMouseEnter(hoveredMenu)}
             onMouseLeave={handleMouseLeave}
           >
@@ -232,6 +255,26 @@ export function Header({ logo, logo2, menus, auth, className }: HeaderProps) {
                       )}
                     </li>
                   ))}
+                  
+                  {/* Mobile Auth Links */}
+                  <li className="border-t border-border pt-4 mt-2">
+                    <Link
+                      href="/signin"
+                      className="block text-2xl font-semibold text-left mb-3"
+                      onClick={() => setSidebar(false)}
+                    >
+                      Sign In
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/signup"
+                      className="block text-2xl font-semibold text-left text-primary"
+                      onClick={() => setSidebar(false)}
+                    >
+                      Sign Up
+                    </Link>
+                  </li>
                 </ul>
               </div>
               {/* Submenu panel */}
