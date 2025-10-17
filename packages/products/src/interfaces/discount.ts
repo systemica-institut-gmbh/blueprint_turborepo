@@ -1,21 +1,10 @@
-/**
- * Discount type enum
- * @description Discount type enum
- * @property {string} PERCENTAGE - Percentage discount
- * @property {string} FIXED - Fixed discount
- */
-export enum DiscountTypeEnum {
-  PERCENTAGE = "Percentage",
-  FIXED = "Fixed",
+// No changes needed - keep as is
+export enum DiscountType {
+  PERCENTAGE = "percentage",
+  FIXED = "fixed",
 }
 
-/**
- * Discount interface
- * @interface
- * @property {number} value - Discount value
- * @property {DiscountTypeEnum} type - Discount type
- */
 export interface IDiscount {
+  type: DiscountType;
   value: number;
-  type: DiscountTypeEnum;
 }

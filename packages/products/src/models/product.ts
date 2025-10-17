@@ -1,102 +1,48 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
-import { feature } from "./feature";
+import { applyDataRetentionPlugin } from "@repo/plugins/data-retention";
 
-export enum ProductTypeEnum {
-  SUBSCRIPTION = "Subscription",
-  ADHOC = "Ad Hoc",
-  POSTPAID = "Postpaid",
-}
-
-export enum VariantTypeEnum {
-  CYCLE = "Cycle Based",
-}
-
-const schema = new Schema(
-  {
-    name: {
-      type: String,
-      required: true,
-    },
-    description: {
-      type: String,
-    },
-    type: {
-      type: String,
-      enum: ProductTypeEnum,
-      required: true,
-    },
-    image: {
-      type: Schema.Types.ObjectId,
-      ref: "File",
-    },
-    variant: {
-      type: String,
-      enum: VariantTypeEnum,
-      required: function (this: { type: ProductTypeEnum }) {
-        return this.type !== ProductTypeEnum.ADHOC;
-      },
-    },
-    features: {
-      type: [feature],
-    },
-    isShippable: {
-      type: Boolean,
-    },
-    vat: {
-      type: Number,
-      min: 0,
-      max: 100,
-    },
-    trialPeriod: {
-      type: Number,
-      min: -1,
-    },
-    withdrawalPeriod: {
-      type: Number,
-      min: -1,
-    },
-    withdrawalCost: {
-      type: Number,
-      default: 0,
-    },
-    cancellationPeriod: {
-      type: Number,
-      min: -1,
-    },
-    cancellationCost: {
-      type: Number,
-      default: 0,
-    },
-    status: {
-      type: Boolean,
-      default: true,
-    },
+const schema = new Schema({
+  id: {
+    type: String,
+    required: true,
+    unique: true,
+    lowercase: true,
+    trim: true,
   },
-  {
-    timestamps: true,
-    toJSON: { virtuals: true },
-    toObject: { virtuals: true },
-    virtuals: {
-      prices: {
-        options: {
-          ref: "Price",
-          localField: "_id",
-          foreignField: "product",
-        },
-      },
-      tiers: {
-        options: {
-          ref: "Tier",
-          localField: "_id",
-          foreignField: "product",
-        },
-      },
-    },
+  name: {
+    type: String,
+    required: true,
+    trim: true,
   },
-);
+  description: {
+    type: String,
+    trim: true,
+  },
+  variantAttributeSchema: {
+    type: Schema.Types.Mixed,
+    default: {},
+  },
+});
 
-export type Product = InferSchemaType<typeof schema> & {
-  _id: Schema.Types.ObjectId;
-};
+// Pre-save hook to generate ID from name
+schema.pre("save", function (next) {
+  if (this.isNew && !this.id) {
+    this.id = this.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+  next();
+});
 
+// Apply data retention plugin
+schema.plugin(applyDataRetentionPlugin, {
+  retentionDays: 30,
+  cascadeDelete: async (productId) => {
+    const Variant = model("Variant");
+    await Variant.deleteMany({ productId });
+  },
+});
+
+export type Product = InferSchemaType<typeof schema>;
 export const Product = model("Product", schema);
