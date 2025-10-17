@@ -42,6 +42,7 @@ describe("Email Sending Tests", async () => {
     process.env.SMTP_PORT = String(testAccount.smtp.port);
     process.env.SMTP_USER = String(testAccount.user);
     process.env.SMTP_PASSWORD = String(testAccount.pass);
+    process.env.EMAIL_TEMPLATE_DIR = "templates";
     process.env.EMAIL_SECURE = "false";
     process.env.EMAIL_REQUIRE_TLS = "true";
     process.env.EMAIL_REJECT_UNAUTHORIZED = "false";
@@ -202,14 +203,17 @@ describe("Email Sending Tests", async () => {
         highlights: ["Feature 1", "Feature 2"],
       },
       signoff: {
-        company: "Acme Corp",
+        company: "Ihr Systemica Team",
       },
       footer: {
-        company: "Acme Corp",
-        streetAddress: "123 Main St",
-        postalCode: "12345",
-        city: "New York",
-        email: "contact@acme.com",
+        company: "Systemica - Systemisch Erleben",
+        streetAddress: "Einsteinstraße 35",
+        postalCode: "89077",
+        city: "Ulm",
+        email: "kontakt@systemica-institut.de",
+        website: "https://www.systemica-institut.de",
+        vatId: "DE328932264",
+        phone: "+4973171886240",
       },
     };
 
@@ -218,9 +222,10 @@ describe("Email Sending Tests", async () => {
       template,
     );
     expect(html).toContain("John Doe");
-    expect(html).toContain("Acme Corp");
+    expect(html).toContain("Ihr Systemica Team");
+    expect(html).toContain("Systemica - Systemisch Erleben");
     expect(text).toContain("John Doe");
-    expect(text).toContain("Acme Corp");
+    expect(text).toContain("Ihr Systemica Team");
 
     const workflowEmailParams: SendEmailPayload = {
       to: recipientConfig.to,

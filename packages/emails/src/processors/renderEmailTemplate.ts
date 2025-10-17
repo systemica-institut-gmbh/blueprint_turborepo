@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import { htmlToText } from "html-to-text";
-import { getConfig } from "../configs/email";
+import { getEmailConfig } from "../configs/email";
 import {
   emailTemplateSchema,
   type emailTemplate,
@@ -21,7 +21,7 @@ let templateCache: CacheManager<string> | null = null;
  */
 function getTemplateCache(): CacheManager<string> {
   if (!templateCache) {
-    const config = getConfig();
+    const config = getEmailConfig();
     templateCache = new CacheManager<string>(
       config.EMAIL_TEMPLATE_CACHE_MAX_SIZE,
       config.EMAIL_TEMPLATE_CACHE_TTL,
@@ -157,7 +157,6 @@ class SimpleTemplateEngine {
     }
     return result;
   }
-
 }
 
 /**
@@ -165,20 +164,20 @@ class SimpleTemplateEngine {
  * Uses centralized CacheManager for automatic eviction and TTL management.
  */
 async function getStaticEmailFile(filePath: string): Promise<string> {
-  const config = getConfig();
+  const config = getEmailConfig();
   const cache = getTemplateCache();
 
   // 1) Check cache
   const cachedContent = cache.get(filePath);
   if (cachedContent !== undefined) {
-    console.info(`[TemplateCache] HIT: ${filePath}`);
+    // console.info(`[TemplateCache] HIT: ${filePath}`);
     return cachedContent;
   }
 
   // 2) Disk read and populate cache (automatic eviction and TTL handled by CacheManager)
   try {
     const content = await fs.readFile(filePath, "utf8");
-    console.info(`[TemplateCache] MISS: ${filePath}`);
+    // console.info(`[TemplateCache] MISS: ${filePath}`);
 
     // Template size validation
     if (content.length > config.MAX_TEMPLATE_SIZE) {
@@ -187,10 +186,10 @@ async function getStaticEmailFile(filePath: string): Promise<string> {
 
     // Cache automatically handles eviction when full and TTL expiration
     cache.set(filePath, content);
-    console.info(`[TemplateCache] SET: ${filePath}`);
+    // console.info(`[TemplateCache] SET: ${filePath}`);
     return content;
   } catch (error) {
-    console.error(`[TemplateCache] File not found: ${filePath}`, error);
+    // console.error(`[TemplateCache] File not found: ${filePath}`, error);
     throw new Error(`Email template file not found: ${filePath}`);
   }
 }
@@ -251,7 +250,9 @@ async function loadAllTemplates(
   ] = await Promise.all([
     getStaticEmailFile(path.join(templateFolder, "base.html")),
     getStaticEmailFile(path.join(templateFolder, "components", "logo.html")),
-    getStaticEmailFile(path.join(templateFolder, "components", "salutation.html")),
+    getStaticEmailFile(
+      path.join(templateFolder, "components", "salutation.html"),
+    ),
     getStaticEmailFile(path.join(templateFolder, "components", "signoff.html")),
     getStaticEmailFile(path.join(templateFolder, "components", "footer.html")),
     getStaticEmailFile(validatedContentFileName),
@@ -275,7 +276,7 @@ async function loadAllTemplates(
 function assembleAndRenderHtml(
   templates: Awaited<ReturnType<typeof loadAllTemplates>>,
   template: emailTemplate,
-  config: ReturnType<typeof getConfig>,
+  config: ReturnType<typeof getEmailConfig>,
 ): string {
   // 1. First, inject the partial templates (without rendering) into the base template
   const partialsToInject = {
@@ -389,7 +390,7 @@ export const renderEmailTemplateProcessor = async (
   }>;
 }> => {
   const { messageIdSeed = "default-seed" } = options;
-  const config = getConfig();
+  const config = getEmailConfig();
 
   let validatedTemplate: emailTemplate;
   try {
@@ -404,10 +405,7 @@ export const renderEmailTemplateProcessor = async (
     config.templateFolderPath || path.resolve(__dirname, "..", "templates");
 
   // 1. Load all templates
-  const templates = await loadAllTemplates(
-    templateFolder,
-    contentFileName,
-  );
+  const templates = await loadAllTemplates(templateFolder, contentFileName);
 
   // 2. Assemble the raw HTML directly with validated template
   const rawHtml = assembleAndRenderHtml(templates, validatedTemplate, config);
