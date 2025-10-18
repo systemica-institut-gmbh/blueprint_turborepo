@@ -1,6 +1,6 @@
 import { H1, H2, Paragraph } from '@repo/ui';
 import { Footer } from '@repo/components';
-import { footerSections, socialLinks } from '@/config/footer-config';
+import { footerSections, socialLinks } from '@/config/FooterConfig';
 
 export default function FooterDemoPage() {
   const handleNewsletterSubmit = async (email: string) => {

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Button, cn } from "@repo/ui";
 import { Menu, X, ChevronLeft } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import type { HeaderProps, MenuItem } from "./types";
@@ -16,11 +16,19 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
   const [mobilePanel, setMobilePanel] = useState<null | MenuType>(null);
   const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuScrolled, setMobileMenuScrolled] = useState(false);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setSidebar(false);
     setMobilePanel(null);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!isSidebar) {
+      setMobileMenuScrolled(false);
+    }
+  }, [isSidebar]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -31,6 +39,11 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const handleMobileMenuScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const target = e.currentTarget;
+    setMobileMenuScrolled(target.scrollTop > 10);
+  };
+
   const handleMouseEnter = (menuName: string) => {
     setHoveredMenu(menuName);
   };
@@ -39,12 +52,47 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
     setHoveredMenu(null);
   };
 
+  // Logo component with swap transition
+  const LogoComponent = ({ scrolled }: { scrolled: boolean }) => {
+    if (typeof logo === "string") {
+      return (
+        <div className="relative h-10 w-[130px]">
+          {/* Logo 1 - Default state */}
+          <Image
+            src={logo}
+            width={130}
+            height={40}
+            alt="logo"
+            className={cn(
+              "absolute left-0 top-0 w-full h-full transition-opacity duration-300 object-contain object-left",
+              scrolled ? "opacity-0" : "opacity-100"
+            )}
+          />
+          {/* Logo 2 - Scrolled state (if provided) */}
+          {logoIcon && typeof logoIcon === "string" && (
+            <Image
+              src={logoIcon}
+              width={130}
+              height={40}
+              alt="logo scrolled"
+              className={cn(
+                "absolute left-0 top-0 w-full h-full transition-opacity duration-300 object-contain object-left",
+                scrolled ? "opacity-100" : "opacity-0"
+              )}
+            />
+          )}
+        </div>
+      );
+    }
+    return logo;
+  };
+
   return (
     <>
       {/* Black backdrop overlay for desktop hover menus */}
       <div
         className={cn(
-          "fixed inset-0 bg-black/50 z-40 transition-opacity duration-200 hidden lg:block",
+          "fixed inset-0 bg-black z-40 transition-opacity duration-200 hidden lg:block",
           hoveredMenu ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
       />
@@ -56,43 +104,17 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
           className
         )}
       >
-        <div className="container mx-auto px-4 w-full">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="flex items-center justify-between h-14 w-full">
-            {/* Logo - Left Side with scroll transition */}
+            {/* Logo - Left Side with scroll swap transition */}
             <Link
               href="/"
               className={cn(
-                "flex items-center gap-2 transition-all duration-300",
+                "flex items-center gap-2",
                 isSidebar && "lg:flex hidden"
               )}
             >
-              {typeof logo === "string" ? (
-                <div className="relative">
-                  {/* Full Logo */}
-                  <Image
-                    src={logo}
-                    width={isScrolled ? 40 : 130}
-                    height={40}
-                    alt="logo"
-                    className="transition-all duration-300"
-                  />
-                  {/* Icon Logo (if provided) */}
-                  {logoIcon && typeof logoIcon === "string" && (
-                    <Image
-                      src={logoIcon}
-                      width={40}
-                      height={40}
-                      alt="logo icon"
-                      className={cn(
-                        "absolute left-0 top-0 transition-opacity duration-300",
-                        isScrolled ? "opacity-100" : "opacity-0"
-                      )}
-                    />
-                  )}
-                </div>
-              ) : (
-                logo
-              )}
+              <LogoComponent scrolled={isScrolled} />
             </Link>
 
             {/* Desktop Menu - Center-Right */}
@@ -153,8 +175,8 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
             {!isSidebar && (
               <Button
                 size="icon"
-                variant="outline"
-                className="border-0 !bg-background lg:hidden"
+                variant="ghost"
+                className="lg:hidden"
                 onClick={() => setSidebar(true)}
               >
                 <Menu className="size-5" />
@@ -170,7 +192,7 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
             onMouseEnter={() => handleMouseEnter(hoveredMenu)}
             onMouseLeave={handleMouseLeave}
           >
-            <div className="container mx-auto px-4 py-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
               {menus.find((m) => m.name === hoveredMenu)?.content ? (
                 menus.find((m) => m.name === hoveredMenu)?.content
               ) : menus.find((m) => m.name === hoveredMenu)?.columns ? (
@@ -191,19 +213,25 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
           )}
           style={{ pointerEvents: isSidebar ? "auto" : "none" }}
         >
-          {/* Top bar */}
-          <div className="relative container mx-auto px-4 py-4 h-14">
-            {(mobilePanel?.columns || mobilePanel?.content) && (
+          {/* Mobile Menu Top bar with logo on left */}
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 h-14 flex items-center justify-between">
+            {/* Left side: Back button OR Logo */}
+            {(mobilePanel?.columns || mobilePanel?.content) ? (
               <Button
                 size="icon"
                 variant="ghost"
                 onClick={() => setMobilePanel(null)}
-                className="hover:bg-transparent absolute left-4 top-1/2 -translate-y-1/2"
+                className="hover:bg-transparent"
               >
                 <ChevronLeft style={{ width: "24px", height: "24px" }} />
               </Button>
+            ) : (
+              <Link href="/" onClick={() => setSidebar(false)}>
+                <LogoComponent scrolled={mobileMenuScrolled} />
+              </Link>
             )}
 
+            {/* Right side: Close button */}
             <Button
               size="icon"
               variant="ghost"
@@ -211,14 +239,17 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
                 setSidebar(false);
                 setMobilePanel(null);
               }}
-              className="hover:bg-transparent absolute right-4 top-1/2 -translate-y-1/2"
+              className="hover:bg-transparent"
             >
               <X style={{ width: "24px", height: "24px" }} />
             </Button>
           </div>
 
-          {/* Sliding panels */}
-          <div className="flex-1 relative h-[calc(100vh-calc(var(--spacing)*4))] overflow-hidden">
+          {/* Sliding panels with scroll detection */}
+          <div 
+            className="flex-1 relative h-[calc(100vh-56px)] overflow-hidden"
+            ref={mobileMenuRef}
+          >
             <div
               className="flex w-full h-full transition-transform duration-300 ease-in-out"
               style={{
@@ -226,8 +257,12 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
               }}
             >
               {/* Main menu panel */}
-              <div className="w-full flex-shrink-0 h-full overflow-y-auto">
-                <ul className="flex flex-col gap-3 py-6 px-12">
+              <div
+                className="w-full flex-shrink-0 h-full overflow-y-auto"
+                onScroll={handleMobileMenuScroll}
+              >
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <ul className="flex flex-col gap-3 py-6">
                   {menus.map((menu) => (
                     <li key={menu.name}>
                       {menu.href && !menu.content && !menu.columns ? (
@@ -276,11 +311,16 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
                     </Link>
                   </li>
                 </ul>
+                </div>
               </div>
+
               {/* Submenu panel */}
-              <div className="w-full flex-shrink-0 h-full overflow-y-auto bg-background/90 backdrop-blur-lg">
+              <div
+                className="w-full flex-shrink-0 h-full overflow-y-auto bg-background/90 backdrop-blur-sm"
+                onScroll={handleMobileMenuScroll}
+              >
                 {mobilePanel && (
-                  <div className="px-12 py-6">
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
                     {mobilePanel.content ? (
                       <div className="animate-in slide-in-from-right duration-300">
                         {mobilePanel.content}
