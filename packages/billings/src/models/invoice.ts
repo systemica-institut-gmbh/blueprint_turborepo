@@ -1,6 +1,20 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 import { applyDataRetentionPlugin } from "@repo/plugins/data-retention";
 
+// ADD: Enums for invoice
+export enum InvoiceType {
+  INVOICE = "380",
+  CREDIT_NOTE = "381",
+  CANCELLATION_INVOICE = "384",
+}
+
+export enum InvoiceStatus {
+  PENDING = "pending",
+  PAID = "paid",
+  OVERDUE = "overdue",
+  CANCELLED = "cancelled",
+}
+
 // EN16931 compliant invoice structure
 const schema = new Schema({
   // ========== TOP-LEVEL IDENTIFIERS (for querying) ==========

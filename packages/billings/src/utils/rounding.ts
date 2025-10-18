@@ -27,3 +27,26 @@ export function calculateLineItem(
     total,
   };
 }
+
+// ADD: Calculate invoice totals from line items
+export function calculateInvoiceTotals(lineItems: Array<{
+  afterDiscount: number;
+  vatAmount: number;
+  total: number;
+}>) {
+  let taxBasisTotal = 0;
+  let taxTotal = 0;
+  let grandTotal = 0;
+
+  for (const item of lineItems) {
+    taxBasisTotal = round(taxBasisTotal + item.afterDiscount);
+    taxTotal = round(taxTotal + item.vatAmount);
+    grandTotal = round(grandTotal + item.total);
+  }
+
+  return {
+    taxBasisTotal,
+    taxTotal,
+    grandTotal,
+  };
+}

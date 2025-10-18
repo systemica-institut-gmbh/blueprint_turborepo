@@ -1,4 +1,27 @@
 import type { Invoice } from "../models/invoice";
+import { Invoice as InvoiceModel } from "../models/invoice";
+import { generateCustomerId } from "./invoiceNumberGenerator";
+
+/**
+ * Gets or creates a customer ID for a user or client
+ */
+export async function getOrCreateCustomerId(
+  entityType: "user" | "client",
+  entityId: string
+): Promise<string> {
+  const filter =
+    entityType === "user" ? { userId: entityId } : { clientId: entityId };
+
+  const existingInvoice = await InvoiceModel.findOne(filter)
+    .sort({ createdAt: 1 })
+    .select("customerId");
+
+  if (existingInvoice) {
+    return existingInvoice.customerId;
+  }
+
+  return await generateCustomerId(entityType);
+}
 
 /**
  * Snapshots buyer information from User or Client

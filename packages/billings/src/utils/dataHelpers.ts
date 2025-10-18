@@ -1,13 +1,24 @@
 // Remove calculateProRataRefund if it exists
 // Keep other helper functions
 
+
+export function addDays(date: Date, days: number): Date {
+  const result = new Date(date);
+  result.setDate(result.getDate() + days);
+  return result;
+}
+
+export function daysSincePurchase(purchaseDate: Date): number {
+  const now = new Date();
+  const diff = now.getTime() - purchaseDate.getTime();
+  return Math.floor(diff / (1000 * 60 * 60 * 24));
+}
+
 export function calculateDueDate(
   issueDate: Date,
   dueDays: number = 14
 ): Date {
-  const dueDate = new Date(issueDate);
-  dueDate.setDate(dueDate.getDate() + dueDays);
-  return dueDate;
+  return addDays(issueDate, dueDays);
 }
 
 export function buildDescription(product: any, variant: any): string {

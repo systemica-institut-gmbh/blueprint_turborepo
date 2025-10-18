@@ -13,6 +13,12 @@ export enum BillingProfileType {
   USAGE = "usage",
 }
 
+// ADD: Payment method enum
+export enum PaymentMethod {
+  MOLLIE = "mollie",
+  INHOUSE = "inhouse",
+}
+
 const schema = new Schema({
   userId: {
     type: Schema.Types.ObjectId,
@@ -42,7 +48,7 @@ const schema = new Schema({
   },
   paymentMethod: {
     type: String,
-    enum: ["mollie", "inhouse"],
+    enum: Object.values(PaymentMethod),
     required: true,
   },
 
@@ -86,8 +92,9 @@ const schema = new Schema({
     type: String,
     enum: ["cancellation", "withdrawal"],
   },
-  // Removed: isArchived, archivedAt, deleteAt (will use plugin)
-  // Removed: timestamps: true (will be added via plugin later)
+  cancellationReason: {
+    type: String,
+  },
 });
 
 // Unique constraint: one profile per plan per user
