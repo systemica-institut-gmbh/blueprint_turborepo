@@ -26,8 +26,10 @@
     "typescript": "^5"
   },
   "dependencies": {
+    "@repo/design-system": "workspace:*",
     "@repo/shared": "workspace:*",
     "@repo/validation": "workspace:*",
+    "@repo/utils": "workspace:*",
     "handlebars": "^4.7.8",
     "html-to-text": "^9.0.5",
     "nodemailer": "^7.0.6",
