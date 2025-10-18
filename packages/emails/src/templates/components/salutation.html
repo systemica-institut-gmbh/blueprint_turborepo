@@ -1,9 +1,9 @@
 <div>
-  <div style="margin: 10px 0">
+  <div style="margin: 10px 0; color: var(--text-color-primary)">
     {{#if salutation.firstname}}
-      <p>Hallo {{salutation.firstname}} {{salutation.surname}}</p>
+      <p style="margin: 0">Hallo {{salutation.firstname}} {{salutation.surname}}</p>
     {{else}}
-      <p>{{salutation}}</p>
+      <p style="margin: 0">{{salutation}}</p>
     {{/if}}
   </div>
 </div>
