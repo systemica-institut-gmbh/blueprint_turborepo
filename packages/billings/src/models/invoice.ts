@@ -13,6 +13,7 @@ export enum InvoiceStatus {
   PAID = "paid",
   OVERDUE = "overdue",
   CANCELLED = "cancelled",
+  ESCALATED = "escalated",
 }
 
 // EN16931 compliant invoice structure
