@@ -16,8 +16,7 @@ import { Totp } from "../models/totp";
 import { Role } from "../models/role";
 
 import { validateTotpProcessor } from "../processors/totp/validateTotp";
-import { renderEmailTemplateProcessor } from "@repo/emails/processors/renderEmailTemplate";
-import { sendEmailProcessor } from "@repo/emails";
+import { renderEmailTemplateProcessor, sendEmail } from "@repo/emails";
 import { verifyPasskeyResponseProcessor } from "../processors/passkey/verifyPasskeyResponse";
 import { validateRecoveryPhraseProcessor } from "../processors/recovery/validateRecoveryPhrase";
 import { regenerateRecoveryCodesProcessor } from "../processors/recovery/regenerateRecoveryCodes";
@@ -25,7 +24,7 @@ import { verifyGoogleIdTokenProcessor } from "../processors/google/verifyIdToken
 import { getGoogleUserProfileProcessor } from "../processors/google/getUserProfile";
 import { getGoogleAuthClientProcessor } from "../processors/google/getOAuthClient";
 
-import { createTransport } from "@repo/emails/processors/createTransporter";
+// email transport handled via sendEmail service (env-configured)
 import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
 import { baseRoleTypes } from "../constants/role";
 
@@ -1219,35 +1218,23 @@ export const forgotPasswordService = async (
   const emailSubject = "Passwort vergessen";
   const greetingName =
     user?.firstName && user?.lastName
-      ? `${user?.firstName} ${user?.lastName}`
+      ? `${user.firstName} ${user.lastName}`
       : "";
-  const greetingsData = {
-    recipientGreetingName: greetingName,
-  };
-  const contentData: { [key: string]: string } = {
-    link: `${process.env.LIVE_LINK}auth/recovery/password/${createData?._id}`,
-  };
-  const baseData = {
-    emailSubject: emailSubject,
-  };
 
-  const emailParams = {
+  // Render email using emails package (contents/forgotPassword.html)
+  const { html, text } = await renderEmailTemplateProcessor("forgotPassword", {
+    salutation: greetingName ? `Hallo ${greetingName}` : "Hallo",
+    body: {
+      link: `${process.env.LIVE_LINK}auth/recovery/password/${createData?._id}`,
+    },
+    signoff: "Ihr Systemica Team",
+    footer: "Systemica - Systemisch Erleben",
+  });
+
+  // Send email via high-level service
+  await sendEmail({
     to: email,
-    subject: emailSubject, // Email subject
-  };
-
-  const template = {
-    contentFileName: "forgotPassword",
-    baseData,
-    greetingsData,
-    contentData,
-  };
-
-  // Call the email processors to send the email
-  const transporter = createTransport();
-  const { html, text } = await renderEmailTemplateProcessor(template);
-  await sendEmailProcessor(transporter, {
-    ...emailParams,
+    subject: emailSubject,
     html,
     text,
   });
@@ -1341,32 +1328,22 @@ export const resetPasswordService = async (
       const emailSubject = "Passwort zurücksetzen";
       const greetingName =
         user?.firstName && user?.lastName
-          ? `${user?.firstName} ${user?.lastName}`
+          ? `${user.firstName} ${user.lastName}`
           : "";
-      const greetingsData = {
-        recipientGreetingName: greetingName,
-      };
-      const contentData = {};
-      const baseData = {
-        emailSubject: emailSubject,
-      };
-      const emailParams = {
-        to: resetPassword?.email,
-        subject: emailSubject, // Email subject
-      };
 
-      const template = {
-        contentFileName: "passwordReset",
-        baseData,
-        greetingsData,
-        contentData,
-      };
+      const { html, text } = await renderEmailTemplateProcessor(
+        "passwordReset",
+        {
+          salutation: greetingName ? `Hallo ${greetingName}` : "Hallo",
+          body: {},
+          signoff: "Ihr Systemica Team",
+          footer: "Systemica - Systemisch Erleben",
+        },
+      );
 
-      // Call the email processors to send the email
-      const transporter = createTransport();
-      const { html, text } = await renderEmailTemplateProcessor(template);
-      await sendEmailProcessor(transporter, {
-        ...emailParams,
+      await sendEmail({
+        to: resetPassword?.email as string,
+        subject: emailSubject,
         html,
         text,
       });

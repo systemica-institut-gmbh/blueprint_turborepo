@@ -24,7 +24,6 @@
   },
   "dependencies": {
     "mongoose": "^8.0.0",
-    "@repo/configs": "workspace:*",
     "@repo/users": "workspace:*",
     "@repo/utils": "workspace:*"
   }
