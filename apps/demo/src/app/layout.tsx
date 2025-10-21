@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
-import { Header } from '@repo/components';
-import { CookieProvider } from '@/components/CookieProvider';
+import { Header, ThemeProvider } from '@repo/components';
+import { CookieBanner } from '@repo/components/cookie';
 import { Footer } from "@repo/components";
 import { footerConfig } from "@/config/FooterConfig";
 import { headerMenus } from "@/config/HeaderConfig";
@@ -20,21 +20,32 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
-        <CookieProvider>
-          <Header
-            logo="/logo/rotter-kollegen-logo.svg"
-            logoIcon="/logo/rotter-kollegen.svg"
-            menus={headerMenus}
-          />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {/* <CookieBanner texts={undefined} onAccept={function (): void {
+            throw new Error('Function not implemented.');
+          } } onDecline={function (): void {
+            throw new Error('Function not implemented.');
+          } }> */}
+            <Header
+              logo="/logo/rotter-kollegen-logo.svg"
+              logoIcon="/logo/rotter-kollegen.svg"
+              menus={headerMenus}
+            />
 
-          <main className="min-h-screen">
-            {children}
-          </main>
+            <main className="min-h-screen">
+              {children}
+            </main>
 
-          <Footer {...footerConfig} />
-        </CookieProvider>
+            <Footer {...footerConfig} />
+          {/* </CookieBanner> */}
+        </ThemeProvider>
       </body>
     </html>
   );

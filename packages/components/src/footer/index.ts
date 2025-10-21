@@ -1,7 +1,6 @@
 export { Footer } from './Footer';
-export type { 
-  FooterProps, 
-  FooterSection, 
-  FooterLink, 
-  SocialLink 
+export type {
+  FooterProps,
+  FooterSection,
+  FooterLink
 } from './types';

@@ -6,6 +6,18 @@ export const headerMenus: MenuItem[] = [
     href: "/",
   },
   {
+    name: "Components",
+    columns: [
+      {
+        title: "UI Components",
+        main: [
+          { name: "Calendar", href: "/calendar" },
+          { name: "Auth Pages", href: "/auth/signin" },
+        ],
+      },
+    ],
+  },
+  {
     name: "Products",
     columns: [
       {

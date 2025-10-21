@@ -6,7 +6,20 @@ const nextConfig = {
     '@repo/ui',
   ],
   images: {
-    domains: ['localhost'],
+    remotePatterns: [
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+      },
+      {
+        protocol: 'https',
+        hostname: 'localhost',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.github.com',
+      },
+    ],
   },
 };
 
