@@ -9,17 +9,7 @@
     "noUncheckedIndexedAccess": true,
     "rootDir": "src",
     "outDir": "dist",
-    "types": ["bun"],
-    "paths": {
-      "@repo/design-system": ["../design-system/src/index.ts"],
-      "@repo/design-system/*": ["../design-system/src/*"],
-      "@repo/shared": ["../shared/src/index.ts"],
-      "@repo/shared/*": ["../shared/src/*"],
-      "@repo/validation": ["../validation/src/index.ts"],
-      "@repo/validation/*": ["../validation/src/*"],
-      "@repo/utils": ["../utils/src/index.ts"],
-      "@repo/utils/*": ["../utils/src/*"]
-    }
+    "types": ["bun"]
   },
   "include": ["src"]
 }
