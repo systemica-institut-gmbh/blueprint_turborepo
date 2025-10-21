@@ -25,9 +25,7 @@
     // Aliases (resolved via package exports at runtime)
     "baseUrl": ".",
     "paths": {
-      "@repo/users/*": ["../users/src/*"],
-      "@repo/shared/*": ["../shared/src/*"],
-      "@repo/file-storage/*": ["../file-storage/src/*"]
+      "@repo/users/*": ["../users/src/*"]
     }
   },
   "include": ["src"],

@@ -21,7 +21,7 @@ import { rateLimiter } from "@repo/middleware/rateLimiter";
 import { connectToMongoDb } from "@repo/mongodb";
 import { connectToRedis } from "@repo/redis";
 import routes from "./routes";
-import { seedInitialDataProcessor } from "@repo/seeders/processors";
+import { seedInitialDataProcessor } from "@repo/seeders";
 import { exportSampleLetter } from "./scripts/exportSampleLetter";
 
 const app = new Hono();
