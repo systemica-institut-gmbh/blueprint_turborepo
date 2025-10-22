@@ -20,7 +20,7 @@ import {
   uploadFileBufferProcessor,
 } from "@repo/file-storage/processors";
 
-import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
+import { type ServiceResponse } from "@repo/hono";
 import type { ProductPayload, UpdateProductPayload } from "../schemas/product";
 
 import { type DecodedUser } from "@repo/users/interfaces";

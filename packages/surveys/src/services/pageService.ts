@@ -4,7 +4,7 @@ import { Page } from "../models/pageModel";
 import "../models/itemModel";
 import "../models/areaModel";
 import "../models/moduleModel";
-import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
+import { type ServiceResponse } from "@repo/hono";
 import type {
   ValidatedgetAllSurveyPagesSchemaType,
   ValidatedCreateSurveyPageSchemaType,

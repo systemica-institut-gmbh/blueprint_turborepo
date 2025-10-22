@@ -1,7 +1,7 @@
 import { Area } from "../models/areaModel";
 import { Survey } from "../models/surveyModel";
 import { Page } from "../models/pageModel";
-import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
+import { type ServiceResponse } from "@repo/hono";
 import { Types } from "mongoose";
 import type {
   ValidatedgetAllAreasQuerySchemaType,

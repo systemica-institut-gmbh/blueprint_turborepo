@@ -3,7 +3,7 @@ import type { JwtVariables } from "hono/jwt";
 import type { Session } from "hono-sessions";
 
 import type { DecodedUser } from "@repo/users/interfaces";
-import type { ExtendedSession } from "@repo/shared/interfaces/http/session";
+import type { ExtendedSession } from "@repo/hono";
 
 const app = new Hono<{
   Variables: JwtVariables & {

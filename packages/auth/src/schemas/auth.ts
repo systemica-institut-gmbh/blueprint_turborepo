@@ -94,13 +94,7 @@ export const validateOtpInputSchema = z.object({
   otp: z.string().nonempty(),
 });
 
-export const validateGoogleFlowSchema = z.object({
-  googleCode: z.string(),
-});
-
-export const validateGoogleSchema = z.object({
-  options: z.object({}).optional(),
-});
+// Third-party auth removed
 
 export const validateEmailSigninSchema = z.object({
   email: z.email(),
@@ -135,15 +129,7 @@ export const validateLoginSchema = z.object({
   googleCode: z.string().optional(),
 });
 
-export const validatePasskeySignupOptionSchema = z.object({
-  email: z.string(),
-  firstName: z.string(),
-  lastName: z.string(),
-});
-
-export type ValidatePasskeySignupOptionPayload = z.infer<
-  typeof validatePasskeySignupOptionSchema
->;
+// Passkey signup options removed
 
 export const validateEmailSchema = z.object({
   userId: z.string(),

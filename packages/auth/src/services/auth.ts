@@ -25,7 +25,7 @@ import { getGoogleUserProfileProcessor } from "../processors/google/getUserProfi
 import { getGoogleAuthClientProcessor } from "../processors/google/getOAuthClient";
 
 // email transport handled via sendEmail service (env-configured)
-import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
+import { type ServiceResponse } from "@repo/hono";
 import { baseRoleTypes } from "../constants/role";
 
 import { getConfig } from "../configs/auth";
@@ -39,7 +39,7 @@ import type {
 } from "../schemas/auth";
 import type { ValidateResetPasswordPayload } from "../schemas/password";
 import type { ValidateDisable2FAPayload } from "../schemas/totp";
-import type { ExtendedSession } from "@repo/shared/interfaces/http/session";
+import type { ExtendedSession } from "@repo/hono";
 import type { Context } from "hono";
 import { setCookie, deleteCookie, getCookie } from "hono/cookie";
 

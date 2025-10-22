@@ -7,7 +7,7 @@ import type {
   UpdateClientPayload,
 } from "../schemas";
 import type { DecodedUser } from "@repo/users/interfaces";
-import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
+import type { ServiceResponse } from "@repo/hono";
 
 export const createClientService = async (
   payload: ClientPayload,

@@ -1,6 +1,6 @@
 // Removed path/fs usage; attachments are handled in-memory
 
-import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
+import type { ServiceResponse } from "@repo/hono";
 
 import { createTransport } from "@repo/emails/processors/createTransporter";
 

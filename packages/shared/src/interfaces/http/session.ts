@@ -1,4 +1,4 @@
-import { AuthMethod } from "@repo/auth/interfaces";
+import type { AuthMethod } from "@repo/auth";
 
 export interface ExtendedSession {
   email: string;

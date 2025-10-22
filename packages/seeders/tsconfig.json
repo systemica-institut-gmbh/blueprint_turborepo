@@ -18,8 +18,6 @@
     "noImplicitOverride": true,
     "baseUrl": ".",
     "paths": {
-      "@repo/shared/*": ["../shared/src/*"],
-      "@repo/auth/*": ["../auth/src/*"],
       "@repo/users/*": ["../users/src/*"]
     }
   },

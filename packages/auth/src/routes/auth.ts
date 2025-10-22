@@ -8,19 +8,11 @@ import {
   validateFactorSigninSchema,
   validateEmailSigninSchema,
   validateAccountRecoverySchema,
-  validateGoogleFlowSchema,
-  validateGoogleSchema,
   validateOtpInitiationSchema,
   validateOtpInputSchema,
-  validatePasskeySignupOptionSchema,
   validateGetRecoveryCodesSchema,
 } from "../schemas/auth";
-import {
-  disable2FASchema,
-  updateOtpSchema,
-  validateGetTotpSchema,
-  validateOtpSchema,
-} from "../schemas/totp";
+import { disable2FASchema, validateOtpSchema } from "../schemas/totp";
 
 import { resetPasswordSchema, forgotPasswordSchema } from "../schemas/password";
 
@@ -34,8 +26,6 @@ import {
   updateAuthPreferenceService,
   accountRecoveryService,
   getAccountRecoveryCodesService,
-  googleFlowService,
-  googleAuthRedirectService,
   initiateOtpService,
   verifyOtpService,
   refreshAccessTokenService,
@@ -45,16 +35,7 @@ import {
   resetPasswordService,
   disable2FAService,
 } from "../services/auth";
-import {
-  generateRegistrationOptionService,
-  generateSigninOptionService,
-} from "../services/passkey";
-import {
-  getTotpService,
-  getTotpStatusService,
-  updateOtpService,
-  validateOtpService,
-} from "../services/totp";
+import { validateOtpService } from "../services/totp";
 
 export const registerAuthRoutes = (app: App) => {
   app.use(describeRoute({ tags: ["Auth"] }));
@@ -107,41 +88,7 @@ export const registerAuthRoutes = (app: App) => {
     },
   );
 
-  /* ----------------GOOGLE OAUTH SIGNUP---------------- */
-  app.post(
-    "/google",
-    describeRoute({ summary: "Google OAuth flow" }),
-    zValidator("json", validateGoogleFlowSchema),
-    async (c) => {
-      const payload = c.req.valid("json");
-      const session = c.get("session");
-
-      const { status, ...rest } = await googleFlowService(
-        payload.googleCode,
-        session,
-        c,
-      );
-
-      c.status(status);
-      return c.json(rest);
-    },
-  );
-
-  // to redirect user to google OAuth page.
-  app.get(
-    "/google/redirect",
-    describeRoute({ summary: "Google OAuth redirect" }),
-    zValidator("query", validateGoogleSchema),
-    async (c) => {
-      const payload = c.req.valid("query");
-      const { status, ...rest } = await googleAuthRedirectService(
-        payload.options,
-      );
-
-      c.status(status);
-      return c.json(rest);
-    },
-  );
+  // Third-party OAuth removed
 
   /* ----------------EMAIL SIGNIN---------------- */
   app.post(
@@ -255,43 +202,7 @@ export const registerAuthRoutes = (app: App) => {
     },
   );
 
-  /* ----------------PASSKEY ROUTES---------------- */
-  app.post(
-    "/passkey/signup-options",
-    describeRoute({
-      tags: ["Auth"],
-      summary: "Generate passkey signup options",
-    }),
-    zValidator("json", validatePasskeySignupOptionSchema),
-    async (c) => {
-      const payload = c.req.valid("json");
-      const session = c.get("session");
-
-      const { status, ...rest } = await generateRegistrationOptionService(
-        payload,
-        session,
-      );
-
-      c.status(status);
-      return c.json(rest);
-    },
-  );
-
-  app.get(
-    "/passkey/signin-options",
-    describeRoute({
-      tags: ["Auth"],
-      summary: "Generate passkey signin options",
-    }),
-    async (c) => {
-      const session = c.get("session");
-
-      const { status, ...rest } = await generateSigninOptionService(session);
-
-      c.status(status);
-      return c.json(rest);
-    },
-  );
+  // Passkeys removed
 
   /* ----------------Password Routes---------------- */
   app.post(
@@ -332,84 +243,7 @@ export const registerAuthRoutes = (app: App) => {
     },
   );
 
-  /* ----------------TOTP Routes---------------- */
-  app.get(
-    "/totp/status",
-    describeRoute({ summary: "Get TOTP status" }),
-    authenticateUser({
-      roles: [-1],
-    }),
-    async (c) => {
-      const { status, ...rest } = await getTotpStatusService(c);
-
-      c.status(status);
-      return c.json(rest);
-    },
-  );
-
-  app.post(
-    "/disable-2fa",
-    describeRoute({ summary: "Disable 2FA" }),
-    authenticateUser({
-      roles: [-1],
-    }),
-    zValidator("json", disable2FASchema),
-    async (c) => {
-      const payload = c.req.valid("json");
-      const { status, ...rest } = await disable2FAService(payload, c);
-
-      c.status(status);
-      return c.json(rest);
-    },
-  );
-
-  app.get(
-    "/totp/setup",
-    describeRoute({ summary: "Get TOTP setup" }),
-    authenticateUser({
-      roles: [-1],
-    }),
-    zValidator("json", validateGetTotpSchema),
-    async (c) => {
-      const payload = c.req.valid("json");
-
-      const { status, ...rest } = await getTotpService(payload, c);
-
-      c.status(status);
-      return c.json(rest);
-    },
-  );
-
-  app.post(
-    "/totp/validate",
-    describeRoute({ summary: "Validate TOTP" }),
-    zValidator("json", validateOtpSchema),
-    async (c) => {
-      const payload = c.req.valid("json");
-      const { status, ...rest } = await validateOtpService(payload, c);
-
-      c.status(status);
-      return c.json(rest);
-    },
-  );
-
-  app.post(
-    "/update-otp",
-    describeRoute({ summary: "Update TOTP" }),
-    authenticateUser({
-      roles: [-1],
-    }),
-    zValidator("json", updateOtpSchema),
-    async (c) => {
-      const payload = c.req.valid("json");
-      const session = c.get("session");
-
-      const { status, ...rest } = await updateOtpService(payload, session, c);
-
-      c.status(status);
-      return c.json(rest);
-    },
-  );
+  // TOTP routes removed
 
   /* ----------------SESSION RELATED---------------- */
   app.get(
