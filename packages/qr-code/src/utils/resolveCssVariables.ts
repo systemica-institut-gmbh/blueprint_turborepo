@@ -2,6 +2,7 @@ import { CONFIG } from "../configs/qrCode";
 
 export function resolveCssVariables(
   value: string | undefined,
+  cssVariables: Record<string, string> = CONFIG.cssVariables,
 ): string | undefined {
   if (!value) return value;
   const trimmed = value.trim();
@@ -11,8 +12,8 @@ export function resolveCssVariables(
     : trimmed.startsWith("--")
       ? trimmed
       : undefined;
-  if (key && key in CONFIG.cssVariables) {
-    return CONFIG.cssVariables[key as keyof typeof CONFIG.cssVariables];
+  if (key && key in cssVariables) {
+    return cssVariables[key];
   }
   return trimmed;
 }

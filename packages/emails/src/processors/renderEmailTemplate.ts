@@ -12,6 +12,7 @@ import {
   CacheManager,
   escapeHtml,
 } from "@repo/utils";
+import { getCSSVariables, type Theme } from "@repo/design-system";
 
 // Global template cache instance using centralized CacheManager
 let templateCache: CacheManager<string> | null = null;
@@ -277,6 +278,7 @@ function assembleAndRenderHtml(
   templates: Awaited<ReturnType<typeof loadAllTemplates>>,
   template: emailTemplate,
   config: ReturnType<typeof getEmailConfig>,
+  theme?: Theme,
 ): string {
   // 1. First, inject the partial templates (without rendering) into the base template
   const partialsToInject = {
@@ -288,7 +290,7 @@ function assembleAndRenderHtml(
   };
 
   // 2. Replace partial references in base template with the actual template content
-  let htmlWithPartials = SimpleTemplateEngine.injectPartials(
+  const htmlWithPartials = SimpleTemplateEngine.injectPartials(
     templates.baseTemplate,
     partialsToInject,
   );
@@ -310,7 +312,7 @@ function assembleAndRenderHtml(
   let html = compiledTemplate(flattenedTemplate);
 
   // 6. Apply CSS variable replacement using utils function
-  const cssVars = config.cssVariables || {};
+  const cssVars = theme ? getCSSVariables(theme) : config.cssVariables || {};
   if (Object.keys(cssVars).length > 0) {
     html = replaceCssVariables(cssVars, html);
   }
@@ -378,6 +380,7 @@ export const renderEmailTemplateProcessor = async (
   options: {
     messageIdSeed?: string;
     messageIdDomain?: string;
+    theme?: Theme;
   } = {},
 ): Promise<{
   html: string;
@@ -408,7 +411,12 @@ export const renderEmailTemplateProcessor = async (
   const templates = await loadAllTemplates(templateFolder, contentFileName);
 
   // 2. Assemble the raw HTML directly with validated template
-  const rawHtml = assembleAndRenderHtml(templates, validatedTemplate, config);
+  const rawHtml = assembleAndRenderHtml(
+    templates,
+    validatedTemplate,
+    config,
+    options.theme,
+  );
 
   // 3. Process CIDs for inline assets
   const domain = String(

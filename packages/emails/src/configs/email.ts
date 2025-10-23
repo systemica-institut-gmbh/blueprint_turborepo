@@ -7,11 +7,7 @@ import {
   optionalEnvNum,
   requireEnvBool,
 } from "@repo/utils";
-import {
-  defaultTheme,
-  getLegacyCSSVariables,
-  darkTheme,
-} from "@repo/design-system";
+import { getCSSVariables, type Theme } from "@repo/design-system";
 import { type senderConfig, type createTransporter } from "../schemas/email";
 
 export function getEmailConfig() {
@@ -31,8 +27,7 @@ export function getEmailConfig() {
       : srcTemplates;
 
   /* ---------------- CSS Variables Configuration ---------------- */
-  // Generate CSS variables from design system theme
-  const designSystemCssVariables = getLegacyCSSVariables(defaultTheme);
+  // No default theme; apps provide per-call theme
 
   /* ---------------- SMTP Configuration ---------------- */
   const smtpHost = requireEnvStr("SMTP_HOST");
@@ -78,9 +73,7 @@ export function getEmailConfig() {
     // Template Configuration
     templateFolderPath: resolvedTemplates,
     // CSS Variables Configuration
-    cssVariables: {
-      ...designSystemCssVariables,
-    },
+    cssVariables: {},
     // SMTP Configuration
     smtpHost,
     smtpPort,
@@ -116,10 +109,6 @@ export function getEmailConfig() {
  * @param themeName - The theme to use ('default' or 'dark')
  * @returns CSS variables object
  */
-export function getThemeCssVariables(
-  themeName: "default" | "dark" = "default",
-): Record<string, string> {
-  const { darkTheme } = require("@repo/design-system");
-  const theme = themeName === "dark" ? darkTheme : defaultTheme;
-  return getLegacyCSSVariables(theme);
+export function getCssVariables(theme: Theme): Record<string, string> {
+  return getCSSVariables(theme);
 }
