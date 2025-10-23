@@ -8,6 +8,9 @@
     "format:check": "prettier -c ."
   },
   "dependencies": {
+    "@repo/auth": "workspace:*",
+    "@repo/clients": "workspace:*",
+    "@repo/contact-form": "workspace:*",
     "@repo/pdfs": "workspace:*",
     "@repo/emails": "workspace:*",
     "@hono/zod-validator": "^0.7.2",
@@ -22,7 +25,9 @@
     "@repo/qr-code": "workspace:*",
     "@repo/mongodb": "workspace:*",
     "@repo/redis": "workspace:*",
-    "@repo/encryption": "workspace:*"
+    "@repo/encryption": "workspace:*",
+    "@repo/seeders": "workspace:*",
+    "@repo/users": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "^1.2.21",

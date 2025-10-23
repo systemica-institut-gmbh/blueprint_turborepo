@@ -1,10 +1,10 @@
 import { Hono } from "hono";
 import type { JwtVariables } from "hono/jwt";
 import type { Session } from "hono-sessions";
-import type { DecodedUser } from "@repo/users/interfaces/decoded";
+import type { DecodedUser } from "@repo/users/interfaces";
 import type { ExtendedSession } from "@repo/hono";
 
-import { registerAuthRoutes } from "@repo/auth/routes";
+import { registerAuthRoutes } from "@repo/auth";
 import { registerCookieRoutes } from "@repo/cookies/routes";
 // import { registerProductsRoutes } from "@repo/products/routes";
 import { registerContactRoutes } from "@repo/contact-form/routes";

@@ -4,6 +4,27 @@ loadConfig(__dirname, "../.."); // Load the shared .env
 loadConfig(__dirname, ".."); // Load api/.env last
 console.log(process.env.NODE_ENV);
 
+import {
+  databaseConfig,
+  updateConfig,
+  setConfig,
+  createToken,
+  verifyToken,
+} from "@repo/auth";
+import type { SignatureAlgorithm } from "hono/utils/jwt/jwa";
+
+const JWT_ALG: SignatureAlgorithm =
+  (process.env.JWT_ALG as SignatureAlgorithm) ||
+  (process.env.PRIVATE_JWK && process.env.PUBLIC_JWK ? "EdDSA" : "HS256");
+
+updateConfig("default", {
+  ...databaseConfig.default,
+  algorithm: JWT_ALG,
+  createToken,
+  verifyToken,
+});
+setConfig("default");
+
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { MongooseError } from "mongoose";
@@ -11,6 +32,7 @@ import { ZodError } from "zod";
 import { openAPISpecs } from "hono-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
 import { sessionMiddleware } from "hono-sessions";
+import type { MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
@@ -43,18 +65,16 @@ app.use(
   "*",
   sessionMiddleware({
     store,
-    encryptionKey: process.env.SESSION_SECRET, // Required for CookieStore, recommended for others.
-    // You can also supply a function instead of a plain string
-    // encryptionKey: () => 'function_that_returns_a_long_string'
-    expireAfterSeconds: 900, // Expire session after 15 minutes of inactivity
-    autoExtendExpiration: true, // Extend the session expiration time automatically. Defaults to true
+    encryptionKey: process.env.SESSION_SECRET as string,
+    expireAfterSeconds: 900,
+    autoExtendExpiration: true,
     cookieOptions: {
-      sameSite: "Lax", // Recommended for basic CSRF protection in modern browsers
-      path: "/", // Required for this library to work properly
-      httpOnly: true, // Recommended to avoid XSS attacks
+      sameSite: "Lax",
+      path: "/",
+      httpOnly: true,
       secure: process.env.NODE_ENV === "production",
     },
-  }),
+  }) as unknown as MiddlewareHandler,
 );
 
 app.onError((error, c) => {

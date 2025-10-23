@@ -11,21 +11,7 @@
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
-    "noEmit": true,
-    "paths": {
-      "@repo/shared/*": ["../../../packages/shared/src/*"],
-      "@repo/users/*": ["../../../packages/users/src/*"],
-      "@repo/auth/*": ["../../../packages/auth/src/*"],
-      "@repo/cookies/*": ["../../../packages/cookies/src/*"],
-      "@repo/billings/*": ["../../../packages/billings/src/*"],
-      "@repo/products/*": ["../../../packages/products/src/*"],
-      "@repo/contact-form/*": ["../../../packages/contact-form/src/*"],
-      "@repo/clients/*": ["../../../packages/clients/src/*"],
-      "@repo/seeders/*": ["../../../packages/seeders/src/*"],
-      "@repo/utils/*": ["../../../packages/utils/src/*"],
-      "@repo/configs/*": ["../../../packages/configs/src/*"],
-      "@repo/middleware/*": ["../../../packages/middleware/src/*"]
-    }
+    "noEmit": true
   },
   "exclude": ["node_modules"]
 }
