@@ -92,14 +92,17 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
       {/* Black backdrop overlay for desktop hover menus */}
       <div
         className={cn(
-          "fixed inset-0 bg-black z-40 transition-opacity duration-200 hidden lg:block",
+          "fixed inset-0 bg-black/70 z-40 transition-opacity duration-200 hidden lg:block",
           hoveredMenu ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
       />
 
       <header
         className={cn(
-          "sticky top-0 z-50 bg-background backdrop-blur-sm transition-all duration-300",
+          "sticky top-0 z-50 transition-all duration-300",
+          hoveredMenu
+            ? "bg-background backdrop-blur-xl shadow-sm"
+            : "bg-background/40 backdrop-blur-md",
           isSidebar && "h-0",
           className
         )}
@@ -110,15 +113,15 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
             <Link
               href="/"
               className={cn(
-                "flex items-center gap-2",
+                "flex items-center gap-2 flex-shrink-0",
                 isSidebar && "lg:flex hidden"
               )}
             >
               <LogoComponent scrolled={isScrolled} />
             </Link>
 
-            {/* Desktop Menu - Center-Right */}
-            <nav className="hidden lg:flex items-center gap-1 ml-auto">
+            {/* Desktop Menu - Centered */}
+            <nav className="hidden lg:flex items-center justify-center flex-1">
               <ul className="flex items-center text-sm">
                 {menus.map((menu) => (
                   <li
@@ -129,7 +132,7 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
                     {menu.href ? (
                       <Link
                         href={menu.href}
-                        className="relative inline-block hover:text-primary font-normal py-2 px-4 tracking-wide transition-colors"
+                        className="relative inline-block hover:text-primary font-normal py-2 px-3 tracking-normal transition-colors"
                       >
                         {/* Invisible bold text to prevent layout shift */}
                         <span className="invisible font-bold" aria-hidden="true">
@@ -141,7 +144,7 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
                       </Link>
                     ) : (
                       <button
-                        className="relative inline-block hover:text-primary font-normal py-2 px-4 tracking-wide transition-colors"
+                        className="relative inline-block hover:text-primary font-normal py-2 px-3 tracking-normal transition-colors"
                       >
                         {/* Invisible bold text to prevent layout shift */}
                         <span className="invisible font-bold" aria-hidden="true">
@@ -155,21 +158,21 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
                   </li>
                 ))}
               </ul>
-
-              {/* Auth Buttons */}
-              <div className="flex items-center gap-2 ml-4 pl-4 border-l border-border/30">
-                <Link href="/signin">
-                  <Button variant="ghost" size="sm" className="font-medium">
-                    Sign In
-                  </Button>
-                </Link>
-                <Link href="/signup">
-                  <Button size="sm" className="font-medium">
-                    Sign Up
-                  </Button>
-                </Link>
-              </div>
             </nav>
+
+            {/* Auth Buttons - Right Side */}
+            <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
+              <Link href="/signin">
+                <Button variant="ghost" size="sm" className="font-medium">
+                  Sign In
+                </Button>
+              </Link>
+              <Link href="/signup">
+                <Button size="sm" className="font-medium">
+                  Sign Up
+                </Button>
+              </Link>
+            </div>
 
             {/* Mobile Hamburger - Right Side */}
             {!isSidebar && (
@@ -188,11 +191,11 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
         {/* Mega Menu Dropdown - Seamless Extension of Header */}
         {hoveredMenu && (
           <div
-            className="hidden lg:block bg-background backdrop-blur-sm"
+            className="hidden lg:block bg-background backdrop-blur-xl shadow-sm"
             onMouseEnter={() => handleMouseEnter(hoveredMenu)}
             onMouseLeave={handleMouseLeave}
           >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
               {menus.find((m) => m.name === hoveredMenu)?.content ? (
                 menus.find((m) => m.name === hoveredMenu)?.content
               ) : menus.find((m) => m.name === hoveredMenu)?.columns ? (
@@ -214,7 +217,7 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
           style={{ pointerEvents: isSidebar ? "auto" : "none" }}
         >
           {/* Mobile Menu Top bar with logo on left */}
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 h-14 flex items-center justify-between">
+          <div className="relative w-full px-6 py-4 h-14 flex items-center justify-between">
             {/* Left side: Back button OR Logo */}
             {(mobilePanel?.columns || mobilePanel?.content) ? (
               <Button
@@ -231,7 +234,7 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
               </Link>
             )}
 
-            {/* Right side: Close button */}
+            {/* Right side: Close button with circular background */}
             <Button
               size="icon"
               variant="ghost"
@@ -239,9 +242,9 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
                 setSidebar(false);
                 setMobilePanel(null);
               }}
-              className="hover:bg-transparent"
+              className="rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 w-9 h-9 flex items-center justify-center"
             >
-              <X style={{ width: "24px", height: "24px" }} />
+              <X className="w-5 h-5 text-gray-600 dark:text-gray-300" />
             </Button>
           </div>
 
@@ -258,10 +261,10 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
             >
               {/* Main menu panel */}
               <div
-                className="w-full flex-shrink-0 h-full overflow-y-auto"
+                className="w-full flex-shrink-0 h-full overflow-y-auto bg-background"
                 onScroll={handleMobileMenuScroll}
               >
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="w-full px-6">
                   <ul className="flex flex-col gap-3 py-6">
                   {menus.map((menu) => (
                     <li key={menu.name}>
@@ -290,7 +293,7 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
                       )}
                     </li>
                   ))}
-                  
+
                   {/* Mobile Auth Links */}
                   <li className="border-t border-border pt-4 mt-2">
                     <Link
@@ -316,21 +319,48 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
 
               {/* Submenu panel */}
               <div
-                className="w-full flex-shrink-0 h-full overflow-y-auto bg-background/90 backdrop-blur-sm"
+                className="w-full flex-shrink-0 h-full overflow-y-auto bg-background"
                 onScroll={handleMobileMenuScroll}
               >
                 {mobilePanel && (
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                  <div className="w-full px-6 py-6">
                     {mobilePanel.content ? (
                       <div className="animate-in slide-in-from-right duration-300">
                         {mobilePanel.content}
                       </div>
                     ) : mobilePanel.columns ? (
                       <div className="animate-in slide-in-from-right duration-300">
-                        <MenuContent
-                          columns={mobilePanel.columns}
-                          className="mx-auto"
-                        />
+                        <div className="flex flex-col space-y-6">
+                          {mobilePanel.columns.map((column, idx) => (
+                            <div key={idx} className="space-y-3">
+                              <h3 className="text-lg font-semibold mb-3">{column.title}</h3>
+                              <ul className="space-y-2.5">
+                                {column.main.map((link, linkIdx) => (
+                                  <li key={linkIdx}>
+                                    <Link
+                                      href={link.href}
+                                      className="block text-base text-text-secondary hover:text-primary"
+                                      onClick={() => setSidebar(false)}
+                                    >
+                                      {link.name}
+                                    </Link>
+                                  </li>
+                                ))}
+                                {column.bottom && column.bottom.map((link, linkIdx) => (
+                                  <li key={`bottom-${linkIdx}`}>
+                                    <Link
+                                      href={link.href}
+                                      className="block text-base text-text-secondary hover:text-primary"
+                                      onClick={() => setSidebar(false)}
+                                    >
+                                      {link.name}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     ) : null}
                   </div>

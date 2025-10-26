@@ -61,7 +61,8 @@ import {
   NotFound,
   PasswordInput,
   PasswordValidation,
-  RecoveryCode
+  RecoveryCode,
+  HeroSection
 } from '@repo/components';
 
 import Link from 'next/link';
@@ -78,29 +79,70 @@ export default function HomePage() {
   return (
     <TooltipProvider>
       <div className="min-h-screen">
-        {/* Hero Section */}
-        <section className="bg-gradient-to-b from-background to-background-secondary py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-4xl mx-auto text-center">
-              <H1 className="mb-6">Blueprint Design System</H1>
-              <Paragraph size="lg" textColor="secondary" className="mb-8">
-                Complete UI Component Library with 60+ Production-Ready Components
-              </Paragraph>
-              <div className="flex gap-4 justify-center flex-wrap items-center">
-                <Button size="lg" asChild>
-                  <Link href="/calendar">View Calendar Demo</Link>
-                </Button>
-                <Button size="lg" variant="outline" asChild>
-                  <Link href="/auth">Auth Demo</Link>
-                </Button>
-                <ThemeSwitcher />
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* Hero Section Component */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20">
+          <HeroSection
+            animatedText="Complete Design System for Modern Applications"
+            imageSrc="/home/rotter-kollegen-home.webp"
+            imageAlt="Blueprint Design System - Modern component library showcase"
+            imageWidth={640}
+            imageHeight={427}
+            desktopContent={
+              <>
+                <div className="space-y-4">
+                  <Paragraph textColor="secondary">
+                    Building modern web applications requires reliable, accessible, and beautiful components. Blueprint provides everything you need with 60+ production-ready components built with React, TypeScript, and Tailwind CSS.
+                  </Paragraph>
+                  <Paragraph textColor="secondary">
+                    Our design system emphasizes developer experience with type-safe components, comprehensive documentation, and a flexible theming system. Each component follows accessibility best practices and is optimized for performance.
+                  </Paragraph>
+                  <Paragraph textColor="secondary">
+                    Whether you're creating a simple landing page or a complex enterprise application, Blueprint gives you the foundation to build consistent, professional user interfaces quickly and efficiently.
+                  </Paragraph>
+                </div>
+                <div className="space-y-4">
+                  <Paragraph textColor="secondary">
+                    We believe in making development easier through thoughtful design and excellent tooling. Blueprint integrates seamlessly with Next.js, includes extensive TypeScript support, and provides a cohesive visual language.
+                  </Paragraph>
+                  <Paragraph textColor="secondary">
+                    Explore our components for forms, navigation, data display, dialogs, and more. Start building today.
+                  </Paragraph>
+                  <div className="flex gap-4 mt-4">
+                    <Button asChild>
+                      <Link href="#components">View Components</Link>
+                    </Button>
+                    <ThemeSwitcher />
+                  </div>
+                </div>
+              </>
+            }
+            mobileContent={
+              <>
+                <Paragraph textColor="secondary">
+                  Building modern web applications requires reliable, accessible, and beautiful components. Blueprint provides everything you need with 60+ production-ready components built with React, TypeScript, and Tailwind CSS.
+                </Paragraph>
+                <Paragraph textColor="secondary">
+                  Our design system emphasizes developer experience with type-safe components, comprehensive documentation, and a flexible theming system. Each component follows accessibility best practices and is optimized for performance.
+                </Paragraph>
+                <Paragraph textColor="secondary">
+                  Whether you're creating a simple landing page or a complex enterprise application, Blueprint gives you the foundation to build consistent, professional user interfaces quickly and efficiently.
+                </Paragraph>
+                <Paragraph textColor="secondary">
+                  We believe in making development easier through thoughtful design and excellent tooling. Explore our components and start building today.
+                </Paragraph>
+                <div className="flex gap-4 flex-wrap mt-4">
+                  <Button asChild>
+                    <Link href="#components">View Components</Link>
+                  </Button>
+                  <ThemeSwitcher />
+                </div>
+              </>
+            }
+          />
+        </div>
 
         {/* Typography Section */}
-        <section className="py-16 border-b">
+        <section id="components" className="py-16 border-b">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <H2 className="mb-8">Typography</H2>
             <div className="space-y-4">

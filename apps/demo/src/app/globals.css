@@ -20,4 +20,32 @@
   .wrap {
     @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
   }
+
+  /* Grid pattern for hero backgrounds */
+  .bg-grid-pattern {
+    background-image:
+      linear-gradient(to right, currentColor 1px, transparent 1px),
+      linear-gradient(to bottom, currentColor 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* Support for transparent header overlays */
+  .header-overlay-support {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Mobile submenu styling */
+  .mobile-submenu h3 {
+    @apply text-sm font-semibold mb-1.5;
+  }
+
+  .mobile-submenu ul {
+    @apply space-y-0.5;
+  }
+
+  .mobile-submenu a,
+  .mobile-submenu span {
+    @apply text-xs;
+  }
 }

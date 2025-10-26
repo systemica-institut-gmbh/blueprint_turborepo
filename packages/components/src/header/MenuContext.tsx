@@ -10,25 +10,33 @@ interface MenuContentProps {
 }
 
 export function MenuContent({ columns, className }: MenuContentProps) {
+  // Always render in groups of 5 columns
+  const COLUMNS_PER_ROW = 5;
+
+  // Calculate how many empty columns we need to fill the last row
+  const totalColumns = columns.length;
+  const emptyColumnsCount = totalColumns % COLUMNS_PER_ROW === 0
+    ? 0
+    : COLUMNS_PER_ROW - (totalColumns % COLUMNS_PER_ROW);
+
+  // Create empty column placeholders
+  const emptyColumns = Array(emptyColumnsCount).fill(null);
+
   return (
     <div
       className={cn(
-        "grid gap-8",
-        columns.length === 1 && "grid-cols-1",
-        columns.length === 2 && "grid-cols-1 md:grid-cols-2",
-        columns.length === 3 && "grid-cols-1 md:grid-cols-3",
-        columns.length >= 4 && "grid-cols-1 md:grid-cols-2 lg:grid-cols-4",
+        "grid gap-6 grid-cols-5",
         className
       )}
     >
       {columns.map((column, idx) => (
-        <div key={idx} className="space-y-4">
-          <h3 className="font-semibold text-base text-text-primary mb-3">
+        <div key={idx} className="space-y-2">
+          <h3 className="font-semibold text-xs text-text-muted mb-1.5">
             {column.title}
           </h3>
-          
+
           {/* Main links */}
-          <ul className="space-y-3">
+          <ul className="space-y-0.5">
             {column.main.map((link, linkIdx) => (
               <li key={linkIdx}>
                 <Link
@@ -59,15 +67,12 @@ export function MenuContent({ columns, className }: MenuContentProps) {
                 </Link>
               </li>
             ))}
-          </ul>
 
-          {/* Bottom links (if any) */}
-          {column.bottom && column.bottom.length > 0 && (
-            <>
-              <div className="border-t border-border my-4"></div>
-              <ul className="space-y-3">
+            {/* Bottom links (if any) - merged with main links, no separator */}
+            {column.bottom && column.bottom.length > 0 && (
+              <>
                 {column.bottom.map((link, linkIdx) => (
-                  <li key={linkIdx}>
+                  <li key={`bottom-${linkIdx}`}>
                     <Link
                       href={link.href}
                       className="relative inline-block text-sm text-text-secondary hover:text-primary transition-colors group"
@@ -83,9 +88,16 @@ export function MenuContent({ columns, className }: MenuContentProps) {
                     </Link>
                   </li>
                 ))}
-              </ul>
-            </>
-          )}
+              </>
+            )}
+          </ul>
+        </div>
+      ))}
+
+      {/* Render empty columns to fill the row */}
+      {emptyColumns.map((_, idx) => (
+        <div key={`empty-${idx}`} className="space-y-3">
+          {/* Empty column for spacing */}
         </div>
       ))}
     </div>

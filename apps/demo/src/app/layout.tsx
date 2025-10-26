@@ -7,7 +7,12 @@ import { footerConfig } from "@/config/FooterConfig";
 import { headerMenus } from "@/config/HeaderConfig";
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'] });
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-inter',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Demo App - Blueprint Components',
@@ -21,7 +26,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={inter.className}>
+      <body className={`${inter.variable} font-sans`} suppressHydrationWarning>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -37,9 +42,10 @@ export default function RootLayout({
               logo="/logo/rotter-kollegen-logo.svg"
               logoIcon="/logo/rotter-kollegen.svg"
               menus={headerMenus}
+              className="text-foreground"
             />
 
-            <main className="min-h-screen">
+            <main className="min-h-screen relative">
               {children}
             </main>
 

@@ -43,7 +43,7 @@ export { ThemeProvider, ThemeSwitcher } from './theme';
 export type { ThemeProviderProps } from './theme';
 
 // Common Components
-export { InfiniteScroll, FetchingOverlay } from './common';
+export { InfiniteScroll, FetchingOverlay, TypewriterText } from './common';
 export type { InfiniteScrollProps } from './common';
 
 // Form Components
@@ -53,3 +53,7 @@ export type { ZodFormWrapperProps, UseFormReturn } from './form';
 // Page Components
 export { NotFound } from './pages';
 export type { NotFoundProps } from './pages';
+
+// Hero Section Components
+export { HeroSection } from './hero-section';
+export type { HeroSectionProps } from './hero-section';
