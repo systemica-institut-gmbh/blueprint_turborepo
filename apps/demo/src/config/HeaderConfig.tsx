@@ -15,6 +15,78 @@ export const headerMenus: MenuItem[] = [
           { name: "Auth Pages", href: "/auth/signin" },
         ],
       },
+      {
+        title: "Form Elements",
+        main: [
+          { name: "Input Fields", href: "/components/inputs" },
+          { name: "Buttons", href: "/components/buttons" },
+          { name: "Checkboxes", href: "/components/checkboxes" },
+        ],
+      },
+      {
+        title: "Data Display",
+        main: [
+          { name: "Tables", href: "/components/tables" },
+          { name: "Cards", href: "/components/cards" },
+          { name: "Badges", href: "/components/badges" },
+        ],
+      },
+      {
+        title: "Navigation",
+        main: [
+          { name: "Menus", href: "/components/menus" },
+          { name: "Breadcrumbs", href: "/components/breadcrumbs" },
+          { name: "Tabs", href: "/components/tabs" },
+        ],
+      },
+      {
+        title: "Feedback",
+        main: [
+          { name: "Alerts", href: "/components/alerts" },
+          { name: "Notifications", href: "/components/notifications" },
+          { name: "Progress", href: "/components/progress" },
+        ],
+      },
+      {
+        title: "Layout",
+        main: [
+          { name: "Grid System", href: "/components/grid" },
+          { name: "Containers", href: "/components/containers" },
+          { name: "Dividers", href: "/components/dividers" },
+        ],
+      },
+      {
+        title: "Typography",
+        main: [
+          { name: "Headings", href: "/components/headings" },
+          { name: "Text Styles", href: "/components/text" },
+          { name: "Code Blocks", href: "/components/code" },
+        ],
+      },
+      {
+        title: "Overlays",
+        main: [
+          { name: "Modals", href: "/components/modals" },
+          { name: "Dialogs", href: "/components/dialogs" },
+          { name: "Tooltips", href: "/components/tooltips" },
+        ],
+      },
+      {
+        title: "Media",
+        main: [
+          { name: "Images", href: "/components/images" },
+          { name: "Icons", href: "/components/icons" },
+          { name: "Avatars", href: "/components/avatars" },
+        ],
+      },
+      {
+        title: "Advanced",
+        main: [
+          { name: "Date Pickers", href: "/components/datepicker" },
+          { name: "File Upload", href: "/components/upload" },
+          { name: "Rich Text", href: "/components/richtext" },
+        ],
+      },
     ],
   },
   {

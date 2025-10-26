@@ -24,25 +24,29 @@ export default function HeroSection({
     mobileContent,
 }: HeroSectionProps) {
     return (
-        <section className={"grid w-full"}>
-            <div
-                className={
-                    "mt-16 flex flex-col items-center justify-center gap-4 overflow-hidden md:mt-6 lg:flex-row lg:gap-8"
-                }
-            >
+        <section className={"grid w-full gap-8"}>
+            {/* Hero content - grid layout on all screens */}
+            <div className={"grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8 lg:items-center"}>
                 <Heading
                     as="h1"
                     level="h1"
                     weight="medium"
                     textColor="primary"
                     className={cn(
-                        "h-[254px] w-full py-3 text-left text-3xl sm:h-[184px] md:h-auto md:pb-10 md:text-4xl lg:mt-16 lg:max-w-[50%] lg:text-6xl"
+                        "w-full py-3 text-left font-bold tracking-tight",
+                        "[font-size:40px] [line-height:45px]",
+                        "md:[font-size:48px] md:[line-height:54px]",
+                        "lg:[font-size:60px] lg:[line-height:75px]"
                     )}
+                    style={{
+                        fontFamily: 'var(--font-source-serif-4)',
+                        fontWeight: 700
+                    }}
                 >
                     {animatedText && <TypewriterText text={animatedText} />}
                 </Heading>
 
-                <div className={"relative w-full place-content-end lg:max-w-[50%]"}>
+                <div className={"relative w-full"}>
                     {/* Fixed height container with aspect ratio to prevent CLS */}
                     <div className="relative h-[20rem] w-full overflow-hidden rounded-lg md:h-[24rem] lg:h-[32rem]">
                         <img
@@ -57,15 +61,17 @@ export default function HeroSection({
                 </div>
             </div>
 
-            {/* Desktop content section */}
-            {desktopContent && (
-                <div className={"text-text-secondary hidden lg:block"}>
-                    <div className={"mt-5 flex gap-8"}>{desktopContent}</div>
+            {/* Text content - grid layout on all screens */}
+            {(desktopContent || mobileContent) && (
+                <div className={"text-text-secondary"}>
+                    {/* Desktop: 2 columns, Mobile: 1 column */}
+                    <div className={"grid grid-cols-1 gap-8 lg:grid-cols-2"}>
+                        {/* Show desktopContent on desktop, mobileContent on mobile */}
+                        <div className={"hidden lg:contents"}>{desktopContent}</div>
+                        <div className={"lg:hidden"}>{mobileContent}</div>
+                    </div>
                 </div>
             )}
-
-            {/* Mobile content section */}
-            {mobileContent && <div className={"mt-12 block space-y-4 lg:mt-0 lg:hidden"}>{mobileContent}</div>}
         </section>
     );
 }

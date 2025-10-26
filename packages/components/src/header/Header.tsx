@@ -18,6 +18,7 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuScrolled, setMobileMenuScrolled] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     setSidebar(false);
@@ -39,17 +40,34 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    // Cleanup timeout on unmount
+    return () => {
+      if (hoverTimeoutRef.current) {
+        clearTimeout(hoverTimeoutRef.current);
+      }
+    };
+  }, []);
+
   const handleMobileMenuScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const target = e.currentTarget;
     setMobileMenuScrolled(target.scrollTop > 10);
   };
 
   const handleMouseEnter = (menuName: string) => {
+    // Clear any pending timeout
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current);
+      hoverTimeoutRef.current = null;
+    }
     setHoveredMenu(menuName);
   };
 
   const handleMouseLeave = () => {
-    setHoveredMenu(null);
+    // Add delay before closing menu
+    hoverTimeoutRef.current = setTimeout(() => {
+      setHoveredMenu(null);
+    }, 150);
   };
 
   // Logo component with swap transition
@@ -122,7 +140,7 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
 
             {/* Desktop Menu - Centered */}
             <nav className="hidden lg:flex items-center justify-center flex-1">
-              <ul className="flex items-center text-sm">
+              <ul className="flex items-center text-sm font-inter">
                 {menus.map((menu) => (
                   <li
                     key={menu.name}
@@ -132,7 +150,7 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
                     {menu.href ? (
                       <Link
                         href={menu.href}
-                        className="relative inline-block hover:text-primary font-normal py-2 px-3 tracking-normal transition-colors"
+                        className="relative inline-block hover:text-primary font-normal py-2 px-3 tracking-tighter transition-colors"
                       >
                         {/* Invisible bold text to prevent layout shift */}
                         <span className="invisible font-bold" aria-hidden="true">
@@ -144,7 +162,7 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
                       </Link>
                     ) : (
                       <button
-                        className="relative inline-block hover:text-primary font-normal py-2 px-3 tracking-normal transition-colors"
+                        className="relative inline-block hover:text-primary font-normal py-2 px-3 tracking-tighter transition-colors"
                       >
                         {/* Invisible bold text to prevent layout shift */}
                         <span className="invisible font-bold" aria-hidden="true">
@@ -163,12 +181,12 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
             {/* Auth Buttons - Right Side */}
             <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
               <Link href="/signin">
-                <Button variant="ghost" size="sm" className="font-medium">
+                <Button variant="ghost" size="sm" className="font-inter font-medium">
                   Sign In
                 </Button>
               </Link>
               <Link href="/signup">
-                <Button size="sm" className="font-medium">
+                <Button size="sm" className="font-inter font-medium">
                   Sign Up
                 </Button>
               </Link>
@@ -191,11 +209,11 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
         {/* Mega Menu Dropdown - Seamless Extension of Header */}
         {hoveredMenu && (
           <div
-            className="hidden lg:block bg-background backdrop-blur-xl shadow-sm"
+            className="hidden lg:block bg-background backdrop-blur-xl shadow-sm pt-4"
             onMouseEnter={() => handleMouseEnter(hoveredMenu)}
             onMouseLeave={handleMouseLeave}
           >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
               {menus.find((m) => m.name === hoveredMenu)?.content ? (
                 menus.find((m) => m.name === hoveredMenu)?.content
               ) : menus.find((m) => m.name === hoveredMenu)?.columns ? (
@@ -265,7 +283,7 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
                 onScroll={handleMobileMenuScroll}
               >
                 <div className="w-full px-6">
-                  <ul className="flex flex-col gap-3 py-6">
+                  <ul className="flex flex-col gap-3 py-6 font-inter">
                   {menus.map((menu) => (
                     <li key={menu.name}>
                       {menu.href && !menu.content && !menu.columns ? (
@@ -323,7 +341,7 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
                 onScroll={handleMobileMenuScroll}
               >
                 {mobilePanel && (
-                  <div className="w-full px-6 py-6">
+                  <div className="w-full px-6 py-6 font-inter">
                     {mobilePanel.content ? (
                       <div className="animate-in slide-in-from-right duration-300">
                         {mobilePanel.content}
@@ -333,13 +351,13 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
                         <div className="flex flex-col space-y-6">
                           {mobilePanel.columns.map((column, idx) => (
                             <div key={idx} className="space-y-3">
-                              <h3 className="text-lg font-semibold mb-3">{column.title}</h3>
+                              <h3 className="text-lg font-semibold mb-3 tracking-tighter">{column.title}</h3>
                               <ul className="space-y-2.5">
                                 {column.main.map((link, linkIdx) => (
                                   <li key={linkIdx}>
                                     <Link
                                       href={link.href}
-                                      className="block text-base text-text-secondary hover:text-primary"
+                                      className="block text-base text-text-secondary hover:text-primary tracking-tighter"
                                       onClick={() => setSidebar(false)}
                                     >
                                       {link.name}
@@ -350,7 +368,7 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
                                   <li key={`bottom-${linkIdx}`}>
                                     <Link
                                       href={link.href}
-                                      className="block text-base text-text-secondary hover:text-primary"
+                                      className="block text-base text-text-secondary hover:text-primary tracking-tighter"
                                       onClick={() => setSidebar(false)}
                                     >
                                       {link.name}

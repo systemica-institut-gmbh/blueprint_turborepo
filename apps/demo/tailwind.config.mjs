@@ -15,6 +15,7 @@ const config = {
         primary: defaultTheme.typography['font-family'].split(','),
         secondary: defaultTheme.typography['font-family-secondary'].split(','),
         mono: defaultTheme.typography['font-family-mono'].split(','),
+        'source-serif-4': ['var(--font-source-serif-4)', 'serif'],
       },
       colors: {
         primary: {

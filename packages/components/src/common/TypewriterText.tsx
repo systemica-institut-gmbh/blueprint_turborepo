@@ -34,7 +34,13 @@ export default function TypewriterText({ text, className }: TypewriterTextProps)
     }, [text]);
 
     return (
-        <span className={cn("text-text-primary whitespace-normal break-words", className)}>
+        <span
+            className={cn("text-text-primary font-bold tracking-tight whitespace-normal break-words", className)}
+            style={{
+                fontFamily: 'var(--font-source-serif-4)',
+                fontWeight: 700
+            }}
+        >
             {displayText}
             <span
                 className={cn("text-text-secondary opacity-0 transition-opacity", showCursor && "opacity-100")}

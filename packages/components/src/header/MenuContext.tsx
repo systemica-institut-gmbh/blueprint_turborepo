@@ -25,13 +25,13 @@ export function MenuContent({ columns, className }: MenuContentProps) {
   return (
     <div
       className={cn(
-        "grid gap-6 grid-cols-5",
+        "grid gap-6 grid-cols-5 font-inter",
         className
       )}
     >
       {columns.map((column, idx) => (
         <div key={idx} className="space-y-2">
-          <h3 className="font-semibold text-xs text-text-muted mb-1.5">
+          <h3 className="font-semibold text-sm text-text-primary mb-1.5 tracking-tighter">
             {column.title}
           </h3>
 
@@ -42,7 +42,7 @@ export function MenuContent({ columns, className }: MenuContentProps) {
                 <Link
                   href={link.href}
                   className={cn(
-                    "relative inline-block text-sm text-text-secondary hover:text-primary transition-colors group",
+                    "relative inline-block text-sm text-text-secondary hover:text-primary transition-colors group tracking-tighter",
                     column.variant === "feature" && linkIdx === 0 && "text-primary font-medium"
                   )}
                 >
@@ -58,7 +58,7 @@ export function MenuContent({ columns, className }: MenuContentProps) {
                         {link.name}
                       </div>
                       {link.description && (
-                        <div className="text-xs text-text-muted mt-0.5">
+                        <div className="text-xs text-text-muted mt-0.5 tracking-tighter">
                           {link.description}
                         </div>
                       )}
@@ -75,7 +75,7 @@ export function MenuContent({ columns, className }: MenuContentProps) {
                   <li key={`bottom-${linkIdx}`}>
                     <Link
                       href={link.href}
-                      className="relative inline-block text-sm text-text-secondary hover:text-primary transition-colors group"
+                      className="relative inline-block text-sm text-text-secondary hover:text-primary transition-colors group tracking-tighter"
                     >
                       {/* Invisible bold text to prevent layout shift */}
                       <span className="invisible font-bold" aria-hidden="true">

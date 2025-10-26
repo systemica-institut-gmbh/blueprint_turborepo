@@ -54,7 +54,6 @@ import {
 
 // Component Components
 import {
-  ThemeSwitcher,
   InfiniteScroll,
   FetchingOverlay,
   ZodFormWrapper,
@@ -82,60 +81,32 @@ export default function HomePage() {
         {/* Hero Section Component */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20">
           <HeroSection
-            animatedText="Complete Design System for Modern Applications"
+            animatedText="Complete Design System for Modern Web Applications"
             imageSrc="/home/rotter-kollegen-home.webp"
             imageAlt="Blueprint Design System - Modern component library showcase"
             imageWidth={640}
             imageHeight={427}
             desktopContent={
               <>
-                <div className="space-y-4">
-                  <Paragraph textColor="secondary">
-                    Building modern web applications requires reliable, accessible, and beautiful components. Blueprint provides everything you need with 60+ production-ready components built with React, TypeScript, and Tailwind CSS.
-                  </Paragraph>
-                  <Paragraph textColor="secondary">
-                    Our design system emphasizes developer experience with type-safe components, comprehensive documentation, and a flexible theming system. Each component follows accessibility best practices and is optimized for performance.
-                  </Paragraph>
-                  <Paragraph textColor="secondary">
-                    Whether you're creating a simple landing page or a complex enterprise application, Blueprint gives you the foundation to build consistent, professional user interfaces quickly and efficiently.
-                  </Paragraph>
-                </div>
-                <div className="space-y-4">
-                  <Paragraph textColor="secondary">
-                    We believe in making development easier through thoughtful design and excellent tooling. Blueprint integrates seamlessly with Next.js, includes extensive TypeScript support, and provides a cohesive visual language.
-                  </Paragraph>
-                  <Paragraph textColor="secondary">
-                    Explore our components for forms, navigation, data display, dialogs, and more. Start building today.
-                  </Paragraph>
-                  <div className="flex gap-4 mt-4">
-                    <Button asChild>
-                      <Link href="#components">View Components</Link>
-                    </Button>
-                    <ThemeSwitcher />
-                  </div>
-                </div>
+                <Paragraph size="lg" textColor="secondary" className="leading-relaxed">
+                  Herausforderungen, Schwierigkeiten und Krisen gehören zu unserem Leben. Gelingt die Anpassung
+                  oder Bewältigung nicht aus eigener Kraft, können daraus behandlungswürdige psychische Störungen
+                  entstehen, die zusätzlicher Unterstützung und Begleitung bedürfen.
+                </Paragraph>
+                <Paragraph size="lg" textColor="secondary" className="leading-relaxed">
+                  Herausforderungen, Schwierigkeiten und Krisen gehören zu unserem Leben. Gelingt die Anpassung
+                  oder Bewältigung nicht aus eigener Kraft, können daraus behandlungswürdige psychische Störungen
+                  entstehen, die zusätzlicher Unterstützung und Begleitung bedürfen.
+                </Paragraph>
               </>
             }
             mobileContent={
               <>
-                <Paragraph textColor="secondary">
-                  Building modern web applications requires reliable, accessible, and beautiful components. Blueprint provides everything you need with 60+ production-ready components built with React, TypeScript, and Tailwind CSS.
+                <Paragraph size="lg" textColor="secondary" className="leading-relaxed">
+                  Herausforderungen, Schwierigkeiten und Krisen gehören zu unserem Leben. Gelingt die Anpassung
+                  oder Bewältigung nicht aus eigener Kraft, können daraus behandlungswürdige psychische Störungen
+                  entstehen, die zusätzlicher Unterstützung und Begleitung bedürfen.
                 </Paragraph>
-                <Paragraph textColor="secondary">
-                  Our design system emphasizes developer experience with type-safe components, comprehensive documentation, and a flexible theming system. Each component follows accessibility best practices and is optimized for performance.
-                </Paragraph>
-                <Paragraph textColor="secondary">
-                  Whether you're creating a simple landing page or a complex enterprise application, Blueprint gives you the foundation to build consistent, professional user interfaces quickly and efficiently.
-                </Paragraph>
-                <Paragraph textColor="secondary">
-                  We believe in making development easier through thoughtful design and excellent tooling. Explore our components and start building today.
-                </Paragraph>
-                <div className="flex gap-4 flex-wrap mt-4">
-                  <Button asChild>
-                    <Link href="#components">View Components</Link>
-                  </Button>
-                  <ThemeSwitcher />
-                </div>
               </>
             }
           />
