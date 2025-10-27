@@ -9,11 +9,6 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
-    "./interfaces": {
-      "types": "./dist/interfaces/index.d.ts",
-      "import": "./dist/interfaces/index.js",
-      "require": "./dist/interfaces/index.cjs"
-    },
     "./routes/*": {
       "types": "./dist/routes/*.d.ts",
       "import": "./dist/routes/*.js",

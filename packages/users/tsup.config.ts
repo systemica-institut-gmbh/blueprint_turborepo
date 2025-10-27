@@ -4,7 +4,7 @@ export default defineConfig({
   entry: [
     "src/index.ts",
     "src/routes/users.ts",
-    "src/interfaces/index.ts",
+    "src/interfaces/decoded.ts",
     "src/models/user.ts",
     "src/models/userDetails.ts",
     "src/services/user.ts",

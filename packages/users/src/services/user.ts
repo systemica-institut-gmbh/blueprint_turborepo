@@ -22,7 +22,7 @@ import {
 import { User } from "../models/user";
 import { UserDetails } from "../models/userDetails";
 import { File as FileModel, FileProvider } from "@repo/files";
-import type { DecodedUser } from "../interfaces";
+import type { DecodedUser } from "../interfaces/decoded";
 
 // const { email: emailQueue } = workerNames;
 
