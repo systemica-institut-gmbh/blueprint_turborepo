@@ -8,7 +8,7 @@ import { registerAuthRoutes } from "@repo/auth";
 import { registerCookieRoutes } from "@repo/cookies/routes";
 // import { registerProductsRoutes } from "@repo/products/routes";
 import { registerContactRoutes } from "@repo/contact-form/routes";
-import { registerUsersRoutes } from "@repo/users/routes/users";
+import { registerUsersRoutes } from "@repo/users";
 import { registerClientsRoutes } from "@repo/clients/routes";
 
 const app = new Hono<{

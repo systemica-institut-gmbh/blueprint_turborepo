@@ -20,13 +20,9 @@
     "skipLibCheck": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
+    "noImplicitOverride": true
 
-    // Aliases (resolved via package exports at runtime)
-    "baseUrl": ".",
-    "paths": {
-      "@repo/users/*": ["../users/src/*"]
-    }
+    // Aliases removed; use workspace package imports instead
   },
   "include": ["src"],
   "exclude": ["__tests__/**"]

@@ -8,12 +8,10 @@
     "declarationMap": true,
     "composite": false,
 
-    // Environment setup & latest features
-    "lib": ["ESNext"],
-    "target": "ESNext",
-    "module": "CommonJS",
-    "moduleResolution": "node",
-    "verbatimModuleSyntax": false,
+    // Align with repo compiled package settings
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "verbatimModuleSyntax": true,
 
     // Best practices
     "strict": true,

@@ -2,9 +2,7 @@ import { type App } from "@repo/hono";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 
-import { authenticateUser } from "@repo/auth/middlewares";
-
-import { RoleEnum } from "@repo/auth/constants";
+import { authenticateUser, RoleEnum } from "@repo/auth";
 
 import {
   clientSchema,
@@ -12,6 +10,12 @@ import {
   idSchema,
   updateClientDetailsSchema,
   updateClientSchema,
+} from "../schemas";
+import type {
+  ClientPayload,
+  GetAllClientsQuery,
+  UpdateClientDetailsPayload,
+  UpdateClientPayload,
 } from "../schemas";
 
 import {
@@ -36,9 +40,9 @@ export const registerClientsRoutes = (app: App) => {
     authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN, RoleEnum.USER],
     }),
-    zValidator("json", clientSchema),
+    zValidator("json", clientSchema as any),
     async (c) => {
-      const payload = c.req.valid("json");
+      const payload = c.req.valid("json") as unknown as ClientPayload;
       const user = c.get("user");
 
       const { status, ...rest } = await createClientService(payload, user);
@@ -54,9 +58,9 @@ export const registerClientsRoutes = (app: App) => {
     authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN, RoleEnum.USER],
     }),
-    zValidator("query", getAllClientsSchema),
+    zValidator("query", getAllClientsSchema as any),
     async (c) => {
-      const query = c.req.valid("query");
+      const query = c.req.valid("query") as unknown as GetAllClientsQuery;
       const user = c.get("user");
 
       const { status, ...rest } = await getAllClientsService(query, user);
@@ -72,9 +76,9 @@ export const registerClientsRoutes = (app: App) => {
     authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN, RoleEnum.USER],
     }),
-    zValidator("param", idSchema),
+    zValidator("param", idSchema as any),
     async (c) => {
-      const { id } = c.req.valid("param");
+      const { id } = c.req.valid("param") as unknown as { id: string };
       const user = c.get("user");
 
       const { status, ...rest } = await getClientOfUserByIdService(id, user);
@@ -90,11 +94,11 @@ export const registerClientsRoutes = (app: App) => {
     authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN, RoleEnum.USER],
     }),
-    zValidator("param", idSchema),
-    zValidator("json", updateClientSchema),
+    zValidator("param", idSchema as any),
+    zValidator("json", updateClientSchema as any),
     async (c) => {
-      const { id } = c.req.valid("param");
-      const payload = c.req.valid("json");
+      const { id } = c.req.valid("param") as unknown as { id: string };
+      const payload = c.req.valid("json") as unknown as UpdateClientPayload;
       const user = c.get("user");
 
       const { status, ...rest } = await updateClientService(id, payload, user);
@@ -110,11 +114,13 @@ export const registerClientsRoutes = (app: App) => {
     authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN, RoleEnum.USER],
     }),
-    zValidator("param", idSchema),
-    zValidator("json", updateClientDetailsSchema),
+    zValidator("param", idSchema as any),
+    zValidator("json", updateClientDetailsSchema as any),
     async (c) => {
-      const { id } = c.req.valid("param");
-      const payload = c.req.valid("json");
+      const { id } = c.req.valid("param") as unknown as { id: string };
+      const payload = c.req.valid(
+        "json",
+      ) as unknown as UpdateClientDetailsPayload;
       const user = c.get("user");
 
       const { status, ...rest } = await updateClientDetailsService(
@@ -134,9 +140,9 @@ export const registerClientsRoutes = (app: App) => {
     authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN, RoleEnum.USER],
     }),
-    zValidator("param", idSchema),
+    zValidator("param", idSchema as any),
     async (c) => {
-      const { id } = c.req.valid("param");
+      const { id } = c.req.valid("param") as unknown as { id: string };
       const user = c.get("user");
 
       const { status, ...rest } = await deleteClientService(id, user);

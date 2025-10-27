@@ -7,8 +7,8 @@ import { manageQueueProcessor } from "./manageQueue";
 import type { ProcessorMap } from "../types/task";
 import type { RunnerOptions, TaskHooks } from "../interfaces/task";
 
-// Import real processor from auth package
-import { generateTotpProcessor } from "@repo/auth/processors/totp/generateTotp";
+// Import real processor from auth package (public entry)
+import { generateTotpProcessor } from "@repo/auth";
 
 // Processors with Zod validation inside each processor
 const processors: ProcessorMap = {

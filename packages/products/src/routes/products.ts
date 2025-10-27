@@ -2,8 +2,7 @@ import { type App } from "@repo/configs/hono/app";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
 
-import { authenticateUser } from "@repo/auth/middlewares/auth";
-import { RoleEnum } from "@repo/auth/constants";
+import { authenticateUser, RoleEnum } from "@repo/auth";
 
 import {
   getAllProductsSchema,

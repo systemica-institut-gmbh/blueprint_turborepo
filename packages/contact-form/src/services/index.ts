@@ -2,10 +2,9 @@
 
 import type { ServiceResponse } from "@repo/hono";
 
-import { createTransport } from "@repo/emails/processors/createTransporter";
-
-import { renderEmailTemplateProcessor } from "@repo/emails/processors/renderEmailTemplate";
-import { sendEmailProcessor } from "@repo/emails/processors/sendEmail";
+import { createTransport } from "@repo/emails";
+import { renderEmailTemplateProcessor } from "@repo/emails";
+import { sendEmailProcessor } from "@repo/emails";
 import type { CreateContactPayload } from "../schemas";
 
 /**
@@ -64,27 +63,47 @@ export const createContactService = async (
     ];
   }
 
-  const emailParams = {
-    to: payload?.toEmail,
-    subject: emailSubject, // Email subject
-    attachments,
-  };
+  // Build email payload for @repo/emails
+  const templateName = "contactCreated";
+  const transporter = createTransport({
+    smtp: {
+      host: process.env.SMTP_HOST as string,
+      port: Number(process.env.SMTP_PORT || 465),
+      user: process.env.SMTP_USER as string,
+      password: process.env.SMTP_PASSWORD as string,
+    },
+    transporterOptions: {
+      secure: true,
+      requireTLS: true,
+      rejectUnauthorized: true,
+    },
+    sender: {
+      from: process.env.EMAIL_FROM as string,
+      alias: process.env.EMAIL_ALIAS as string | undefined,
+    },
+  });
 
-  const template = {
-    contentFileName: "contactCreated",
+  const { html, text } = await renderEmailTemplateProcessor(templateName, {
     baseData,
     greetingsData,
     contentData,
-  };
+  } as any);
 
-  // Call the email processors to send the email
-  const transporter = createTransport();
-  const { html, text } = await renderEmailTemplateProcessor(template);
+  // Map our attachments to nodemailer Attachment[] (Uint8Array)
+  const nmAttachments = attachments?.map((a) => ({
+    filename: a.filename,
+    content: a.content ? new Uint8Array(a.content) : undefined,
+    contentType: a.contentType,
+    sizeBytes: a.content?.byteLength,
+  })) as any;
+
   const msgId = await sendEmailProcessor(transporter, {
-    ...emailParams,
+    to: payload?.toEmail,
+    subject: emailSubject,
     html,
     text,
-  });
+    attachments: nmAttachments,
+  } as any);
 
   // No files written to disk; nothing to clean up
 

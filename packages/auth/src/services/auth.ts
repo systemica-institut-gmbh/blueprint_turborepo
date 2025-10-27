@@ -6,8 +6,7 @@ import crypto from "crypto";
 import speakeasy from "speakeasy";
 import type { Session } from "hono-sessions";
 
-import { UserDetails } from "@repo/users/models/userDetails";
-import { User } from "@repo/users/models/user";
+import { UserDetails, User } from "@repo/users";
 import { AuthMethod, AuthDetail } from "../models/authDetail";
 import { Password } from "../models/password";
 import { ResetPassword } from "../models/resetPassword";
@@ -77,7 +76,10 @@ export const emailSigninService = async (
     };
   }
 
-  const authMethods = {
+  const authMethods: {
+    current: AuthMethod;
+    methods: { name: AuthMethod; isCompleted: boolean }[];
+  } = {
     current: authDetail.authMethods[0]!,
     methods: authDetail.authMethods.map((method) => ({
       name: method,
@@ -993,7 +995,9 @@ export const googleFlowService = async (
   c: Context,
 ): Promise<ServiceResponse> => {
   const googleAuthClient = await getGoogleAuthClientProcessor();
-  const { tokens } = await googleAuthClient.getToken(googleCode);
+  const { tokens } = (await (googleAuthClient as any).getToken?.(
+    googleCode,
+  )) || { tokens: null };
 
   if (!tokens) {
     return {
@@ -1098,7 +1102,10 @@ export const googleFlowService = async (
       session.set("firstFactorAttempts", 0);
       session.set("secondFactorAttempts", 0);
 
-      const authMethods = {
+      const authMethods: {
+        current: AuthMethod;
+        methods: { name: AuthMethod; isCompleted: boolean }[];
+      } = {
         current: userAuthMethods[1]!,
         methods: userAuthMethods.map((method) => ({
           name: method,
@@ -1167,7 +1174,7 @@ export const googleAuthRedirectService = async (
   const redirectUri = process.env.GOOGLE_REDIRECT_URI || "";
 
   const googleAuthClient = await getGoogleAuthClientProcessor();
-  const url = googleAuthClient.generateAuthUrl({
+  const url = (googleAuthClient as any).generateAuthUrl?.({
     access_type: accessType,
     prompt: prompt,
     scope: scopes,
@@ -1513,7 +1520,7 @@ export const updateAuthPreferenceService = async (
     };
   }
 
-  authDetail.authMethods = payload.authOrder;
+  authDetail.authMethods = payload.authOrder as unknown as AuthMethod[];
   await authDetail.save();
 
   return {

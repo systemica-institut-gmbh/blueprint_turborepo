@@ -1,8 +1,7 @@
 import crypto from "crypto";
 import { setCookie } from "hono/cookie";
 
-import { User } from "@repo/users/models/user";
-import { UserDetails } from "@repo/users/models/userDetails";
+import { User, UserDetails } from "@repo/users";
 import type { Role } from "../models/role";
 import { AuthDetail } from "../models/authDetail";
 import { Totp } from "../models/totp";

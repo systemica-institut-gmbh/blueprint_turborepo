@@ -1,5 +1,4 @@
-import { Role } from "@repo/auth/models/role";
-import { baseRoles } from "@repo/auth/constants";
+import { Role, baseRoles } from "@repo/auth";
 
 /**
  * Seeds roles into the database if they don't already exist.
@@ -9,7 +8,7 @@ export const roleSeeder = async (): Promise<void> => {
   try {
     // Use Promise.all to seed the roles dynamically from the parsed array
     await Promise.all(
-      baseRoles?.map(async (baseRole) => {
+      baseRoles?.map(async (baseRole: (typeof baseRoles)[number]) => {
         const roleExists = await Role.findOne({ roleType: baseRole.type });
         if (!roleExists) {
           const role = new Role({

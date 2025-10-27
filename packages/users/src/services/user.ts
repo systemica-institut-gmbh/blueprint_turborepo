@@ -1,6 +1,6 @@
 import { Types, type FilterQuery } from "mongoose";
 
-import type { Role } from "@repo/auth/models";
+import type { RoleModelType as Role } from "@repo/auth";
 import type {
   GetAllUsersPayload,
   HandleUserAccountLockPayload,
@@ -14,14 +14,14 @@ import { v4 as uuidv4 } from "uuid";
 import type { ServiceResponse } from "@repo/hono";
 
 import {
-  uploadFileBufferProcessor,
-  deleteFileProcessor,
-} from "@repo/file-storage/processors";
+  requestFileUploadFromBuffer,
+  deleteFile as deleteFileProcessor,
+} from "@repo/files";
 // import { workerNames } from "@repo/shared/constants/workerNames";
 
 import { User } from "../models/user";
 import { UserDetails } from "../models/userDetails";
-import { File as FileModel, FileProvider } from "@repo/file-storage/models";
+import { File as FileModel, FileProvider } from "@repo/files";
 import type { DecodedUser } from "../interfaces";
 
 // const { email: emailQueue } = workerNames;
@@ -128,7 +128,16 @@ export const updateUserDetailsServices = async (
       const arrayBuffer = await image.arrayBuffer();
       const buffer = Buffer.from(arrayBuffer);
       const pathname = `users/avatars/${decodedUser?.userId}-${uuidv4()}`;
-      const path = await uploadFileBufferProcessor(buffer, pathname);
+      // Schedule upload via FileAPI; ignore response and persist intended path
+      await requestFileUploadFromBuffer({
+        buffer,
+        targetPath: pathname,
+        fileName: image.name,
+        mime: image.type,
+        uploader: decodedUser?.userId
+          ? { id: decodedUser.userId, model: "User" }
+          : undefined,
+      });
       file = (
         await FileModel.create([
           {
@@ -137,7 +146,7 @@ export const updateUserDetailsServices = async (
             type: "user",
             mimetype: image.type,
             size: image.size,
-            path,
+            path: pathname,
             filename: image.name.replace(/.\w+$/gi, ""),
           },
         ])

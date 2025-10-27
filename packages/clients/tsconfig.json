@@ -21,13 +21,6 @@
     // Some stricter flags (disabled by default)
     "noUnusedLocals": false,
     "noUnusedParameters": false,
-    "noPropertyAccessFromIndexSignature": false,
-    "paths": {
-      "@repo/shared/*": ["../shared/src/*"],
-      "@repo/auth/*": ["../auth/src/*"],
-      "@repo/users/*": ["../users/src/*"],
-      "@repo/utils/*": ["../utils/src/*"],
-      "@repo/configs/*": ["../configs/src/*"]
-    }
+    "noPropertyAccessFromIndexSignature": false
   }
 }

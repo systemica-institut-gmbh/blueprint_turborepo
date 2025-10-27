@@ -34,9 +34,9 @@ export const updateUserSchema = z
     lastName: z.string(),
     contactNumber: z.string(),
     website: z.string(),
-    avatar: z
-      .instanceof(File)
-      .meta({ openapi: { type: "string", format: "binary" } }),
+    avatar: (z.instanceof(File) as any).meta({
+      openapi: { type: "string", format: "binary" },
+    }),
     address: z
       .object({
         streetAndHouseNumber: z.string(),
@@ -58,17 +58,19 @@ export type UpdateUserJsonPayload = z.infer<typeof updateUserJsonSchema>;
 // Multipart form variant that REQUIRES avatar
 export const updateUserFormSchema = z.object({
   // Accept File-like objects (File/Blob) as long as they support arrayBuffer()
-  avatar: z
-    .any()
-    .refine(
-      (v) =>
-        v &&
-        typeof v === "object" &&
-        typeof (v as any).arrayBuffer === "function",
-      {
-        message: "Invalid file",
-      },
-    )
+  avatar: (
+    z
+      .any()
+      .refine(
+        (v) =>
+          v &&
+          typeof v === "object" &&
+          typeof (v as any).arrayBuffer === "function",
+        {
+          message: "Invalid file",
+        },
+      ) as any
+  )
     .meta({ openapi: { type: "string", format: "binary" } })
     .optional(),
   title: z.string().optional(),
@@ -115,8 +117,7 @@ export const handleUserSendEmailSchema = z.object({
   subject: z.string(),
   userId: z.string(),
   body: z.string(),
-  attachments: z
-    .instanceof(File)
+  attachments: (z.instanceof(File) as any)
     .meta({ openapi: { type: "string", format: "binary" } })
     .optional(),
 });

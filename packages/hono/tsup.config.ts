@@ -1,10 +1,10 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig({
-  entry: ["src/index.ts"],
+  entry: ["src/index.ts", "src/runtime/app.ts"],
   outDir: "dist",
   format: ["esm", "cjs"],
-  dts: false,
+  dts: true,
   sourcemap: true,
   clean: true,
   target: "esnext",

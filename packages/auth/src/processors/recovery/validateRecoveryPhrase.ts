@@ -1,4 +1,4 @@
-import { type AuthDetail } from "../../models";
+import { type AuthDetail } from "../../models/authDetail";
 
 export const validateRecoveryPhraseProcessor = async (
   authDetail: AuthDetail,

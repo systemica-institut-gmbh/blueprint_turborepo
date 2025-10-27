@@ -4,11 +4,11 @@ export default defineConfig({
   entry: ["src/index.ts"],
   outDir: "dist",
   format: ["esm", "cjs"],
-  dts: false,
+  dts: true,
   sourcemap: true,
   clean: true,
   target: "es2022",
-  bundle: false,
+  bundle: true,
   splitting: false,
   external: [/@repo\/.+/, "mongoose", "bcryptjs", "speakeasy"],
 });

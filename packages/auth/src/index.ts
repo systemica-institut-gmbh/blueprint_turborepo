@@ -49,6 +49,7 @@ export { Role, type Role as RoleModelType } from "./models/role";
 // processors
 export { regenerateRecoveryCodesProcessor } from "./processors/recovery/regenerateRecoveryCodes";
 export { validateRecoveryPhraseProcessor } from "./processors/recovery/validateRecoveryPhrase";
+export { generateTotpProcessor } from "./processors/totp/generateTotp";
 
 // routes
 export { registerAuthRoutes } from "./routes/auth";

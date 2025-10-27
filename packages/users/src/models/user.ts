@@ -1,13 +1,10 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
-import { applyEncryption } from "@repo/encryption/mongoose/plugin";
-import { applyDataRetentionPlugin } from "@repo/plugins/data-retention";
+import { applyEncryption } from "@repo/encryption";
 import {
   generateCipher,
   getNextCipherChar,
 } from "@repo/utils/security/generateCipher";
 import { UserDetails } from "./userDetails";
-import { AuthDetail, ResetPassword } from "@repo/auth/models";
-// import { InvoiceStatusEnum } from "@blueprint/shared/interfaces/invoice/invoiceInterface";
 
 const schema = new Schema(
   {
@@ -159,59 +156,7 @@ schema.plugin(applyEncryption, {
   excludeFields: ["role"],
 });
 
-schema.plugin(applyDataRetentionPlugin, {
-  retentionDays: 30,
-  emailSchedules: [
-    {
-      day: 0,
-      subject: "You've deleted your account",
-      templateName: "deletionDay0",
-    },
-    {
-      day: 7,
-      subject: "Reminder: Account deletion in 23 days",
-      templateName: "deletionDay7",
-    },
-    {
-      day: 29,
-      subject: "Final Notice: Account deletion tomorrow",
-      templateName: "deletionDay29",
-    },
-  ],
-  cascadeDelete: async (userId) => {
-    await AuthDetail.deleteMany({ user: userId });
-    // await BillingProfile.deleteMany({ user: userId });
-    // await Cycle.deleteMany({ user: userId });
-    // await Referral.deleteMany({ user: userId });
-    await ResetPassword.deleteMany({ user: userId });
-    await UserDetails.deleteMany({ user: userId });
-    // await UserCaldavDetails.deleteMany({ user: userId });
-
-    // Find all tickets created by the user
-    // const tickets = await Ticket.find({ creator: userId });
-    // for (const ticket of tickets) {
-    //   await mongoose.model("TicketNote").deleteMany({ ticket: ticket._id });
-    //   await mongoose
-    //     .model("TicketTimeKeeping")
-    //     .deleteMany({ ticket: ticket._id });
-
-    //   const messages = await mongoose
-    //     .model("TicketMessage")
-    //     .find({ ticket: ticket._id });
-    //   for (const msg of messages) {
-    //     for (const attachment of msg.attachments || []) {
-    //       await mongoose
-    //         .model("TicketAttachment")
-    //         .findByIdAndDelete(attachment);
-    //     }
-    //   }
-
-    //   await mongoose.model("TicketMessage").deleteMany({ ticket: ticket._id });
-    // }
-
-    // await mongoose.model("Ticket").deleteMany({ creator: userId });
-  },
-});
+// Data retention plugin removed; functionality migrated elsewhere.
 
 export type User = InferSchemaType<typeof schema>;
 export interface ExtendedUser extends User {
