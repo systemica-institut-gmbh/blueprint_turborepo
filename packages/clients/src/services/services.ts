@@ -1,12 +1,13 @@
 import mongoose, { type FilterQuery } from "mongoose";
-import { Client, ClientDetail } from "../models";
+import { Client } from "../models/client";
+import { ClientDetail } from "../models/clientDetail";
 import type {
   ClientPayload,
   GetAllClientsQuery,
   UpdateClientDetailsPayload,
   UpdateClientPayload,
-} from "../schemas";
-import type { DecodedUser } from "@repo/users/interfaces";
+} from "../schemas/schemas";
+import type { DecodedUser } from "@repo/users";
 import type { ServiceResponse } from "@repo/hono";
 
 export const createClientService = async (
@@ -88,7 +89,7 @@ export const getAllClientsService = async (
 ): Promise<ServiceResponse> => {
   const filterQuery: FilterQuery<Client> = {
     createdBy: user.userId,
-  };
+  } as FilterQuery<Client>;
 
   if (query.search) {
     filterQuery.$or = [
@@ -99,7 +100,7 @@ export const getAllClientsService = async (
   }
 
   if (query.status && query.status.length > 0) {
-    filterQuery.status = { $in: query.status };
+    (filterQuery as any).status = { $in: query.status };
   }
 
   const clients = await Client.find(filterQuery)

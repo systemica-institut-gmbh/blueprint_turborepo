@@ -1,12 +1,7 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig({
-  entry: [
-    "src/index.ts",
-    "src/routes/index.ts",
-    "src/schemas/index.ts",
-    "src/services/index.ts",
-  ],
+  entry: ["src/index.ts"],
   outDir: "dist",
   format: ["esm", "cjs"],
   dts: true,

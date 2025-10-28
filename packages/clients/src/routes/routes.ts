@@ -10,13 +10,13 @@ import {
   idSchema,
   updateClientDetailsSchema,
   updateClientSchema,
-} from "../schemas";
+} from "../schemas/schemas";
 import type {
   ClientPayload,
   GetAllClientsQuery,
   UpdateClientDetailsPayload,
   UpdateClientPayload,
-} from "../schemas";
+} from "../schemas/schemas";
 
 import {
   createClientService,
@@ -25,7 +25,7 @@ import {
   deleteClientService,
   updateClientService,
   updateClientDetailsService,
-} from "../services";
+} from "../services/services";
 
 export const registerClientsRoutes = (app: App) => {
   app.use(

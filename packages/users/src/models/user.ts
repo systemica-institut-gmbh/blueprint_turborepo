@@ -1,9 +1,6 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 import { applyEncryption } from "@repo/encryption";
-import {
-  generateCipher,
-  getNextCipherChar,
-} from "@repo/utils/security/generateCipher";
+import { generateCipher, getNextCipherChar } from "@repo/utils";
 import { UserDetails } from "./userDetails";
 
 const schema = new Schema(

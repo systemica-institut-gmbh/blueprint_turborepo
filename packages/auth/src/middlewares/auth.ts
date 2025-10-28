@@ -1,5 +1,5 @@
 import type { Context, Next } from "hono";
-import type { DecodedUser } from "@repo/users/interfaces";
+import type { DecodedUser } from "@repo/users";
 import type { CookieOptions } from "hono/utils/cookie";
 import { getCookie, setCookie } from "hono/cookie";
 

@@ -17,7 +17,7 @@ import {
   setTestEnv,
 } from "../utils/testUtils";
 
-import { User } from "@repo/users/models/user";
+import { User } from "@repo/users";
 import { AuthDetail } from "../../src/models/authDetail";
 import { Role } from "../../src/models/role";
 

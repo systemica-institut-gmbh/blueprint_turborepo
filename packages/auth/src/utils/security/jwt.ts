@@ -2,7 +2,7 @@ import { User } from "@repo/users";
 import { type Role } from "../../models/role";
 import { type JwtVariables, sign, verify } from "hono/jwt";
 import type { SignatureAlgorithm } from "hono/utils/jwt/jwa";
-import type { DecodedUser } from "@repo/users/interfaces";
+import type { DecodedUser } from "@repo/users";
 import type { JWTPayload } from "hono/utils/jwt/types";
 
 export const createToken = async (

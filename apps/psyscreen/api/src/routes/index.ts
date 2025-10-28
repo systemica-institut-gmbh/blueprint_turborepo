@@ -1,15 +1,15 @@
 import { Hono } from "hono";
 import type { JwtVariables } from "hono/jwt";
 import type { Session } from "hono-sessions";
-import type { DecodedUser } from "@repo/users/interfaces";
+import type { DecodedUser } from "@repo/users";
 import type { ExtendedSession } from "@repo/hono";
 
 import { registerAuthRoutes } from "@repo/auth/routes";
 import { registerCookieRoutes } from "@repo/cookies/routes";
 // import { registerProductsRoutes } from "@repo/products/routes";
 import { registerContactRoutes } from "@repo/contact-form/routes";
-import { registerUsersRoutes } from "@repo/users/routes/users";
-import { registerClientsRoutes } from "@repo/clients/routes";
+import { registerUsersRoutes } from "@repo/users";
+import { registerClientsRoutes } from "@repo/clients";
 import { registerSurveysRoutes } from "@repo/surveys/routes";
 
 const app = new Hono<{

@@ -5,28 +5,15 @@
   "sideEffects": false,
   "main": "./dist/index.js",
   "module": "./dist/index.js",
-  "types": "./src/index.ts",
+  "types": "./dist/index.d.ts",
   "files": [
     "dist"
   ],
   "exports": {
     ".": {
-      "types": "./src/index.ts",
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    },
-    "./routes": {
-      "types": "./src/routes/index.ts",
-      "import": "./dist/routes/index.js"
-    },
-    "./schemas": {
-      "types": "./src/schemas/index.ts",
-      "import": "./dist/schemas/index.js"
-    },
-    "./services": {
-      "types": "./src/services/index.ts",
-      "import": "./dist/services/index.js"
-    },
-    "./models/*": "./dist/models/*"
+    }
   },
   "scripts": {
     "build": "tsup",
