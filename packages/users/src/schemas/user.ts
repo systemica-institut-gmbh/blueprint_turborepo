@@ -34,9 +34,17 @@ export const updateUserSchema = z
     lastName: z.string(),
     contactNumber: z.string(),
     website: z.string(),
-    avatar: (z.instanceof(File) as any).meta({
-      openapi: { type: "string", format: "binary" },
-    }),
+    avatar: z
+      .any()
+      .refine(
+        (v) =>
+          v &&
+          typeof v === "object" &&
+          typeof (v as any).arrayBuffer === "function",
+        {
+          message: "Invalid file",
+        },
+      ) as any,
     address: z
       .object({
         streetAndHouseNumber: z.string(),
@@ -70,9 +78,7 @@ export const updateUserFormSchema = z.object({
           message: "Invalid file",
         },
       ) as any
-  )
-    .meta({ openapi: { type: "string", format: "binary" } })
-    .optional(),
+  ).optional(),
   title: z.string().optional(),
   firstName: z.string().optional(),
   lastName: z.string().optional(),
@@ -117,9 +123,19 @@ export const handleUserSendEmailSchema = z.object({
   subject: z.string(),
   userId: z.string(),
   body: z.string(),
-  attachments: (z.instanceof(File) as any)
-    .meta({ openapi: { type: "string", format: "binary" } })
-    .optional(),
+  attachments: (
+    z
+      .any()
+      .refine(
+        (v) =>
+          v &&
+          typeof v === "object" &&
+          typeof (v as any).arrayBuffer === "function",
+        {
+          message: "Invalid file",
+        },
+      ) as any
+  ).optional(),
 });
 
 export type HandleUserSendEmailPayload = z.infer<
