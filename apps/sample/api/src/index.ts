@@ -1,8 +1,8 @@
 import { loadConfig } from "@repo/utils";
 
-loadConfig(__dirname, "../.."); // Load the shared .env
-loadConfig(__dirname, ".."); // Load api/.env last
-console.log(process.env.NODE_ENV);
+// loadConfig(__dirname, "../.."); // Load the shared .env
+// loadConfig(__dirname, ".."); // Load api/.env last
+console.log(process.env);
 
 import {
   databaseConfig,

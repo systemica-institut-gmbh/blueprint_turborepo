@@ -2,7 +2,7 @@
   "name": "api",
   "type": "module",
   "scripts": {
-    "dev": "nodemon --watch src --watch ../../packages --exec bun run src/index.ts",
+    "dev": "nodemon --watch src --watch ../../packages --exec \"bun --env-file=../.env.development --env-file=.env.development run src/index.ts\"",
     "start": "bun run src/index.ts",
     "format": "prettier -w .",
     "format:check": "prettier -c ."
