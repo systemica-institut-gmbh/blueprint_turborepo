@@ -1,9 +1,5 @@
-import { User } from "@repo/users/models/user";
-import { UserDetails } from "@repo/users/models/userDetails";
-import { AuthDetail } from "@repo/auth/models/authDetail";
-import { Password } from "@repo/auth/models/password";
-import { Role } from "@repo/auth/models/role";
-import { baseRoleTypes } from "@repo/auth/constants";
+import { User, UserDetails } from "@repo/users";
+import { AuthDetail, Password, Role, baseRoleTypes } from "@repo/auth";
 
 /**
  * Seeds admin and superadmin users into the database if they don't already exist.

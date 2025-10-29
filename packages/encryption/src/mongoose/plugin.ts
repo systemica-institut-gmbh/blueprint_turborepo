@@ -1,11 +1,11 @@
 import { Schema, Document } from "mongoose";
 import sodium from "libsodium-wrappers";
 import { EnvelopeEncryption } from "../core/envelope";
+import type { Envelope } from "../types/envelope";
 import type {
   FieldEncryptionOptions,
   SchemaEncryptionOptions,
-  Envelope,
-} from "../types/index";
+} from "../types/plugin";
 import { logger } from "../utils/logger";
 import { KeyManager } from "../keyManagement/keyManager";
 import { hashWithPepper } from "../utils/argon2";
@@ -75,11 +75,12 @@ export function applyEncryption(
       const schemaType = schema.path(pathname) as any;
 
       /* -------------------------- BUILT-IN TRANSFORMATIONS WORKAROUND -------------------------- */
-      /* STEP 1~5 is for handling the case where the field is a string and has transformations applied to it.
- This is to ensure that the transformations are applied correctly to the encrypted value.
- If not, it will cause the encrypted value to be transformed incorrectly.
- Resulting error when trying to decrypt the value.
- */
+      /*  
+          STEP 1~5 is for handling the case where the field is a string and has transformations applied to it.
+          This is to ensure that the transformations are applied correctly to the encrypted value.
+          If not, it will cause the encrypted value to be transformed incorrectly.
+          Resulting error when trying to decrypt the value.
+      */
       // Step 1: Capture original transformation intentions
       const originalOptions = { ...schemaType.options };
       const needsTransforms =

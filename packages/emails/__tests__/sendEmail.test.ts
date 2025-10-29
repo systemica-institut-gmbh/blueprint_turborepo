@@ -1,15 +1,15 @@
 import nodemailer from "nodemailer";
-import { describe, test, expect, beforeEach } from "bun:test";
+import { describe, test, expect, beforeAll, beforeEach } from "bun:test";
 import { createTransport } from "../src/processors/createTransporter";
 import { renderEmailTemplateProcessor } from "../src/processors/renderEmailTemplate";
-import { sendEmailProcessor } from "../src/processors/sendEmail";
+import { sendEmail } from "../src/services/sendEmail";
 import type {
   smtpConfig,
   senderConfig,
   createTransporter,
 } from "../src/schemas/email";
 import type { emailTemplate } from "../src/schemas/templateParameters";
-import type { sendEmail } from "../src/schemas/email";
+import type { sendEmail as SendEmailPayload } from "../src/schemas/email";
 import { TEST_EMAIL_CONFIG } from "./configs/testConfig";
 
 const createTestTransport = (config: any) => {
@@ -36,6 +36,20 @@ describe("Email Sending Tests", async () => {
   let recipientConfig: any;
 
   const testAccount = await nodemailer.createTestAccount();
+
+  beforeAll(() => {
+    process.env.SMTP_HOST = String(testAccount.smtp.host);
+    process.env.SMTP_PORT = String(testAccount.smtp.port);
+    process.env.SMTP_USER = String(testAccount.user);
+    process.env.SMTP_PASSWORD = String(testAccount.pass);
+    process.env.EMAIL_TEMPLATE_DIR = "templates";
+    process.env.EMAIL_SECURE = "false";
+    process.env.EMAIL_REQUIRE_TLS = "true";
+    process.env.EMAIL_REJECT_UNAUTHORIZED = "false";
+    process.env.EMAIL_DEBUG = "true";
+    process.env.EMAIL_FROM = String(testAccount.user);
+    process.env.EMAIL_ALIAS = "Test Sender";
+  });
 
   beforeEach(() => {
     smtpConfig = {
@@ -69,50 +83,41 @@ describe("Email Sending Tests", async () => {
 
   test("should complete full email sending workflow with schema validation", async () => {
     // 1. Test basic text email
-    const textEmailParams: sendEmail = {
+    const textEmailParams: SendEmailPayload = {
       to: recipientConfig.to,
       subject: "Test Text Email",
       text: "This is a test email message.",
     };
 
-    const textMessageId = await sendEmailProcessor(
-      transporter,
-      textEmailParams,
-    );
+    const textMessageId = await sendEmail(textEmailParams, transporter);
     expect(textMessageId).toBeDefined();
     expect(typeof textMessageId).toBe("string");
 
     // 2. Test HTML email
-    const htmlEmailParams: sendEmail = {
+    const htmlEmailParams: SendEmailPayload = {
       to: recipientConfig.to,
       subject: "Test HTML Email",
       html: "<h1>Hello World</h1><p>This is a test email.</p>",
     };
 
-    const htmlMessageId = await sendEmailProcessor(
-      transporter,
-      htmlEmailParams,
-    );
+    const htmlMessageId = await sendEmail(htmlEmailParams, transporter);
     expect(htmlMessageId).toBeDefined();
     expect(typeof htmlMessageId).toBe("string");
 
     // 3. Test combined HTML and text email
-    const combinedEmailParams: sendEmail = {
+    const combinedEmailParams: SendEmailPayload = {
       to: recipientConfig.to,
       subject: "Test Combined Email",
       html: "<h1>Hello World</h1><p>This is a test email.</p>",
       text: "Hello World\n\nThis is a test email.",
     };
 
-    const combinedMessageId = await sendEmailProcessor(
-      transporter,
-      combinedEmailParams,
-    );
+    const combinedMessageId = await sendEmail(combinedEmailParams, transporter);
     expect(combinedMessageId).toBeDefined();
     expect(typeof combinedMessageId).toBe("string");
 
     // 4. Test multiple recipients
-    const multiRecipientParams: sendEmail = {
+    const multiRecipientParams: SendEmailPayload = {
       to: [recipientConfig.to, recipientConfig.to],
       cc: recipientConfig.cc,
       bcc: recipientConfig.bcc,
@@ -120,15 +125,12 @@ describe("Email Sending Tests", async () => {
       text: "This is a test email to multiple recipients.",
     };
 
-    const multiMessageId = await sendEmailProcessor(
-      transporter,
-      multiRecipientParams,
-    );
+    const multiMessageId = await sendEmail(multiRecipientParams, transporter);
     expect(multiMessageId).toBeDefined();
     expect(typeof multiMessageId).toBe("string");
 
     // 5. Test email with attachments
-    const attachmentEmailParams: sendEmail = {
+    const attachmentEmailParams: SendEmailPayload = {
       to: recipientConfig.to,
       subject: "Test Email with Attachments",
       text: "This email has attachments.",
@@ -142,15 +144,15 @@ describe("Email Sending Tests", async () => {
       ],
     };
 
-    const attachmentMessageId = await sendEmailProcessor(
-      transporter,
+    const attachmentMessageId = await sendEmail(
       attachmentEmailParams,
+      transporter,
     );
     expect(attachmentMessageId).toBeDefined();
     // expect(typeof attachmentMessageId).toBe("string");
 
     // 6. Test email with inline attachments
-    const inlineAttachmentParams: sendEmail = {
+    const inlineAttachmentParams: SendEmailPayload = {
       to: recipientConfig.to,
       subject: "Test Email with Inline Attachments",
       html: '<p>Check out this image: <img src="cid:test-image.png" alt="Test" style="max-width: 200px; height: auto;"></p>',
@@ -166,15 +168,15 @@ describe("Email Sending Tests", async () => {
       ],
     };
 
-    const inlineMessageId = await sendEmailProcessor(
-      transporter,
+    const inlineMessageId = await sendEmail(
       inlineAttachmentParams,
+      transporter,
     );
     expect(inlineMessageId).toBeDefined();
     expect(typeof inlineMessageId).toBe("string");
 
     // 7. Test email with custom headers
-    const headerEmailParams: sendEmail = {
+    const headerEmailParams: SendEmailPayload = {
       to: recipientConfig.to,
       subject: "Test Email with Headers",
       text: "This email has custom headers.",
@@ -185,10 +187,7 @@ describe("Email Sending Tests", async () => {
       },
     };
 
-    const headerMessageId = await sendEmailProcessor(
-      transporter,
-      headerEmailParams,
-    );
+    const headerMessageId = await sendEmail(headerEmailParams, transporter);
     expect(headerMessageId).toBeDefined();
     expect(typeof headerMessageId).toBe("string");
 
@@ -204,14 +203,17 @@ describe("Email Sending Tests", async () => {
         highlights: ["Feature 1", "Feature 2"],
       },
       signoff: {
-        company: "Acme Corp",
+        company: "Ihr Systemica Team",
       },
       footer: {
-        company: "Acme Corp",
-        streetAddress: "123 Main St",
-        postalCode: "12345",
-        city: "New York",
-        email: "contact@acme.com",
+        company: "Systemica - Systemisch Erleben",
+        streetAddress: "Einsteinstraße 35",
+        postalCode: "89077",
+        city: "Ulm",
+        email: "kontakt@systemica-institut.de",
+        website: "https://www.systemica-institut.de",
+        vatId: "DE328932264",
+        phone: "+4973171886240",
       },
     };
 
@@ -220,63 +222,61 @@ describe("Email Sending Tests", async () => {
       template,
     );
     expect(html).toContain("John Doe");
-    expect(html).toContain("Acme Corp");
+    expect(html).toContain("Ihr Systemica Team");
+    expect(html).toContain("Systemica - Systemisch Erleben");
     expect(text).toContain("John Doe");
-    expect(text).toContain("Acme Corp");
+    expect(text).toContain("Ihr Systemica Team");
 
-    const workflowEmailParams: sendEmail = {
+    const workflowEmailParams: SendEmailPayload = {
       to: recipientConfig.to,
       subject: "Welcome to Acme Corp!",
       html,
       text,
     };
 
-    const workflowMessageId = await sendEmailProcessor(
-      transporter,
-      workflowEmailParams,
-    );
+    const workflowMessageId = await sendEmail(workflowEmailParams, transporter);
     expect(workflowMessageId).toBeDefined();
     expect(typeof workflowMessageId).toBe("string");
-  });
+  }, 120000);
 
   test("should throw error for invalid email addresses", async () => {
-    const emailParams: sendEmail = {
+    const emailParams: SendEmailPayload = {
       to: "invalid-email",
       subject: "Test Email",
       text: "This should fail.",
     };
 
-    expect(sendEmailProcessor(transporter, emailParams)).rejects.toThrow(
+    expect(sendEmail(emailParams, transporter)).rejects.toThrow(
       "Email validation failed",
     );
   });
 
   test("should throw error for missing content", async () => {
-    const emailParams: sendEmail = {
+    const emailParams: SendEmailPayload = {
       to: recipientConfig.to,
       subject: "Test Email",
       // missing html and text
     };
 
-    expect(sendEmailProcessor(transporter, emailParams)).rejects.toThrow(
+    expect(sendEmail(emailParams, transporter)).rejects.toThrow(
       "Email validation failed",
     );
   });
 
   test("should throw error for invalid subject with newlines", async () => {
-    const emailParams: sendEmail = {
+    const emailParams: SendEmailPayload = {
       to: recipientConfig.to,
       subject: "Test\nEmail", // contains newline
       text: "This should fail.",
     };
 
-    expect(sendEmailProcessor(transporter, emailParams)).rejects.toThrow(
+    expect(sendEmail(emailParams, transporter)).rejects.toThrow(
       "Email validation failed",
     );
   });
 
   test("should throw error for invalid headers", async () => {
-    const emailParams: sendEmail = {
+    const emailParams: SendEmailPayload = {
       to: recipientConfig.to,
       subject: "Test Email",
       text: "This should fail.",
@@ -285,25 +285,25 @@ describe("Email Sending Tests", async () => {
       },
     };
 
-    expect(sendEmailProcessor(transporter, emailParams)).rejects.toThrow(
+    expect(sendEmail(emailParams, transporter)).rejects.toThrow(
       "Email validation failed",
     );
   });
 
   test("should throw error for invalid transporter", async () => {
-    const emailParams: sendEmail = {
+    const emailParams: SendEmailPayload = {
       to: recipientConfig.to,
       subject: "Test Email",
       text: "This should fail.",
     };
 
-    expect(sendEmailProcessor(null as any, emailParams)).rejects.toThrow(
+    expect(sendEmail(emailParams, {} as any)).rejects.toThrow(
       "No valid transporter provided",
     );
   });
 
   test("should handle attachment size limits", async () => {
-    const emailParams: sendEmail = {
+    const emailParams: SendEmailPayload = {
       to: recipientConfig.to,
       subject: "Test Email with Large Attachment",
       text: "This should fail due to size limit.",
@@ -317,7 +317,7 @@ describe("Email Sending Tests", async () => {
       ],
     };
 
-    expect(sendEmailProcessor(transporter, emailParams)).rejects.toThrow(
+    expect(sendEmail(emailParams, transporter)).rejects.toThrow(
       "Total attachments size exceeds",
     );
   });
@@ -327,13 +327,13 @@ describe("Email Sending Tests", async () => {
       .fill(0)
       .map((_, i) => `recipient${i}@example.com`);
 
-    const emailParams: sendEmail = {
+    const emailParams: SendEmailPayload = {
       to: recipients,
       subject: "Test Email with Too Many Recipients",
       text: "This should fail due to recipient limit.",
     };
 
-    expect(sendEmailProcessor(transporter, emailParams)).rejects.toThrow(
+    expect(sendEmail(emailParams, transporter)).rejects.toThrow(
       "Total recipients (to+cc+bcc) exceeds",
     );
   });
@@ -364,14 +364,14 @@ describe("Email Sending Tests", async () => {
       template,
     );
 
-    const invalidEmailParams: sendEmail = {
+    const invalidEmailParams: SendEmailPayload = {
       to: "invalid-email",
       subject: "Test Email",
       html,
       text,
     };
 
-    expect(sendEmailProcessor(transporter, invalidEmailParams)).rejects.toThrow(
+    expect(sendEmail(invalidEmailParams, transporter)).rejects.toThrow(
       "Email validation failed",
     );
   });

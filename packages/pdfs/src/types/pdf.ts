@@ -25,6 +25,7 @@ export type TemplateParams = {
 export type CreateProcessorParams = {
   pdfFormat?: "portrait" | "landscape";
   template: TemplateParams;
+  theme?: import("@repo/design-system").Theme;
 };
 
 export type RenderPdfProcessorParams = {

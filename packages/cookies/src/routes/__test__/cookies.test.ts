@@ -65,7 +65,7 @@ mock.module("../services", () => ({
 }));
 
 // Now import after mocking
-import app from "@repo/configs/hono/app";
+import app from "@repo/hono";
 import { registerCookieRoutes } from "..";
 
 beforeEach(async () => {

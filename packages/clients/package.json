@@ -1,14 +1,31 @@
 {
-  "name": "clients",
-  "module": "index.ts",
+  "name": "@repo/clients",
   "type": "module",
   "private": true,
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
     "format": "prettier -w .",
     "format:check": "prettier -c ."
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "rimraf": "^5",
+    "tsup": "^8",
+    "typescript": "^5.6.0"
   },
   "peerDependencies": {
     "typescript": "^5"

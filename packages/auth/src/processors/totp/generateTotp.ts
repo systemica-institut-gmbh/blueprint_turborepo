@@ -1,9 +1,9 @@
 import speakeasy from "speakeasy";
 import { toDataURL, type QRCodeToDataURLOptions } from "qrcode";
 
-import { type ITotpConfig, type ITotpResponse } from "../../interfaces";
+import { type ITotpConfig, type ITotpResponse } from "../../interfaces/totp";
 
-import { defaultTotpConfig } from "../../configs";
+import { defaultTotpConfig } from "../../configs/totp";
 
 export const generateTotpProcessor = async (
   email: string,

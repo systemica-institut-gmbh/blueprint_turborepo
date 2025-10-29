@@ -27,7 +27,6 @@
   },
   "dependencies": {
     "@repo/design-system": "workspace:*",
-    "@repo/shared": "workspace:*",
     "@repo/validation": "workspace:*",
     "@repo/utils": "workspace:*",
     "handlebars": "^4.7.8",

@@ -12,7 +12,7 @@ import {
 import { CookieConsent } from "../models";
 
 import { getConfig } from "../configs";
-import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
+import { type ServiceResponse } from "@repo/hono";
 import type { CookiePayload, CookieByNamePayload } from "../schemas";
 
 const XSRF_TOKEN_MAX_AGE = 60 * 60 * 1000; // 1 hour in ms

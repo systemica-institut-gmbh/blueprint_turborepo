@@ -66,7 +66,7 @@ export const RegistrationResponseJSONSchema = z.object({
 
 export const validateSignupSchema = z
   .object({
-    email: z.email(),
+    email: z.string().email(),
     firstName: z.string(),
     lastName: z.string(),
     dob: z.preprocess((val) => new Date(val as string), z.date()),
@@ -87,23 +87,17 @@ export const validateSignupSchema = z
 export type ValidateSignupPayload = z.infer<typeof validateSignupSchema>;
 
 export const validateOtpInitiationSchema = z.object({
-  email: z.email(),
+  email: z.string().email(),
 });
 
 export const validateOtpInputSchema = z.object({
   otp: z.string().nonempty(),
 });
 
-export const validateGoogleFlowSchema = z.object({
-  googleCode: z.string(),
-});
-
-export const validateGoogleSchema = z.object({
-  options: z.object({}).optional(),
-});
+// Third-party auth removed
 
 export const validateEmailSigninSchema = z.object({
-  email: z.email(),
+  email: z.string().email(),
 });
 
 export const validateFactorSigninSchema = z.object({
@@ -135,15 +129,7 @@ export const validateLoginSchema = z.object({
   googleCode: z.string().optional(),
 });
 
-export const validatePasskeySignupOptionSchema = z.object({
-  email: z.string(),
-  firstName: z.string(),
-  lastName: z.string(),
-});
-
-export type ValidatePasskeySignupOptionPayload = z.infer<
-  typeof validatePasskeySignupOptionSchema
->;
+// Passkey signup options removed
 
 export const validateEmailSchema = z.object({
   userId: z.string(),
@@ -152,7 +138,7 @@ export const validateEmailSchema = z.object({
 
 export const validateUpdateAuthPreferenceSchema = z.object({
   userId: z.string(),
-  authOrder: z.array(z.enum(["password", "totp", "passkey"])),
+  authOrder: z.array(z.enum(["password", "totp", "passkeys"])),
 });
 
 export type ValidateUpdateAuthPreferencePayload = z.infer<

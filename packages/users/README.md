@@ -23,8 +23,7 @@ This package handles user profile management and provides:
 src/
 ├── configs/          # User management configuration (if any)
 ├── interfaces/       # TypeScript interfaces and types
-│   ├── decoded.ts       # Decoded token interfaces
-│   └── index.ts
+│   └── decoded.ts       # Decoded token interfaces
 ├── middlewares/      # User-related middlewares (if any)
 ├── models/           # Mongoose schemas for user data
 │   ├── user.ts          # Main user model with cipher generation

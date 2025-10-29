@@ -16,6 +16,10 @@
     "./types": {
       "types": "./src/types/index.ts",
       "default": "./src/types/index.ts"
+    },
+    "./routes": {
+      "types": "./src/routes/index.ts",
+      "default": "./src/routes/index.ts"
     }
   },
   "scripts": {
@@ -28,8 +32,6 @@
   "dependencies": {
     "@repo/ui": "workspace:*",
     "@repo/design-system": "workspace:*",
-    "@repo/shared": "workspace:*",
-    "@repo/configs": "workspace:*",
     "mongoose": "^8.0.0",
     "zod": "^3.22.0"
   },

@@ -1,6 +1,6 @@
 import path from "path";
 import fs from "fs";
-import { defaultTheme, getLegacyCSSVariables } from "@repo/design-system";
+import { getCSSVariables, type Theme } from "@repo/design-system";
 
 const pkgRoot = path.resolve(__dirname, "..");
 const distTemplates = path.join(pkgRoot, "templates");
@@ -9,18 +9,13 @@ const resolvedTemplates = fs.existsSync(distTemplates)
   ? distTemplates
   : srcTemplates;
 
-// Generate CSS variables from design system theme
-const designSystemCssVariables = getLegacyCSSVariables(defaultTheme);
+// No default theme; apps provide per-call theme
 
 export const configs: Record<string, any> = {
   default: {
     templateFolderPath: resolvedTemplates,
-    // Use CSS variables from design system
-    cssVariables: {
-      ...designSystemCssVariables,
-      // You can still override specific variables if needed
-      // "--custom-variable": "custom-value",
-    },
+    // CSS variables (empty by default; provided per call)
+    cssVariables: {},
     MAX_BROWSER_AGE_MS: 60 * 60 * 1000, // 1 hour
     MAX_BROWSER_USAGE: 1000,
     MAX_PAGE_POOL_SIZE: 100,
@@ -76,9 +71,6 @@ export function updateConfig(
  * @param themeName - The theme to use ('default' or 'dark')
  * @returns CSS variables object
  */
-export function getThemeCssVariables(themeName: 'default' | 'dark' = 'default'): Record<string, string> {
-  const theme = themeName === 'dark' 
-    ? require("@repo/design-system").darkTheme 
-    : defaultTheme;
-  return getLegacyCSSVariables(theme);
+export function getCssVariables(theme: Theme): Record<string, string> {
+  return getCSSVariables(theme);
 }

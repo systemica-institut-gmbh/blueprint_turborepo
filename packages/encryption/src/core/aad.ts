@@ -1,5 +1,5 @@
 import sodium from "libsodium-wrappers";
-import type { KEK } from "../types/index";
+import type { KEK } from "../types/kek";
 
 /**
  * AAD wire format (canonical TLV):

@@ -1,8 +1,8 @@
-import { User } from "@repo/users/models/user";
-import { type Role } from "../../models";
+import { User } from "@repo/users";
+import { type Role } from "../../models/role";
 import { type JwtVariables, sign, verify } from "hono/jwt";
 import type { SignatureAlgorithm } from "hono/utils/jwt/jwa";
-import type { DecodedUser } from "@repo/users/interfaces";
+import type { DecodedUser } from "@repo/users";
 import type { JWTPayload } from "hono/utils/jwt/types";
 
 export const createToken = async (
@@ -10,30 +10,22 @@ export const createToken = async (
   algorithm: SignatureAlgorithm,
   expiresIn: number,
 ): Promise<string> => {
-  try {
-    const currentTime = Date.now();
+  const currentTime = Date.now();
 
-    const exp = Math.floor(currentTime / 1000) + expiresIn;
+  const exp = Math.floor(currentTime / 1000) + expiresIn;
 
-    let token: string;
-    if (algorithm === "EdDSA") {
-      token = await sign(
-        { ...payload.jwtPayload, exp },
-        JSON.parse(process.env.PRIVATE_JWK!),
-        algorithm,
-      );
-    } else {
-      token = await sign(
-        { ...payload.jwtPayload, exp },
-        process.env.JWT_SECRET!,
-        algorithm,
-      );
-    }
-
-    return token;
-  } catch (error) {
-    throw error;
+  if (algorithm === "EdDSA") {
+    return await sign(
+      { ...payload.jwtPayload, exp },
+      JSON.parse(process.env.PRIVATE_JWK!),
+      algorithm,
+    );
   }
+  return await sign(
+    { ...payload.jwtPayload, exp },
+    process.env.JWT_SECRET!,
+    algorithm,
+  );
 };
 
 export const verifyToken = async (

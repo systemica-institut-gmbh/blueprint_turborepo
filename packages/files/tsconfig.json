@@ -7,14 +7,9 @@
     "strict": true,
     "skipLibCheck": true,
     "noUncheckedIndexedAccess": true,
-    "baseUrl": ".",
     "rootDir": ".",
     "outDir": "dist",
-    "types": ["bun"],
-    "paths": {
-      "@repo/https-fileapi": ["../../https-fileapi/src/index.ts"],
-      "@repo/https-bunny": ["../../https-bunny/src/index.ts"]
-    }
+    "types": ["bun"]
   },
   "include": ["src"]
 }

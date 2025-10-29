@@ -2,6 +2,7 @@ import fs from "fs/promises";
 import path from "path";
 import sodium from "libsodium-wrappers";
 import type { RenderPdfResult, CreateProcessorParams } from "../types/pdf";
+import { getCSSVariables, type Theme } from "@repo/design-system";
 import { parseTemplateParams } from "../schemas/templateParameters";
 import { getConfig } from "../configs/pdf";
 import nunjucks from "nunjucks";
@@ -337,6 +338,7 @@ const createFooterVariations = (
  */
 export const renderPdfTemplate = async ({
   template,
+  theme,
 }: CreateProcessorParams): Promise<RenderPdfResult> => {
   const pdfConfig = getConfig();
 
@@ -376,7 +378,7 @@ export const renderPdfTemplate = async ({
       templateKey,
       versionHash,
       templateFolder,
-      pdfConfig.cssVariables || {},
+      theme ? getCSSVariables(theme as Theme) : pdfConfig.cssVariables || {},
     );
 
     // Render dynamic variables into cached templates using schema data
@@ -418,7 +420,7 @@ export const renderPdfTemplate = async ({
     // Create footer variations based on formData conditions
     const footerVariations = createFooterVariations(
       footerHtml,
-      pdfConfig.cssVariables || {},
+      theme ? getCSSVariables(theme as Theme) : pdfConfig.cssVariables || {},
     );
 
     // Render the content template dynamically by filename

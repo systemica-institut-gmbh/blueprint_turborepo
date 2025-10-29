@@ -51,7 +51,7 @@
 // packages/users/src/routes/users.ts
 import { describeRoute } from "hono-openapi";
 import { validator as zValidator } from "hono-openapi/zod";
-import type { App } from "@repo/configs/hono/app";
+import type { App } from "@repo/hono";
 import { authenticateUser } from "@repo/auth/middlewares";
 import { RoleEnum } from "@repo/auth/constants";
 import { createUserSchema } from "../schemas/user";

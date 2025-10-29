@@ -4,12 +4,12 @@
     // Build setup
     "rootDir": "src",
     "outDir": "dist",
-    "declaration": true,
-    "declarationMap": true,
+    "declaration": false,
+    "declarationMap": false,
     "composite": false,
-    "module": "CommonJS",
-    "moduleResolution": "node",
-    "verbatimModuleSyntax": false,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "verbatimModuleSyntax": true,
 
     // Interop for CJS packages
     "esModuleInterop": true,
@@ -20,11 +20,10 @@
     "skipLibCheck": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
+    "noImplicitOverride": true
 
-    // Aliases (resolved via package exports at runtime)
-    "baseUrl": "."
+    // Aliases removed; use workspace package imports instead
   },
   "include": ["src"],
-  "exclude": ["src/routes/__test__/**"]
+  "exclude": ["__tests__/**", "dist", "dist/**"]
 }

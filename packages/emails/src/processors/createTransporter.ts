@@ -10,7 +10,7 @@ import {
   type smtpConfig,
   type senderConfig,
 } from "../schemas/email";
-import { updateConfig } from "../configs/email";
+// Removed updateConfig import as it's no longer needed
 
 /**
  * Utility function to pick only defined (non-undefined) properties from an object
@@ -126,13 +126,6 @@ export const createTransport = ({
       ...validatedSender,
     });
   }
-
-  // update config
-  updateConfig({
-    senderDetails: validatedSender,
-    transporterOptions: { ...validatedTransporter },
-    emailHost: host,
-  });
 
   return transporter;
 };
