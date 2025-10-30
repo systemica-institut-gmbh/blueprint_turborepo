@@ -10,8 +10,8 @@ interface MenuContentProps {
 }
 
 export function MenuContent({ columns, className }: MenuContentProps) {
-  // Always render in groups of 5 columns
-  const COLUMNS_PER_ROW = 5;
+  // Always render in groups of 7 columns for denser layout
+  const COLUMNS_PER_ROW = 7;
 
   // Calculate how many empty columns we need to fill the last row
   const totalColumns = columns.length;
@@ -25,7 +25,7 @@ export function MenuContent({ columns, className }: MenuContentProps) {
   return (
     <div
       className={cn(
-        "grid gap-6 grid-cols-5 font-inter",
+        "grid gap-6 grid-cols-7 font-inter",
         className
       )}
     >

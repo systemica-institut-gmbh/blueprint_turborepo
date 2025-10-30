@@ -33,4 +33,28 @@ export interface HeaderProps {
 
   /** Custom className */
   className?: string;
+
+  /** Optional MenuCTA content */
+  ctaContent?: ReactNode;
+
+  /** Show MenuCTA banner */
+  showCta?: boolean;
+
+  /** MenuCTA initial background color */
+  ctaInitialBgColor?: string;
+
+  /** MenuCTA initial text color */
+  ctaInitialTextColor?: string;
+
+  /** MenuCTA final background color */
+  ctaFinalBgColor?: string;
+
+  /** MenuCTA final text color */
+  ctaFinalTextColor?: string;
+
+  /** MenuCTA link color */
+  ctaLinkColor?: string;
+
+  /** MenuCTA transition delay in ms */
+  ctaTransitionDelay?: number;
 }

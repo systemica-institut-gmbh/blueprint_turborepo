@@ -57,3 +57,7 @@ export type { NotFoundProps } from './pages';
 // Hero Section Components
 export { HeroSection } from './hero-section';
 export type { HeroSectionProps } from './hero-section';
+
+// Menu CTA Components
+export { MenuCTA } from './menu-cta';
+export type { MenuCTAProps, CTAContent } from './menu-cta';

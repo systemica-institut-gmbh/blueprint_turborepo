@@ -81,7 +81,10 @@ export default function HomePage() {
         {/* Hero Section Component */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20">
           <HeroSection
-            animatedText="Complete Design System for Modern Web Applications"
+            firstLine="Complete Design System"
+            secondLine="for Modern Web Applications"
+            firstLineColor="#000000"
+            secondLineColor="oklch(0.709 0.01 56.259)"
             imageSrc="/home/rotter-kollegen-home.webp"
             imageAlt="Blueprint Design System - Modern component library showcase"
             imageWidth={640}

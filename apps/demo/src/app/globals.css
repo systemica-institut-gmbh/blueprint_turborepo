@@ -8,11 +8,20 @@
   }
 
   body {
-    @apply bg-background text-text-primary font-primary;
+    @apply bg-background text-text-primary;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply text-text-primary;
+  }
+
+  /* Create Inter Display Medium as a named font family */
+  @font-face {
+    font-family: 'interDisplayMedium';
+    src: url('https://fonts.gstatic.com/s/inter/v18/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7W0Q5n-wU.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
   }
 }
 

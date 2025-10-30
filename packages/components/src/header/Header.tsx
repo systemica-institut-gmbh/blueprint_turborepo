@@ -8,8 +8,22 @@ import { usePathname } from "next/navigation";
 import Image from "next/image";
 import type { HeaderProps, MenuItem } from "./types";
 import MenuContent from "./MenuContext";
+import { MenuCTA } from "../menu-cta";
 
-export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
+export function Header({
+  logo,
+  logoIcon,
+  menus,
+  className,
+  ctaContent,
+  showCta = false,
+  ctaInitialBgColor,
+  ctaInitialTextColor,
+  ctaFinalBgColor,
+  ctaFinalTextColor,
+  ctaLinkColor,
+  ctaTransitionDelay,
+}: HeaderProps) {
   type MenuType = MenuItem;
   const [isSidebar, setSidebar] = useState(false);
   const pathname = usePathname();
@@ -107,10 +121,10 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
 
   return (
     <>
-      {/* Black backdrop overlay for desktop hover menus */}
+      {/* Blurred backdrop overlay for desktop hover menus */}
       <div
         className={cn(
-          "fixed inset-0 bg-black/70 z-40 transition-opacity duration-200 hidden lg:block",
+          "fixed inset-0 backdrop-blur-sm bg-black/20 z-40 transition-opacity duration-200 hidden lg:block",
           hoveredMenu ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
       />
@@ -388,6 +402,26 @@ export function Header({ logo, logoIcon, menus, className }: HeaderProps) {
           </div>
         </div>
       </header>
+
+      {/* MenuCTA - Below Header */}
+      {showCta && ctaContent && (
+        <div
+          className={cn(
+            "relative w-full overflow-hidden transition-all duration-300",
+            hoveredMenu && "opacity-0 pointer-events-none"
+          )}
+        >
+          <MenuCTA
+            content={ctaContent}
+            initialBgColor={ctaInitialBgColor}
+            initialTextColor={ctaInitialTextColor}
+            finalBgColor={ctaFinalBgColor}
+            finalTextColor={ctaFinalTextColor}
+            linkColor={ctaLinkColor}
+            transitionDelay={ctaTransitionDelay}
+          />
+        </div>
+      )}
     </>
   );
 }
