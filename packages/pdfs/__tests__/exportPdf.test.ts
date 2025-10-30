@@ -1,8 +1,9 @@
-import { describe, it, expect, beforeEach } from "bun:test";
+import { describe, it, expect, beforeEach, afterEach, afterAll } from "bun:test";
 import { mock } from "bun:test";
 import { chromium } from "playwright-chromium";
 import { formDataInvoice } from "./mocks/testData.mock";
 import { getConfig } from "../src/configs/pdf";
+import * as actualPdfLib from "pdf-lib";
 
 // Mock the utils module before importing exportPdf
 const mockSetupRequestInterception = mock(async (page: any, templates: any) =>
@@ -31,6 +32,7 @@ import { exportPdf, __testOnly } from "../src/processors/exportPdf";
 // Mock PDFDocument with getPageCount method
 const mockPDFDocInstance = {
   getPageCount: mock(() => 1), // Default to single page
+  getPageIndices: mock(() => [0]),
 };
 
 // Mock PDFDocument created instance with all necessary methods
@@ -38,6 +40,7 @@ const mockCreatedPDFDoc = {
   copyPages: mock(() => Promise.resolve([{ page: 1 }])),
   addPage: mock(),
   save: mock(() => Promise.resolve(new Uint8Array([1, 2, 3]))),
+  registerFontkit: mock(),
 };
 
 const mockPDFDocument = {
@@ -48,14 +51,32 @@ const mockPDFDocument = {
 mockPDFDocument.load.mockResolvedValue(mockPDFDocInstance);
 mockPDFDocument.create.mockResolvedValue(mockCreatedPDFDoc);
 
+let useExportPdfMocks = false;
+
+const realPDFDocumentLoad = actualPdfLib.PDFDocument.load;
+const realPDFDocumentCreate = actualPdfLib.PDFDocument.create;
+
 // Mock pdf-lib for both static and dynamic imports
 const pdfLibMock = {
+  ...actualPdfLib,
   PDFDocument: {
-    load: mockPDFDocument.load,
-    create: mockPDFDocument.create,
+    ...actualPdfLib.PDFDocument,
+    load: mock(async (data: any) => {
+      if (useExportPdfMocks) {
+        return mockPDFDocument.load(data);
+      }
+      return realPDFDocumentLoad.call(actualPdfLib.PDFDocument, data);
+    }),
+    create: mock(async () => {
+      if (useExportPdfMocks) {
+        return mockPDFDocument.create();
+      }
+      return realPDFDocumentCreate.call(actualPdfLib.PDFDocument);
+    }),
   },
 };
 
+const originalChromiumLaunch = chromium.launch;
 mock.module("pdf-lib", () => pdfLibMock);
 
 // Mock dynamic import for pdf-lib
@@ -114,6 +135,7 @@ const resetAllMocks = () => {
   mockPDFDocument.load.mockReset();
   mockPDFDocument.create.mockReset();
   mockPDFDocInstance.getPageCount.mockReset();
+  mockPDFDocInstance.getPageIndices.mockReset();
   mockCreatedPDFDoc.copyPages.mockReset();
   mockCreatedPDFDoc.addPage.mockReset();
   mockCreatedPDFDoc.save.mockReset();
@@ -121,6 +143,8 @@ const resetAllMocks = () => {
   // Reset PDFDocument mocks to return the mock instances
   mockPDFDocument.load.mockResolvedValue(mockPDFDocInstance);
   mockPDFDocument.create.mockResolvedValue(mockCreatedPDFDoc);
+  mockPDFDocInstance.getPageCount.mockReturnValue(1);
+  mockPDFDocInstance.getPageIndices.mockReturnValue([0]);
   mockCreatedPDFDoc.copyPages.mockResolvedValue([{ page: 1 }]);
   mockCreatedPDFDoc.save.mockResolvedValue(new Uint8Array([1, 2, 3]));
 
@@ -138,19 +162,6 @@ const resetAllMocks = () => {
   mockEnsurePageReady.mockResolvedValue(undefined);
 };
 
-const createRequestInterceptionMock = (shouldBlock: boolean) =>
-  mock(async (page: any, templates: any) => {
-    if (templates && shouldBlock) {
-      for (const [_, template] of Object.entries(templates)) {
-        if (template && /https?:\/\//i.test(template as string)) {
-          throw new Error(
-            "PDF generation failed: External resources are not allowed",
-          );
-        }
-      }
-    }
-  });
-
 describe("exportPdf", () => {
   let mockPage: any;
   let mockBrowser: any;
@@ -158,6 +169,8 @@ describe("exportPdf", () => {
   let config: any;
 
   beforeEach(async () => {
+    useExportPdfMocks = true;
+    
     // Reset browser instance for clean test state
     __testOnly.resetBrowserInstance();
 
@@ -183,6 +196,10 @@ describe("exportPdf", () => {
     });
     mockEnsurePageReady.mockReset();
     mockEnsurePageReady.mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    chromium.launch = originalChromiumLaunch as any;
   });
 
   describe("Browser Lifecycle Management Tests", () => {
@@ -739,4 +756,12 @@ describe("exportPdf", () => {
       }
     });
   });
+});
+
+afterAll(() => {
+  useExportPdfMocks = false;
+  __testOnly.resetBrowserInstance();
+  (global as any).import = originalImport;
+  chromium.launch = originalChromiumLaunch as any;
+  mock.restore();
 });
