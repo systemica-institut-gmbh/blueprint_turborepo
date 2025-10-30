@@ -95,6 +95,11 @@ export function getThemeCSSVariables(theme: Theme): Record<string, string> {
     "--danger-background": theme.colors["danger-background"] as string,
     "--danger-accent": theme.colors.danger as string,
 
+    // Convenience color aliases used by PDF templates
+    "--color-smoky": (theme.colors as any).smoky as string,
+    "--color-gray": (theme.colors as any).gray as string,
+    "--color-dark-gray": (theme.colors as any)["dark-gray"] as string,
+
     // Typography
     "--font-family": theme.typography["font-family"] as string,
     "--font-size-10": theme.typography["font-size-xs"] ?? "10px",
