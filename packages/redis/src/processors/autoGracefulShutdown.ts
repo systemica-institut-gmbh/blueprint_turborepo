@@ -30,7 +30,4 @@ export function autoGracefulShutdown(client: IORedis): void {
 
   process.on("SIGINT", wrap);
   process.on("SIGTERM", wrap);
-  process.on("beforeExit", wrap);
-  process.on("uncaughtException", wrap);
-  process.on("unhandledRejection", wrap);
 }

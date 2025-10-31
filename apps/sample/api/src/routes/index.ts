@@ -19,9 +19,9 @@ const app = new Hono<{
 }>();
 
 registerAuthRoutes(app.basePath("/auth"));
-registerCookieRoutes(app.basePath("/cookies"));
+// registerCookieRoutes(app.basePath("/cookies"));
 // registerProductsRoutes(app.basePath("/products"));
-registerContactRoutes(app.basePath("/contacts"));
+// registerContactRoutes(app.basePath("/contacts"));
 registerUsersRoutes(app.basePath("/users"));
 registerClientsRoutes(app.basePath("/clients"));
 
