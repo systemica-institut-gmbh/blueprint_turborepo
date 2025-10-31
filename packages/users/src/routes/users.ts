@@ -44,9 +44,9 @@ export const registerUsersRoutes = (app: App) => {
   app.get(
     "/:id",
     describeRoute({ summary: "Get user by id" }),
-    zValidator("json", userIdSchema as any),
+    zValidator("param", userIdSchema as any),
     async (c) => {
-      const payload = c.req.valid("json");
+      const payload = c.req.valid("param");
 
       const { status, ...rest } = await getByIdService(payload);
 
@@ -102,12 +102,12 @@ export const registerUsersRoutes = (app: App) => {
   app.delete(
     "/:id",
     describeRoute({ summary: "Soft delete user" }),
-    zValidator("json", userIdSchema as any),
+    zValidator("param", userIdSchema as any),
     authenticateUser({
       roles: [-1],
     }),
     async (c) => {
-      const payload = c.req.valid("json") as any;
+      const payload = c.req.valid("param") as any;
       const user = c.get("user");
 
       const { status, ...rest } = await handleUserSoftDeleteService(
@@ -123,6 +123,7 @@ export const registerUsersRoutes = (app: App) => {
   app.patch(
     "/:userId/lock",
     describeRoute({ summary: "Lock user account" }),
+    zValidator("param", userIdSchema as any),
     zValidator("json", handleUserAccountLockSchema as any),
     authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN],
@@ -140,6 +141,7 @@ export const registerUsersRoutes = (app: App) => {
   app.post(
     "/:userId/send-email",
     describeRoute({ summary: "Send email to user" }),
+    zValidator("param", userIdSchema as any),
     zValidator("form", handleUserSendEmailSchema as any),
     authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN],

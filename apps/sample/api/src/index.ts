@@ -62,7 +62,7 @@ app.use(logger());
 app.use(secureHeaders());
 
 app.use(
-  "*",
+  "/api/*",
   sessionMiddleware({
     store,
     encryptionKey: process.env.SESSION_SECRET as string,
@@ -111,19 +111,16 @@ const init = async () => {
   // Connect to the database
   await connectToMongoDb();
 
-  // Connect to the Redis
-  await connectToRedis();
-
   // Seed initial data
   await seedInitialDataProcessor();
 
-  // Generate a sample PDF once on startup
-  try {
-    const pdfPath = await exportSampleLetter();
-    console.log(`[pdf] Sample letter exported to: ${pdfPath}`);
-  } catch (err) {
-    console.warn(`[pdf] Sample letter export failed:`, err);
-  }
+  // // Generate a sample PDF once on startup
+  // try {
+  //   const pdfPath = await exportSampleLetter();
+  //   console.log(`[pdf] Sample letter exported to: ${pdfPath}`);
+  // } catch (err) {
+  //   console.warn(`[pdf] Sample letter export failed:`, err);
+  // }
 
   app.get("/", (c) => {
     return c.json({ message: "Hello World" });
