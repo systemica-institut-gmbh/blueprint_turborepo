@@ -115,7 +115,7 @@ const calculateVersionHash = async (
       const content = await fs.readFile(validatedPath, "utf8");
       // Include both content and mtime in hash
       dataToHash += content + stats.mtime.getTime().toString();
-    } catch (error) {
+    } catch {
       // If file doesn't exist or path is invalid, include empty string
       dataToHash += "";
     }

@@ -1,5 +1,5 @@
 import { chromium, type Browser, type Page } from "playwright-chromium";
-import type { RenderPdfProcessorParams, RenderPdfResult } from "../types/pdf";
+import type { PdfPageStructure, RenderPdfProcessorParams } from "../types/pdf";
 import { getConfig } from "../configs/pdf";
 import {
   setupRequestInterception,
@@ -163,7 +163,9 @@ async function applyPageMargins(
   });
 }
 
-async function detectPageStructure(pdfBuffer: Buffer): Promise<any> {
+async function detectPageStructure(
+  pdfBuffer: Buffer,
+): Promise<PdfPageStructure> {
   try {
     const { PDFDocument } = await import("pdf-lib");
     const pdfDoc = await PDFDocument.load(pdfBuffer);
@@ -191,7 +193,6 @@ function getPdfOptions(
   pdfFormat: string,
   headerLogo?: string,
   footer?: string,
-  margin?: any,
 ): Parameters<Page["pdf"]>[0] {
   return {
     format: pdfConfig.FORMAT,
@@ -199,7 +200,6 @@ function getPdfOptions(
     displayHeaderFooter: pdfConfig.PDF_OPTIONS.displayHeaderFooter,
     footerTemplate: footer || "<div></div>",
     headerTemplate: headerLogo || "<div></div>",
-    // margin: margin || { top: "0px", bottom: "0px" },
     printBackground: pdfConfig.PDF_OPTIONS.printBackground,
     preferCSSPageSize: pdfConfig.PDF_OPTIONS.preferCSSPageSize,
   };
@@ -217,13 +217,9 @@ function getPdfOptions(
  * @throws An error if PDF generation fails.
  */
 export const exportPdf = async ({
-  template,
   pdfFormat = "portrait",
   renderResult,
-  margin,
-}: RenderPdfProcessorParams & {
-  renderResult: RenderPdfResult;
-}): Promise<Buffer | null> => {
+}: RenderPdfProcessorParams): Promise<Buffer | null> => {
   let page: Page | null = null;
   try {
     const {

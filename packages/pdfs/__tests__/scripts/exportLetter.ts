@@ -56,7 +56,6 @@ const handler = async () => {
   });
   // fs.writeFileSync("output.html", result.htmlContent);
   const pdf = await exportPdf({
-    template,
     pdfFormat: "portrait",
     renderResult: result,
   });
