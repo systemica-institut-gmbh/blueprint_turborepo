@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import nodemailer, { Transporter } from "nodemailer";
 import { describe, test, expect, beforeAll, beforeEach } from "bun:test";
 import { createTransport } from "../src/processors/createTransporter";
 import { renderEmailTemplateProcessor } from "../src/processors/renderEmailTemplate";
@@ -12,14 +12,18 @@ import type { emailTemplate } from "../src/schemas/templateParameters";
 import type { sendEmail as SendEmailPayload } from "../src/schemas/email";
 import { TEST_EMAIL_CONFIG } from "./configs/testConfig";
 
-const createTestTransport = (config: any) => {
+const createTestTransport = (config) => {
   const transporter = createTransport(config);
   // Override secure setting and port for test accounts
   if (config.smtp.host.includes("ethereal.email")) {
-    (transporter as any).options.secure = false;
-    (transporter as any).options.port = 587;
-    (transporter as any).transporter.options.secure = false;
-    (transporter as any).transporter.options.port = 587;
+    const transporterWithOptions = transporter as unknown as {
+      options: { secure: boolean; port: number };
+      transporter: { options: { secure: boolean; port: number } };
+    };
+    transporterWithOptions.options.secure = false;
+    transporterWithOptions.options.port = 587;
+    transporterWithOptions.transporter.options.secure = false;
+    transporterWithOptions.transporter.options.port = 587;
     console.info(
       "Overridden secure setting to false and port to 587 for test account",
     );
@@ -29,11 +33,11 @@ const createTestTransport = (config: any) => {
 };
 
 describe("Email Sending Tests", async () => {
-  let transporter: any;
+  let transporter: Transporter;
   let smtpConfig: smtpConfig;
   let senderConfig: senderConfig;
   let transporterOptions: createTransporter;
-  let recipientConfig: any;
+  let recipientConfig;
 
   const testAccount = await nodemailer.createTestAccount();
 
@@ -297,7 +301,7 @@ describe("Email Sending Tests", async () => {
       text: "This should fail.",
     };
 
-    expect(sendEmail(emailParams, {} as any)).rejects.toThrow(
+    expect(sendEmail(emailParams, {} as Transporter)).rejects.toThrow(
       "No valid transporter provided",
     );
   });
@@ -347,7 +351,7 @@ describe("Email Sending Tests", async () => {
     };
 
     expect(
-      renderEmailTemplateProcessor("letter", invalidTemplate as any),
+      renderEmailTemplateProcessor("letter", invalidTemplate as emailTemplate),
     ).rejects.toThrow("Template validation failed");
   });
 

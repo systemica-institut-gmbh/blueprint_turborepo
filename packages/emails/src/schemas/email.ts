@@ -152,6 +152,9 @@ const addressUnion = z.union([
 
 const addressesUnion = z.union([addressUnion, z.array(addressUnion).min(1)]);
 
+export type EmailAddress = z.infer<typeof addressUnion>;
+export type EmailAddresses = z.infer<typeof addressesUnion>;
+
 // Optional envelope (bounce and RCPT control)
 const envelopeSchema = z
   .object({
@@ -244,7 +247,7 @@ export const sendEmailSchema = z
       let total = 0;
 
       for (let i = 0; i < v.attachments.length; i++) {
-        const att = v.attachments[i] as any;
+        const att = v.attachments[i];
         if (!att) continue;
 
         // unique cid
@@ -280,12 +283,12 @@ export const sendEmailSchema = z
     }
 
     // total recipients cap across to + cc + bcc (replyTo not counted)
-    const flatten = (val: unknown): any[] => {
+    const flatten = (val: unknown): EmailAddress[] => {
       if (!val) return [];
       if (Array.isArray(val)) return val;
-      return [val];
+      return [val as EmailAddress];
     };
-    const countAddr = (arr: any[]): number => arr.length;
+    const countAddr = (arr: EmailAddress[]): number => arr.length;
     const totalRecipients =
       countAddr(flatten(v.to)) +
       countAddr(flatten(v.cc)) +

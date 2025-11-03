@@ -17,9 +17,9 @@ import {
  * @param obj - The object to filter
  * @returns Object containing only defined properties
  */
-const omitUndefined = <T extends Record<string, any>>(obj: T): Partial<T> =>
+const omitUndefined = <T extends Record<string, unknown>>(obj: T): Partial<T> =>
   Object.fromEntries(
-    Object.entries(obj).filter(([_, v]) => v !== undefined),
+    Object.entries(obj).filter(([, v]) => v !== undefined),
   ) as Partial<T>;
 
 const formatEmailWithAlias = (
