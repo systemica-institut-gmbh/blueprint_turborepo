@@ -1,5 +1,10 @@
 import { describe, expect, it } from "bun:test";
 import { renderPdfTemplate } from "../src/processors/renderPdfTemplate";
+import type { TemplateParams } from "../src/types/pdf";
+import type { InvoiceContentVariables } from "../src/schemas/documents/invoice";
+import type { CreditNoteContentVariables } from "../src/schemas/documents/creditNote";
+import type { PaymentReminderContentVariables } from "../src/schemas/documents/paymentReminder";
+import type { LetterContentVariables } from "../src/schemas/documents/letter";
 import {
   formDataInvoice,
   formDataLetter,
@@ -7,13 +12,25 @@ import {
   formDataPaymentReminder,
 } from "./mocks/testData.mock";
 
+// Helper type for invalid test templates
+type InvalidTemplate = {
+  contentFileName?: unknown;
+  contentVariables?: unknown;
+};
+
 describe("renderPdfTemplate", () => {
   describe("validateTemplateFields", () => {
     it("should throw error if required fields are missing", async () => {
-      const badTemplate = { contentFileName: undefined, contentVariables: {} };
+      const badTemplate: {
+        contentFileName?: unknown;
+        contentVariables?: unknown;
+      } = {
+        contentFileName: undefined,
+        contentVariables: {},
+      };
       expect(async () =>
         renderPdfTemplate({
-          template: badTemplate as any,
+          template: badTemplate as TemplateParams,
         }),
       ).toThrow();
     });
@@ -72,8 +89,8 @@ describe("renderPdfTemplate", () => {
           ...formDataInvoice,
           contentVariables: {
             ...formDataInvoice.contentVariables,
-            shippingDetails: undefined as any,
-          },
+            shippingDetails: undefined,
+          } as InvoiceContentVariables,
         },
       });
 
@@ -88,9 +105,9 @@ describe("renderPdfTemplate", () => {
             ...formDataInvoice.contentVariables,
             invoiceDetails: {
               ...formDataInvoice.contentVariables.invoiceDetails,
-              clientNumber: undefined as any,
+              clientNumber: undefined,
             },
-          },
+          } as InvoiceContentVariables,
         },
       });
 
@@ -105,9 +122,9 @@ describe("renderPdfTemplate", () => {
             ...formDataInvoice.contentVariables,
             invoiceDetails: {
               ...formDataInvoice.contentVariables.invoiceDetails,
-              orderNumber: undefined as any,
+              orderNumber: undefined,
             },
-          },
+          } as InvoiceContentVariables,
         },
       });
 
@@ -122,9 +139,9 @@ describe("renderPdfTemplate", () => {
             ...formDataInvoice.contentVariables,
             documentDetails: {
               ...formDataInvoice.contentVariables.documentDetails,
-              contact: undefined as any,
+              contact: undefined,
             },
-          },
+          } as InvoiceContentVariables,
         },
       });
 
@@ -213,9 +230,9 @@ describe("renderPdfTemplate", () => {
             ...formDataInvoice.contentVariables,
             paymentDetails: {
               ...formDataInvoice.contentVariables.paymentDetails,
-              paymentMethod: undefined as any,
+              paymentMethod: undefined,
             },
-          },
+          } as InvoiceContentVariables,
         },
       });
 
@@ -241,9 +258,9 @@ describe("renderPdfTemplate", () => {
             ...formDataInvoice.contentVariables,
             documentDetails: {
               ...formDataInvoice.contentVariables.documentDetails,
-              qrCode: undefined as any,
+              qrCode: undefined,
             },
-          },
+          } as InvoiceContentVariables,
         },
       });
 
@@ -258,9 +275,9 @@ describe("renderPdfTemplate", () => {
             ...formDataInvoice.contentVariables,
             sellerDetails: {
               ...formDataInvoice.contentVariables.sellerDetails,
-              company: undefined as any,
+              company: undefined,
             },
-          },
+          } as InvoiceContentVariables,
         },
       });
 
@@ -308,14 +325,14 @@ describe("renderPdfTemplate", () => {
     it("should render Bei Fragen when contact is present", async () => {
       const result = await renderPdfTemplate({
         template: {
-          ...formDataInvoice,
+          ...formDataLetter,
           contentVariables: {
-            ...formDataInvoice.contentVariables,
+            ...formDataLetter.contentVariables,
             documentDetails: {
               ...formDataLetter.contentVariables.documentDetails,
-              contact: "billing@acme-corp.com" as any,
+              contact: ["billing@acme-corp.com"],
             },
-          },
+          } as LetterContentVariables,
         },
       });
 
@@ -325,14 +342,14 @@ describe("renderPdfTemplate", () => {
     it("should not render Bei Fragen when contact is not present", async () => {
       const result = await renderPdfTemplate({
         template: {
-          ...formDataInvoice,
+          ...formDataLetter,
           contentVariables: {
-            ...formDataInvoice.contentVariables,
+            ...formDataLetter.contentVariables,
             documentDetails: {
               ...formDataLetter.contentVariables.documentDetails,
-              contact: undefined as any,
+              contact: undefined,
             },
-          },
+          } as LetterContentVariables,
         },
       });
 
@@ -373,9 +390,9 @@ describe("renderPdfTemplate", () => {
             ...formDataLetter.contentVariables,
             documentDetails: {
               ...formDataLetter.contentVariables.documentDetails,
-              qrCode: undefined as any,
+              qrCode: undefined,
             },
-          },
+          } as LetterContentVariables,
         },
       });
 
@@ -385,14 +402,14 @@ describe("renderPdfTemplate", () => {
     it("should render firstname and lastname in footer when company is not present", async () => {
       const result = await renderPdfTemplate({
         template: {
-          ...formDataInvoice,
+          ...formDataLetter,
           contentVariables: {
-            ...formDataInvoice.contentVariables,
-            sellerDetails: {
-              ...formDataInvoice.contentVariables.sellerDetails,
-              company: undefined as any,
+            ...formDataLetter.contentVariables,
+            senderDetails: {
+              ...formDataLetter.contentVariables.senderDetails,
+              company: undefined,
             },
-          },
+          } as LetterContentVariables,
         },
       });
 
@@ -464,8 +481,8 @@ describe("renderPdfTemplate", () => {
           ...formDataCreditNote,
           contentVariables: {
             ...formDataCreditNote.contentVariables,
-            shippingDetails: undefined as any,
-          },
+            shippingDetails: undefined,
+          } as CreditNoteContentVariables,
         },
       });
 
@@ -480,9 +497,9 @@ describe("renderPdfTemplate", () => {
             ...formDataCreditNote.contentVariables,
             invoiceDetails: {
               ...formDataCreditNote.contentVariables.invoiceDetails,
-              clientNumber: undefined as any,
+              clientNumber: undefined,
             },
-          },
+          } as CreditNoteContentVariables,
         },
       });
 
@@ -497,9 +514,9 @@ describe("renderPdfTemplate", () => {
             ...formDataCreditNote.contentVariables,
             invoiceDetails: {
               ...formDataCreditNote.contentVariables.invoiceDetails,
-              orderNumber: undefined as any,
+              orderNumber: undefined,
             },
-          },
+          } as CreditNoteContentVariables,
         },
       });
 
@@ -514,9 +531,9 @@ describe("renderPdfTemplate", () => {
             ...formDataCreditNote.contentVariables,
             documentDetails: {
               ...formDataCreditNote.contentVariables.documentDetails,
-              contact: undefined as any,
+              contact: undefined,
             },
-          },
+          } as CreditNoteContentVariables,
         },
       });
 
@@ -563,9 +580,9 @@ describe("renderPdfTemplate", () => {
             ...formDataCreditNote.contentVariables,
             documentDetails: {
               ...formDataCreditNote.contentVariables.documentDetails,
-              qrCode: undefined as any,
+              qrCode: undefined,
             },
-          },
+          } as CreditNoteContentVariables,
         },
       });
 
@@ -580,9 +597,9 @@ describe("renderPdfTemplate", () => {
             ...formDataCreditNote.contentVariables,
             sellerDetails: {
               ...formDataCreditNote.contentVariables.sellerDetails,
-              company: undefined as any,
+              company: undefined,
             },
-          },
+          } as CreditNoteContentVariables,
         },
       });
 
@@ -701,9 +718,9 @@ describe("renderPdfTemplate", () => {
             ...formDataPaymentReminder.contentVariables,
             documentDetails: {
               ...formDataPaymentReminder.contentVariables.documentDetails,
-              contact: undefined as any,
+              contact: undefined,
             },
-          },
+          } as PaymentReminderContentVariables,
         },
       });
 
@@ -760,14 +777,14 @@ describe("renderPdfTemplate", () => {
             ...formDataPaymentReminder.contentVariables,
             documentDetails: {
               ...formDataPaymentReminder.contentVariables.documentDetails,
-              qrCode: undefined as any,
+              qrCode: undefined,
             },
             paymentReminderDetails: {
               ...formDataPaymentReminder.contentVariables
                 .paymentReminderDetails,
-              paymentReminderQrCode: undefined as any,
+              paymentReminderQrCode: undefined,
             },
-          },
+          } as PaymentReminderContentVariables,
         },
       });
 
@@ -812,66 +829,66 @@ describe("renderPdfTemplate", () => {
 
   describe("Security - Path Traversal Prevention", () => {
     it("should reject absolute paths", async () => {
-      const maliciousTemplate = {
-        contentFileName: "/etc/passwd" as any,
+      const maliciousTemplate: InvalidTemplate = {
+        contentFileName: "/etc/passwd",
         contentVariables: formDataInvoice.contentVariables,
       };
 
       expect(
         renderPdfTemplate({
-          template: maliciousTemplate,
+          template: maliciousTemplate as TemplateParams,
         }),
       ).rejects.toThrow("Template validation error");
     });
 
     it("should reject paths with parent directory traversal", async () => {
-      const maliciousTemplate = {
-        contentFileName: "../../../etc/passwd" as any,
+      const maliciousTemplate: InvalidTemplate = {
+        contentFileName: "../../../etc/passwd",
         contentVariables: formDataInvoice.contentVariables,
       };
 
       expect(
         renderPdfTemplate({
-          template: maliciousTemplate,
+          template: maliciousTemplate as TemplateParams,
         }),
       ).rejects.toThrow("Template validation error");
     });
 
     it("should reject paths with encoded parent directory traversal", async () => {
-      const maliciousTemplate = {
-        contentFileName: "..%2F..%2F..%2Fetc%2Fpasswd" as any,
+      const maliciousTemplate: InvalidTemplate = {
+        contentFileName: "..%2F..%2F..%2Fetc%2Fpasswd",
         contentVariables: formDataInvoice.contentVariables,
       };
 
       expect(
         renderPdfTemplate({
-          template: maliciousTemplate,
+          template: maliciousTemplate as TemplateParams,
         }),
       ).rejects.toThrow("Template validation error");
     });
 
     it("should reject paths with null bytes", async () => {
-      const maliciousTemplate = {
-        contentFileName: "invoice\x00.html" as any,
+      const maliciousTemplate: InvalidTemplate = {
+        contentFileName: "invoice\x00.html",
         contentVariables: formDataInvoice.contentVariables,
       };
 
       expect(
         renderPdfTemplate({
-          template: maliciousTemplate,
+          template: maliciousTemplate as TemplateParams,
         }),
       ).rejects.toThrow("Template validation error");
     });
 
     it("should reject paths with special characters", async () => {
-      const maliciousTemplate = {
-        contentFileName: "invoice<script>alert('xss')</script>" as any,
+      const maliciousTemplate: InvalidTemplate = {
+        contentFileName: "invoice<script>alert('xss')</script>",
         contentVariables: formDataInvoice.contentVariables,
       };
 
       expect(
         renderPdfTemplate({
-          template: maliciousTemplate,
+          template: maliciousTemplate as TemplateParams,
         }),
       ).rejects.toThrow("Template validation error");
     });
@@ -902,7 +919,7 @@ describe("renderPdfTemplate", () => {
     });
 
     it("should reject empty or null contentFileName", async () => {
-      const invalidTemplates = [
+      const invalidTemplates: InvalidTemplate[] = [
         {
           contentFileName: "",
           contentVariables: formDataInvoice.contentVariables,
@@ -912,7 +929,7 @@ describe("renderPdfTemplate", () => {
           contentVariables: formDataInvoice.contentVariables,
         },
         {
-          contentFileName: undefined as any,
+          contentFileName: undefined,
           contentVariables: formDataInvoice.contentVariables,
         },
       ];
@@ -920,7 +937,7 @@ describe("renderPdfTemplate", () => {
       for (const template of invalidTemplates) {
         expect(
           renderPdfTemplate({
-            template: template as any,
+            template: template as TemplateParams,
           }),
         ).rejects.toThrow("Template validation error");
       }

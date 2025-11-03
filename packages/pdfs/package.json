@@ -11,6 +11,7 @@
     "dev": "tsup --watch",
     "test": "bun test",
     "type-check": "tsc --noEmit",
+    "lint": "eslint .",
     "format": "prettier -w .",
     "format:check": "prettier -c ."
   },

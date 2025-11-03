@@ -6,6 +6,7 @@ import { PDFDocument } from "pdf-lib";
 import { mergePdf } from "../src/processors/mergePdf";
 import { renderPdfTemplate } from "../src/processors/renderPdfTemplate";
 import { exportPdf } from "../src/processors/exportPdf";
+import type { CreateProcessorParams } from "../src/types/pdf";
 
 describe("mergePdf", () => {
   const testDir = path.join(__dirname, "test-output");
@@ -15,7 +16,7 @@ describe("mergePdf", () => {
   beforeAll(async () => {
     await fs.mkdir(testDir, { recursive: true });
 
-    const letterData = {
+    const letterData: CreateProcessorParams = {
       template: {
         contentFileName: "letter" as const,
         contentVariables: {
@@ -50,10 +51,9 @@ describe("mergePdf", () => {
       pdfFormat: "portrait" as const,
     };
 
-    const renderResult1 = await renderPdfTemplate(letterData as any);
+    const renderResult1 = await renderPdfTemplate(letterData);
     const pdfBuffer1 = await exportPdf({
-      template: letterData.template as any,
-      pdfFormat: letterData.pdfFormat,
+      pdfFormat: letterData.pdfFormat!,
       renderResult: renderResult1,
     });
 
@@ -62,10 +62,9 @@ describe("mergePdf", () => {
       await fs.writeFile(testPdf1, pdfBuffer1);
     }
 
-    const renderResult2 = await renderPdfTemplate(letterData as any);
+    const renderResult2 = await renderPdfTemplate(letterData);
     const pdfBuffer2 = await exportPdf({
-      template: letterData.template as any,
-      pdfFormat: letterData.pdfFormat,
+      pdfFormat: letterData.pdfFormat!,
       renderResult: renderResult2,
     });
 
@@ -174,9 +173,10 @@ describe("mergePdf", () => {
     });
 
     it("should throw error for invalid inputFilePath type", async () => {
+      const invalidInput: unknown = 123;
       expect(
         mergePdf({
-          inputFilePaths: [123 as any],
+          inputFilePaths: [invalidInput] as string[],
           outputType: "buffer",
         }),
       ).rejects.toThrow("Invalid inputFilePath: 123. It must be a string.");

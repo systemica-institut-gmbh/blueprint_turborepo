@@ -87,7 +87,6 @@ const handler = async () => {
   });
   // fs.writeFileSync("output-invoice.html", result.htmlContent);
   const pdf = await exportPdf({
-    template,
     pdfFormat: "portrait",
     renderResult: result,
   });
