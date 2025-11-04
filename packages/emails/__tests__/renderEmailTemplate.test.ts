@@ -154,7 +154,10 @@ describe("renderEmailTemplate", () => {
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+        renderEmailTemplateProcessor(
+          "letter",
+          invalidTemplate as unknown as emailTemplate,
+        ),
       ).rejects.toThrow("Provide firstname and surname for salutation.");
     });
 
@@ -167,7 +170,10 @@ describe("renderEmailTemplate", () => {
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+        renderEmailTemplateProcessor(
+          "letter",
+          invalidTemplate as unknown as emailTemplate,
+        ),
       ).rejects.toThrow("Provide firstname and surname for salutation.");
     });
 
@@ -180,7 +186,10 @@ describe("renderEmailTemplate", () => {
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+        renderEmailTemplateProcessor(
+          "letter",
+          invalidTemplate as unknown as emailTemplate,
+        ),
       ).rejects.toThrow("Provide firstname and surname for salutation.");
     });
 
@@ -193,7 +202,10 @@ describe("renderEmailTemplate", () => {
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+        renderEmailTemplateProcessor(
+          "letter",
+          invalidTemplate as unknown as emailTemplate,
+        ),
       ).rejects.toThrow("Provide firstname and surname for salutation.");
     });
   });
@@ -263,7 +275,10 @@ describe("renderEmailTemplate", () => {
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+        renderEmailTemplateProcessor(
+          "letter",
+          invalidTemplate as unknown as emailTemplate,
+        ),
       ).rejects.toThrow(
         "Provide either company or both firstname and surname for signoff.",
       );
@@ -278,7 +293,10 @@ describe("renderEmailTemplate", () => {
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+        renderEmailTemplateProcessor(
+          "letter",
+          invalidTemplate as unknown as emailTemplate,
+        ),
       ).rejects.toThrow(
         "Provide either company or both firstname and surname for signoff.",
       );
@@ -293,7 +311,10 @@ describe("renderEmailTemplate", () => {
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+        renderEmailTemplateProcessor(
+          "letter",
+          invalidTemplate as unknown as emailTemplate,
+        ),
       ).rejects.toThrow(
         "Provide either company or both firstname and surname for signoff.",
       );
@@ -308,7 +329,10 @@ describe("renderEmailTemplate", () => {
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+        renderEmailTemplateProcessor(
+          "letter",
+          invalidTemplate as unknown as emailTemplate,
+        ),
       ).rejects.toThrow(
         "Provide either company or both firstname and surname for signoff.",
       );
@@ -326,7 +350,7 @@ describe("renderEmailTemplate", () => {
 
       const result = await renderEmailTemplateProcessor(
         "letter",
-        templateWithBoth as any,
+        templateWithBoth as unknown as emailTemplate,
       );
 
       // Company should be used, not the name
@@ -402,7 +426,10 @@ describe("renderEmailTemplate", () => {
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+        renderEmailTemplateProcessor(
+          "letter",
+          invalidTemplate as unknown as emailTemplate,
+        ),
       ).rejects.toThrow(
         "Provide either company or both firstname and surname for footer.",
       );
@@ -420,7 +447,10 @@ describe("renderEmailTemplate", () => {
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+        renderEmailTemplateProcessor(
+          "letter",
+          invalidTemplate as unknown as emailTemplate,
+        ),
       ).rejects.toThrow(
         "Provide either company or both firstname and surname for footer.",
       );
@@ -438,7 +468,10 @@ describe("renderEmailTemplate", () => {
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+        renderEmailTemplateProcessor(
+          "letter",
+          invalidTemplate as unknown as emailTemplate,
+        ),
       ).rejects.toThrow(
         "Provide either company or both firstname and surname for footer.",
       );
@@ -456,7 +489,10 @@ describe("renderEmailTemplate", () => {
       };
 
       expect(
-        renderEmailTemplateProcessor("letter", invalidTemplate as any),
+        renderEmailTemplateProcessor(
+          "letter",
+          invalidTemplate as unknown as emailTemplate,
+        ),
       ).rejects.toThrow(
         "Provide either company or both firstname and surname for footer.",
       );
@@ -475,7 +511,7 @@ describe("renderEmailTemplate", () => {
 
       const result = await renderEmailTemplateProcessor(
         "letter",
-        validTemplate as any,
+        validTemplate as unknown as emailTemplate,
       );
       expect(result.html).toBeDefined();
       expect(result.text).toBeDefined();
@@ -495,7 +531,7 @@ describe("renderEmailTemplate", () => {
 
       const result = await renderEmailTemplateProcessor(
         "letter",
-        validTemplate as any,
+        validTemplate as unknown as emailTemplate,
       );
       expect(result.html).toBeDefined();
       expect(result.text).toBeDefined();
@@ -516,7 +552,7 @@ describe("renderEmailTemplate", () => {
 
       const result = await renderEmailTemplateProcessor(
         "letter",
-        templateWithBoth as any,
+        templateWithBoth as unknown as emailTemplate,
       );
 
       // Company should be used, not the name
@@ -636,6 +672,15 @@ describe("renderEmailTemplate", () => {
       const result = await renderEmailTemplateProcessor(
         "letter",
         templateWithSecurityContent,
+        {
+          theme: {
+            colors: {
+              link: "#000000",
+            },
+            typography: {},
+            spacing: {},
+          },
+        },
       );
 
       expect(result.html).not.toContain("var(--");

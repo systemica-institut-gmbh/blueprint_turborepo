@@ -3,6 +3,11 @@ import { createTransport } from "../processors/createTransporter";
 import { getEmailConfig } from "../configs/email";
 import type { sendEmail as SendEmailPayload } from "../schemas/email";
 import { sendEmailProcessor } from "../processors/sendEmail";
+import type {
+  smtpConfig,
+  senderConfig,
+  createTransporter,
+} from "../schemas/email";
 
 let cachedTransporter: Transporter | null = null;
 
@@ -11,16 +16,17 @@ let cachedTransporter: Transporter | null = null;
 function getOrCreateTransporter(): Transporter {
   if (cachedTransporter) return cachedTransporter;
   const cfg = getEmailConfig();
-  const smtp = {
+  const smtp: smtpConfig = {
     host: cfg.smtpHost,
     port: cfg.smtpPort,
     user: cfg.smtpUser,
     password: cfg.smtpPassword,
-  } as any;
-  const sender = cfg.senderDetails?.from
-    ? ({ from: cfg.senderDetails.from, alias: cfg.senderDetails.alias } as any)
+  };
+  const sender: senderConfig | undefined = cfg.senderDetails?.from
+    ? { from: cfg.senderDetails.from, alias: cfg.senderDetails.alias }
     : undefined;
-  const transporterOptions = cfg.transporterOptions as any;
+  const transporterOptions: createTransporter | undefined =
+    cfg.transporterOptions;
   cachedTransporter = createTransport({ smtp, transporterOptions, sender });
   return cachedTransporter;
 }

@@ -41,8 +41,8 @@ class SimpleTemplateEngine {
    */
   static compileWithConditionals(
     template: string,
-  ): (data: Record<string, any>) => string {
-    return (data: Record<string, any>) => {
+  ): (data: Record<string, unknown>) => string {
+    return (data: Record<string, unknown>) => {
       let result = template;
 
       // Handle {{#if variable}}...{{else if}}...{{else}}...{{/if}} blocks
@@ -119,18 +119,26 @@ class SimpleTemplateEngine {
    * Helper method to get nested object values using dot notation
    * Handles both string and object types for backward compatibility
    */
-  private static getNestedValue(obj: Record<string, any>, path: string): any {
+  private static getNestedValue(
+    obj: Record<string, unknown>,
+    path: string,
+  ): unknown {
     const keys = path.split(".");
-    let current: any = obj;
+    let current: unknown = obj;
 
     for (let i = 0; i < keys.length; i++) {
       const key: string = keys[i] || "";
 
-      if (!current || !key || current[key] === undefined) {
+      if (!current || !key || typeof current !== "object" || current === null) {
         return undefined;
       }
 
-      current = current[key];
+      const currentObj = current as Record<string, unknown>;
+      if (currentObj[key] === undefined) {
+        return undefined;
+      }
+
+      current = currentObj[key];
 
       // If we hit a string and there are more keys to traverse, we can't continue
       if (typeof current === "string" && i < keys.length - 1) {
@@ -189,7 +197,7 @@ async function getStaticEmailFile(filePath: string): Promise<string> {
     cache.set(filePath, content);
     // console.info(`[TemplateCache] SET: ${filePath}`);
     return content;
-  } catch (error) {
+  } catch {
     // console.error(`[TemplateCache] File not found: ${filePath}`, error);
     throw new Error(`Email template file not found: ${filePath}`);
   }

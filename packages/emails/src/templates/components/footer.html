@@ -21,7 +21,7 @@
   {{#if footer.phone}}<p style="padding-top: 10px; margin: 0; color: var(--text-color-secondary)">Telefon: {{footer.phone}}</p>{{/if}}
   {{#if footer.email}}<p style="margin: 0; color: var(--text-color-secondary)">
     Email:
-    
+    <a
       href="mailto:{{footer.email}}"
       style="color: var(--link-color); text-decoration: none"
       >{{footer.email}}</a
@@ -29,7 +29,7 @@
   </p>{{/if}}
   {{#if footer.website}}<p style="margin: 0; color: var(--text-color-secondary)">
     Internet:
-    
+    <a
       href="{{footer.website}}"
       style="color: var(--link-color); text-decoration: none"
       >{{footer.website}}</a
