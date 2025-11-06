@@ -69,7 +69,6 @@ import { useState } from 'react';
 import { z } from 'zod';
 
 export default function HomePage() {
-  const [date, setDate] = useState<Date | undefined>(new Date());
   const [isChecked, setIsChecked] = useState(false);
   const [switchValue, setSwitchValue] = useState(false);
   const [password, setPassword] = useState("");
@@ -676,12 +675,21 @@ export default function HomePage() {
             <Paragraph size="lg" textColor="secondary" className="mb-8">
               60+ production-ready components from @repo/ui and @repo/components
             </Paragraph>
-            <div className="flex gap-4 justify-center">
+            <div className="flex gap-4 justify-center flex-wrap">
               <Button asChild>
                 <Link href="/auth">Explore Auth</Link>
               </Button>
               <Button variant="outline" asChild>
                 <Link href="/calendar">View Calendar</Link>
+              </Button>
+              <Button variant="outline" asChild>
+                <Link href="/faq">View FAQs</Link>
+              </Button>
+              <Button variant="outline" asChild>
+                <Link href="/contact">Contact Us</Link>
+              </Button>
+              <Button variant="outline" asChild>
+                <Link href="/credentials">View Credentials</Link>
               </Button>
             </div>
           </div>

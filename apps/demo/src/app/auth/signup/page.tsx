@@ -28,6 +28,8 @@ export default function SignUpPage() {
       onSubmit={handleSubmit}
       onGoogleSignUp={handleGoogleSignUp}
       onBackToHome={handleBackToHome}
+      userName="Hubert Haas"
+      userSubtitle="Buena Hauserverwalter"
     />
   );
 }

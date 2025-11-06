@@ -1,13 +1,9 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { Source_Serif_4 } from 'next/font/google';
-import { Header, ThemeProvider } from '@repo/components';
-import { CookieBanner } from '@repo/components/cookie';
-import { Footer } from "@repo/components";
-import { footerConfig } from "@/config/FooterConfig";
-import { headerMenus } from "@/config/HeaderConfig";
-import Link from 'next/link';
+import { ThemeProvider } from '@repo/components';
 import './globals.css';
+import { LayoutContent } from './LayoutContent';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -50,33 +46,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {/* <CookieBanner texts={undefined} onAccept={function (): void {
-            throw new Error('Function not implemented.');
-          } } onDecline={function (): void {
-            throw new Error('Function not implemented.');
-          } }> */}
-            <Header
-              logo="/logo/rotter-kollegen-logo.svg"
-              logoIcon="/logo/rotter-kollegen.svg"
-              menus={headerMenus}
-              className="text-foreground"
-              showCta={true}
-              ctaContent={
-                <>
-                  Get started with our complete design system.{" "}
-                  <Link href="/docs">View Documentation</Link>
-                  {" "}or{" "}
-                  <Link href="/contact">Contact Us</Link>
-                </>
-              }
-            />
-
-            <main className="min-h-screen relative">
-              {children}
-            </main>
-
-            <Footer {...footerConfig} />
-          {/* </CookieBanner> */}
+          <LayoutContent>{children}</LayoutContent>
         </ThemeProvider>
       </body>
     </html>
