@@ -13,7 +13,7 @@ const byteLen = (s: string): number => {
   return unescape(encodeURIComponent(s)).length;
 };
 
-const canonicalize = (value: unknown, stack = new Set<any>()): any => {
+const canonicalize = (value: unknown, stack = new Set<unknown>()): unknown => {
   if (value === null) return null;
 
   const t = typeof value;
@@ -21,13 +21,18 @@ const canonicalize = (value: unknown, stack = new Set<any>()): any => {
   if (t === "bigint") return (value as bigint).toString();
   if (t === "undefined" || t === "function" || t === "symbol") return undefined;
 
-  if (value && typeof (value as any).toJSON === "function") {
-    return canonicalize((value as any).toJSON(), stack);
+  if (
+    value &&
+    typeof value === "object" &&
+    "toJSON" in value &&
+    typeof (value as { toJSON: () => unknown }).toJSON === "function"
+  ) {
+    return canonicalize((value as { toJSON: () => unknown }).toJSON(), stack);
   }
 
   if (value instanceof ArrayBuffer)
     return value.byteLength === 0 ? [] : Array.from(new Uint8Array(value));
-  if (ArrayBuffer.isView(value as any)) {
+  if (ArrayBuffer.isView(value)) {
     const v = value as ArrayBufferView;
     return Array.from(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
   }
@@ -39,7 +44,7 @@ const canonicalize = (value: unknown, stack = new Set<any>()): any => {
   if (value instanceof RegExp) return value.toString();
 
   if (value instanceof Map) {
-    const entries: Array<[string, any]> = [];
+    const entries: Array<[string, unknown]> = [];
     for (const [k, v] of value.entries()) {
       const kCanon = canonicalize(k, stack);
       entries.push([JSON.stringify(kCanon), canonicalize(v, stack)]);
@@ -72,9 +77,9 @@ const canonicalize = (value: unknown, stack = new Set<any>()): any => {
   }
 
   const keys = Object.keys(value as Record<string, unknown>).sort();
-  const out: Record<string, any> = {};
+  const out: Record<string, unknown> = {};
   for (const k of keys) {
-    const v = canonicalize((value as any)[k], stack);
+    const v = canonicalize((value as Record<string, unknown>)[k], stack);
     if (v !== undefined) out[k] = v;
   }
   stack.delete(value as object);
@@ -90,8 +95,7 @@ export function utf8Size(
 ): number {
   if (typeof input === "string") return byteLen(input);
   if (input instanceof ArrayBuffer) return input.byteLength;
-  if (ArrayBuffer.isView(input as any))
-    return (input as ArrayBufferView).byteLength;
+  if (ArrayBuffer.isView(input)) return (input as ArrayBufferView).byteLength;
   if (typeof Blob !== "undefined" && input instanceof Blob) return input.size;
 
   const s = opts.canonical

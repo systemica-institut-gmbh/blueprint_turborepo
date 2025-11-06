@@ -1,6 +1,5 @@
 import { describe, expect, it } from "bun:test";
 import { generateEpcQrCodeProcessor } from "../src/processors/generateEpcQrCode";
-import { MAX_EPC_PAYLOAD_BYTES } from "../src/configs/qrCode";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
