@@ -403,24 +403,21 @@ export function Header({
         </div>
       </header>
 
-      {/* MenuCTA - Below Header */}
+      {/* MenuCTA - Fixed Overlay */}
       {showCta && ctaContent && (
-        <div
+        <MenuCTA
+          content={ctaContent}
+          initialBgColor={ctaInitialBgColor}
+          initialTextColor={ctaInitialTextColor}
+          finalBgColor={ctaFinalBgColor}
+          finalTextColor={ctaFinalTextColor}
+          linkColor={ctaLinkColor}
+          transitionDelay={ctaTransitionDelay}
           className={cn(
-            "relative w-full overflow-hidden transition-all duration-300",
+            "transition-opacity duration-300",
             hoveredMenu && "opacity-0 pointer-events-none"
           )}
-        >
-          <MenuCTA
-            content={ctaContent}
-            initialBgColor={ctaInitialBgColor}
-            initialTextColor={ctaInitialTextColor}
-            finalBgColor={ctaFinalBgColor}
-            finalTextColor={ctaFinalTextColor}
-            linkColor={ctaLinkColor}
-            transitionDelay={ctaTransitionDelay}
-          />
-        </div>
+        />
       )}
     </>
   );
