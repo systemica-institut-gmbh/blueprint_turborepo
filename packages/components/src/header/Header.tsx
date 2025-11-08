@@ -194,14 +194,14 @@ export function Header({
 
             {/* Auth Buttons - Right Side */}
             <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
-              <Link href="/signin">
+              <Link href="/auth/signin">
                 <Button variant="ghost" size="sm" className="font-inter font-medium">
-                  Sign In
+                  Anmelden
                 </Button>
               </Link>
-              <Link href="/signup">
+              <Link href="/auth/signup">
                 <Button size="sm" className="font-inter font-medium">
-                  Sign Up
+                  Registrieren
                 </Button>
               </Link>
             </div>
@@ -329,20 +329,20 @@ export function Header({
                   {/* Mobile Auth Links */}
                   <li className="border-t border-border pt-4 mt-2">
                     <Link
-                      href="/signin"
+                      href="/auth/signin"
                       className="block text-2xl font-semibold text-left mb-3"
                       onClick={() => setSidebar(false)}
                     >
-                      Sign In
+                      Anmelden
                     </Link>
                   </li>
                   <li>
                     <Link
-                      href="/signup"
+                      href="/auth/signup"
                       className="block text-2xl font-semibold text-left text-primary"
                       onClick={() => setSidebar(false)}
                     >
-                      Sign Up
+                      Registrieren
                     </Link>
                   </li>
                 </ul>

@@ -22,7 +22,11 @@
     "./pages": "./src/pages/index.ts",
     "./pages/*": "./src/pages/*.tsx",
     "./calendar": "./src/calendar/index.ts",
-    "./calendar/*": "./src/calendar/*.tsx"
+    "./calendar/*": "./src/calendar/*.tsx",
+    "./faq": "./src/faq/index.ts",
+    "./faq/*": "./src/faq/*.tsx",
+    "./contact": "./src/contact/index.ts",
+    "./contact/*": "./src/contact/*.tsx"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",

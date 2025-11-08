@@ -27,8 +27,6 @@ export default function SignInPage() {
       onSubmit={handleSubmit}
       onGoogleSignIn={handleGoogleSignIn}
       onBackToHome={handleBackToHome}
-      userName="Hubert Haas"
-      userSubtitle="Buena Hauserverwalter"
     />
   );
 }

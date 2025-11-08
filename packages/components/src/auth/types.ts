@@ -23,12 +23,18 @@ export interface SignInProps {
   onSubmit?: (email: string, password: string) => void;
   onGoogleSignIn?: () => void;
   onBackToHome?: () => void;
+  userName?: string;
+  userSubtitle?: string;
+  userAvatar?: string;
 }
 
 export interface SignUpProps {
   onSubmit?: (data: SignUpFormData) => void;
   onGoogleSignUp?: () => void;
   onBackToHome?: () => void;
+  userName?: string;
+  userSubtitle?: string;
+  userAvatar?: string;
 }
 
 export interface GoogleSignUpFlowProps {

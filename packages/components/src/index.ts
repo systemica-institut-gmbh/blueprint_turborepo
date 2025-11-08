@@ -61,3 +61,19 @@ export type { HeroSectionProps } from './hero-section';
 // Menu CTA Components
 export { MenuCTA } from './menu-cta';
 export type { MenuCTAProps, CTAContent } from './menu-cta';
+
+// FAQ Components
+export { FAQ } from './faq';
+export type { FAQProps, FAQItem } from './faq';
+
+// Contact Components
+export { Contact, IconFeature } from './contact';
+export type { ContactProps, ContactFormData, IconFeatureProps } from './contact';
+
+// Text Feature Components
+export { TextFeature } from './text-feature';
+export type { TextFeatureProps, FeatureItem } from './text-feature';
+
+// Credentials Components
+export { Credentials } from './credentials';
+export type { CredentialsProps, Testimonial } from './credentials';
