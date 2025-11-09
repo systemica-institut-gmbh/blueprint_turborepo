@@ -6,18 +6,18 @@ import type { MenuCTAProps } from "./types";
 
 export function MenuCTA({
   content,
-  initialBgColor = "bg-primary/90",
-  initialTextColor = "text-white/90",
-  finalBgColor = "bg-primary/5",
-  finalTextColor = "text-muted-foreground",
-  linkColor = "text-primary/80",
+  initialBgColor = "bg-primary",
+  initialTextColor = "text-white",
+  finalBgColor = "bg-primary",
+  finalTextColor = "text-white",
+  linkColor = "text-white",
   transitionDelay = 2500,
   className,
 }: MenuCTAProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [theme, setTheme] = useState(
-    `${initialBgColor} ${initialTextColor} [&_a]:text-white/90 [&_a]:font-normal [&_a]:duration-[1.6s] [&_a]:delay-1000`
+    `${initialBgColor} ${initialTextColor} [&_a]:text-white [&_a]:font-normal [&_a]:duration-[1.6s] [&_a]:delay-1000`
   );
 
   useEffect(() => {
@@ -50,7 +50,7 @@ export function MenuCTA({
   return (
     <div
       className={cn(
-        "fixed top-14 left-0 right-0 z-50 w-full overflow-hidden transition-all duration-[1.6s] box-border",
+        "fixed top-14 left-0 right-0 z-40 w-full overflow-hidden transition-all duration-[1.6s] box-border",
         isVisible ? "translate-y-0 opacity-100" : "-translate-y-8 opacity-0",
         theme,
         className

@@ -131,7 +131,7 @@ export function Header({
 
       <header
         className={cn(
-          "sticky top-0 z-50 transition-all duration-300",
+          "fixed top-0 w-full z-50 transition-all duration-300",
           hoveredMenu
             ? "bg-background backdrop-blur-xl shadow-sm"
             : "bg-background/40 backdrop-blur-md",
@@ -195,12 +195,12 @@ export function Header({
             {/* Auth Buttons - Right Side */}
             <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
               <Link href="/auth/signin">
-                <Button variant="ghost" size="sm" className="font-inter font-medium">
+                <Button variant="ghost" size="sm" className="font-inter font-normal tracking-tighter text-sm">
                   Anmelden
                 </Button>
               </Link>
               <Link href="/auth/signup">
-                <Button size="sm" className="font-inter font-medium">
+                <Button size="sm" className="font-inter font-normal tracking-tighter text-sm">
                   Registrieren
                 </Button>
               </Link>
