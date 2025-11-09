@@ -10,6 +10,7 @@ export interface FooterSection {
   links: FooterLink[];
 }
 
+
 export interface FooterProps {
   /** Logo image URL */
   logo?: string;
