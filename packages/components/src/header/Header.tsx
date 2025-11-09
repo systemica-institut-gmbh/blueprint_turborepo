@@ -46,6 +46,19 @@ export function Header({
   }, [isSidebar]);
 
   useEffect(() => {
+    // Prevent body scroll when mobile menu is open
+    if (isSidebar) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isSidebar]);
+
+  useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
     };
@@ -243,22 +256,22 @@ export function Header({
         {/* Mobile menu overlay */}
         <div
           className={cn(
-            "fixed inset-0 z-[100] w-full h-screen bg-background transition-transform duration-300 ease-in-out lg:hidden overflow-hidden",
-            isSidebar ? "translate-x-0" : "-translate-x-full"
+            "fixed inset-0 z-[100] w-full h-screen bg-white dark:bg-gray-900 transition-transform duration-300 ease-in-out lg:hidden overflow-hidden",
+            isSidebar ? "translate-x-0" : "translate-x-full"
           )}
           style={{ pointerEvents: isSidebar ? "auto" : "none" }}
         >
           {/* Mobile Menu Top bar with logo on left */}
-          <div className="relative w-full px-6 py-4 h-14 flex items-center justify-between">
+          <div className="relative w-full px-6 py-5 h-16 flex items-center justify-between">
             {/* Left side: Back button OR Logo */}
             {(mobilePanel?.columns || mobilePanel?.content) ? (
               <Button
                 size="icon"
                 variant="ghost"
                 onClick={() => setMobilePanel(null)}
-                className="hover:bg-transparent"
+                className="rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 w-9 h-9 flex items-center justify-center"
               >
-                <ChevronLeft style={{ width: "24px", height: "24px" }} />
+                <ChevronLeft className="w-5 h-5 text-gray-600 dark:text-gray-300" />
               </Button>
             ) : (
               <Link href="/" onClick={() => setSidebar(false)}>
@@ -281,8 +294,8 @@ export function Header({
           </div>
 
           {/* Sliding panels with scroll detection */}
-          <div 
-            className="flex-1 relative h-[calc(100vh-56px)] overflow-hidden"
+          <div
+            className="flex-1 relative h-[calc(100vh-64px)] overflow-hidden"
             ref={mobileMenuRef}
           >
             <div
@@ -293,7 +306,7 @@ export function Header({
             >
               {/* Main menu panel */}
               <div
-                className="w-full flex-shrink-0 h-full overflow-y-auto bg-background"
+                className="w-full flex-shrink-0 h-full overflow-y-auto bg-white dark:bg-gray-900"
                 onScroll={handleMobileMenuScroll}
               >
                 <div className="w-full px-6">
@@ -327,10 +340,10 @@ export function Header({
                   ))}
 
                   {/* Mobile Auth Links */}
-                  <li className="border-t border-border pt-4 mt-2">
+                  <li className="mt-2">
                     <Link
                       href="/auth/signin"
-                      className="block text-2xl font-semibold text-left mb-3"
+                      className="block text-2xl font-semibold text-left"
                       onClick={() => setSidebar(false)}
                     >
                       Anmelden
@@ -351,7 +364,7 @@ export function Header({
 
               {/* Submenu panel */}
               <div
-                className="w-full flex-shrink-0 h-full overflow-y-auto bg-background"
+                className="w-full flex-shrink-0 h-full overflow-y-auto bg-white dark:bg-gray-900"
                 onScroll={handleMobileMenuScroll}
               >
                 {mobilePanel && (
@@ -362,16 +375,16 @@ export function Header({
                       </div>
                     ) : mobilePanel.columns ? (
                       <div className="animate-in slide-in-from-right duration-300">
-                        <div className="flex flex-col space-y-6">
+                        <div className="flex flex-col space-y-8">
                           {mobilePanel.columns.map((column, idx) => (
-                            <div key={idx} className="space-y-3">
-                              <h3 className="text-lg font-semibold mb-3 tracking-tighter">{column.title}</h3>
-                              <ul className="space-y-2.5">
+                            <div key={idx} className="space-y-4">
+                              <h3 className="text-[17px] leading-[25px] font-semibold tracking-tighter">{column.title}</h3>
+                              <ul className="space-y-3">
                                 {column.main.map((link, linkIdx) => (
                                   <li key={linkIdx}>
                                     <Link
                                       href={link.href}
-                                      className="block text-base text-text-secondary hover:text-primary tracking-tighter"
+                                      className="block text-[17px] leading-[25px] font-normal text-text-secondary hover:text-primary tracking-tighter"
                                       onClick={() => setSidebar(false)}
                                     >
                                       {link.name}
@@ -382,7 +395,7 @@ export function Header({
                                   <li key={`bottom-${linkIdx}`}>
                                     <Link
                                       href={link.href}
-                                      className="block text-base text-text-secondary hover:text-primary tracking-tighter"
+                                      className="block text-[17px] leading-[25px] font-normal text-text-secondary hover:text-primary tracking-tighter"
                                       onClick={() => setSidebar(false)}
                                     >
                                       {link.name}
