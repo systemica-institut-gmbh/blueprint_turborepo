@@ -57,8 +57,10 @@ export function MenuCTA({
       )}
     >
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 box-border">
-        <div className="py-3 md:py-4 text-center text-sm font-light leading-[1.5] tracking-normal break-words box-border [&_a]:inline [&_a]:break-normal [&_a]:font-normal">
-          {content}
+        <div className="flex items-center justify-center">
+          <div className="py-3 md:py-4 text-center text-sm font-light leading-[1.5] tracking-normal break-words box-border [&_a]:inline [&_a]:break-normal [&_a]:font-normal">
+            {content}
+          </div>
         </div>
       </div>
     </div>

@@ -432,6 +432,12 @@ export function Header({
           )}
         />
       )}
+
+      {/* Spacer to prevent content from appearing under fixed header + menu-cta */}
+      <div className={cn(
+        "w-full",
+        showCta ? "h-[100px] md:h-[108px]" : "h-14"
+      )} />
     </>
   );
 }
