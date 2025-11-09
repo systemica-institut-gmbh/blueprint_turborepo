@@ -134,10 +134,10 @@ export default function Credentials({
                 </div>
 
                 {/* Testimonials Horizontal Scroll */}
-                <div className="relative">
+                <div className="relative -mx-6 md:mx-0">
                     <div
                         ref={scrollContainerRef}
-                        className="flex gap-5 overflow-x-hidden scrollbar-hide lg:gap-6"
+                        className="flex gap-5 overflow-x-auto md:overflow-x-hidden scrollbar-hide lg:gap-6 px-6 md:px-0 snap-x snap-mandatory"
                         onMouseEnter={() => setIsPaused(true)}
                         onMouseLeave={() => setIsPaused(false)}
                     >
@@ -148,9 +148,9 @@ export default function Credentials({
                                 <div
                                     key={index}
                                     className={cn(
-                                        "flex-shrink-0 transition-all duration-700 ease-in-out",
-                                        "w-full md:w-[calc((100%-20px)/2)] lg:w-[calc((100%-48px)/3)]",
-                                        !isCenter && "blur-[1px] opacity-70",
+                                        "flex-shrink-0 transition-all duration-700 ease-in-out snap-center",
+                                        "w-[75vw] md:w-[calc((100%-20px)/2)] lg:w-[calc((100%-48px)/3)]",
+                                        !isCenter && "md:blur-[1px] md:opacity-70",
                                         cardClassName
                                     )}
                                     onClick={() => setCenterIndex(index)}
