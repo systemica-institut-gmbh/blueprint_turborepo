@@ -43,14 +43,12 @@ describe("Bunny CDN Integration Tests", () => {
       });
 
       if ("ok" in response && response.ok) {
-        // Enhanced response with data property
         expect(response.status).toBe(200);
         const enhancedResponse = response as unknown as { data: string };
         expect(enhancedResponse.data).toBe(
           "This is the first line\nThis is the second line",
         );
       } else {
-        // Native Response object
         expect(response.status).toBe(200);
         const nativeResponse = response as globalThis.Response;
         const text = await nativeResponse.text();
@@ -64,7 +62,6 @@ describe("Bunny CDN Integration Tests", () => {
       });
 
       if ("status" in response) {
-        // Should be 200 or 204 for successful deletion
         expect([200, 204]).toContain(response.status);
       }
     });
