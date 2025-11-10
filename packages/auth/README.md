@@ -13,7 +13,6 @@ application, including:
 - User authentication (login/logout)
 - Password management and reset functionality
 - Multi-factor authentication (TOTP, Passkeys, Recovery codes)
-- Google OAuth integration
 - Role-based access control
 - Security utilities (JWT, token generation)
 - Authentication middlewares
@@ -42,7 +41,6 @@ src/
 │   ├── totp.ts          # TOTP secrets and settings
 │   └── index.ts
 ├── processors/       # Authentication processing logic
-│   ├── google/       # Google OAuth integration
 │   ├── passkey/      # Passkey authentication processing
 │   ├── recovery/     # Recovery code processing
 │   └── totp/         # TOTP processing and validation
@@ -70,7 +68,6 @@ src/
 
 - **Multi-Factor Authentication**: Support for TOTP, Passkeys, and recovery
   codes
-- **OAuth Integration**: Google OAuth2 authentication flow
 - **Password Management**: Secure password hashing, validation, and reset
   functionality
 - **Role-Based Access Control**: Flexible role and permission system
@@ -133,12 +130,6 @@ TOKEN_EXPIRE_TIME=3600
 PUBLIC_JWK=your-public-jwk-key
 PRIVATE_JWK=your-private-jwk-key
 
-# Google OAuth Configuration
-GOOGLE_CLIENT_ID=your-google-client-id
-GOOGLE_CLIENT_SECRET=your-google-client-secret
-GOOGLE_REDIRECT_URI=your-google-client-redirect-uri
-```
-
 ## Dependencies
 
 This package relies on:
@@ -149,4 +140,3 @@ This package relies on:
 - `hono` - Web framework for route handling
 - `@simplewebauthn/server` - WebAuthn/Passkey implementation
 - `speakeasy` - TOTP implementation
-- `googleapis` - Google OAuth integration

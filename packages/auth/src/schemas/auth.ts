@@ -126,7 +126,6 @@ export const validateLoginSchema = z.object({
       passkeyResponse: AuthenticationResponseSchema.optional(),
     })
     .optional(),
-  googleCode: z.string().optional(),
 });
 
 // Passkey signup options removed

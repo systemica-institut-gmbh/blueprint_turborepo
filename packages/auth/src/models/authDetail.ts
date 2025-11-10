@@ -4,8 +4,6 @@ export enum AuthMethod {
   PASSWORD = "password",
   TOTP = "totp",
   PASSKEYS = "passkeys",
-  GOOGLE = "google",
-  APPLE = "apple",
 }
 
 const schema = new Schema(

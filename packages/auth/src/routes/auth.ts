@@ -12,9 +12,12 @@ import {
   validateOtpInputSchema,
   validateGetRecoveryCodesSchema,
 } from "../schemas/auth";
-import { disable2FASchema, validateOtpSchema } from "../schemas/totp";
 
-import { resetPasswordSchema, forgotPasswordSchema } from "../schemas/password";
+import {
+  resetPasswordSchema,
+  forgotPasswordSchema,
+  type ValidateResetPasswordPayload,
+} from "../schemas/password";
 
 import { authenticateUser } from "../middlewares/auth";
 
@@ -33,9 +36,7 @@ import {
   logoutService,
   forgotPasswordService,
   resetPasswordService,
-  disable2FAService,
 } from "../services/auth";
-import { validateOtpService } from "../services/totp";
 
 export const registerAuthRoutes = (app: App) => {
   app.use(describeRoute({ tags: ["Auth"] }));
@@ -216,7 +217,6 @@ export const registerAuthRoutes = (app: App) => {
       const { status, ...rest } = await forgotPasswordService(
         payload.email,
         session,
-        c,
       );
 
       c.status(status);
@@ -229,14 +229,9 @@ export const registerAuthRoutes = (app: App) => {
     describeRoute({ summary: "Reset password" }),
     zValidator("json", resetPasswordSchema as any),
     async (c) => {
-      const payload = c.req.valid("json") as any;
-      const session = c.get("session");
+      const payload = c.req.valid("json") as ValidateResetPasswordPayload;
 
-      const { status, ...rest } = await resetPasswordService(
-        payload,
-        session,
-        c,
-      );
+      const { status, ...rest } = await resetPasswordService(payload);
 
       c.status(status);
       return c.json(rest);

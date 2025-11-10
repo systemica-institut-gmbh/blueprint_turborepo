@@ -19,9 +19,6 @@ import { renderEmailTemplateProcessor, sendEmail } from "@repo/emails";
 import { verifyPasskeyResponseProcessor } from "../processors/passkey/verifyPasskeyResponse";
 import { validateRecoveryPhraseProcessor } from "../processors/recovery/validateRecoveryPhrase";
 import { regenerateRecoveryCodesProcessor } from "../processors/recovery/regenerateRecoveryCodes";
-import { verifyGoogleIdTokenProcessor } from "../processors/google/verifyIdToken";
-import { getGoogleUserProfileProcessor } from "../processors/google/getUserProfile";
-import { getGoogleAuthClientProcessor } from "../processors/google/getOAuthClient";
 
 // email transport handled via sendEmail service (env-configured)
 import { type ServiceResponse } from "@repo/hono";
@@ -821,9 +818,6 @@ export const signupService = async (
       };
     }
 
-    if (session.get("authFlow") === "google") {
-      authDetail.authMethods.push(AuthMethod.GOOGLE);
-    }
     if (payload.password) {
       const passwordDetails = new Password({
         hash: payload.password,
@@ -989,205 +983,6 @@ export const verifyOtpService = async (
   };
 };
 
-export const googleFlowService = async (
-  googleCode: string,
-  session: Session<ExtendedSession>,
-  c: Context,
-): Promise<ServiceResponse> => {
-  const googleAuthClient = await getGoogleAuthClientProcessor();
-  const { tokens } = (await (googleAuthClient as any).getToken?.(
-    googleCode,
-  )) || { tokens: null };
-
-  if (!tokens) {
-    return {
-      status: 400,
-      message: "Failed to exchange code for tokens.",
-    };
-  }
-
-  const { id_token, access_token } = tokens;
-  if (!id_token || !access_token) {
-    return {
-      status: 400,
-      message: "Failed to retrieve tokens from Google.",
-    };
-  }
-
-  await verifyGoogleIdTokenProcessor(googleAuthClient, id_token);
-  const googleUserProfile = await getGoogleUserProfileProcessor(
-    googleAuthClient,
-    tokens,
-  );
-
-  // get Email, First Name, Last Name and Birthdate from userProfile.
-  const { email, firstName, lastName, birthDate } = googleUserProfile;
-
-  if (!email || !firstName || !lastName || !birthDate) {
-    return {
-      status: 400,
-      message: "Insufficient user data from Google",
-    };
-  }
-
-  const user = await User.findOne({ email: email }).populate<{
-    role: Role;
-  }>("role", "-__v");
-  if (user) {
-    const userDetail = await UserDetails.findOne({
-      user: user._id,
-    }).populate("avatar");
-    const authDetail = await AuthDetail.findOne({
-      user: user._id,
-    });
-
-    if (!authDetail) {
-      return {
-        status: 400,
-        message: "User found but no auth details available",
-      };
-    }
-
-    const userAuthMethods = authDetail.authMethods;
-
-    if (userAuthMethods.length === 1) {
-      // Otherwise, login is successful
-      const accessTokenPayload = {
-        userId: user._id.toString(),
-        email: user.email,
-        userRole: user.role.roleType,
-      };
-
-      const refreshTokenPayload = {
-        userId: user._id.toString(),
-      };
-
-      // Otherwise, login is successful
-      const accessToken = await authConfig.createToken(
-        { jwtPayload: accessTokenPayload },
-        authConfig.algorithm,
-        authConfig.accessTokenExpiresIn,
-      );
-
-      const refreshToken = await authConfig.createToken(
-        { jwtPayload: refreshTokenPayload },
-        authConfig.algorithm,
-        authConfig.refreshTokenExpiresIn,
-      );
-
-      setCookie(c, "refreshToken", refreshToken, {
-        ...REFRESH_COOKIE_OPTIONS,
-        maxAge: authConfig.refreshTokenExpiresIn * 1000,
-      });
-
-      return {
-        status: 200,
-        message: "User logged in successfully",
-        user: {
-          id: user._id,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          title: userDetail?.title,
-          dob: userDetail?.dob,
-          contactNumber: userDetail?.contactNumber,
-          website: userDetail?.website,
-          avatar: userDetail?.avatar,
-          address: userDetail?.address,
-        },
-        accessToken: accessToken,
-      };
-    } else if (userAuthMethods.length > 1) {
-      session.set("email", email);
-      session.set("firstFactorAttempts", 0);
-      session.set("secondFactorAttempts", 0);
-
-      const authMethods: {
-        current: AuthMethod;
-        methods: { name: AuthMethod; isCompleted: boolean }[];
-      } = {
-        current: userAuthMethods[1]!,
-        methods: userAuthMethods.map((method) => ({
-          name: method,
-          isCompleted: method === "google",
-        })),
-      };
-
-      session.set("authMethods", authMethods);
-
-      return {
-        status: 200,
-        message:
-          "First factor verified. Proceeding to second factor authentication.",
-        authMethods: session.get("authMethods"),
-        nextScreen: "/auth/signin/second-factor",
-      };
-    }
-
-    return {
-      status: 200,
-      message: "Redirecting to sign-in (first factor)",
-      authMethods: session.get("authMethods"),
-      nextScreen: "/auth/signin/first-factor",
-      user: {
-        id: user._id,
-        email: email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-      },
-    };
-  }
-
-  session.set("authFlow", AuthMethod.GOOGLE);
-
-  return {
-    status: 200,
-    message:
-      "Google profile data received, complete the remaining steps for signup",
-    googleUserProfile: {
-      email,
-      firstName,
-      lastName,
-      birthDate,
-    },
-  };
-};
-
-interface GoogleSignupOptions {
-  scopes?: string[];
-  accessType?: string;
-  prompt?: string;
-}
-
-export const googleAuthRedirectService = async (
-  options: GoogleSignupOptions = {},
-): Promise<ServiceResponse> => {
-  const defaultScopes = [
-    "https://www.googleapis.com/auth/userinfo.profile",
-    "https://www.googleapis.com/auth/userinfo.email",
-    "https://www.googleapis.com/auth/user.birthday.read",
-  ];
-
-  const scopes = options.scopes || defaultScopes;
-  const accessType = options.accessType || "offline";
-  const prompt = options.prompt || "consent";
-  const redirectUri = process.env.GOOGLE_REDIRECT_URI || "";
-
-  const googleAuthClient = await getGoogleAuthClientProcessor();
-  const url = (googleAuthClient as any).generateAuthUrl?.({
-    access_type: accessType,
-    prompt: prompt,
-    scope: scopes,
-    redirect_uri: redirectUri,
-  });
-
-  return {
-    status: 200,
-    message: "Redirect to this url",
-    url: url,
-  };
-};
-
 /**
  * Handles the forgot password process by sending a reset password email.
  * @param {string} email - The email address of the user who forgot their password.
@@ -1196,7 +991,6 @@ export const googleAuthRedirectService = async (
 export const forgotPasswordService = async (
   email: string,
   session: Session<ExtendedSession>,
-  c: Context,
 ): Promise<ServiceResponse> => {
   // Find the user by email
   const user = await User.findOne({ email });
@@ -1264,8 +1058,6 @@ export const forgotPasswordService = async (
  */
 export const resetPasswordService = async (
   payload: ValidateResetPasswordPayload,
-  session: Session<ExtendedSession>,
-  c: Context,
 ): Promise<ServiceResponse> => {
   const mongoSession = await mongoose.startSession();
   mongoSession.startTransaction();
@@ -1485,7 +1277,7 @@ export const disable2FAService = async (
     maxAge: authConfig?.refreshTokenExpiresIn * 1000,
   });
 
-  const { _id, user, ...userDetailObject } = userDetail.toObject();
+  const { ...userDetailObject } = userDetail.toObject();
 
   // Log in successful
   const data = Object.assign({}, userData.toObject(), userDetailObject, {
@@ -1503,7 +1295,7 @@ export const disable2FAService = async (
  * Updates a user's authentication preference order.
  *
  * @param {string} userId - The user's unique identifier.
- * @param {("password" | "totp" | "passkeys" | "google" | "apple")[]} authOrder - An array of authentication methods in the desired order.
+ * @param {("password" | "totp" | "passkeys")[]} authOrder - An array of authentication methods in the desired order.
  * @returns {Promise<Object>} - The result of the update operation, including status and message.
  *
  * @throws {Error} - Throws an error if the user does not exist.
