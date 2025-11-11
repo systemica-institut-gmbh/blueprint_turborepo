@@ -4,7 +4,7 @@ export default defineConfig({
   entry: ["src/index.ts"],
   outDir: "dist",
   format: ["esm", "cjs"],
-  dts: true,
+  dts: { resolve: false },
   sourcemap: true,
   clean: true,
   target: "es2022",

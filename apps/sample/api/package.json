@@ -5,7 +5,9 @@
     "dev": "nodemon --watch src --watch ../../packages --exec \"bun --env-file=../.env.development --env-file=.env.development run src/index.ts\"",
     "start": "bun run src/index.ts",
     "format": "prettier -w .",
-    "format:check": "prettier -c ."
+    "format:check": "prettier -c .",
+    "build": "bun build ./src/index.ts --target=bun --outfile ./dist/index.js",
+    "start:prod": "NODE_ENV=production bun --env-file=../.env.production --env-file=.env.production ./dist/index.js"
   },
   "dependencies": {
     "@hono/standard-validator": "^0.1.5",
