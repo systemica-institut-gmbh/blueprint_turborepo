@@ -1,6 +1,5 @@
-import { Hono } from "hono";
+import { Hono, type Hono as HonoType } from "hono";
 import { sessionMiddleware, CookieStore } from "hono-sessions";
-import type { App as HonoApp } from "hono";
 import mongoose from "mongoose";
 
 // Auth config controls
@@ -14,7 +13,7 @@ import { createToken, verifyToken } from "../../src/utils/security/jwt";
 import { connectToMongoDb } from "@repo/mongodb";
 import { roleSeeder } from "@repo/seeders";
 
-type AnyHono = HonoApp<any, any, any>;
+type AnyHono = HonoType<any, any, any>;
 
 export function setTestEnv(): void {
   process.env.NODE_ENV = "test";
@@ -30,8 +29,14 @@ export function setTestEnv(): void {
   process.env.DB_TEST_REPLSET_COUNT ||= "1";
   process.env.DB_TEST_INSTANCE_PORTS ||= "29070,29071,29072";
 
-  // Sessions
-  process.env.SESSION_SECRET ||= "test-session-secret";
+  process.env.SESSION_SECRET ||= "test-session-secret-key-must-be-at-least-32-chars-long";
+
+  // Encryption keys for @repo/encryption (required if encryption plugin is used)
+  process.env.USE_ENV_KEYS ||= "true";
+  process.env.KEK1_ENV ||= "qs73cDraQaHmPb6GbAxQDpPDCsGCsrJK7c64Ch0FPIU=";
+  process.env.KEK1_VERSION_ENV ||= "v1";
+  process.env.KEK2_ENV ||= "sj5xkix3TMw50ZEFRQVc49QsLDRyUSKchHasxOk7xp8=";
+  process.env.KEK2_VERSION_ENV ||= "v1";
 
   // Misc used by services
   process.env.TEST_OTP ||= "000000";
@@ -39,6 +44,22 @@ export function setTestEnv(): void {
   process.env.RPID ||= "localhost";
   process.env.RP_NAME ||= "Blueprint Test";
   process.env.LIVE_LINK ||= "http://localhost/";
+
+  // Provide deterministic EdDSA key material so JSON.parse never fails in tests
+  process.env.PRIVATE_JWK ||= JSON.stringify({
+    kty: "OKP",
+    crv: "Ed25519",
+    d: "nWGxne_9WmSy7h2u_o0O5Qp8Yz4sWGa8DrXD5Kq2mZg",
+    x: "Yk3lF5v0G0dX8dXK9N0iP8C0Hh5tX9O2ZpXG1s6o3Qc",
+  });
+  process.env.PUBLIC_JWK ||= JSON.stringify({
+    kty: "OKP",
+    crv: "Ed25519",
+    x: "Yk3lF5v0G0dX8dXK9N0iP8C0Hh5tX9O2ZpXG1s6o3Qc",
+  });
+
+  // Ensure auth config uses HS256 for tests (avoid JWK keypair complexity)
+  forceHs256AuthConfig();
 }
 
 // Ensure auth config uses HS256 for tests
@@ -124,7 +145,8 @@ export async function call(
     headers.set("content-type", "application/json");
   if (options.cookieJar) options.cookieJar.apply(headers);
 
-  const req = new Request(path, {
+  const url = path.startsWith("http") ? path : `http://localhost${path}`;
+  const req = new Request(url, {
     method: method.toUpperCase(),
     headers,
     body: options.json !== undefined ? JSON.stringify(options.json) : undefined,

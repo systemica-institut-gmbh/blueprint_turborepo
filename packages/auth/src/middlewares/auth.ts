@@ -115,7 +115,7 @@ export const authenticateUser =
       }
 
       return next();
-    } catch (_error) {
+    } catch {
       return c.json({ message: "Unauthorized" }, 401);
     }
   };

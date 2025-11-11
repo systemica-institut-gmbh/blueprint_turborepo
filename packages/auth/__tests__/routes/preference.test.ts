@@ -1,1 +1,1 @@
-import { registerAuthRoutes } from "../../src/routes/auth";
+import { registerAuthRoutes } from "@repo/auth";

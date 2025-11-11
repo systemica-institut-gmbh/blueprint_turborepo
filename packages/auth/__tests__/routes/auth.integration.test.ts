@@ -6,25 +6,22 @@ import {
   afterAll,
   beforeEach,
 } from "bun:test";
-import { registerAuthRoutes } from "../../src/routes/auth";
+import { registerAuthRoutes } from "@repo/auth";
 import {
   CookieJar,
   call,
   createTestApp,
   dropDatabase,
-  forceHs256AuthConfig,
   initDatabase,
   setTestEnv,
 } from "../utils/testUtils";
 
 import { User } from "@repo/users";
-import { AuthDetail } from "../../src/models/authDetail";
-import { Role } from "../../src/models/role";
+import { AuthDetail, Role } from "@repo/auth";
 
 describe("@repo/auth routes - integration", () => {
   beforeAll(async () => {
     setTestEnv();
-    forceHs256AuthConfig();
     await initDatabase();
   });
 
@@ -76,6 +73,13 @@ describe("@repo/auth routes - integration", () => {
     });
     expect(res3.status).toBe(200);
 
+    // Get recovery codes and set them in session
+    const recoveryRes = await call(app as any, "POST", "/recovery/codes", {
+      json: { length: 4 },
+      cookieJar: jar,
+    });
+    expect(recoveryRes.status).toBe(200);
+
     // Complete signup with password path
     const res4 = await call(app as any, "POST", "/signup", {
       json: {
@@ -88,6 +92,12 @@ describe("@repo/auth routes - integration", () => {
       cookieJar: jar,
     });
     expect(res4.status).toBe(200);
+
+    const res4b = await call(app as any, "POST", "/signin/email", {
+      json: { email },
+      cookieJar: jar,
+    });
+    expect(res4b.status).toBe(200);
 
     // Now call /methods which cycles auth method in session
     const res5 = await call(app as any, "GET", "/methods", { cookieJar: jar });

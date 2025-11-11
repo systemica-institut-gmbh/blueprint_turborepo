@@ -1,11 +1,10 @@
 import { beforeAll, afterAll, describe, it, expect } from "bun:test";
-import { registerAuthRoutes } from "../../src/routes/auth";
+import { registerAuthRoutes } from "@repo/auth";
 import {
   CookieJar,
   call,
   createTestApp,
   dropDatabase,
-  forceHs256AuthConfig,
   initDatabase,
   setTestEnv,
 } from "../utils/testUtils";
@@ -13,7 +12,6 @@ import {
 describe("Auth signin flow", () => {
   beforeAll(async () => {
     setTestEnv();
-    forceHs256AuthConfig();
     await initDatabase();
   });
 
@@ -35,6 +33,11 @@ describe("Auth signin flow", () => {
     });
     await call(app as any, "POST", "/signup/verify-otp", {
       json: { otp: process.env.TEST_OTP },
+      cookieJar: jar,
+    });
+    // Get recovery codes and set them in session before signup
+    await call(app as any, "POST", "/recovery/codes", {
+      json: { length: 4 },
       cookieJar: jar,
     });
     await call(app as any, "POST", "/signup", {

@@ -1427,15 +1427,12 @@ export const changeCurrentAuthMethodService = async (
   const { methods, current } = sessionAuthMethods;
   const total = methods.length;
   const currentIndex = methods.findIndex((method) => method.name === current);
-
   for (let offset = 1; offset <= total; offset++) {
     const nextIndex = (currentIndex + offset) % total;
     const nextMethod = methods[nextIndex];
-
     if (!nextMethod?.isCompleted) {
-      sessionAuthMethods.current = nextMethod?.name;
+      sessionAuthMethods.current = nextMethod?.name ?? "";
       session.set("authMethods", sessionAuthMethods);
-
       return {
         status: 200,
         message: "Authentication method changed successfully.",

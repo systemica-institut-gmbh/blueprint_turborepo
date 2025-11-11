@@ -1,11 +1,10 @@
 import { beforeAll, afterAll, describe, it, expect, mock } from "bun:test";
-import { registerAuthRoutes } from "../../src/routes/auth";
+import { registerAuthRoutes, ResetPassword } from "@repo/auth";
 import {
   CookieJar,
   call,
   createTestApp,
   dropDatabase,
-  forceHs256AuthConfig,
   initDatabase,
   setTestEnv,
 } from "../utils/testUtils";
@@ -23,7 +22,6 @@ mock.module("@repo/emails", () => ({
 describe("Auth password routes", () => {
   beforeAll(async () => {
     setTestEnv();
-    forceHs256AuthConfig();
     // emails config env placeholders (not used due to mocks)
     process.env.SMTP_HOST = "smtp.test";
     process.env.SMTP_PORT = "465";
@@ -52,6 +50,11 @@ describe("Auth password routes", () => {
       json: { otp: process.env.TEST_OTP },
       cookieJar: jar,
     });
+    // Get recovery codes and set them in session
+    await call(app as any, "POST", "/recovery/codes", {
+      json: { length: 4 },
+      cookieJar: jar,
+    });
     await call(app as any, "POST", "/signup", {
       json: {
         email,
@@ -71,8 +74,6 @@ describe("Auth password routes", () => {
     expect(forgotRes.status).toBe(200);
 
     // Fetch latest reset record ID directly
-    const Search = await import("../../src/models/resetPassword");
-    const ResetPassword = Search.ResetPassword;
     const rec = await ResetPassword.findOne({ email }).sort({ createdAt: -1 });
     expect(rec?._id).toBeTruthy();
 

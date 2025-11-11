@@ -1,6 +1,7 @@
 import { type App } from "@repo/hono";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
+import { z } from "zod";
 
 import {
   validateUpdateAuthPreferenceSchema,
@@ -11,12 +12,21 @@ import {
   validateOtpInitiationSchema,
   validateOtpInputSchema,
   validateGetRecoveryCodesSchema,
+  type ValidateSignupPayload,
+  type ValidateFactorSigninPayload,
+  type ValidateEmailSigninPayload,
+  type ValidateAccountRecoveryPayload,
+  type ValidateOtpInitiationPayload,
+  type ValidateOtpInputPayload,
+  type ValidateUpdateAuthPreferencePayload,
+  type ValidateGetRecoveryCodesPayload,
 } from "../schemas/auth";
 
 import {
   resetPasswordSchema,
   forgotPasswordSchema,
   type ValidateResetPasswordPayload,
+  type ValidateForgotPasswordPayload,
 } from "../schemas/password";
 
 import { authenticateUser } from "../middlewares/auth";
@@ -38,15 +48,21 @@ import {
   resetPasswordService,
 } from "../services/auth";
 
+function asZodSchema<T extends z.ZodTypeAny>(
+  schema: T,
+): Parameters<typeof zValidator>[1] {
+  return schema as unknown as Parameters<typeof zValidator>[1];
+}
+
 export const registerAuthRoutes = (app: App) => {
   app.use(describeRoute({ tags: ["Auth"] }));
 
   app.post(
     "/signup",
     describeRoute({ summary: "Signup" }),
-    zValidator("json", validateSignupSchema as any),
+    zValidator("json", asZodSchema(validateSignupSchema)),
     async (c) => {
-      const payload = c.req.valid("json") as any;
+      const payload = c.req.valid("json") as ValidateSignupPayload;
       const session = c.get("session");
 
       const { status, ...rest } = await signupService(payload, session, c);
@@ -59,9 +75,9 @@ export const registerAuthRoutes = (app: App) => {
   app.post(
     "/signup/otp",
     describeRoute({ summary: "Initiate signup OTP" }),
-    zValidator("json", validateOtpInitiationSchema as any),
+    zValidator("json", asZodSchema(validateOtpInitiationSchema)),
     async (c) => {
-      const payload = c.req.valid("json") as any;
+      const payload = c.req.valid("json") as ValidateOtpInitiationPayload;
       const session = c.get("session");
 
       const { status, ...rest } = await initiateOtpService(
@@ -77,9 +93,9 @@ export const registerAuthRoutes = (app: App) => {
   app.post(
     "/signup/verify-otp",
     describeRoute({ summary: "Verify signup OTP" }),
-    zValidator("json", validateOtpInputSchema as any),
+    zValidator("json", asZodSchema(validateOtpInputSchema)),
     async (c) => {
-      const payload = c.req.valid("json") as any;
+      const payload = c.req.valid("json") as ValidateOtpInputPayload;
       const session = c.get("session");
 
       const { status, ...rest } = await verifyOtpService(payload.otp, session);
@@ -95,9 +111,9 @@ export const registerAuthRoutes = (app: App) => {
   app.post(
     "/signin/email",
     describeRoute({ summary: "Signin via email" }),
-    zValidator("json", validateEmailSigninSchema as any),
+    zValidator("json", asZodSchema(validateEmailSigninSchema)),
     async (c) => {
-      const payload = c.req.valid("json") as any;
+      const payload = c.req.valid("json") as ValidateEmailSigninPayload;
       const session = c.get("session");
 
       const { status, ...rest } = await emailSigninService(
@@ -113,9 +129,9 @@ export const registerAuthRoutes = (app: App) => {
   app.post(
     "/signin/first-factor",
     describeRoute({ summary: "Signin first factor" }),
-    zValidator("json", validateFactorSigninSchema as any),
+    zValidator("json", asZodSchema(validateFactorSigninSchema)),
     async (c) => {
-      const payload = c.req.valid("json") as any;
+      const payload = c.req.valid("json") as ValidateFactorSigninPayload;
       const session = c.get("session");
 
       const { status, ...rest } = await firstFactorSigninService(
@@ -132,9 +148,9 @@ export const registerAuthRoutes = (app: App) => {
   app.post(
     "/signin/second-factor",
     describeRoute({ summary: "Signin second factor" }),
-    zValidator("json", validateFactorSigninSchema as any),
+    zValidator("json", asZodSchema(validateFactorSigninSchema)),
     async (c) => {
-      const payload = c.req.valid("json") as any;
+      const payload = c.req.valid("json") as ValidateFactorSigninPayload;
       const session = c.get("session");
 
       const { status, ...rest } = await secondFactorSigninService(
@@ -155,9 +171,9 @@ export const registerAuthRoutes = (app: App) => {
     authenticateUser({
       roles: [-1],
     }),
-    zValidator("json", validateUpdateAuthPreferenceSchema as any),
+    zValidator("json", asZodSchema(validateUpdateAuthPreferenceSchema)),
     async (c) => {
-      const payload = c.req.valid("json") as any;
+      const payload = c.req.valid("json") as ValidateUpdateAuthPreferencePayload;
       const { status, ...rest } = await updateAuthPreferenceService(payload);
 
       c.status(status);
@@ -169,9 +185,9 @@ export const registerAuthRoutes = (app: App) => {
   app.post(
     "/recovery",
     describeRoute({ summary: "Account recovery" }),
-    zValidator("json", validateAccountRecoverySchema as any),
+    zValidator("json", asZodSchema(validateAccountRecoverySchema)),
     async (c) => {
-      const payload = c.req.valid("json") as any;
+      const payload = c.req.valid("json") as ValidateAccountRecoveryPayload;
       const session = c.get("session");
 
       const { status, ...rest } = await accountRecoveryService(
@@ -188,9 +204,9 @@ export const registerAuthRoutes = (app: App) => {
   app.post(
     "/recovery/codes",
     describeRoute({ summary: "Get account recovery codes" }),
-    zValidator("json", validateGetRecoveryCodesSchema as any),
+    zValidator("json", asZodSchema(validateGetRecoveryCodesSchema)),
     async (c) => {
-      const payload = c.req.valid("json") as any;
+      const payload = c.req.valid("json") as ValidateGetRecoveryCodesPayload;
       const session = c.get("session");
 
       const { status, ...rest } = await getAccountRecoveryCodesService(
@@ -209,9 +225,9 @@ export const registerAuthRoutes = (app: App) => {
   app.post(
     "/forgot-password",
     describeRoute({ summary: "Forgot password" }),
-    zValidator("json", forgotPasswordSchema as any),
+    zValidator("json", asZodSchema(forgotPasswordSchema)),
     async (c) => {
-      const payload = c.req.valid("json") as any;
+      const payload = c.req.valid("json") as ValidateForgotPasswordPayload;
       const session = c.get("session");
 
       const { status, ...rest } = await forgotPasswordService(
@@ -227,7 +243,7 @@ export const registerAuthRoutes = (app: App) => {
   app.put(
     "/reset-password",
     describeRoute({ summary: "Reset password" }),
-    zValidator("json", resetPasswordSchema as any),
+    zValidator("json", asZodSchema(resetPasswordSchema)),
     async (c) => {
       const payload = c.req.valid("json") as ValidateResetPasswordPayload;
 

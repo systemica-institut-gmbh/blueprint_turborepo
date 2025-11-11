@@ -6,22 +6,20 @@ import {
   it,
   expect,
 } from "bun:test";
-import { registerAuthRoutes } from "../../src/routes/auth";
+import { registerAuthRoutes } from "@repo/auth";
 import {
   CookieJar,
   call,
   createTestApp,
   dropDatabase,
-  forceHs256AuthConfig,
   initDatabase,
   setTestEnv,
 } from "../utils/testUtils";
-import { Role } from "../../src/models/role";
+import { Role } from "@repo/auth";
 
 describe("Auth signup flow", () => {
   beforeAll(async () => {
     setTestEnv();
-    forceHs256AuthConfig();
     await initDatabase();
   });
 

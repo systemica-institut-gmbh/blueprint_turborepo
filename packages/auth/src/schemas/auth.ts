@@ -90,15 +90,25 @@ export const validateOtpInitiationSchema = z.object({
   email: z.string().email(),
 });
 
+export type ValidateOtpInitiationPayload = z.infer<
+  typeof validateOtpInitiationSchema
+>;
+
 export const validateOtpInputSchema = z.object({
   otp: z.string().nonempty(),
 });
+
+export type ValidateOtpInputPayload = z.infer<typeof validateOtpInputSchema>;
 
 // Third-party auth removed
 
 export const validateEmailSigninSchema = z.object({
   email: z.string().email(),
 });
+
+export type ValidateEmailSigninPayload = z.infer<
+  typeof validateEmailSigninSchema
+>;
 
 export const validateFactorSigninSchema = z.object({
   authFactorData: z
@@ -156,3 +166,7 @@ export type ValidateAccountRecoveryPayload = z.infer<
 export const validateGetRecoveryCodesSchema = z.object({
   length: z.number(),
 });
+
+export type ValidateGetRecoveryCodesPayload = z.infer<
+  typeof validateGetRecoveryCodesSchema
+>;

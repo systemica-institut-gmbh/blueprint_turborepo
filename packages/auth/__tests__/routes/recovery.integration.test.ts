@@ -1,11 +1,10 @@
 import { beforeAll, afterAll, describe, it, expect } from "bun:test";
-import { registerAuthRoutes } from "../../src/routes/auth";
+import { registerAuthRoutes } from "@repo/auth";
 import {
   CookieJar,
   call,
   createTestApp,
   dropDatabase,
-  forceHs256AuthConfig,
   initDatabase,
   setTestEnv,
 } from "../utils/testUtils";
@@ -13,7 +12,6 @@ import {
 describe("Auth recovery routes", () => {
   beforeAll(async () => {
     setTestEnv();
-    forceHs256AuthConfig();
     await initDatabase();
   });
 
@@ -37,6 +35,19 @@ describe("Auth recovery routes", () => {
       json: { otp: process.env.TEST_OTP },
       cookieJar: jar,
     });
+    // Get recovery codes and set them in session before signup
+    const recoveryCodesRes = await call(app as any, "POST", "/recovery/codes", {
+      json: { length: 4 },
+      cookieJar: jar,
+    });
+    expect(recoveryCodesRes.status).toBe(200);
+    const recoveryCodesBody = await recoveryCodesRes.json();
+    expect(Array.isArray(recoveryCodesBody?.recoveryCodes)).toBe(true);
+    expect(recoveryCodesBody.recoveryCodes.length).toBe(4);
+    
+    // Save the recovery codes for later use in recovery flow
+    const signupRecoveryCodes = recoveryCodesBody.recoveryCodes;
+    
     await call(app as any, "POST", "/signup", {
       json: {
         email,
@@ -48,18 +59,14 @@ describe("Auth recovery routes", () => {
       cookieJar: jar,
     });
 
-    // get recovery codes length 4
-    const res1 = await call(app as any, "POST", "/recovery/codes", {
-      json: { length: 4 },
+    // Sign in again to populate session with email and authMethods for recovery
+    await call(app as any, "POST", "/signin/email", {
+      json: { email },
       cookieJar: jar,
     });
-    expect(res1.status).toBe(200);
-    const body1 = await res1.json();
-    expect(Array.isArray(body1?.recoveryCodes)).toBe(true);
-    expect(body1.recoveryCodes.length).toBe(4);
 
-    // perform account recovery with those codes (hyphenated by service)
-    const recHyphen = body1.recoveryCodes.join("-");
+    // perform account recovery with the codes that were stored during signup
+    const recHyphen = signupRecoveryCodes.join("-");
     const res2 = await call(app as any, "POST", "/recovery", {
       json: { recoveryCodes: recHyphen, length: 4 },
       cookieJar: jar,

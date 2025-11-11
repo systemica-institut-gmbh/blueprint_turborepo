@@ -1,5 +1,5 @@
 import { beforeAll, afterAll, describe, it, expect } from "bun:test";
-import { registerAuthRoutes } from "../../src/routes/auth";
+import { registerAuthRoutes } from "@repo/auth";
 import {
   CookieJar,
   call,
@@ -36,6 +36,12 @@ describe("Auth preference route", () => {
       json: { otp: process.env.TEST_OTP },
       cookieJar: jar,
     });
+    // Fetch recovery codes so signup has required session secrets
+    const recoveryRes = await call(app as any, "POST", "/recovery/codes", {
+      json: { length: 4 },
+      cookieJar: jar,
+    });
+    expect(recoveryRes.status).toBe(200);
     const resSignup = await call(app as any, "POST", "/signup", {
       json: {
         email,
@@ -51,11 +57,12 @@ describe("Auth preference route", () => {
     const res = await call(app as any, "POST", "/preference", {
       json: {
         userId: user.id,
-        authOrder: ["password", "totp", "passkey"],
+        authOrder: ["password", "totp", "passkeys"],
       },
       headers: { "x-access-token": accessToken },
       cookieJar: jar,
     });
+    
     expect(res.status).toBe(200);
   });
 });
