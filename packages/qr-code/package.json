@@ -8,7 +8,8 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "test": "bun test",
-    "lint": "eslint .",
+     "lint": "eslint ./src __tests__",
+    "lint:fix": "eslint ./src __tests__ --fix",
     "clean": "rimraf dist",
     "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --out-dir dist --external @repo/validation",
     "dev": "tsup src/index.ts --format esm --dts --sourcemap --watch --out-dir dist --external @repo/validation"
@@ -32,7 +33,8 @@
     "typescript": "^5"
   },
   "peerDependencies": {
-    "typescript": "^5"
+    "typescript": "^5",
+     "@repo/eslint-config": "workspace:*"
   },
   "dependencies": {
     "@repo/utils": "workspace:*",

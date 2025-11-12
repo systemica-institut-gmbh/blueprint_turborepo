@@ -59,7 +59,7 @@ export type LoggerHooks = {
   }) => void;
 };
 
-export interface HttpsConfig {
+export type HttpsConfig = {
   baseURL?: string;
   headers?: HeadersInit;
   timeout?: number;
@@ -73,16 +73,16 @@ export interface HttpsConfig {
   logger?: LoggerHooks;
 }
 
-export interface RequestConfig extends HttpsConfig {
+export type RequestConfig = {
   url: string;
   method?: Method;
   params?: Record<string, any>;
   data?: unknown;
   signal?: AbortSignal;
   raw?: boolean;
-}
+} & HttpsConfig
 
-export interface Response<T = unknown> {
+export type Response<T = unknown> = {
   status: number;
   headers: Headers;
   data: T;
@@ -100,15 +100,15 @@ export type ResRejected = (
   err: unknown,
 ) => Response | unknown | Promise<Response | unknown>;
 
-export interface HttpsError extends Error {
+export type HttpsError = {
   isHttpsError: true;
   status?: number;
   requestId?: string;
   config: RequestConfig;
   response?: Response;
-}
+} & Error
 
-export interface Instance {
+export type Instance = {
   defaults: HttpsConfig;
   interceptors: {
     request: { use(fn: ReqInterceptor): number; eject(id: number): void };

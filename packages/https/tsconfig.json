@@ -7,9 +7,10 @@
     "strict": true,
     "skipLibCheck": true,
     "noUncheckedIndexedAccess": true,
-    "baseUrl": ".",
+    // "baseUrl": ".",
     "rootDir": ".",
-    "outDir": "dist"
+    "outDir": "dist",
+    // "ignoreDeprecations": "6.0"
   },
   "include": ["src", "__tests__"],
   "exclude": ["dist"]
