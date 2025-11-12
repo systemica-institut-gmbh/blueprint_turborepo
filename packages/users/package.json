@@ -32,6 +32,10 @@
     "format:check": "prettier -c .",
     "build": "tsup"
   },
+  "dependencies": {
+    "@repo/files": "workspace:*",
+    "@repo/auth": "workspace:*"
+  },
   "devDependencies": {
     "@types/bun": "latest",
     "rimraf": "^5",

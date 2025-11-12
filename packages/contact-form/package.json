@@ -33,6 +33,9 @@
     "format": "prettier -w .",
     "format:check": "prettier -c ."
   },
+  "dependencies": {
+    "@repo/hono": "workspace:*"
+  },
   "devDependencies": {
     "@types/bun": "latest",
     "rimraf": "^5",
