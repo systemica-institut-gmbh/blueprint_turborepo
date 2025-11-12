@@ -45,7 +45,6 @@ export function setTestEnv(): void {
   process.env.RP_NAME ||= "Blueprint Test";
   process.env.LIVE_LINK ||= "http://localhost/";
 
-  // Provide deterministic EdDSA key material so JSON.parse never fails in tests
   process.env.PRIVATE_JWK ||= JSON.stringify({
     kty: "OKP",
     crv: "Ed25519",
@@ -71,11 +70,19 @@ export function forceHs256AuthConfig(): void {
     accessTokenExpiresIn: databaseConfig.default.accessTokenExpiresIn,
     refreshTokenExpiresIn: databaseConfig.default.refreshTokenExpiresIn,
   });
-  setConfig("default");
 }
 
 export async function initDatabase(): Promise<void> {
-  await connectToMongoDb();
+  const readyState = mongoose.connection.readyState;
+  if (readyState === mongoose.ConnectionStates.disconnected) {
+    await connectToMongoDb();
+  } else if (readyState === mongoose.ConnectionStates.connected) {
+  } else {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    if (mongoose.connection.readyState === mongoose.ConnectionStates.disconnected) {
+      await connectToMongoDb();
+    }
+  }
   await roleSeeder();
 }
 

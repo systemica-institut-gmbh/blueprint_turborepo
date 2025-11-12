@@ -54,6 +54,13 @@ describe("Auth signup flow", () => {
     });
     expect(res2.status).toBe(200);
 
+    // Fetch recovery codes so signup has required session secrets
+    const recoveryRes = await call(app as any, "POST", "/recovery/codes", {
+      json: { length: 4 },
+      cookieJar: jar,
+    });
+    expect(recoveryRes.status).toBe(200);
+
     // complete signup
     const res3 = await call(app as any, "POST", "/signup", {
       json: {
