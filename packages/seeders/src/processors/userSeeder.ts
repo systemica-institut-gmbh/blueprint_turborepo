@@ -94,14 +94,14 @@ export const userSeeder = async (): Promise<void> => {
         ).join("-");
 
         // Create auth details
-        const authDetail = new AuthDetail({
+        const authDetails = new AuthDetail({
           user: user._id,
           password: password._id,
           authMethods: ["password"],
           recoveryCodes,
           requiresAdminInteraction: false,
         });
-        await authDetail.save();
+        await authDetails.save();
 
         console.log(
           `${userData.title} user created successfully with role ${role.roleName}`,

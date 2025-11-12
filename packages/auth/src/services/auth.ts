@@ -65,8 +65,8 @@ export const emailSigninService = async (
     };
   }
 
-  const authDetail = await AuthDetail.findOne({ user: user._id });
-  if (!authDetail) {
+  const authDetails = await AuthDetail.findOne({ user: user._id });
+  if (!authDetails) {
     return {
       status: 400,
       message: "User found but no auth detail found.",
@@ -77,8 +77,8 @@ export const emailSigninService = async (
     current: AuthMethod;
     methods: { name: AuthMethod; isCompleted: boolean }[];
   } = {
-    current: authDetail.authMethods[0]!,
-    methods: authDetail.authMethods.map((method) => ({
+    current: authDetails.authMethods[0]!,
+    methods: authDetails.authMethods.map((method) => ({
       name: method,
       isCompleted: false,
     })),
@@ -149,7 +149,7 @@ export const firstFactorSigninService = async (
 
   const firstFactorAttempts = session.get("firstFactorAttempts") || 0;
 
-  const authDetail = await AuthDetail.findOne({
+  const authDetails = await AuthDetail.findOne({
     user: user._id,
   }).populate<{
     password: Password;
@@ -157,7 +157,7 @@ export const firstFactorSigninService = async (
     passkeys: Passkey[];
   }>([{ path: "password" }, { path: "totp" }, { path: "passkeys" }]);
 
-  if (!authDetail) {
+  if (!authDetails) {
     return {
       status: 400,
       message: "User found but user's auth details not found.",
@@ -173,11 +173,11 @@ export const firstFactorSigninService = async (
       payload.authFactorData.password &&
       authMethods?.current === AuthMethod.PASSWORD
     ) {
-      await authDetail.populate("password");
-      recoveryOption = authDetail.password?.recoveryOption;
+      await authDetails.populate("password");
+      recoveryOption = authDetails.password?.recoveryOption;
       const isPasswordValid = await bcrypt.compare(
         payload.authFactorData.password,
-        authDetail.password?.hash,
+        authDetails.password?.hash,
       );
       if (isPasswordValid) {
         isValid = true;
@@ -186,10 +186,10 @@ export const firstFactorSigninService = async (
       payload.authFactorData.totp &&
       authMethods?.current === AuthMethod.TOTP
     ) {
-      await authDetail.populate("totp");
-      recoveryOption = authDetail.totp?.recoveryOption;
+      await authDetails.populate("totp");
+      recoveryOption = authDetails.totp?.recoveryOption;
       const isTOTPValid = validateTotpProcessor({
-        secret: authDetail.totp?.secret,
+        secret: authDetails.totp?.secret,
         token: payload.authFactorData.totp,
       });
       if (isTOTPValid) {
@@ -199,9 +199,9 @@ export const firstFactorSigninService = async (
       payload.authFactorData.passkeyResponse &&
       authMethods?.current === AuthMethod.PASSKEYS
     ) {
-      await authDetail.populate("passkeys");
+      await authDetails.populate("passkeys");
       const passkeyDetails = await Passkey.find({
-        _id: authDetail.passkeys,
+        _id: authDetails.passkeys,
       });
 
       if (!passkeyDetails) {
@@ -424,14 +424,14 @@ export const secondFactorSigninService = async (
 
   const secondFactorAttempts = session.get("secondFactorAttempts") || 0;
 
-  const authDetail = await AuthDetail.findOne({
+  const authDetails = await AuthDetail.findOne({
     user: user._id,
   }).populate<{
     password: Password;
     totp: Totp;
     passkeys: Passkey[];
   }>([{ path: "password" }, { path: "totp" }, { path: "passkeys" }]);
-  if (!authDetail) {
+  if (!authDetails) {
     return {
       status: 400,
       message: "Data not found",
@@ -446,12 +446,12 @@ export const secondFactorSigninService = async (
       payload.authFactorData.password &&
       authMethods?.current === AuthMethod.PASSWORD
     ) {
-      await authDetail.populate("password");
-      recoveryOption = (authDetail.password as unknown as Password)
+      await authDetails.populate("password");
+      recoveryOption = (authDetails.password as unknown as Password)
         .recoveryOption;
       const isPasswordValid = await bcrypt.compare(
         payload.authFactorData.password,
-        (authDetail.password as unknown as Password).hash,
+        (authDetails.password as unknown as Password).hash,
       );
       if (isPasswordValid) {
         isValid = true;
@@ -460,10 +460,10 @@ export const secondFactorSigninService = async (
       payload.authFactorData.totp &&
       authMethods?.current === AuthMethod.TOTP
     ) {
-      await authDetail.populate("totp");
-      recoveryOption = (authDetail.totp as unknown as Totp).recoveryOption;
+      await authDetails.populate("totp");
+      recoveryOption = (authDetails.totp as unknown as Totp).recoveryOption;
       const isTOTPValid = validateTotpProcessor({
-        secret: (authDetail.totp as unknown as Totp).secret,
+        secret: (authDetails.totp as unknown as Totp).secret,
         token: payload.authFactorData.totp,
       });
       if (!isTOTPValid) {
@@ -474,7 +474,7 @@ export const secondFactorSigninService = async (
       authMethods?.current === AuthMethod.PASSKEYS
     ) {
       const passkeyDetails = await Passkey.find({
-        _id: { $in: authDetail.passkeys },
+        _id: { $in: authDetails.passkeys },
       });
 
       if (!passkeyDetails?.length) {
@@ -632,8 +632,8 @@ export const accountRecoveryService = async (
     "avatar",
   );
 
-  const authDetail = await AuthDetail.findOne({ user: user._id });
-  if (!authDetail) {
+  const authDetails = await AuthDetail.findOne({ user: user._id });
+  if (!authDetails) {
     return {
       status: 400,
       message: "User auth data not found",
@@ -641,7 +641,7 @@ export const accountRecoveryService = async (
   }
 
   const isValid = await validateRecoveryPhraseProcessor(
-    authDetail,
+    authDetails,
     payload.recoveryCodes,
   );
 
@@ -652,7 +652,7 @@ export const accountRecoveryService = async (
     };
   }
 
-  if (authDetail?.requiresAdminInteraction) {
+  if (authDetails?.requiresAdminInteraction) {
     return {
       status: 400,
       message:
@@ -662,12 +662,12 @@ export const accountRecoveryService = async (
   }
 
   const newRecoveryCodes = await regenerateRecoveryCodesProcessor(
-    authDetail,
+    authDetails,
     payload.length,
   );
 
-  authDetail.recoveryCodes = newRecoveryCodes.join("-");
-  await authDetail.save();
+  authDetails.recoveryCodes = newRecoveryCodes.join("-");
+  await authDetails.save();
 
   // Otherwise, login is successful
   const accessTokenPayload = {
@@ -782,10 +782,6 @@ export const signupService = async (
 
     await user.save({ session: mongoSession });
 
-    const roleType = (
-      await user.populate<{ role: { roleType: number } }>("role", "roleType")
-    ).role?.roleType;
-
     if (!user) {
       return {
         status: 400,
@@ -793,25 +789,26 @@ export const signupService = async (
       };
     }
 
-    const userId = user._id;
-    console.log(userId);
+    const roleType = (
+      await user.populate<{ role: { roleType: number } }>("role", "roleType")
+    ).role?.roleType;
 
-    const userDetail = new UserDetails({
-      user: userId,
+    const userDetails = new UserDetails({
+      user: user._id,
       title: payload.title,
       dob: payload.dob,
     });
 
-    await userDetail.save({ session: mongoSession });
+    await userDetails.save({ session: mongoSession });
 
     const recoveryCodes = session.get("secrets")?.recoveryCodes;
 
-    const authDetail = new AuthDetail({
+    const authDetails = new AuthDetail({
       user: user._id,
       recoveryCodes: recoveryCodes,
     });
 
-    if (!authDetail || !userDetail) {
+    if (!authDetails || !userDetails) {
       return {
         status: 400,
         message: "Error creating user and auth details",
@@ -824,8 +821,8 @@ export const signupService = async (
       });
       await passwordDetails.save({ session: mongoSession });
 
-      authDetail.password = passwordDetails._id as unknown as Types.ObjectId;
-      authDetail.authMethods.push(AuthMethod.PASSWORD);
+      authDetails.password = passwordDetails._id as unknown as Types.ObjectId;
+      authDetails.authMethods.push(AuthMethod.PASSWORD);
     } else if (payload.passkeyResponse) {
       const expectedChallenge = session.get("secrets")?.passkeyChallenge;
       if (!expectedChallenge) {
@@ -849,11 +846,13 @@ export const signupService = async (
 
       await passkeyDetails.save({ session: mongoSession });
 
-      authDetail.passkeys.push(passkeyDetails._id as unknown as Types.ObjectId);
-      authDetail.authMethods.push(AuthMethod.PASSKEYS);
+      authDetails.passkeys.push(
+        passkeyDetails._id as unknown as Types.ObjectId,
+      );
+      authDetails.authMethods.push(AuthMethod.PASSKEYS);
     }
 
-    await authDetail.save({ session: mongoSession });
+    await authDetails.save({ session: mongoSession });
 
     // Sends the user data and tokens to signin.
     const accessTokenPayload = {
@@ -894,8 +893,8 @@ export const signupService = async (
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
-        title: userDetail?.title,
-        dob: userDetail?.dob,
+        title: userDetails?.title,
+        dob: userDetails?.dob,
       },
       accessToken: accessToken,
     };
@@ -1091,11 +1090,11 @@ export const resetPasswordService = async (
         };
       }
 
-      const authDetail = await AuthDetail.findOne({
+      const authDetails = await AuthDetail.findOne({
         user: user._id,
       });
 
-      if (!authDetail) {
+      if (!authDetails) {
         return {
           status: 400,
           message: "Data not found",
@@ -1103,7 +1102,7 @@ export const resetPasswordService = async (
       }
 
       const passwordDetails = await Password.findOne({
-        _id: authDetail.password,
+        _id: authDetails.password,
       });
 
       if (!passwordDetails) {
@@ -1189,7 +1188,7 @@ export const disable2FAService = async (
   }
 
   const userDetail = await UserDetails.findOne({ user: payload.id });
-  const authDetail = await AuthDetail.findOne({ user: payload.id }).populate([
+  const authDetails = await AuthDetail.findOne({ user: payload.id }).populate([
     "passkeys",
     "totp",
   ]);
@@ -1200,13 +1199,13 @@ export const disable2FAService = async (
       message: "User details not found",
     };
   }
-  if (!authDetail) {
+  if (!authDetails) {
     return {
       status: 400,
       message: "Auth details not found",
     };
   }
-  const totpDetails = await Totp.findOne({ _id: authDetail.totp });
+  const totpDetails = await Totp.findOne({ _id: authDetails.totp });
 
   if (!totpDetails) {
     return {
@@ -1216,7 +1215,7 @@ export const disable2FAService = async (
   }
 
   // Verify the OTP with recovery code
-  const codes = authDetail?.recoveryCodes;
+  const codes = authDetails?.recoveryCodes;
   const codeExists = codes.includes(payload.otp);
 
   // Verify the OTP
@@ -1227,18 +1226,18 @@ export const disable2FAService = async (
 
   if (codeExists || isValidOTP) {
     // Delete the TOTP record completely for security
-    await Totp.deleteOne({ _id: authDetail.totp });
+    await Totp.deleteOne({ _id: authDetails.totp });
 
     // Update auth details to disable 2FA
     await AuthDetail.updateOne(
-      { _id: authDetail._id },
+      { _id: authDetails._id },
       {
         $set: {
           tfaEnabled: false,
-          authMethods: authDetail.authMethods.filter(
+          authMethods: authDetails.authMethods.filter(
             (method) => method !== AuthMethod.TOTP,
           ),
-          authDetailUpdatedAt: new Date(),
+          authDetailsUpdatedAt: new Date(),
         },
         $unset: { totp: "" }, // Remove the TOTP reference
       },
@@ -1303,17 +1302,17 @@ export const disable2FAService = async (
 export const updateAuthPreferenceService = async (
   payload: ValidateUpdateAuthPreferencePayload,
 ): Promise<ServiceResponse> => {
-  const authDetail = await AuthDetail.findOne({ user: payload.userId });
+  const authDetails = await AuthDetail.findOne({ user: payload.userId });
 
-  if (!authDetail) {
+  if (!authDetails) {
     return {
       status: 400,
       message: "Data not found",
     };
   }
 
-  authDetail.authMethods = payload.authOrder as unknown as AuthMethod[];
-  await authDetail.save();
+  authDetails.authMethods = payload.authOrder as unknown as AuthMethod[];
+  await authDetails.save();
 
   return {
     status: 200,
