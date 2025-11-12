@@ -5,6 +5,7 @@ import {
   getBunnyStorageZone,
   resetCachedBunnyHttps,
   resolveEnvBunnyConfig,
+  type BunnyHeaders,
 } from "../src/configs/bunny";
 
 const requiredEnv = {
@@ -73,7 +74,7 @@ describe("configs/bunny", () => {
 
       expect(first).toBe(second);
       expect(first.defaults.baseURL).toBe("https://storage.bunnycdn.com/zone/");
-      expect(first.defaults.headers?.AccessKey).toBe("token");
+      expect((first.defaults.headers as BunnyHeaders)?.AccessKey).toBe("token");
     });
   });
 
