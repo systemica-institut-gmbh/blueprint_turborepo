@@ -9,6 +9,11 @@ export interface BunnyConfig {
   zone: string;
 }
 
+export interface BunnyHeaders {
+  AccessKey: string;
+  [key: string]: string;
+}
+
 export function resolveEnvBunnyConfig(): BunnyConfig {
   const zone = process.env.BUNNY_STORAGE_ZONE_NAME;
   const apiKey = process.env.BUNNY_STORAGE_ACCESS_TOKEN;

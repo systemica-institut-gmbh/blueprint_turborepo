@@ -29,7 +29,7 @@ describe("Bunny CDN - Download Integration Tests", () => {
       const response = await api.downloadFile({
         key: testKey,
       });
-
+      console.log(response);
       if ("ok" in response && response.ok) {
         expect(response.status).toBe(200);
         const enhancedResponse = response as unknown as { data: string };
