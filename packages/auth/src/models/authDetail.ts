@@ -1,10 +1,5 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
-
-export enum AuthMethod {
-  PASSWORD = "password",
-  TOTP = "totp",
-  PASSKEYS = "passkeys",
-}
+import { AuthMethod } from "../interfaces/auth";
 
 const schema = new Schema(
   {
@@ -65,5 +60,5 @@ schema.pre("save", function (next) {
   next();
 });
 
-export type AuthDetail = InferSchemaType<typeof schema>;
-export const AuthDetail = model("authDetail", schema);
+export type AuthDetails = InferSchemaType<typeof schema>;
+export const AuthDetails = model("AuthDetails", schema);

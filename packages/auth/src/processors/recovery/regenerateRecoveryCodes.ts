@@ -1,10 +1,10 @@
 import crypto from "crypto";
 import { type Document } from "mongoose";
 
-import { type AuthDetail } from "../../models/authDetail";
+import { type AuthDetails } from "../../models/authDetail";
 
 export const regenerateRecoveryCodesProcessor = async (
-  authDetails: AuthDetail & Document,
+  authDetails: AuthDetails & Document,
   length: number,
 ) => {
   if (!authDetails) {

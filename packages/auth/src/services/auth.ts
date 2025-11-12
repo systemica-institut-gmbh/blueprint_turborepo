@@ -7,7 +7,8 @@ import speakeasy from "speakeasy";
 import type { Session } from "hono-sessions";
 
 import { UserDetails, User } from "@repo/users";
-import { AuthMethod, AuthDetail } from "../models/authDetail";
+import { AuthDetails } from "../models/authDetail";
+import { AuthMethod } from "../interfaces/auth";
 import { Password } from "../models/password";
 import { ResetPassword } from "../models/resetPassword";
 import { Passkey } from "../models/passkey";
@@ -65,7 +66,7 @@ export const emailSigninService = async (
     };
   }
 
-  const authDetails = await AuthDetail.findOne({ user: user._id });
+  const authDetails = await AuthDetails.findOne({ user: user._id });
   if (!authDetails) {
     return {
       status: 400,
@@ -73,11 +74,8 @@ export const emailSigninService = async (
     };
   }
 
-  const authMethods: {
-    current: AuthMethod;
-    methods: { name: AuthMethod; isCompleted: boolean }[];
-  } = {
-    current: authDetails.authMethods[0]!,
+  const authMethods = {
+    current: authDetails.authMethods[0] ?? AuthMethod.PASSWORD,
     methods: authDetails.authMethods.map((method) => ({
       name: method,
       isCompleted: false,
@@ -91,7 +89,10 @@ export const emailSigninService = async (
     session.set("email", email);
     session.set("firstFactorAttempts", 0);
     session.set("secondFactorAttempts", 0);
-    session.set("authMethods", authMethods);
+    session.set(
+      "authMethods",
+      authMethods as unknown as ExtendedSession["authMethods"],
+    );
   }
 
   return {
@@ -149,7 +150,7 @@ export const firstFactorSigninService = async (
 
   const firstFactorAttempts = session.get("firstFactorAttempts") || 0;
 
-  const authDetails = await AuthDetail.findOne({
+  const authDetails = await AuthDetails.findOne({
     user: user._id,
   }).populate<{
     password: Password;
@@ -424,7 +425,7 @@ export const secondFactorSigninService = async (
 
   const secondFactorAttempts = session.get("secondFactorAttempts") || 0;
 
-  const authDetails = await AuthDetail.findOne({
+  const authDetails = await AuthDetails.findOne({
     user: user._id,
   }).populate<{
     password: Password;
@@ -632,7 +633,7 @@ export const accountRecoveryService = async (
     "avatar",
   );
 
-  const authDetails = await AuthDetail.findOne({ user: user._id });
+  const authDetails = await AuthDetails.findOne({ user: user._id });
   if (!authDetails) {
     return {
       status: 400,
@@ -803,7 +804,7 @@ export const signupService = async (
 
     const recoveryCodes = session.get("secrets")?.recoveryCodes;
 
-    const authDetails = new AuthDetail({
+    const authDetails = new AuthDetails({
       user: user._id,
       recoveryCodes: recoveryCodes,
     });
@@ -1090,7 +1091,7 @@ export const resetPasswordService = async (
         };
       }
 
-      const authDetails = await AuthDetail.findOne({
+      const authDetails = await AuthDetails.findOne({
         user: user._id,
       });
 
@@ -1188,7 +1189,7 @@ export const disable2FAService = async (
   }
 
   const userDetail = await UserDetails.findOne({ user: payload.id });
-  const authDetails = await AuthDetail.findOne({ user: payload.id }).populate([
+  const authDetails = await AuthDetails.findOne({ user: payload.id }).populate([
     "passkeys",
     "totp",
   ]);
@@ -1229,7 +1230,7 @@ export const disable2FAService = async (
     await Totp.deleteOne({ _id: authDetails.totp });
 
     // Update auth details to disable 2FA
-    await AuthDetail.updateOne(
+    await AuthDetails.updateOne(
       { _id: authDetails._id },
       {
         $set: {
@@ -1302,7 +1303,7 @@ export const disable2FAService = async (
 export const updateAuthPreferenceService = async (
   payload: ValidateUpdateAuthPreferencePayload,
 ): Promise<ServiceResponse> => {
-  const authDetails = await AuthDetail.findOne({ user: payload.userId });
+  const authDetails = await AuthDetails.findOne({ user: payload.userId });
 
   if (!authDetails) {
     return {

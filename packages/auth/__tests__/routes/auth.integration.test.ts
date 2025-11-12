@@ -17,7 +17,7 @@ import {
 } from "../utils/testUtils";
 
 import { User } from "@repo/users";
-import { AuthDetail, Role } from "@repo/auth";
+import { AuthDetails, Role } from "@repo/auth";
 
 describe("@repo/auth routes - integration", () => {
   beforeAll(async () => {
@@ -31,7 +31,7 @@ describe("@repo/auth routes - integration", () => {
 
   beforeEach(async () => {
     // clean collections between tests
-    await Promise.all([User.deleteMany({}), AuthDetail.deleteMany({})]);
+    await Promise.all([User.deleteMany({}), AuthDetails.deleteMany({})]);
   });
 
   it("GET /methods returns methods when session exists", async () => {
