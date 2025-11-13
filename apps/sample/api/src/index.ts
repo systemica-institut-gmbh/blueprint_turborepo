@@ -1,4 +1,4 @@
-import { loadConfig } from "@repo/utils";
+// import { loadConfig } from "@repo/utils";
 
 // loadConfig(__dirname, "../.."); // Load the shared .env
 // loadConfig(__dirname, ".."); // Load api/.env last
@@ -37,18 +37,18 @@ import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
 
-// @ts-ignore (TODO: fix this)
+// @ts-expect-error (TODO: fix this)
 import { RedisStoreAdapter } from "hono-sessions-redis";
 import { rateLimiter } from "@repo/middleware/rateLimiter";
 import { connectToMongoDb } from "@repo/mongodb";
 import { connectToRedis } from "@repo/redis";
 import routes from "./routes";
 import { seedInitialDataProcessor } from "@repo/seeders";
-import { exportSampleLetter } from "./scripts/exportSampleLetter";
+// import { exportSampleLetter } from "./scrxportSampleLetter";
 
 const app = new Hono();
 
-// Initialize Redis client for sessions
+// Initialize Redis client for se
 const redisClient = connectToRedis();
 
 const store = new RedisStoreAdapter({
