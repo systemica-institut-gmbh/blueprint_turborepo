@@ -21,22 +21,22 @@ describe("Auth recovery routes", () => {
 
   it("get recovery codes -> account recovery", async () => {
     const app = createTestApp();
-    registerAuthRoutes(app as any);
+    registerAuthRoutes(app);
 
     const jar = new CookieJar();
     const email = "recovery@example.com";
 
     // signup user
-    await call(app as any, "POST", "/signup/otp", {
+    await call(app, "POST", "/signup/otp", {
       json: { email },
       cookieJar: jar,
     });
-    await call(app as any, "POST", "/signup/verify-otp", {
+    await call(app, "POST", "/signup/verify-otp", {
       json: { otp: process.env.TEST_OTP },
       cookieJar: jar,
     });
     // Get recovery codes and set them in session before signup
-    const recoveryCodesRes = await call(app as any, "POST", "/recovery/codes", {
+    const recoveryCodesRes = await call(app, "POST", "/recovery/codes", {
       json: { length: 4 },
       cookieJar: jar,
     });
@@ -48,7 +48,7 @@ describe("Auth recovery routes", () => {
     // Save the recovery codes for later use in recovery flow
     const signupRecoveryCodes = recoveryCodesBody.recoveryCodes;
     
-    await call(app as any, "POST", "/signup", {
+    await call(app, "POST", "/signup", {
       json: {
         email,
         firstName: "R",
@@ -60,14 +60,14 @@ describe("Auth recovery routes", () => {
     });
 
     // Sign in again to populate session with email and authMethods for recovery
-    await call(app as any, "POST", "/signin/email", {
+    await call(app, "POST", "/signin/email", {
       json: { email },
       cookieJar: jar,
     });
 
     // perform account recovery with the codes that were stored during signup
     const recHyphen = signupRecoveryCodes.join("-");
-    const res2 = await call(app as any, "POST", "/recovery", {
+    const res2 = await call(app, "POST", "/recovery", {
       json: { recoveryCodes: recHyphen, length: 4 },
       cookieJar: jar,
     });

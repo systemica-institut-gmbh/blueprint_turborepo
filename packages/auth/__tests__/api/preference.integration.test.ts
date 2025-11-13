@@ -23,26 +23,26 @@ describe("Auth preference route", () => {
 
   it("updates auth preference for logged in user", async () => {
     const app = createTestApp();
-    registerAuthRoutes(app as any);
+    registerAuthRoutes(app);
 
     const jar = new CookieJar();
     const email = "prefuser@example.com";
 
-    await call(app as any, "POST", "/signup/otp", {
+    await call(app, "POST", "/signup/otp", {
       json: { email },
       cookieJar: jar,
     });
-    await call(app as any, "POST", "/signup/verify-otp", {
+    await call(app, "POST", "/signup/verify-otp", {
       json: { otp: process.env.TEST_OTP },
       cookieJar: jar,
     });
     // Fetch recovery codes so signup has required session secrets
-    const recoveryRes = await call(app as any, "POST", "/recovery/codes", {
+    const recoveryRes = await call(app, "POST", "/recovery/codes", {
       json: { length: 4 },
       cookieJar: jar,
     });
     expect(recoveryRes.status).toBe(200);
-    const resSignup = await call(app as any, "POST", "/signup", {
+    const resSignup = await call(app, "POST", "/signup", {
       json: {
         email,
         firstName: "Pref",
@@ -54,7 +54,7 @@ describe("Auth preference route", () => {
     });
     const { accessToken, user } = await resSignup.json();
 
-    const res = await call(app as any, "POST", "/preference", {
+    const res = await call(app, "POST", "/preference", {
       json: {
         userId: user.id,
         authOrder: ["password", "totp", "passkeys"],

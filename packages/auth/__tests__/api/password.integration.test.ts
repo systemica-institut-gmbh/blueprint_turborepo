@@ -12,7 +12,7 @@ import {
 // Mock emails package to avoid real SMTP
 const sendEmailMock = mock(async () => "message-id-123");
 mock.module("@repo/emails", () => ({
-  renderEmailTemplateProcessor: async (_name: string, _params: any) => ({
+  renderEmailTemplateProcessor: async () => ({
     html: "<p>hi</p>",
     text: "hi",
   }),
@@ -36,26 +36,26 @@ describe("Auth password routes", () => {
 
   it("forgot -> reset password flow", async () => {
     const app = createTestApp();
-    registerAuthRoutes(app as any);
+    registerAuthRoutes(app);
 
     const jar = new CookieJar();
     const email = "forgot@example.com";
 
     // create user via signup
-    await call(app as any, "POST", "/signup/otp", {
+    await call(app, "POST", "/signup/otp", {
       json: { email },
       cookieJar: jar,
     });
-    await call(app as any, "POST", "/signup/verify-otp", {
+    await call(app, "POST", "/signup/verify-otp", {
       json: { otp: process.env.TEST_OTP },
       cookieJar: jar,
     });
     // Get recovery codes and set them in session
-    await call(app as any, "POST", "/recovery/codes", {
+    await call(app, "POST", "/recovery/codes", {
       json: { length: 4 },
       cookieJar: jar,
     });
-    await call(app as any, "POST", "/signup", {
+    await call(app, "POST", "/signup", {
       json: {
         email,
         firstName: "F",
@@ -67,7 +67,7 @@ describe("Auth password routes", () => {
     });
 
     // forgot password → sends email
-    const forgotRes = await call(app as any, "POST", "/forgot-password", {
+    const forgotRes = await call(app, "POST", "/forgot-password", {
       json: { email },
       cookieJar: jar,
     });
@@ -78,7 +78,7 @@ describe("Auth password routes", () => {
     expect(rec?._id).toBeTruthy();
 
     // reset password
-    const resetRes = await call(app as any, "PUT", "/reset-password", {
+    const resetRes = await call(app, "PUT", "/reset-password", {
       json: { id: String(rec?._id), newPassword: "Xtr0ng@Pwd!" },
       cookieJar: jar,
     });

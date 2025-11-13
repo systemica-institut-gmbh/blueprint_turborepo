@@ -1,7 +1,9 @@
 import path from "path";
 import { fileURLToPath } from "url";
-import { Hono, type Hono as HonoType } from "hono";
+import { Hono } from "hono";
+import type { JwtVariables } from "hono/jwt";
 import { sessionMiddleware, CookieStore } from "hono-sessions";
+import type { Session } from "hono-sessions";
 import mongoose from "mongoose";
 
 // Auth config controls
@@ -14,8 +16,15 @@ import { createToken, verifyToken } from "../src/utils/security/jwt";
 import { connectToMongoDb } from "@repo/mongodb";
 import { roleSeeder } from "@repo/seeders";
 import { loadConfig } from "@repo/utils";
+import type { DecodedUser } from "@repo/users";
+import type { ExtendedSession } from "@repo/hono";
 
-type AnyHono = HonoType<any, any, any>;
+type TestApp = Hono<{
+  Variables: JwtVariables & {
+    user: DecodedUser;
+    session: Session<ExtendedSession>;
+  };
+}>;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AUTH_TESTS_DIR = path.resolve(__dirname);
@@ -49,8 +58,11 @@ export async function initDatabase(): Promise<void> {
   const readyState = mongoose.connection.readyState;
   if (readyState === mongoose.ConnectionStates.disconnected) {
     await connectToMongoDb();
-  } else if (readyState === mongoose.ConnectionStates.connected) {
-  } else {
+  } else if (
+    readyState === mongoose.ConnectionStates.connecting ||
+    readyState === mongoose.ConnectionStates.disconnecting
+  ) {
+    // Wait for connection state to stabilize
     await new Promise(resolve => setTimeout(resolve, 100));
     if (mongoose.connection.readyState === mongoose.ConnectionStates.disconnected) {
       await connectToMongoDb();
@@ -65,8 +77,13 @@ export async function dropDatabase(): Promise<void> {
   }
 }
 
-export function createTestApp(): AnyHono {
-  const app = new Hono();
+export function createTestApp(): TestApp {
+  const app = new Hono<{
+    Variables: JwtVariables & {
+      user: DecodedUser;
+      session: Session<ExtendedSession>;
+    };
+  }>();
 
   app.use(
     "*",
@@ -111,7 +128,7 @@ export class CookieJar {
 }
 
 export async function call(
-  app: AnyHono,
+  app: TestApp,
   method: string,
   path: string,
   options: {
@@ -131,7 +148,7 @@ export async function call(
     headers,
     body: options.json !== undefined ? JSON.stringify(options.json) : undefined,
   });
-  const res = await (app as any).request(req);
+  const res = await app.request(req);
   if (options.cookieJar) options.cookieJar.captureFrom(res);
   return res;
 }
