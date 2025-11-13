@@ -14,7 +14,7 @@ import {
   dropDatabase,
   initDatabase,
   setTestEnv,
-} from "../utils/testUtils";
+} from "../utils/setTestEnv";
 
 import { User } from "@repo/users";
 import { AuthDetails, Role } from "@repo/auth";

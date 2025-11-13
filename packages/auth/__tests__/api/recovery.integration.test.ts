@@ -7,7 +7,7 @@ import {
   dropDatabase,
   initDatabase,
   setTestEnv,
-} from "../utils/testUtils";
+} from "../utils/setTestEnv";
 
 describe("Auth recovery routes", () => {
   beforeAll(async () => {

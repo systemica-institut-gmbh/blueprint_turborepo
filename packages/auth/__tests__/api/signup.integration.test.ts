@@ -14,7 +14,7 @@ import {
   dropDatabase,
   initDatabase,
   setTestEnv,
-} from "../utils/testUtils";
+} from "../utils/setTestEnv";
 import { Role } from "@repo/auth";
 
 describe("Auth signup flow", () => {

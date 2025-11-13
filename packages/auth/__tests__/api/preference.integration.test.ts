@@ -8,7 +8,7 @@ import {
   forceHs256AuthConfig,
   initDatabase,
   setTestEnv,
-} from "../utils/testUtils";
+} from "../utils/setTestEnv";
 
 describe("Auth preference route", () => {
   beforeAll(async () => {

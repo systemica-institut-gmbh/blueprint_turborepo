@@ -1,3 +1,5 @@
+import path from "path";
+import { fileURLToPath } from "url";
 import { Hono, type Hono as HonoType } from "hono";
 import { sessionMiddleware, CookieStore } from "hono-sessions";
 import mongoose from "mongoose";
@@ -5,59 +7,30 @@ import mongoose from "mongoose";
 // Auth config controls
 import {
   databaseConfig,
-  setConfig,
   updateConfig,
 } from "../../src/configs/auth";
 import { createToken, verifyToken } from "../../src/utils/security/jwt";
 
 import { connectToMongoDb } from "@repo/mongodb";
 import { roleSeeder } from "@repo/seeders";
+import { loadConfig } from "@repo/utils";
 
 type AnyHono = HonoType<any, any, any>;
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const AUTH_TESTS_DIR = path.resolve(__dirname, "..");
+
+let envLoaded = false;
+
+export function setEnv(): void {
+  if (envLoaded) return;
+  loadConfig(AUTH_TESTS_DIR);
+  envLoaded = true;
+}
+
 export function setTestEnv(): void {
   process.env.NODE_ENV = "test";
-
-  // JWT (use HS256 to avoid JWK keypair complexity in tests)
-  process.env.JWT_SECRET ||= "test-secret";
-
-  // Mongo required envs (even if in-memory)
-  process.env.DB_URL ||= "mongodb://ignored:27017/ignored";
-  process.env.DB_URL_DEVELOPMENT ||= "mongodb://ignored:27017/ignored";
-  process.env.DB_TIMEOUT ||= "5000";
-  process.env.DB_POOL_SIZE ||= "5";
-  process.env.DB_TEST_REPLSET_COUNT ||= "1";
-  process.env.DB_TEST_INSTANCE_PORTS ||= "29070,29071,29072";
-
-  process.env.SESSION_SECRET ||= "test-session-secret-key-must-be-at-least-32-chars-long";
-
-  // Encryption keys for @repo/encryption (required if encryption plugin is used)
-  process.env.USE_ENV_KEYS ||= "true";
-  process.env.KEK1_ENV ||= "qs73cDraQaHmPb6GbAxQDpPDCsGCsrJK7c64Ch0FPIU=";
-  process.env.KEK1_VERSION_ENV ||= "v1";
-  process.env.KEK2_ENV ||= "sj5xkix3TMw50ZEFRQVc49QsLDRyUSKchHasxOk7xp8=";
-  process.env.KEK2_VERSION_ENV ||= "v1";
-
-  // Misc used by services
-  process.env.TEST_OTP ||= "000000";
-  process.env.FRONTEND_BASE_URL ||= "http://localhost";
-  process.env.RPID ||= "localhost";
-  process.env.RP_NAME ||= "Blueprint Test";
-  process.env.LIVE_LINK ||= "http://localhost/";
-
-  process.env.PRIVATE_JWK ||= JSON.stringify({
-    kty: "OKP",
-    crv: "Ed25519",
-    d: "nWGxne_9WmSy7h2u_o0O5Qp8Yz4sWGa8DrXD5Kq2mZg",
-    x: "Yk3lF5v0G0dX8dXK9N0iP8C0Hh5tX9O2ZpXG1s6o3Qc",
-  });
-  process.env.PUBLIC_JWK ||= JSON.stringify({
-    kty: "OKP",
-    crv: "Ed25519",
-    x: "Yk3lF5v0G0dX8dXK9N0iP8C0Hh5tX9O2ZpXG1s6o3Qc",
-  });
-
-  // Ensure auth config uses HS256 for tests (avoid JWK keypair complexity)
+  setEnv();
   forceHs256AuthConfig();
 }
 
