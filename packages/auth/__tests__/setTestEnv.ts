@@ -8,8 +8,8 @@ import mongoose from "mongoose";
 import {
   databaseConfig,
   updateConfig,
-} from "../../src/configs/auth";
-import { createToken, verifyToken } from "../../src/utils/security/jwt";
+} from "../src/configs/auth";
+import { createToken, verifyToken } from "../src/utils/security/jwt";
 
 import { connectToMongoDb } from "@repo/mongodb";
 import { roleSeeder } from "@repo/seeders";
@@ -18,7 +18,7 @@ import { loadConfig } from "@repo/utils";
 type AnyHono = HonoType<any, any, any>;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const AUTH_TESTS_DIR = path.resolve(__dirname, "..");
+const AUTH_TESTS_DIR = path.resolve(__dirname);
 
 let envLoaded = false;
 

@@ -7,7 +7,7 @@ import {
   dropDatabase,
   initDatabase,
   setTestEnv,
-} from "../utils/setTestEnv";
+} from "../setTestEnv";
 
 // Mock emails package to avoid real SMTP
 const sendEmailMock = mock(async () => "message-id-123");

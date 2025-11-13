@@ -7,7 +7,7 @@ import {
   dropDatabase,
   initDatabase,
   setTestEnv,
-} from "../utils/setTestEnv";
+} from "../setTestEnv";
 
 describe("Auth signin flow", () => {
   beforeAll(async () => {
