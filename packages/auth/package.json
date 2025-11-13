@@ -17,7 +17,7 @@
   ],
   "scripts": {
     "clean": "rimraf dist",
-    "build": "tsup",
+    "build": "bun run clean && tsup",
     "dev": "tsup --watch",
     "test": "bun test --reporter=junit --reporter-outfile=./__tests__/result/junit-report.xml",
     "typecheck": "tsc -p tsconfig.json --noEmit",
