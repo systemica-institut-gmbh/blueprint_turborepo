@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export type Method =
   | "GET"
   | "POST"
@@ -71,7 +72,7 @@ export type HttpsConfig = {
   validateStatus?: (s: number) => boolean;
   credentials?: RequestCredentials;
   logger?: LoggerHooks;
-}
+};
 
 export type RequestConfig = {
   url: string;
@@ -80,7 +81,7 @@ export type RequestConfig = {
   data?: unknown;
   signal?: AbortSignal;
   raw?: boolean;
-} & HttpsConfig
+} & HttpsConfig;
 
 export type Response<T = unknown> = {
   status: number;
@@ -88,7 +89,7 @@ export type Response<T = unknown> = {
   data: T;
   url: string;
   config: RequestConfig;
-}
+};
 
 export type ReqInterceptor = (
   cfg: RequestConfig,
@@ -106,7 +107,7 @@ export type HttpsError = {
   requestId?: string;
   config: RequestConfig;
   response?: Response;
-} & Error
+} & Error;
 
 export type Instance = {
   defaults: HttpsConfig;
@@ -152,7 +153,7 @@ export type Instance = {
     data?: unknown,
     cfg?: Omit<RequestConfig, "url" | "method" | "data">,
   ): Promise<Response<T>>;
-}
+};
 
 export function isHttpsError(x: unknown): x is HttpsError {
   return (

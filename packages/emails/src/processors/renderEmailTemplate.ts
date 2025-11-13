@@ -13,7 +13,6 @@ import {
   escapeHtml,
 } from "@repo/utils";
 import { getCSSVariables, type Theme } from "@repo/design-system";
-
 // Global template cache instance using centralized CacheManager
 let templateCache: CacheManager<string> | null = null;
 
