@@ -11,7 +11,7 @@ import {
   getCookiePolicyService,
   getUserCookieConsentService,
   setCookieService,
-} from "../services/service";
+} from "../services/cookies";
 
 export const registerCookieRoutes = (app: App) => {
   app.use(
