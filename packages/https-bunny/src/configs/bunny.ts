@@ -1,4 +1,3 @@
-/* eslint-disable turbo/no-undeclared-env-vars */
 import { createHttps, type Instance } from "@repo/https";
 
 let cachedHttp: Instance | null = null;
