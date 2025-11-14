@@ -4,42 +4,43 @@
   "description": "Cookie consent management for frontend and backend",
   "type": "module",
   "private": true,
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "exports": {
-    "./backend": {
-      "types": "./src/backend/index.ts",
-      "default": "./src/backend/index.ts"
-    },
-    "./frontend": {
-      "types": "./src/frontend/index.ts",
-      "default": "./src/frontend/index.ts"
-    },
-    "./types": {
-      "types": "./src/types/index.ts",
-      "default": "./src/types/index.ts"
-    },
-    "./routes": {
-      "types": "./src/routes/index.ts",
-      "default": "./src/routes/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
     }
   },
   "scripts": {
+    "clean": "rimraf dist",
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
     "format": "prettier -w .",
-    "format:check": "prettier -c .",
-    "type-check": "tsc --noEmit",
-    "type-check:frontend": "tsc --noEmit --project tsconfig.frontend.json",
-    "type-check:backend": "tsc --noEmit --project tsconfig.backend.json"
+    "format:check": "prettier -c ."
   },
   "dependencies": {
     "@repo/ui": "workspace:*",
     "@repo/design-system": "workspace:*",
     "mongoose": "^8.0.0",
-    "zod": "^3.22.0"
+    "zod": "^3.22.0",
+    "@repo/hono": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "latest",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
-    "@repo/typescript-config": "workspace:*"
+    "@repo/typescript-config": "workspace:*",
+    "rimraf": "^5",
+    "tsup": "^8",
+    "typescript": "^5.6.0"
   },
   "peerDependencies": {
     "typescript": "^5",

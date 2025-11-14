@@ -1,14 +1,5 @@
 import { mock, describe, it, expect, beforeEach, afterEach } from "bun:test";
 
-// Mock data
-const mockUser = {
-  userId: "507f1f77bcf86cd799439011",
-  _id: "507f1f77bcf86cd799439011",
-  email: "test@example.com",
-  firstName: "Test",
-  lastName: "User",
-};
-
 // Create trackable mock functions
 const mockGetCookiePolicyService = mock(async () => ({
   status: 200,
@@ -56,7 +47,7 @@ const mockDeleteAllCookiesService = mock(async () => ({
 }));
 
 // Mock services before importing routes
-mock.module("../services", () => ({
+mock.module("../src/services/service", () => ({
   getCookiePolicyService: mockGetCookiePolicyService,
   setCookieService: mockSetCookieService,
   getUserCookieConsentService: mockGetUserCookieConsentService,
@@ -65,8 +56,8 @@ mock.module("../services", () => ({
 }));
 
 // Now import after mocking
-import app from "@repo/hono";
-import { registerCookieRoutes } from "..";
+import { app } from "@repo/hono";
+import { registerCookieRoutes } from "../src/routes/registerCookie";
 
 beforeEach(async () => {
   // Clear mock call history
@@ -95,6 +86,7 @@ describe("Cookie Routes", () => {
         method: "GET",
       });
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const body = (await res.json()) as any;
 
       expect(res.status).toBe(200);
