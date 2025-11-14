@@ -12,7 +12,7 @@ import {
 
 import { CookieConsent } from "../models/CookieConsent";
 
-import { getConfig } from "../configs/cookieConfig";
+import { getConfig } from "../configs/cookie";
 import { type ServiceResponse } from "@repo/hono";
 import type { CookiePayload, CookieByNamePayload } from "../schemas/schema";
 
