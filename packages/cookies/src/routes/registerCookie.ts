@@ -1,9 +1,9 @@
 import type { App } from "@repo/hono";
 import { zValidator } from "@hono/zod-validator";
-import type { CookiePayload, CookieByNamePayload } from "../schemas";
+import type { CookiePayload, CookieByNamePayload } from "../schemas/schema";
 import { describeRoute } from "hono-openapi";
 
-import { cookieSchema, cookieByNameSchema } from "../schemas";
+import { cookieSchema, cookieByNameSchema } from "../schemas/schema";
 
 import {
   deleteAllCookiesService,
@@ -11,7 +11,7 @@ import {
   getCookiePolicyService,
   getUserCookieConsentService,
   setCookieService,
-} from "../services";
+} from "../services/service";
 
 export const registerCookieRoutes = (app: App) => {
   app.use(
