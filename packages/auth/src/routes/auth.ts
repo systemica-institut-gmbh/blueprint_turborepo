@@ -12,6 +12,7 @@ import {
   validateOtpInitiationSchema,
   validateOtpInputSchema,
   validateGetRecoveryCodesSchema,
+  validatePasskeySignupOptionSchema,
   type ValidateSignupPayload,
   type ValidateFactorSigninPayload,
   type ValidateEmailSigninPayload,
@@ -20,6 +21,7 @@ import {
   type ValidateOtpInputPayload,
   type ValidateUpdateAuthPreferencePayload,
   type ValidateGetRecoveryCodesPayload,
+  type ValidatePasskeySignupOptionPayload,
 } from "../schemas/auth";
 
 import {
@@ -47,6 +49,7 @@ import {
   forgotPasswordService,
   resetPasswordService,
 } from "../services/auth";
+import { generateRegistrationOptionService, generateSigninOptionService } from "../services/passkey";
 
 function asZodSchema<T extends z.ZodTypeAny>(
   schema: T,
@@ -220,6 +223,43 @@ export const registerAuthRoutes = (app: App) => {
   );
 
   // Passkeys removed
+  /* ----------------PASSKEY ROUTES---------------- */
+  app.post(
+    "/passkey/signup-options",
+    describeRoute({
+      tags: ["Auth"],
+      summary: "Generate passkey signup options",
+    }),
+    zValidator("json", asZodSchema(validatePasskeySignupOptionSchema)),
+    async (c) => {
+      const payload = c.req.valid("json") as ValidatePasskeySignupOptionPayload;
+      const session = c.get("session");
+
+      const { status, ...rest } = await generateRegistrationOptionService(
+        payload,
+        session
+      );
+
+      c.status(status);
+      return c.json(rest);
+    }
+  );
+
+  app.get(
+    "/passkey/signin-options",
+    describeRoute({
+      tags: ["Auth"],
+      summary: "Generate passkey signin options",
+    }),
+    async (c) => {
+      const session = c.get("session");
+
+      const { status, ...rest } = await generateSigninOptionService(session);
+
+      c.status(status);
+      return c.json(rest);
+    }
+  );
 
   /* ----------------Password Routes---------------- */
   app.post(

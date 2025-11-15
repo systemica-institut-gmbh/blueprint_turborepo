@@ -170,3 +170,13 @@ export const validateGetRecoveryCodesSchema = z.object({
 export type ValidateGetRecoveryCodesPayload = z.infer<
   typeof validateGetRecoveryCodesSchema
 >;
+
+export const validatePasskeySignupOptionSchema = z.object({
+  email: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
+});
+
+export type ValidatePasskeySignupOptionPayload = z.infer<
+  typeof validatePasskeySignupOptionSchema
+>;
