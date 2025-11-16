@@ -256,13 +256,17 @@ export function Header({
         {/* Mobile menu overlay */}
         <div
           className={cn(
-            "fixed inset-0 z-[100] w-full h-screen bg-white dark:bg-gray-900 transition-transform duration-300 ease-in-out lg:hidden overflow-hidden",
+            "fixed inset-0 z-[100] w-full h-screen transition-transform duration-300 ease-in-out lg:hidden overflow-hidden",
             isSidebar ? "translate-x-0" : "translate-x-full"
           )}
-          style={{ pointerEvents: isSidebar ? "auto" : "none" }}
+          style={{
+            pointerEvents: isSidebar ? "auto" : "none",
+            backgroundColor: "#ffffff",
+            opacity: "1"
+          }}
         >
           {/* Mobile Menu Top bar with logo on left */}
-          <div className="relative w-full px-6 py-5 h-16 flex items-center justify-between">
+          <div className="relative w-full px-6 py-5 h-16 flex items-center justify-between" style={{ backgroundColor: "#ffffff" }}>
             {/* Left side: Back button OR Logo */}
             {(mobilePanel?.columns || mobilePanel?.content) ? (
               <Button
@@ -297,33 +301,38 @@ export function Header({
           <div
             className="flex-1 relative h-[calc(100vh-64px)] overflow-hidden"
             ref={mobileMenuRef}
+            style={{ backgroundColor: "#ffffff" }}
           >
             <div
               className="flex w-full h-full transition-transform duration-300 ease-in-out"
               style={{
                 transform: mobilePanel ? "translateX(-100vw)" : "translateX(0vw)",
+                backgroundColor: "#ffffff"
               }}
             >
               {/* Main menu panel */}
               <div
-                className="w-full flex-shrink-0 h-full overflow-y-auto bg-white dark:bg-gray-900"
+                className="w-full flex-shrink-0 h-full overflow-y-auto"
                 onScroll={handleMobileMenuScroll}
+                style={{ backgroundColor: "#ffffff" }}
               >
-                <div className="w-full px-6">
-                  <ul className="flex flex-col gap-3 py-6 font-inter">
+                <div className="w-full px-6" style={{ backgroundColor: "#ffffff" }}>
+                  <ul className="flex flex-col gap-1 py-4 font-inter">
                   {menus.map((menu) => (
                     <li key={menu.name}>
                       {menu.href && !menu.content && !menu.columns ? (
                         <Link
                           href={menu.href}
-                          className="block text-2xl font-semibold text-left"
+                          className="block text-2xl font-semibold text-left py-0.5"
+                          style={{ color: "#000000" }}
                           onClick={() => setSidebar(false)}
                         >
                           {menu.name}
                         </Link>
                       ) : (
                         <button
-                          className="w-full text-left text-2xl font-semibold"
+                          className="w-full text-left text-2xl font-semibold py-0.5"
+                          style={{ color: "#000000" }}
                           onClick={() => {
                             if (menu.content || menu.columns) {
                               setMobilePanel(menu);
@@ -340,10 +349,11 @@ export function Header({
                   ))}
 
                   {/* Mobile Auth Links */}
-                  <li className="mt-2">
+                  <li className="mt-3">
                     <Link
                       href="/auth/signin"
-                      className="block text-2xl font-semibold text-left"
+                      className="block text-2xl font-semibold text-left py-0.5"
+                      style={{ color: "#000000" }}
                       onClick={() => setSidebar(false)}
                     >
                       Anmelden
@@ -352,7 +362,8 @@ export function Header({
                   <li>
                     <Link
                       href="/auth/signup"
-                      className="block text-2xl font-semibold text-left text-primary"
+                      className="block text-2xl font-semibold text-left py-0.5"
+                      style={{ color: "#000000" }}
                       onClick={() => setSidebar(false)}
                     >
                       Registrieren
@@ -364,27 +375,29 @@ export function Header({
 
               {/* Submenu panel */}
               <div
-                className="w-full flex-shrink-0 h-full overflow-y-auto bg-white dark:bg-gray-900"
+                className="w-full flex-shrink-0 h-full overflow-y-auto"
                 onScroll={handleMobileMenuScroll}
+                style={{ backgroundColor: "#ffffff" }}
               >
                 {mobilePanel && (
-                  <div className="w-full px-6 py-6 font-inter">
+                  <div className="w-full px-6 py-4 font-inter" style={{ backgroundColor: "#ffffff" }}>
                     {mobilePanel.content ? (
                       <div className="animate-in slide-in-from-right duration-300">
                         {mobilePanel.content}
                       </div>
                     ) : mobilePanel.columns ? (
                       <div className="animate-in slide-in-from-right duration-300">
-                        <div className="flex flex-col space-y-8">
+                        <div className="flex flex-col space-y-5">
                           {mobilePanel.columns.map((column, idx) => (
-                            <div key={idx} className="space-y-4">
-                              <h3 className="text-[17px] leading-[25px] font-semibold tracking-tighter">{column.title}</h3>
-                              <ul className="space-y-3">
+                            <div key={idx} className="space-y-1">
+                              <h3 className="text-[15px] leading-[22px] font-semibold tracking-tighter" style={{ color: "#000000" }}>{column.title}</h3>
+                              <ul className="space-y-1">
                                 {column.main.map((link, linkIdx) => (
                                   <li key={linkIdx}>
                                     <Link
                                       href={link.href}
-                                      className="block text-[17px] leading-[25px] font-normal text-text-secondary hover:text-primary tracking-tighter"
+                                      className="block text-[15px] leading-[22px] font-normal tracking-tighter py-0.5"
+                                      style={{ color: "#666666" }}
                                       onClick={() => setSidebar(false)}
                                     >
                                       {link.name}
@@ -395,7 +408,8 @@ export function Header({
                                   <li key={`bottom-${linkIdx}`}>
                                     <Link
                                       href={link.href}
-                                      className="block text-[17px] leading-[25px] font-normal text-text-secondary hover:text-primary tracking-tighter"
+                                      className="block text-[15px] leading-[22px] font-normal tracking-tighter py-0.5"
+                                      style={{ color: "#666666" }}
                                       onClick={() => setSidebar(false)}
                                     >
                                       {link.name}

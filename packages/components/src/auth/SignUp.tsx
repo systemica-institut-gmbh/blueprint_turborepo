@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { Button } from "@repo/ui/button";
-import { Input } from "@repo/ui/input";
 import { Text } from "@repo/ui/text";
 import Link from "next/link";
 import type { SignUpProps, SignUpFormData } from "./types";
@@ -111,21 +110,8 @@ export function SignUp({
       <div className="w-full max-w-sm">
         {/* Main Card */}
         <div className="bg-background rounded-xl p-8 border border-border shadow-sm">
-          {/* Heading */}
-          <h2 className="text-foreground text-2xl font-bold mb-6 leading-tight font-inter tracking-tighter">
-            {currentStep === 1 ? "Konto erstellen" : "Passwort festlegen"}
-          </h2>
-
           {/* Progress indicator */}
           <div className="mb-6">
-            <div className="flex items-center justify-between mb-2">
-              <Text className="text-muted-foreground text-sm font-inter tracking-tighter">
-                Schritt {currentStep} von {totalSteps}
-              </Text>
-              <Text className="text-muted-foreground text-sm font-inter tracking-tighter">
-                {progressPercentage}%
-              </Text>
-            </div>
             <div className="h-1 bg-border rounded-full overflow-hidden">
               <div
                 className="h-full bg-primary transition-all duration-300 ease-out"
@@ -135,65 +121,73 @@ export function SignUp({
           </div>
 
           {/* Sign Up Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-8">
             {currentStep === 1 && (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter">
+                    <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter font-bold">
                       Vorname
                     </label>
-                    <Input
+                    <input
                       type="text"
                       placeholder="Max"
                       value={formData.firstName}
                       onChange={handleChange("firstName")}
-                      error={errors.firstName}
-                      className="font-inter"
+                      className="w-full border-0 border-b-2 border-gray-200 bg-transparent pb-2 text-base font-normal text-foreground transition-colors focus:border-black focus:outline-none font-inter"
                     />
+                    {errors.firstName && (
+                      <p className="mt-1 text-sm text-red-500">{errors.firstName}</p>
+                    )}
                   </div>
 
                   <div>
-                    <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter">
+                    <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter font-bold">
                       Nachname
                     </label>
-                    <Input
+                    <input
                       type="text"
                       placeholder="Mustermann"
                       value={formData.lastName}
                       onChange={handleChange("lastName")}
-                      error={errors.lastName}
-                      className="font-inter"
+                      className="w-full border-0 border-b-2 border-gray-200 bg-transparent pb-2 text-base font-normal text-foreground transition-colors focus:border-black focus:outline-none font-inter"
                     />
+                    {errors.lastName && (
+                      <p className="mt-1 text-sm text-red-500">{errors.lastName}</p>
+                    )}
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter">
+                  <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter font-bold">
                     E-Mail
                   </label>
-                  <Input
+                  <input
                     type="email"
                     placeholder="max.mustermann@beispiel.de"
                     value={formData.email}
                     onChange={handleChange("email")}
-                    error={errors.email}
-                    className="font-inter"
+                    className="w-full border-0 border-b-2 border-gray-200 bg-transparent pb-2 text-base font-normal text-foreground transition-colors focus:border-black focus:outline-none font-inter"
                   />
+                  {errors.email && (
+                    <p className="mt-1 text-sm text-red-500">{errors.email}</p>
+                  )}
                 </div>
 
                 <div>
-                  <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter">
+                  <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter font-bold">
                     Mobilnummer
                   </label>
-                  <Input
+                  <input
                     type="tel"
                     placeholder="+49 (123) 456-7890"
                     value={formData.mobile}
                     onChange={handleChange("mobile")}
-                    error={errors.mobile}
-                    className="font-inter"
+                    className="w-full border-0 border-b-2 border-gray-200 bg-transparent pb-2 text-base font-normal text-foreground transition-colors focus:border-black focus:outline-none font-inter"
                   />
+                  {errors.mobile && (
+                    <p className="mt-1 text-sm text-red-500">{errors.mobile}</p>
+                  )}
                 </div>
 
                 <Button
@@ -209,31 +203,35 @@ export function SignUp({
             {currentStep === 2 && (
               <>
                 <div>
-                  <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter">
+                  <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter font-bold">
                     Passwort
                   </label>
-                  <Input
+                  <input
                     type="password"
                     placeholder="Erstellen Sie ein sicheres Passwort"
                     value={formData.password}
                     onChange={handleChange("password")}
-                    error={errors.password}
-                    className="font-inter"
+                    className="w-full border-0 border-b-2 border-gray-200 bg-transparent pb-2 text-base font-normal text-foreground transition-colors focus:border-black focus:outline-none font-inter"
                   />
+                  {errors.password && (
+                    <p className="mt-1 text-sm text-red-500">{errors.password}</p>
+                  )}
                 </div>
 
                 <div>
-                  <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter">
+                  <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter font-bold">
                     Passwort bestätigen
                   </label>
-                  <Input
+                  <input
                     type="password"
                     placeholder="Passwort erneut eingeben"
                     value={formData.confirmPassword}
                     onChange={handleChange("confirmPassword")}
-                    error={errors.confirmPassword}
-                    className="font-inter"
+                    className="w-full border-0 border-b-2 border-gray-200 bg-transparent pb-2 text-base font-normal text-foreground transition-colors focus:border-black focus:outline-none font-inter"
                   />
+                  {errors.confirmPassword && (
+                    <p className="mt-1 text-sm text-red-500">{errors.confirmPassword}</p>
+                  )}
                 </div>
 
                 <div className="flex gap-3 mt-6">

@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { Button } from "@repo/ui/button";
-import { Input } from "@repo/ui/input";
 import { Text } from "@repo/ui/text";
 import Link from "next/link";
 import type { SignInProps } from "./types";
@@ -52,33 +51,37 @@ export function SignIn({
           </h2>
 
           {/* Sign In Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-8">
             <div>
-              <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter">
+              <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter font-bold">
                 E-Mail
               </label>
-              <Input
+              <input
                 type="email"
                 placeholder="ihre.email@beispiel.de"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                error={errors.email}
-                className="font-inter"
+                className="w-full border-0 border-b-2 border-gray-200 bg-transparent pb-2 text-base font-normal text-foreground transition-colors focus:border-black focus:outline-none font-inter"
               />
+              {errors.email && (
+                <p className="mt-1 text-sm text-red-500">{errors.email}</p>
+              )}
             </div>
 
             <div>
-              <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter">
+              <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter font-bold">
                 Passwort
               </label>
-              <Input
+              <input
                 type="password"
                 placeholder="Ihr Passwort"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                error={errors.password}
-                className="font-inter"
+                className="w-full border-0 border-b-2 border-gray-200 bg-transparent pb-2 text-base font-normal text-foreground transition-colors focus:border-black focus:outline-none font-inter"
               />
+              {errors.password && (
+                <p className="mt-1 text-sm text-red-500">{errors.password}</p>
+              )}
             </div>
 
             <Button
