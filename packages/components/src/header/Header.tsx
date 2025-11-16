@@ -273,9 +273,9 @@ export function Header({
                 size="icon"
                 variant="ghost"
                 onClick={() => setMobilePanel(null)}
-                className="rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 w-9 h-9 flex items-center justify-center"
+                className="rounded-full bg-gray-100/50 dark:bg-gray-800/30 hover:bg-gray-200/50 dark:hover:bg-gray-700/40 w-9 h-9 flex items-center justify-center"
               >
-                <ChevronLeft className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                <ChevronLeft className="w-5 h-5" style={{ color: '#000000' }} />
               </Button>
             ) : (
               <Link href="/" onClick={() => setSidebar(false)}>
@@ -291,9 +291,9 @@ export function Header({
                 setSidebar(false);
                 setMobilePanel(null);
               }}
-              className="rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 w-9 h-9 flex items-center justify-center"
+              className="rounded-full bg-gray-100/50 dark:bg-gray-800/30 hover:bg-gray-200/50 dark:hover:bg-gray-700/40 w-9 h-9 flex items-center justify-center"
             >
-              <X className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+              <X className="w-5 h-5" style={{ color: '#000000' }} />
             </Button>
           </div>
 
