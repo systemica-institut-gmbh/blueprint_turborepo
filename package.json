@@ -1,5 +1,6 @@
 {
   "name": "turborepo",
+  "type": "module",
   "devDependencies": {
     "nodemon": "^3.1.10",
     "prettier": "^3.6.2",
@@ -17,6 +18,7 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
+    "lint:fix": "turbo run lint -- --fix",
     "format": "turbo run format",
     "format:check": "turbo run format:check",
     "lint:md": "markdownlint \"**/*.md\"",

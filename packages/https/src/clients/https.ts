@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { defaultRetry, defaultValidateStatus } from "../configs/https";
 import type {
   Auth,
@@ -372,6 +373,7 @@ async function runResponseRejected(
 export function createHttps(defaults: HttpsConfig = {}): Instance {
   const requestInterceptors = createInterceptors<ReqInterceptor>();
   const responseInterceptors = createInterceptors<ResFulfilled>();
+  // eslint-disable-next-line prefer-const
   let instance: Instance; // assigned after requestFn is defined
   const managerTokenCache = new WeakMap<AuthManager, string>();
 

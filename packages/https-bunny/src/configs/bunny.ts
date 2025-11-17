@@ -1,4 +1,3 @@
-/* eslint-disable turbo/no-undeclared-env-vars */
 import { createHttps, type Instance } from "@repo/https";
 
 let cachedHttp: Instance | null = null;
@@ -7,6 +6,11 @@ export interface BunnyConfig {
   baseUrl: string;
   apiKey: string;
   zone: string;
+}
+
+export interface BunnyHeaders {
+  AccessKey: string;
+  [key: string]: string;
 }
 
 export function resolveEnvBunnyConfig(): BunnyConfig {

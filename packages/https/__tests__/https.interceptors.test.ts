@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect } from "bun:test";
 import { createHttps, isHttpsError } from "../src";
 
@@ -18,7 +19,7 @@ describe("interceptors", () => {
     http.interceptors.response.use((res) => {
       return { ...res, data: { ...res.data, added: true } } as any;
     });
-    const res = await http.get("/ping");
+    const res = await http.get<{ trace: string; added: boolean }>("/ping");
     expect(res.data.trace).toBe("abc");
     expect(res.data.added).toBe(true);
     server.stop(true);

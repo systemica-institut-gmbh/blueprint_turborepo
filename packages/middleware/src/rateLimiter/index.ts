@@ -17,7 +17,9 @@ export const rateLimiter = RateLimiter({
   windowMs: rateLimitMinute * 60 * 1000, // 15 minutes
   limit: rateLimitMaxReq, // limit each IP to 100 requests per windowMs
   keyGenerator: (c) =>
-    c.req.header("x-forwarded-for") || getConnInfo(c).remote?.address!,
+    c.req.header("x-forwarded-for") ||
+    getConnInfo(c).remote?.address ||
+    "unknown",
   handler: (c) => {
     c.header("Retry-After", Math.ceil(rateLimitMinute * 60).toString());
     return c.json(
