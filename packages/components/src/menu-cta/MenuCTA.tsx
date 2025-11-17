@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo, memo } from "react";
 import { cn } from "@repo/ui/utils";
 import type { MenuCTAProps } from "./types";
 
-export function MenuCTA({
+export const MenuCTA = memo(function MenuCTA({
   content,
   initialBgColor = "bg-primary",
   initialTextColor = "text-white",
@@ -20,6 +20,12 @@ export function MenuCTA({
     `${initialBgColor} ${initialTextColor} [&_a]:text-white [&_a]:font-normal [&_a]:duration-[1.6s] [&_a]:delay-1000`
   );
 
+  // Memoize theme strings to avoid recreation on every render
+  const finalTheme = useMemo(() =>
+    `${finalBgColor} ${finalTextColor} [&_a]:${linkColor} [&_a]:font-normal [&_a]:duration-[1.6s] [&_a]:delay-1000`,
+    [finalBgColor, finalTextColor, linkColor]
+  );
+
   useEffect(() => {
     // Wait a bit before mounting to avoid flash during initial render
     const mountTimer = setTimeout(() => {
@@ -32,16 +38,14 @@ export function MenuCTA({
 
     // Transition to final theme after delay
     const themeTimer = setTimeout(() => {
-      setTheme(
-        `${finalBgColor} ${finalTextColor} [&_a]:${linkColor} [&_a]:font-normal [&_a]:duration-[1.6s] [&_a]:delay-1000`
-      );
+      setTheme(finalTheme);
     }, transitionDelay + 500);
 
     return () => {
       clearTimeout(mountTimer);
       clearTimeout(themeTimer);
     };
-  }, [finalBgColor, finalTextColor, linkColor, transitionDelay]);
+  }, [finalTheme, transitionDelay]);
 
   if (!isMounted) {
     return null;
@@ -65,6 +69,6 @@ export function MenuCTA({
       </div>
     </div>
   );
-}
+});
 
 export default MenuCTA;

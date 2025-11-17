@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { memo, useMemo } from "react";
 import type { MenuColumn } from "./types";
 import { cn } from "@repo/ui/utils";
 
@@ -9,18 +10,18 @@ interface MenuContentProps {
   className?: string;
 }
 
-export function MenuContent({ columns, className }: MenuContentProps) {
+export const MenuContent = memo(function MenuContent({ columns, className }: MenuContentProps) {
   // Always render in groups of 7 columns for denser layout
   const COLUMNS_PER_ROW = 7;
 
-  // Calculate how many empty columns we need to fill the last row
-  const totalColumns = columns.length;
-  const emptyColumnsCount = totalColumns % COLUMNS_PER_ROW === 0
-    ? 0
-    : COLUMNS_PER_ROW - (totalColumns % COLUMNS_PER_ROW);
-
-  // Create empty column placeholders
-  const emptyColumns = Array(emptyColumnsCount).fill(null);
+  // Calculate how many empty columns we need to fill the last row - Memoized
+  const emptyColumns = useMemo(() => {
+    const totalColumns = columns.length;
+    const emptyColumnsCount = totalColumns % COLUMNS_PER_ROW === 0
+      ? 0
+      : COLUMNS_PER_ROW - (totalColumns % COLUMNS_PER_ROW);
+    return Array(emptyColumnsCount).fill(null);
+  }, [columns.length]);
 
   return (
     <div
@@ -102,6 +103,6 @@ export function MenuContent({ columns, className }: MenuContentProps) {
       ))}
     </div>
   );
-}
+});
 
 export default MenuContent;

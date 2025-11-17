@@ -3,12 +3,49 @@
 import Link from "next/link";
 import { Button, cn } from "@repo/ui";
 import { Menu, X, ChevronLeft } from "lucide-react";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback, useMemo, memo } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import type { HeaderProps, MenuItem } from "./types";
 import MenuContent from "./MenuContext";
 import { MenuCTA } from "../menu-cta";
+
+// Logo component with swap transition - Memoized for performance
+const LogoComponent = memo(({ logo, logoIcon, scrolled }: { logo: React.ReactNode; logoIcon?: React.ReactNode; scrolled: boolean }) => {
+  if (typeof logo === "string") {
+    return (
+      <div className="relative h-10 w-[130px]">
+        {/* Logo 1 - Default state */}
+        <Image
+          src={logo}
+          width={130}
+          height={40}
+          alt="logo"
+          className={cn(
+            "absolute left-0 top-0 w-full h-full transition-opacity duration-300 object-contain object-left",
+            scrolled ? "opacity-0" : "opacity-100"
+          )}
+        />
+        {/* Logo 2 - Scrolled state (if provided) */}
+        {logoIcon && typeof logoIcon === "string" && (
+          <Image
+            src={logoIcon}
+            width={130}
+            height={40}
+            alt="logo scrolled"
+            className={cn(
+              "absolute left-0 top-0 w-full h-full transition-opacity duration-300 object-contain object-left",
+              scrolled ? "opacity-100" : "opacity-0"
+            )}
+          />
+        )}
+      </div>
+    );
+  }
+  return logo;
+});
+
+LogoComponent.displayName = "LogoComponent";
 
 export function Header({
   logo,
@@ -76,61 +113,31 @@ export function Header({
     };
   }, []);
 
-  const handleMobileMenuScroll = (e: React.UIEvent<HTMLDivElement>) => {
+  const handleMobileMenuScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
     const target = e.currentTarget;
     setMobileMenuScrolled(target.scrollTop > 10);
-  };
+  }, []);
 
-  const handleMouseEnter = (menuName: string) => {
+  const handleMouseEnter = useCallback((menuName: string) => {
     // Clear any pending timeout
     if (hoverTimeoutRef.current) {
       clearTimeout(hoverTimeoutRef.current);
       hoverTimeoutRef.current = null;
     }
     setHoveredMenu(menuName);
-  };
+  }, []);
 
-  const handleMouseLeave = () => {
+  const handleMouseLeave = useCallback(() => {
     // Add delay before closing menu
     hoverTimeoutRef.current = setTimeout(() => {
       setHoveredMenu(null);
     }, 150);
-  };
+  }, []);
 
-  // Logo component with swap transition
-  const LogoComponent = ({ scrolled }: { scrolled: boolean }) => {
-    if (typeof logo === "string") {
-      return (
-        <div className="relative h-10 w-[130px]">
-          {/* Logo 1 - Default state */}
-          <Image
-            src={logo}
-            width={130}
-            height={40}
-            alt="logo"
-            className={cn(
-              "absolute left-0 top-0 w-full h-full transition-opacity duration-300 object-contain object-left",
-              scrolled ? "opacity-0" : "opacity-100"
-            )}
-          />
-          {/* Logo 2 - Scrolled state (if provided) */}
-          {logoIcon && typeof logoIcon === "string" && (
-            <Image
-              src={logoIcon}
-              width={130}
-              height={40}
-              alt="logo scrolled"
-              className={cn(
-                "absolute left-0 top-0 w-full h-full transition-opacity duration-300 object-contain object-left",
-                scrolled ? "opacity-100" : "opacity-0"
-              )}
-            />
-          )}
-        </div>
-      );
-    }
-    return logo;
-  };
+  // Memoize the current hovered menu data to avoid repeated finds
+  const currentHoveredMenu = useMemo(() => {
+    return hoveredMenu ? menus.find((m) => m.name === hoveredMenu) : null;
+  }, [hoveredMenu, menus]);
 
   return (
     <>
@@ -162,7 +169,7 @@ export function Header({
                 isSidebar && "lg:flex hidden"
               )}
             >
-              <LogoComponent scrolled={isScrolled} />
+              <LogoComponent logo={logo} logoIcon={logoIcon} scrolled={isScrolled} />
             </Link>
 
             {/* Desktop Menu - Centered */}
@@ -234,18 +241,18 @@ export function Header({
         </div>
 
         {/* Mega Menu Dropdown - Seamless Extension of Header */}
-        {hoveredMenu && (
+        {hoveredMenu && currentHoveredMenu && (
           <div
             className="hidden lg:block bg-background backdrop-blur-xl shadow-sm pt-4"
             onMouseEnter={() => handleMouseEnter(hoveredMenu)}
             onMouseLeave={handleMouseLeave}
           >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-              {menus.find((m) => m.name === hoveredMenu)?.content ? (
-                menus.find((m) => m.name === hoveredMenu)?.content
-              ) : menus.find((m) => m.name === hoveredMenu)?.columns ? (
+              {currentHoveredMenu.content ? (
+                currentHoveredMenu.content
+              ) : currentHoveredMenu.columns ? (
                 <MenuContent
-                  columns={menus.find((m) => m.name === hoveredMenu)!.columns!}
+                  columns={currentHoveredMenu.columns}
                   className="mx-auto"
                 />
               ) : null}
@@ -279,7 +286,7 @@ export function Header({
               </Button>
             ) : (
               <Link href="/" onClick={() => setSidebar(false)}>
-                <LogoComponent scrolled={mobileMenuScrolled} />
+                <LogoComponent logo={logo} logoIcon={logoIcon} scrolled={mobileMenuScrolled} />
               </Link>
             )}
 
