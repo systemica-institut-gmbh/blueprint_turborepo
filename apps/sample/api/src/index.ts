@@ -1,8 +1,7 @@
 // import { loadConfig } from "@repo/utils";
 
-// loadConfig(__dirname, "../.."); // Load the shared .env
-// loadConfig(__dirname, ".."); // Load api/.env last
-console.log(process.env);
+loadConfig(__dirname, "../.."); // Load the shared .env
+loadConfig(__dirname, ".."); // Load api/.env last
 
 import {
   databaseConfig,
@@ -11,6 +10,7 @@ import {
   createToken,
   verifyToken,
 } from "@repo/auth";
+import { setConfig as setCookieConfig } from "@repo/cookies";
 import type { SignatureAlgorithm } from "hono/utils/jwt/jwa";
 
 const JWT_ALG: SignatureAlgorithm =
@@ -24,6 +24,9 @@ updateConfig("default", {
   verifyToken,
 });
 setConfig("default");
+
+// Initialize cookie config
+setCookieConfig("default");
 
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
