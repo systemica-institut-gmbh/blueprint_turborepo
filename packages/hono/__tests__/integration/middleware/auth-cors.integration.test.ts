@@ -86,5 +86,3 @@ describe("integration: middleware auth & CORS", () => {
     expect(await ok.json()).toEqual({ secret: "shh" });
   });
 });
-
-
