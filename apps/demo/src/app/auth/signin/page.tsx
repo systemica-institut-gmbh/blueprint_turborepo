@@ -25,7 +25,6 @@ export default function SignInPage() {
   return (
     <SignIn
       onSubmit={handleSubmit}
-      onGoogleSignIn={handleGoogleSignIn}
       onBackToHome={handleBackToHome}
     />
   );

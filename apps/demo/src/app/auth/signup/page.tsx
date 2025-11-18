@@ -26,7 +26,6 @@ export default function SignUpPage() {
   return (
     <SignUp
       onSubmit={handleSubmit}
-      onGoogleSignUp={handleGoogleSignUp}
       onBackToHome={handleBackToHome}
     />
   );

@@ -7,7 +7,7 @@ export interface SignUpFormData {
   firstName: string;
   lastName: string;
   email: string;
-  mobile: string;
+  dob: string;
   password: string;
   confirmPassword: string;
 }

@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Button } from "@repo/ui/button";
 import { Text } from "@repo/ui/text";
+import { Calendar } from "../calendar/Calendar";
 import Link from "next/link";
 import type { SignUpProps, SignUpFormData } from "./types";
 
@@ -17,12 +18,61 @@ export function SignUp({
     firstName: "",
     lastName: "",
     email: "",
-    mobile: "",
+    dob: "",
     password: "",
     confirmPassword: "",
   });
 
   const [errors, setErrors] = useState<Partial<Record<keyof SignUpFormData, string>>>({});
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+  const calendarRef = useRef<HTMLDivElement>(null);
+
+  // Close calendar when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (calendarRef.current && !calendarRef.current.contains(event.target as Node)) {
+        setIsCalendarOpen(false);
+      }
+    };
+
+    if (isCalendarOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isCalendarOpen]);
+
+  // Format date for display (DD.MM.YYYY - German format)
+  const formatDateForDisplay = (date: Date | undefined): string => {
+    if (!date) return "";
+    const day = date.getDate().toString().padStart(2, "0");
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
+    const year = date.getFullYear();
+    return `${day}.${month}.${year}`;
+  };
+
+  // Handle date selection from calendar
+  const handleDateSelect = (date: Date | undefined) => {
+    setSelectedDate(date);
+    if (date) {
+      // Format as YYYY-MM-DD for the form data
+      const year = date.getFullYear();
+      const month = (date.getMonth() + 1).toString().padStart(2, "0");
+      const day = date.getDate().toString().padStart(2, "0");
+      const formattedDate = `${year}-${month}-${day}`;
+
+      setFormData((prev) => ({ ...prev, dob: formattedDate }));
+      setIsCalendarOpen(false);
+
+      // Clear error when user selects a date
+      if (errors.dob) {
+        setErrors((prev) => ({ ...prev, dob: undefined }));
+      }
+    }
+  };
 
   const validateStep1 = () => {
     const newErrors: Partial<Record<keyof SignUpFormData, string>> = {};
@@ -41,10 +91,15 @@ export function SignUp({
       newErrors.email = "Bitte geben Sie eine gültige E-Mail ein";
     }
 
-    if (!formData.mobile) {
-      newErrors.mobile = "Mobilnummer ist erforderlich";
-    } else if (!/^[0-9]{10,}$/.test(formData.mobile.replace(/[-\s]/g, ""))) {
-      newErrors.mobile = "Bitte geben Sie eine gültige Mobilnummer ein";
+    if (!formData.dob) {
+      newErrors.dob = "Geburtsdatum ist erforderlich";
+    } else {
+      const dob = new Date(formData.dob);
+      const today = new Date();
+      const age = today.getFullYear() - dob.getFullYear();
+      if (age < 13) {
+        newErrors.dob = "Sie müssen mindestens 13 Jahre alt sein";
+      }
     }
 
     setErrors(newErrors);
@@ -174,19 +229,43 @@ export function SignUp({
                   )}
                 </div>
 
-                <div>
+                <div className="relative">
                   <label className="block text-foreground text-sm mb-2 font-inter tracking-tighter font-bold">
-                    Mobilnummer
+                    Geburtsdatum
                   </label>
-                  <input
-                    type="tel"
-                    placeholder="+49 (123) 456-7890"
-                    value={formData.mobile}
-                    onChange={handleChange("mobile")}
-                    className="w-full border-0 border-b-2 border-gray-200 bg-transparent pb-2 text-base font-normal text-foreground transition-colors focus:border-black focus:outline-none font-inter"
-                  />
-                  {errors.mobile && (
-                    <p className="mt-1 text-sm text-red-500">{errors.mobile}</p>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      readOnly
+                      placeholder="TT.MM.JJJJ"
+                      value={formatDateForDisplay(selectedDate)}
+                      onClick={() => setIsCalendarOpen(!isCalendarOpen)}
+                      className="w-full border-0 border-b-2 border-gray-200 bg-transparent pb-2 text-base font-normal text-foreground transition-colors focus:border-black focus:outline-none font-inter cursor-pointer"
+                    />
+                    {isCalendarOpen && (
+                      <div
+                        ref={calendarRef}
+                        className="absolute z-50 mt-2 bg-background border border-border rounded-lg shadow-lg p-3"
+                      >
+                        <Calendar
+                          mode="single"
+                          selected={selectedDate}
+                          onSelect={handleDateSelect}
+                          captionLayout="dropdown"
+                          startMonth={new Date(1920, 0)}
+                          endMonth={new Date(new Date().getFullYear() - 13, 11)}
+                          defaultMonth={selectedDate || new Date(new Date().getFullYear() - 20, 0, 1)}
+                          disabled={(date) => {
+                            const maxDate = new Date();
+                            maxDate.setFullYear(maxDate.getFullYear() - 13);
+                            return date > maxDate || date < new Date(1920, 0, 1);
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                  {errors.dob && (
+                    <p className="mt-1 text-sm text-red-500">{errors.dob}</p>
                   )}
                 </div>
 
