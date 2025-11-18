@@ -116,8 +116,14 @@ export const productSchema = z
       })
       .optional(),
     image: z
-      .instanceof(File)
-      .meta({ openapi: { type: "string", format: "binary" } })
+      .any()
+      .refine(
+        (v) =>
+          v &&
+          typeof v === "object" &&
+          typeof (v as any).arrayBuffer === "function",
+        { message: "Invalid file" },
+      )
       .optional(),
     withdrawalPeriod: z.coerce
       .number()
@@ -278,8 +284,14 @@ export const updateProductSchema = z
       message: "Product description is required.",
     }),
     image: z
-      .instanceof(File)
-      .meta({ openapi: { type: "string", format: "binary" } })
+      .any()
+      .refine(
+        (v) =>
+          v &&
+          typeof v === "object" &&
+          typeof (v as any).arrayBuffer === "function",
+        { message: "Invalid file" },
+      )
       .optional(),
     withdrawalPeriod: z.coerce
       .number()

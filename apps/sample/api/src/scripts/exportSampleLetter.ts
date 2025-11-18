@@ -45,7 +45,6 @@ export async function exportSampleLetter() {
 
   const renderResult = await renderPdfTemplate(data as any);
   const pdfBuffer = await exportPdf({
-    template: data.template,
     pdfFormat: data.pdfFormat,
     renderResult,
   });

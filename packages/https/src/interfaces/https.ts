@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export type Method =
   | "GET"
   | "POST"
@@ -59,7 +60,7 @@ export type LoggerHooks = {
   }) => void;
 };
 
-export interface HttpsConfig {
+export type HttpsConfig = {
   baseURL?: string;
   headers?: HeadersInit;
   timeout?: number;
@@ -71,24 +72,24 @@ export interface HttpsConfig {
   validateStatus?: (s: number) => boolean;
   credentials?: RequestCredentials;
   logger?: LoggerHooks;
-}
+};
 
-export interface RequestConfig extends HttpsConfig {
+export type RequestConfig = {
   url: string;
   method?: Method;
   params?: Record<string, any>;
   data?: unknown;
   signal?: AbortSignal;
   raw?: boolean;
-}
+} & HttpsConfig;
 
-export interface Response<T = unknown> {
+export type Response<T = unknown> = {
   status: number;
   headers: Headers;
   data: T;
   url: string;
   config: RequestConfig;
-}
+};
 
 export type ReqInterceptor = (
   cfg: RequestConfig,
@@ -100,15 +101,15 @@ export type ResRejected = (
   err: unknown,
 ) => Response | unknown | Promise<Response | unknown>;
 
-export interface HttpsError extends Error {
+export type HttpsError = {
   isHttpsError: true;
   status?: number;
   requestId?: string;
   config: RequestConfig;
   response?: Response;
-}
+} & Error;
 
-export interface Instance {
+export type Instance = {
   defaults: HttpsConfig;
   interceptors: {
     request: { use(fn: ReqInterceptor): number; eject(id: number): void };
@@ -152,7 +153,7 @@ export interface Instance {
     data?: unknown,
     cfg?: Omit<RequestConfig, "url" | "method" | "data">,
   ): Promise<Response<T>>;
-}
+};
 
 export function isHttpsError(x: unknown): x is HttpsError {
   return (

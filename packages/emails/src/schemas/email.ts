@@ -8,7 +8,7 @@ import { optionalUrl } from "@repo/validation/zod/url";
 import { email } from "@repo/validation/zod/email";
 import { integer, positiveInteger } from "@repo/validation/zod/number";
 import { optionalBool } from "@repo/validation/zod/boolean";
-import { defaultConfig } from "../configs/email";
+import { getEmailConfig } from "../configs/email";
 import { asNonEmptyArray } from "@repo/validation/zod/array";
 
 // helper
@@ -150,10 +150,10 @@ const addressUnion = z.union([
   z.object({ name: optionalNonEmptyString, address: email }).strict(),
 ]);
 
-const addressesUnion = z.union([
-  addressUnion, 
-  z.array(addressUnion).min(1)
-]);
+const addressesUnion = z.union([addressUnion, z.array(addressUnion).min(1)]);
+
+export type EmailAddress = z.infer<typeof addressUnion>;
+export type EmailAddresses = z.infer<typeof addressesUnion>;
 
 // Optional envelope (bounce and RCPT control)
 const envelopeSchema = z
@@ -205,7 +205,8 @@ export const sendEmailSchema = z
         z.any(),
       )
       .optional(),
-    attachments: z.array(attachmentSchema)
+    attachments: z
+      .array(attachmentSchema)
       .refine((arr) => arr.length <= 50, "Maximum 50 attachments allowed")
       .optional(),
     ics: optionalNonEmptyString.refine(
@@ -246,7 +247,7 @@ export const sendEmailSchema = z
       let total = 0;
 
       for (let i = 0; i < v.attachments.length; i++) {
-        const att = v.attachments[i] as any;
+        const att = v.attachments[i];
         if (!att) continue;
 
         // unique cid
@@ -271,7 +272,8 @@ export const sendEmailSchema = z
         }
       }
 
-      if (total > defaultConfig.MAX_TOTAL_ATTACHMENTS_BYTES) {
+      const config = getEmailConfig();
+      if (total > config.MAX_TOTAL_ATTACHMENTS_BYTES) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: `Total attachments size exceeds 20 MB (got ${(total / (1024 * 1024)).toFixed(2)} MB).`,
@@ -281,21 +283,22 @@ export const sendEmailSchema = z
     }
 
     // total recipients cap across to + cc + bcc (replyTo not counted)
-    const flatten = (val: unknown): any[] => {
+    const flatten = (val: unknown): EmailAddress[] => {
       if (!val) return [];
       if (Array.isArray(val)) return val;
-      return [val];
+      return [val as EmailAddress];
     };
-    const countAddr = (arr: any[]): number => arr.length;
+    const countAddr = (arr: EmailAddress[]): number => arr.length;
     const totalRecipients =
       countAddr(flatten(v.to)) +
       countAddr(flatten(v.cc)) +
       countAddr(flatten(v.bcc));
 
-    if (totalRecipients > defaultConfig.MAX_TOTAL_RECIPIENTS) {
+    const config = getEmailConfig();
+    if (totalRecipients > config.MAX_TOTAL_RECIPIENTS) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: `Total recipients (to+cc+bcc) exceeds ${defaultConfig.MAX_TOTAL_RECIPIENTS} (got ${totalRecipients}).`,
+        message: `Total recipients (to+cc+bcc) exceeds ${config.MAX_TOTAL_RECIPIENTS} (got ${totalRecipients}).`,
         path: ["to"],
       });
     }

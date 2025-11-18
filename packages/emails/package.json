@@ -20,14 +20,15 @@
     "test": "bun test",
     "clean": "rimraf dist",
     "build": "tsup",
-    "dev": "tsup --watch"
+    "dev": "tsup --watch",
+    "lint": "eslint ./src __tests__",
+    "lint:fix": "eslint ./src __tests__ --fix"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
     "@repo/design-system": "workspace:*",
-    "@repo/shared": "workspace:*",
     "@repo/validation": "workspace:*",
     "@repo/utils": "workspace:*",
     "handlebars": "^4.7.8",
@@ -44,6 +45,8 @@
     "@types/uuid": "^10.0.0",
     "bun-types": "latest",
     "rimraf": "^5",
+     "@repo/eslint-config": "workspace:*",
+
     "tsup": "^8"
   }
 }

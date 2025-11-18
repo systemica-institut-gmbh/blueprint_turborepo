@@ -10,16 +10,16 @@ import {
   type smtpConfig,
   type senderConfig,
 } from "../schemas/email";
-import { updateConfig } from "../configs/email";
+// Removed updateConfig import as it's no longer needed
 
 /**
  * Utility function to pick only defined (non-undefined) properties from an object
  * @param obj - The object to filter
  * @returns Object containing only defined properties
  */
-const omitUndefined = <T extends Record<string, any>>(obj: T): Partial<T> =>
+const omitUndefined = <T extends Record<string, unknown>>(obj: T): Partial<T> =>
   Object.fromEntries(
-    Object.entries(obj).filter(([_, v]) => v !== undefined),
+    Object.entries(obj).filter(([, v]) => v !== undefined),
   ) as Partial<T>;
 
 const formatEmailWithAlias = (
@@ -126,13 +126,6 @@ export const createTransport = ({
       ...validatedSender,
     });
   }
-
-  // update config
-  updateConfig({
-    senderDetails: validatedSender,
-    transporterOptions: { ...validatedTransporter },
-    emailHost: host,
-  });
 
   return transporter;
 };

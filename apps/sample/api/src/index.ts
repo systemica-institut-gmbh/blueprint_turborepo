@@ -1,8 +1,29 @@
-import { loadConfig } from "@repo/utils";
+// import { loadConfig } from "@repo/utils";
 
-loadConfig(__dirname, "../.."); // Load the shared .env
-loadConfig(__dirname, ".."); // Load api/.env last
-console.log(process.env.NODE_ENV);
+// loadConfig(__dirname, "../.."); // Load the shared .env
+// loadConfig(__dirname, ".."); // Load api/.env last
+console.log(process.env);
+
+import {
+  databaseConfig,
+  updateConfig,
+  setConfig,
+  createToken,
+  verifyToken,
+} from "@repo/auth";
+import type { SignatureAlgorithm } from "hono/utils/jwt/jwa";
+
+const JWT_ALG: SignatureAlgorithm =
+  (process.env.JWT_ALG as SignatureAlgorithm) ||
+  (process.env.PRIVATE_JWK && process.env.PUBLIC_JWK ? "EdDSA" : "HS256");
+
+updateConfig("default", {
+  ...databaseConfig.default,
+  algorithm: JWT_ALG,
+  createToken,
+  verifyToken,
+});
+setConfig("default");
 
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
@@ -11,25 +32,24 @@ import { ZodError } from "zod";
 import { openAPISpecs } from "hono-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
 import { sessionMiddleware } from "hono-sessions";
+import type { MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
-import "./configs/email";
 
-// @ts-ignore (TODO: fix this)
+// @ts-expect-error (TODO: fix this)
 import { RedisStoreAdapter } from "hono-sessions-redis";
 import { rateLimiter } from "@repo/middleware/rateLimiter";
-import { connectToMongoDB } from "@repo/configs/mongodb";
-import { initBullMQ } from "../../../../packages/configs/src/bullMQ";
-import { initRedisClient } from "../../../../packages/configs/src/redis";
+import { connectToMongoDb } from "@repo/mongodb";
+import { connectToRedis } from "@repo/redis";
 import routes from "./routes";
-import { seedInitialDataProcessor } from "@repo/seeders/processors";
-import { exportSampleLetter } from "./scripts/exportSampleLetter";
+import { seedInitialDataProcessor } from "@repo/seeders";
+// import { exportSampleLetter } from "./scrxportSampleLetter";
 
 const app = new Hono();
 
-// Initialize Redis client for sessions
-const redisClient = initRedisClient();
+// Initialize Redis client for se
+const redisClient = connectToRedis();
 
 const store = new RedisStoreAdapter({
   prefix: "AppPrefix:",
@@ -42,21 +62,19 @@ app.use(logger());
 app.use(secureHeaders());
 
 app.use(
-  "*",
+  "/api/*",
   sessionMiddleware({
     store,
-    encryptionKey: process.env.SESSION_SECRET, // Required for CookieStore, recommended for others.
-    // You can also supply a function instead of a plain string
-    // encryptionKey: () => 'function_that_returns_a_long_string'
-    expireAfterSeconds: 900, // Expire session after 15 minutes of inactivity
-    autoExtendExpiration: true, // Extend the session expiration time automatically. Defaults to true
+    encryptionKey: process.env.SESSION_SECRET as string,
+    expireAfterSeconds: 900,
+    autoExtendExpiration: true,
     cookieOptions: {
-      sameSite: "Lax", // Recommended for basic CSRF protection in modern browsers
-      path: "/", // Required for this library to work properly
-      httpOnly: true, // Recommended to avoid XSS attacks
+      sameSite: "Lax",
+      path: "/",
+      httpOnly: true,
       secure: process.env.NODE_ENV === "production",
     },
-  }),
+  }) as unknown as MiddlewareHandler,
 );
 
 app.onError((error, c) => {
@@ -90,24 +108,19 @@ app.use(
 );
 
 const init = async () => {
-  const bull = initBullMQ();
-
-  // fetching all queues
-  await bull.fetchQueuesFromRedis();
-
   // Connect to the database
-  await connectToMongoDB();
+  await connectToMongoDb();
 
   // Seed initial data
   await seedInitialDataProcessor();
 
-  // Generate a sample PDF once on startup
-  try {
-    const pdfPath = await exportSampleLetter();
-    console.log(`[pdf] Sample letter exported to: ${pdfPath}`);
-  } catch (err) {
-    console.warn(`[pdf] Sample letter export failed:`, err);
-  }
+  // // Generate a sample PDF once on startup
+  // try {
+  //   const pdfPath = await exportSampleLetter();
+  //   console.log(`[pdf] Sample letter exported to: ${pdfPath}`);
+  // } catch (err) {
+  //   console.warn(`[pdf] Sample letter export failed:`, err);
+  // }
 
   app.get("/", (c) => {
     return c.json({ message: "Hello World" });

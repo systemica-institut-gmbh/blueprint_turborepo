@@ -70,7 +70,6 @@ const handler = async () => {
   });
   // fs.writeFileSync("output-payment-reminder.html", result.htmlContent);
   const pdf = await exportPdf({
-    template,
     pdfFormat: "portrait",
     renderResult: result,
   });

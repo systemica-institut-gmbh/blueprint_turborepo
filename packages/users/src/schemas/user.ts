@@ -35,8 +35,16 @@ export const updateUserSchema = z
     contactNumber: z.string(),
     website: z.string(),
     avatar: z
-      .instanceof(File)
-      .meta({ openapi: { type: "string", format: "binary" } }),
+      .any()
+      .refine(
+        (v) =>
+          v &&
+          typeof v === "object" &&
+          typeof (v as any).arrayBuffer === "function",
+        {
+          message: "Invalid file",
+        },
+      ) as any,
     address: z
       .object({
         streetAndHouseNumber: z.string(),
@@ -58,19 +66,19 @@ export type UpdateUserJsonPayload = z.infer<typeof updateUserJsonSchema>;
 // Multipart form variant that REQUIRES avatar
 export const updateUserFormSchema = z.object({
   // Accept File-like objects (File/Blob) as long as they support arrayBuffer()
-  avatar: z
-    .any()
-    .refine(
-      (v) =>
-        v &&
-        typeof v === "object" &&
-        typeof (v as any).arrayBuffer === "function",
-      {
-        message: "Invalid file",
-      },
-    )
-    .meta({ openapi: { type: "string", format: "binary" } })
-    .optional(),
+  avatar: (
+    z
+      .any()
+      .refine(
+        (v) =>
+          v &&
+          typeof v === "object" &&
+          typeof (v as any).arrayBuffer === "function",
+        {
+          message: "Invalid file",
+        },
+      ) as any
+  ).optional(),
   title: z.string().optional(),
   firstName: z.string().optional(),
   lastName: z.string().optional(),
@@ -115,10 +123,19 @@ export const handleUserSendEmailSchema = z.object({
   subject: z.string(),
   userId: z.string(),
   body: z.string(),
-  attachments: z
-    .instanceof(File)
-    .meta({ openapi: { type: "string", format: "binary" } })
-    .optional(),
+  attachments: (
+    z
+      .any()
+      .refine(
+        (v) =>
+          v &&
+          typeof v === "object" &&
+          typeof (v as any).arrayBuffer === "function",
+        {
+          message: "Invalid file",
+        },
+      ) as any
+  ).optional(),
 });
 
 export type HandleUserSendEmailPayload = z.infer<

@@ -44,3 +44,4 @@ turborepo/data
 # Test results
 tests/*
 bun.lock
+.cursorignore

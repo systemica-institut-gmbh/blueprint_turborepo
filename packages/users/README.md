@@ -23,8 +23,7 @@ This package handles user profile management and provides:
 src/
 ├── configs/          # User management configuration (if any)
 ├── interfaces/       # TypeScript interfaces and types
-│   ├── decoded.ts       # Decoded token interfaces
-│   └── index.ts
+│   └── decoded.ts       # Decoded token interfaces
 ├── middlewares/      # User-related middlewares (if any)
 ├── models/           # Mongoose schemas for user data
 │   ├── user.ts          # Main user model with cipher generation
@@ -85,7 +84,7 @@ emailSchedules: [
 
 When a user is deleted, the system automatically removes:
 
-- Authentication details (`AuthDetail`)
+- Authentication details (`AuthDetails`)
 - Password reset tokens (`ResetPassword`)
 - User details (`UserDetails`)
 - Associated tickets, notes, and attachments

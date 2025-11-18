@@ -24,6 +24,7 @@ describe("requestId extraction", () => {
       caught = e;
     }
     expect(isHttpsError(caught)).toBe(true);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((caught as any).requestId).toBe("abc-123");
     server.stop(true);
   });

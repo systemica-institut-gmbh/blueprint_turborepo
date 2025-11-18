@@ -17,7 +17,7 @@ export async function setupRequestInterception(
 ): Promise<void> {
   // Validate templates if provided
   if (templates) {
-    for (const [_, template] of Object.entries(templates)) {
+    for (const [, template] of Object.entries(templates)) {
       if (template && /https?:\/\//i.test(template)) {
         const error = new Error(
           `PDF generation failed: External resources are not allowed`,

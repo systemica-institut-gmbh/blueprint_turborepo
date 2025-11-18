@@ -21,6 +21,7 @@ export async function sleep(ms: number, signal?: AbortSignal): Promise<void> {
     }
     const delay = Math.ceil(Math.max(remaining, 0));
     await new Promise<void>((resolve, reject) => {
+      // eslint-disable-next-line prefer-const
       let timer: ReturnType<typeof setTimeout> | undefined;
       const onAbort = () => {
         cleanup();

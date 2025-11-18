@@ -25,17 +25,12 @@ export type TemplateParams = {
 export type CreateProcessorParams = {
   pdfFormat?: "portrait" | "landscape";
   template: TemplateParams;
+  theme?: import("@repo/design-system").Theme;
 };
 
 export type RenderPdfProcessorParams = {
-  template: TemplateParams;
   pdfFormat: "portrait" | "landscape";
-  margin?: {
-    top: string;
-    bottom: string;
-    right?: string;
-    left?: string;
-  } | null;
+  renderResult: RenderPdfResult;
 };
 
 export type RenderPdfResult = {
@@ -73,4 +68,35 @@ export type MergePdfProcessorParams = {
    * Styling options for filename annotations. Only used when originalFilenameAnnotations is provided.
    */
   annotationStyle?: FilenameAnnotationStyle;
+};
+
+export type PdfPageStructure = {
+  pageCount: number;
+  isSinglePage: boolean;
+};
+
+export type PdfConfig = {
+  templateFolderPath: string;
+  cssVariables: Record<string, string>;
+  MAX_BROWSER_AGE_MS: number;
+  MAX_BROWSER_USAGE: number;
+  MAX_PAGE_POOL_SIZE: number;
+  FORMAT: string;
+  ORIENTATION: {
+    PORTRAIT: string;
+    LANDSCAPE: string;
+  };
+  PDF_OPTIONS: {
+    printBackground: boolean;
+    preferCSSPageSize: boolean;
+    displayHeaderFooter: boolean;
+  };
+  BROWSER: {
+    HEADLESS: boolean;
+  };
+  TIMEZONE: string;
+  CACHE: {
+    MAX_SIZE: number;
+    TTL_MS: number;
+  };
 };

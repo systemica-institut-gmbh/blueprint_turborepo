@@ -1,5 +1,5 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
-import { applyEncryption } from "@repo/encryption/mongoose/plugin";
+import { applyEncryption } from "@repo/encryption";
 
 const schema = new Schema(
   {

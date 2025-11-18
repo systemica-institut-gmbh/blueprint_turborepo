@@ -25,7 +25,8 @@ packages.
 │   ├── auth/              # Authentication & authorization
 │   ├── users/             # User management
 │   ├── products/          # Product management
-│   ├── shared/            # Cross-cutting utilities
+│   ├── utils/             # Cross-cutting utilities
+│   ├── hono/              # HTTP types and helpers
 │   └── ui/                # React components
 └── turbo.json             # Turborepo configuration
 ```
@@ -54,11 +55,11 @@ ALWAYS follow this pattern for domain packages:
 
 ### **4. Authentication & Authorization**
 
-Use the `authenticateUser` middleware from `@repo/auth` for protected routes:
+Use the `authenticateUser` middleware from `@repo/auth` (root export) for
+protected routes:
 
 ```typescript
-import { authenticateUser } from "@repo/auth/middlewares";
-import { RoleEnum } from "@repo/auth/constants";
+import { authenticateUser, RoleEnum } from "@repo/auth";
 
 // Specific roles
 app.get(
@@ -79,7 +80,7 @@ app.get("/public", authenticateUser({ allowUnauthenticated: true }), handler);
 All services must return the standardized `ServiceResponse`:
 
 ```typescript
-import { ServiceResponse } from "@repo/shared/interfaces/http/response";
+import { ServiceResponse } from "@repo/hono";
 
 export async function createUser(
   payload: CreateUserPayload,
@@ -120,10 +121,9 @@ export async function createUser(
 
 ### **Shared Infrastructure:**
 
-- Cross-cutting utilities: `packages/shared/src/`
-- Configurations: `packages/shared/src/configs/`
-- Templates: `packages/shared/src/templates/`
-- Common processors: `packages/shared/src/processors/`
+- Cross-cutting utilities: `packages/utils/src/`
+- HTTP app types/helpers: `packages/hono/src/`
+- Templates and emails: `packages/emails/src/`
 
 ## **Database & Models:**
 
@@ -185,7 +185,8 @@ Use workspace aliases defined in package.json:
 
 - `@repo/auth` for authentication package
 - `@repo/users` for user management
-- `@repo/shared` for shared utilities
+- `@repo/utils` for shared utilities
+- `@repo/hono` for app types and helpers
 - `@repo/products` for product management
 - Import from package index.ts for clean public APIs
 
@@ -213,10 +214,10 @@ Use workspace aliases defined in package.json:
 
 ```typescript
 // packages/users/src/routes/users.ts
-import { App } from "@repo/configs/hono/app";
+import type { App } from "@repo/hono";
 import { validator as zValidator } from "hono-openapi/zod";
 import { describeRoute } from "hono-openapi";
-import { authenticateUser } from "@repo/auth/middlewares";
+import { authenticateUser, RoleEnum } from "@repo/auth";
 
 export const registerUsersRoutes = (app: App) => {
   app.post(

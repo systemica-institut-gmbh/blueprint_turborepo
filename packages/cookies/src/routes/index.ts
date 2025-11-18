@@ -1,4 +1,4 @@
-import type { App } from "@repo/configs/hono/app";
+import type { App } from "@repo/hono";
 import { zValidator } from "@hono/zod-validator";
 import type { CookiePayload, CookieByNamePayload } from "../schemas";
 import { describeRoute } from "hono-openapi";

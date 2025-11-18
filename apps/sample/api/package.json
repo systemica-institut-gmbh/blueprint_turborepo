@@ -2,12 +2,15 @@
   "name": "api",
   "type": "module",
   "scripts": {
-    "dev": "nodemon --watch src --watch ../../packages --exec bun run src/index.ts",
+    "dev": "nodemon --watch src --watch ../../packages --exec \"bun --env-file=../.env.development --env-file=.env.development run src/index.ts\"",
     "start": "bun run src/index.ts",
     "format": "prettier -w .",
     "format:check": "prettier -c ."
   },
   "dependencies": {
+    "@repo/auth": "workspace:*",
+    "@repo/clients": "workspace:*",
+    "@repo/contact-form": "workspace:*",
     "@repo/pdfs": "workspace:*",
     "@repo/emails": "workspace:*",
     "@hono/zod-validator": "^0.7.2",
@@ -20,7 +23,11 @@
     "zod": "^4.0.17",
     "zod-openapi": "^5.3.1",
     "@repo/qr-code": "workspace:*",
-    "@repo/encryption": "workspace:*"
+    "@repo/mongodb": "workspace:*",
+    "@repo/redis": "workspace:*",
+    "@repo/encryption": "workspace:*",
+    "@repo/seeders": "workspace:*",
+    "@repo/users": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "^1.2.21",

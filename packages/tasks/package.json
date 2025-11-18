@@ -1,10 +1,25 @@
 {
   "name": "@repo/tasks",
-  "version": "1.0.0",
-  "main": "src/index.ts",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "dev": "bun run src/index.ts",
-    "build": "tsc",
+    "clean": "rimraf dist",
+    "build": "tsup",
+    "dev": "tsup --watch",
     "test": "bun test"
   },
   "dependencies": {
@@ -12,13 +27,14 @@
     "@bull-board/hono": "^5.8.0",
     "@hono/node-server": "^1.19.4",
     "bullmq": "5.8.0",
-    "zod": "^4.1.11"
-  },
-  "devDependencies": {
-    "typescript": "^5.5.3",
-    "@types/node": "^20.0.0"
+    "@repo/redis": "workspace:*"
   },
   "peerDependencies": {
-    "@repo/configs": "workspace:*"
+    "hono": "^4"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "rimraf": "^5",
+    "tsup": "^8"
   }
 }
