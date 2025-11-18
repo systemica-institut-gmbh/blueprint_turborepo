@@ -31,7 +31,7 @@ t.use(`${prefix}/*`, async (c, next) => {
   c.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
 
   if (c.req.method === "OPTIONS") {
-    return c.text("", 204);
+    return c.body(null, 204);
   }
   await next();
 });
