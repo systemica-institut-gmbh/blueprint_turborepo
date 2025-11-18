@@ -23,6 +23,7 @@ import { regenerateRecoveryCodesProcessor } from "../processors/recovery/regener
 
 // email transport handled via sendEmail service (env-configured)
 import { type ServiceResponse } from "@repo/hono";
+import { TaskUtils } from "@repo/tasks";
 import { baseRoleTypes } from "../constants/role";
 
 import { getConfig } from "../configs/auth";
@@ -1022,23 +1023,27 @@ export const forgotPasswordService = async (
       ? `${user.firstName} ${user.lastName}`
       : "";
 
-  // Render email using emails package (contents/forgotPassword.html)
-  const { html, text } = await renderEmailTemplateProcessor("forgotPassword", {
-    salutation: greetingName ? `Hallo ${greetingName}` : "Hallo",
-    body: {
-      link: `${process.env.LIVE_LINK}auth/recovery/password/${createData?._id}`,
-    },
-    signoff: "Ihr Systemica Team",
-    footer: "Systemica - Systemisch Erleben",
-  });
+  const resetLink = `${
+    process.env.LIVE_LINK || ""
+  }auth/recovery/password/${createData?._id}`;
 
-  // Send email via high-level service
-  await sendEmail({
-    to: email,
-    subject: emailSubject,
-    html,
-    text,
-  });
+  const queueName = "main";
+
+  TaskUtils.scheduleTask(
+    queueName,
+    "send-forgot-password-email",
+    {
+      email,
+      greetingName,
+      resetLink,
+      subject: emailSubject,
+      signoff: "Ihr Systemica Team",
+      footer: "Systemica - Systemisch Erleben",
+    },
+    {
+      taskId: `forgot-password:${createData?._id}`,
+    },
+  );
 
   if (session) {
     session.deleteSession();

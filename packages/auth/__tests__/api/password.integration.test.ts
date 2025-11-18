@@ -19,6 +19,13 @@ mock.module("@repo/emails", () => ({
   sendEmail: sendEmailMock,
 }));
 
+const scheduleTaskMock = mock(async () => "job-123");
+mock.module("@repo/tasks", () => ({
+  TaskUtils: {
+    scheduleTask: scheduleTaskMock,
+  },
+}));
+
 describe("Auth password routes", () => {
   beforeAll(async () => {
     setTestEnv();

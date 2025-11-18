@@ -8,7 +8,10 @@ import type { ProcessorMap } from "../types/task";
 import type { RunnerOptions, TaskHooks } from "../interfaces/task";
 
 // Import real processor from auth package (public entry)
-import { generateTotpProcessor } from "@repo/auth";
+import {
+  generateTotpProcessor,
+  sendForgotPasswordEmailProcessor,
+} from "@repo/auth";
 
 // Processors with Zod validation inside each processor
 const processors: ProcessorMap = {
@@ -54,6 +57,9 @@ const processors: ProcessorMap = {
     });
 
     return result;
+  },
+  "send-forgot-password-email": async (data) => {
+    await sendForgotPasswordEmailProcessor(data);
   },
 };
 

@@ -10,6 +10,7 @@ import { registerCookieRoutes } from "@repo/cookies/routes";
 import { registerContactRoutes } from "@repo/contact-form/routes";
 import { registerUsersRoutes } from "@repo/users";
 import { registerClientsRoutes } from "@repo/clients";
+import { setupBullBoardMonitoring } from "@repo/tasks";
 
 const app = new Hono<{
   Variables: JwtVariables & {
@@ -24,5 +25,9 @@ registerAuthRoutes(app.basePath("/auth"));
 // registerContactRoutes(app.basePath("/contacts"));
 registerUsersRoutes(app.basePath("/users"));
 registerClientsRoutes(app.basePath("/clients"));
+
+setupBullBoardMonitoring(app, {
+  queueNames: ["main"],
+});
 
 export default app;

@@ -1,4 +1,4 @@
-import { loadConfig } from "@repo/utils/env/loadConfig";
+import { loadConfig } from "@repo/utils";
 
 // Load environment configs
 loadConfig(__dirname, "../../.."); // Load shared .env

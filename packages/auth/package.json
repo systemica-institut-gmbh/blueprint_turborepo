@@ -44,6 +44,7 @@
     "speakeasy": "^2.0.0",
     "@repo/mongodb": "workspace:*",
     "@repo/emails": "workspace:*",
-    "@repo/utils": "workspace:*"
+    "@repo/utils": "workspace:*",
+    "@repo/tasks": "workspace:*"
   }
 }
