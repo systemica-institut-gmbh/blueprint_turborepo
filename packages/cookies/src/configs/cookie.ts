@@ -1,4 +1,4 @@
-import { type CookieConfig } from "../interfaces";
+import { type CookieConfig } from "../interfaces/cookie";
 
 export const cookieConfigs: Record<string, CookieConfig> = {
   default: {

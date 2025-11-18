@@ -1,3 +1,4 @@
+/* eslint-disable no-useless-catch */
 import crypto from "crypto";
 import type { Context } from "hono";
 import type { CookieOptions } from "hono/utils/cookie";
@@ -9,11 +10,11 @@ import {
   setSignedCookie,
 } from "hono/cookie";
 
-import { CookieConsent } from "../models";
+import { CookieConsent } from "../models/CookieConsent";
 
-import { getConfig } from "../configs";
+import { getConfig } from "../configs/cookie";
 import { type ServiceResponse } from "@repo/hono";
-import type { CookiePayload, CookieByNamePayload } from "../schemas";
+import type { CookiePayload, CookieByNamePayload } from "../schemas/schema";
 
 const XSRF_TOKEN_MAX_AGE = 60 * 60 * 1000; // 1 hour in ms
 const XSRF_SLIDING_REFRESH_THRESHOLD = 40 * 60 * 1000; // 40 minutes in ms
@@ -71,7 +72,7 @@ export const setCookieService = async (
       c,
       "cookieConsent",
       JSON.stringify(cookieConsentPayload),
-      process.env.COOKIE_SECRET,
+      process.env.COOKIE_SECRET as string,
       {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
@@ -104,7 +105,7 @@ export const setCookieService = async (
           c,
           "XSRF-ISSUED-AT",
           now.toISOString(),
-          process.env.COOKIE_SECRET,
+          process.env.COOKIE_SECRET as string,
           {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",

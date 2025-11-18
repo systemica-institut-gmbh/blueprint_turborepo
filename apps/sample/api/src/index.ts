@@ -1,8 +1,7 @@
-// import { loadConfig } from "@repo/utils";
+import { loadConfig } from "@repo/utils";
 
-// loadConfig(__dirname, "../.."); // Load the shared .env
-// loadConfig(__dirname, ".."); // Load api/.env last
-console.log(process.env);
+loadConfig(__dirname, "../.."); // Load the shared .env
+loadConfig(__dirname, ".."); // Load api/.env last
 
 import {
   databaseConfig,
@@ -11,6 +10,7 @@ import {
   createToken,
   verifyToken,
 } from "@repo/auth";
+import { setConfig as setCookieConfig } from "@repo/cookies";
 import type { SignatureAlgorithm } from "hono/utils/jwt/jwa";
 
 const JWT_ALG: SignatureAlgorithm =
@@ -25,11 +25,15 @@ updateConfig("default", {
 });
 setConfig("default");
 
+// Initialize cookie config
+setCookieConfig("default");
+
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { MongooseError } from "mongoose";
 import { ZodError } from "zod";
-import { openAPISpecs } from "hono-openapi";
+import { openAPIRouteHandler } from "hono-openapi";
+
 import { Scalar } from "@scalar/hono-api-reference";
 import { sessionMiddleware } from "hono-sessions";
 import type { MiddlewareHandler } from "hono";
@@ -40,10 +44,10 @@ import { secureHeaders } from "hono/secure-headers";
 // @ts-expect-error (TODO: fix this)
 import { RedisStoreAdapter } from "hono-sessions-redis";
 import { rateLimiter } from "@repo/middleware/rateLimiter";
-import { connectToMongoDb } from "@repo/mongodb";
+// import { connectToMongoDb } from "@repo/mongodb";
 import { connectToRedis } from "@repo/redis";
 import routes from "./routes";
-import { seedInitialDataProcessor } from "@repo/seeders";
+// import { seedInitialDataProcessor } from "@repo/seeders";
 // import { exportSampleLetter } from "./scrxportSampleLetter";
 
 const app = new Hono();
@@ -109,10 +113,10 @@ app.use(
 
 const init = async () => {
   // Connect to the database
-  await connectToMongoDb();
+  // await connectToMongoDb();
 
   // Seed initial data
-  await seedInitialDataProcessor();
+  // await seedInitialDataProcessor();
 
   // // Generate a sample PDF once on startup
   // try {
@@ -134,13 +138,14 @@ const init = async () => {
 
   app.get(
     "/openapi",
-    openAPISpecs(app, {
+    openAPIRouteHandler(app, {
       documentation: {
         info: {
           title: "Hono",
           version: "1.0.0",
           description: "API for the application",
         },
+
         servers: [
           {
             url: "http://localhost:4000",
@@ -159,7 +164,7 @@ const init = async () => {
   );
 };
 
-init();
+await init();
 
 export { app };
 

@@ -1,5 +1,5 @@
 import { type App } from "@repo/hono";
-import { validator as zValidator } from "hono-openapi/zod";
+import { validator as zValidator } from "@repo/hono";
 import { describeRoute } from "hono-openapi";
 
 import { authenticateUser, RoleEnum } from "@repo/auth";
