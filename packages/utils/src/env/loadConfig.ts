@@ -23,10 +23,9 @@ import dotenvExpand from "dotenv-expand";
  * Loads environment variables from a specified set of directories.
  *
  * This function attempts to load environment variables from a `.env` file
- * corresponding to the current `NODE_ENV` within the given directories.
+ * in the given directory. If not found, it falls back to `.env.${NODE_ENV}`.
  * If `NODE_ENV` is not set, it defaults to 'development'. If no environment
- * file is found, a warning is logged. If an error occurs during loading,
- * it is thrown.
+ * file is found, a warning is logged. If an error occurs during loading, it is thrown.
  *
  * @param pathNames - The list of path segments that form the directory path
  *   where the `.env` file is located.
@@ -41,14 +40,21 @@ export const loadConfig = (...pathNames: string[]) => {
   }
 
   const folder = path.resolve(...pathNames);
+  const basePath = path.join(folder, `.env`);
   const envPath = path.join(folder, `.env.${env}`);
   try {
-    // Load environment-specific file
-    if (fs.existsSync(envPath)) {
-      const config = dotenv.config({ path: envPath });
+    // Prefer base .env; fallback to .env.${env}
+    const candidatePath = fs.existsSync(basePath)
+      ? basePath
+      : fs.existsSync(envPath)
+      ? envPath
+      : null;
+
+    if (candidatePath) {
+      const config = dotenv.config({ path: candidatePath });
       dotenvExpand.expand(config);
       if (config.error) throw config.error;
-      console.log(`Environment variables loaded from ${envPath}`);
+      console.log(`Environment variables loaded from ${candidatePath}`);
     } else {
       // Log warning if no file is found
       console.warn(
