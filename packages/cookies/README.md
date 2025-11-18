@@ -152,14 +152,51 @@ from `@repo/shared`.
 
 ## Dependencies
 
+### Peer Dependencies
+
+This package declares `hono` and `hono-openapi` as **peer dependencies**, meaning you **don't need to install them in this package**. Instead, they should be installed in the **consumer package** (e.g., `apps/sample/api`):
+
+```json
+{
+  "dependencies": {
+    "hono": "^4.10.6",
+    "hono-openapi": "^1.1.1"
+  }
+}
+```
+
+The package manager (Bun/npm/pnpm) will automatically resolve these peer dependencies from the consuming application.
+
+**Important**: Any internal package (within `packages/`) that needs Hono functionality should:
+1. Use `@repo/hono` for all Hono-related imports
+2. **NOT** install `hono` or `hono-openapi` directly
+3. Only the main consumer application (e.g., `apps/sample/api`) should have these as direct dependencies
+
+This prevents version conflicts and ensures a single source of truth for Hono dependencies across the monorepo.
+
+### Workspace Dependencies
+
 This package relies on:
 
-- `@repo/hono` - Hono framework utilities and types
+- `@repo/hono` - Hono framework utilities and re-exported OpenAPI tools
 - `@repo/ui` - UI components (workspace)
 - `@repo/design-system` - Design system (workspace)
 - `mongoose` - MongoDB object modeling
-- `zod` - Runtime type validation
-- `hono` - Web framework for route handling (peer dependency)
+
+### Development Dependencies
+
+If you encounter "module not found" errors for `hono` or `hono-openapi` during development or building, you can temporarily add them as **devDependencies** in this package:
+
+```json
+{
+  "devDependencies": {
+    "hono": "^4.10.6",
+    "hono-openapi": "^1.1.1"
+  }
+}
+```
+
+These devDependencies will be removed during the build process and won't be included in the published package
 
 ## Development
 
