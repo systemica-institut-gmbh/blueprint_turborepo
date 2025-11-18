@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "bun:test";
 import { Hono } from "hono";
 import { app as baseApp } from "../../../src";
 import { z } from "zod";
+import { zValidator } from "@hono/zod-validator";
 
 /**
  * Integration: request validation using Zod on a real server.
@@ -17,18 +18,21 @@ const userSchema = z.object({
 
 const t = new Hono();
 t.route("/", baseApp);
-t.post(`${prefix}/users`, async (c) => {
-  try {
-    const body = await c.req.json();
-    const parsed = userSchema.parse(body);
-    return c.json({ ok: true, user: parsed }, 201);
-  } catch (err) {
-    if (err instanceof z.ZodError) {
-      return c.json({ error: "validation_failed", issues: err.issues }, 400);
+t.post(
+  `${prefix}/users`,
+  zValidator("json", userSchema, (result, c) => {
+    if (!result.success) {
+      return c.json(
+        { error: "validation_failed", issues: result.error.issues },
+        400,
+      );
     }
-    return c.json({ error: "bad_request" }, 400);
-  }
-});
+  }),
+  (c) => {
+    const parsed = c.req.valid("json");
+    return c.json({ ok: true, user: parsed }, 201);
+  },
+);
 
 let server: ReturnType<typeof Bun.serve>;
 let baseUrl: string;
@@ -70,5 +74,3 @@ describe("integration: zod validation", () => {
     });
   });
 });
-
-

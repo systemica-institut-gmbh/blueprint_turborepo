@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "bun:test";
 import { Hono } from "hono";
+import { z } from "zod";
+import { zValidator } from "@hono/zod-validator";
 import { app as baseApp } from "../../../src";
 
 /**
@@ -15,22 +17,35 @@ const prefix = "/it/params";
 const t = new Hono();
 t.route("/", baseApp);
 
-/** Path param route: validates numeric :id */
-t.get(`${prefix}/users/:id`, (c) => {
-  const id = c.req.param("id");
-  if (!id || isNaN(Number(id))) {
-    return c.json({ error: "Invalid id" }, 400);
-  }
-  return c.json({ id: Number(id) });
-});
+/** Path param route: validates numeric :id using zod validator */
+t.get(
+  `${prefix}/users/:id`,
+  zValidator(
+    "param",
+    z.object({
+      id: z.coerce.number().int().positive(),
+    }),
+  ),
+  (c) => {
+    const { id } = c.req.valid("param");
+    return c.json({ id });
+  },
+);
 
-/** Query param route: requires ?q=... */
-t.get(`${prefix}/search`, (c) => {
-  const url = new URL(c.req.url);
-  const q = url.searchParams.get("q");
-  if (!q) return c.json({ error: "Missing q" }, 400);
-  return c.json({ q });
-});
+/** Query param route: requires ?q=... using zod validator */
+t.get(
+  `${prefix}/search`,
+  zValidator(
+    "query",
+    z.object({
+      q: z.string().min(1),
+    }),
+  ),
+  (c) => {
+    const { q } = c.req.valid("query");
+    return c.json({ q });
+  },
+);
 
 let server: ReturnType<typeof Bun.serve>;
 let baseUrl: string;
