@@ -1,67 +1,9 @@
 // packages/tasks/src/processors/manageRunner.ts
-
 import { Worker, Job } from "bullmq";
-import { z } from "zod";
 import { redisConnection } from "../configs/task";
 import { manageQueueProcessor } from "./manageQueue";
-import type { ProcessorMap } from "../types/task";
+import type { ProcessorMap, TaskProcessor } from "../types/task";
 import type { RunnerOptions, TaskHooks } from "../interfaces/task";
-
-// Import real processor from auth package (public entry)
-import {
-  generateTotpProcessor,
-  sendForgotPasswordEmailProcessor,
-} from "@repo/auth";
-
-// Processors with Zod validation inside each processor
-const processors: ProcessorMap = {
-  "generate-totp": async (data) => {
-    // Zod schema validation
-    const schema = z.object({
-      email: z.email({ message: "Valid email address required" }),
-      config: z
-        .object({
-          length: z.number().min(10).max(32).optional(),
-          issuer: z.string().optional(),
-          encoding: z.enum(["ascii", "hex", "base32"]).optional(),
-          window: z.number().min(0).max(10).optional(),
-        })
-        .optional(),
-      qrCodeOptions: z
-        .object({
-          errorCorrectionLevel: z.enum(["L", "M", "Q", "H"]).optional(),
-          type: z.enum(["image/png", "image/jpeg", "image/webp"]).optional(),
-          quality: z.number().min(0).max(1).optional(),
-          margin: z.number().min(0).optional(),
-          color: z
-            .object({
-              dark: z.string().optional(),
-              light: z.string().optional(),
-            })
-            .optional(),
-          width: z.number().min(1).optional(),
-        })
-        .optional(),
-    });
-
-    // Validate data
-    const validatedData = schema.parse(data);
-    const { email, config, qrCodeOptions } = validatedData;
-
-    // Call the actual TOTP processor from auth package
-    const result = await generateTotpProcessor(email, config, qrCodeOptions);
-
-    console.log(`Generated TOTP for ${email}:`, {
-      hasSecret: !!result.secret,
-      hasImageUrl: !!result.imageUrl,
-    });
-
-    return result;
-  },
-  "send-forgot-password-email": async (data) => {
-    await sendForgotPasswordEmailProcessor(data);
-  },
-};
 
 export class TaskRunner {
   private runner: Worker | null = null;
@@ -76,14 +18,10 @@ export class TaskRunner {
   }
 
   /**
-   * Initialize processors
+   * Initialize processors (empty by default, to be injected by worker app)
    */
   private initializeProcessors(): void {
-    this.processors = {
-      ...processors,
-      // When adding more processors from other packages:
-      // ...otherProcessors,
-    };
+    this.processors = {};
 
     console.log(
       `Initialized ${Object.keys(this.processors).length} processors:`,
@@ -96,6 +34,41 @@ export class TaskRunner {
    */
   setHooks(hooks: TaskHooks): void {
     this.hooks = hooks;
+  }
+
+  /**
+   * Replace the entire processor map
+   */
+  setProcessors(map: ProcessorMap): void {
+    this.processors = { ...map };
+  }
+
+  /**
+   * Register a single processor
+   */
+  registerProcessor(taskType: string, processor: TaskProcessor): void {
+    this.processors[taskType] = processor;
+  }
+
+  /**
+   * Register multiple processors
+   */
+  registerProcessors(map: ProcessorMap): void {
+    this.processors = { ...this.processors, ...map };
+  }
+
+  /**
+   * Clear all processors
+   */
+  clearProcessors(): void {
+    this.processors = {};
+  }
+
+  /**
+   * Get underlying BullMQ worker instance
+   */
+  getWorker(): Worker | null {
+    return this.runner;
   }
 
   /**
@@ -120,7 +93,9 @@ export class TaskRunner {
       },
     );
 
-    this.setupRunnerListeners();
+    if (this.options.enableDefaultLogging) {
+      this.setupRunnerListeners();
+    }
     this.isStarted = true;
 
     console.log(
@@ -147,7 +122,7 @@ export class TaskRunner {
       }
 
       // Process the task - validation happens inside processor
-      const result = await processor(data);
+      const result = await processor(data, job);
 
       // Update task progress if result exists
       if (result) {

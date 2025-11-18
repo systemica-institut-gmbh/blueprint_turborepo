@@ -29,6 +29,7 @@ export interface RunnerOptions {
   queueName: string;
   concurrency: number;
   name: string;
+  enableDefaultLogging?: boolean;
 }
 
 // Task hooks for lifecycle events
