@@ -4,13 +4,12 @@ import type { Session } from "hono-sessions";
 import type { DecodedUser } from "@repo/users";
 import type { ExtendedSession } from "@repo/hono";
 
-import { registerAuthRoutes } from "@repo/auth";
+// import { registerAuthRoutes } from "@repo/auth";
 import { registerCookieRoutes } from "@repo/cookies";
 // import { registerProductsRoutes } from "@repo/products/routes";
 // import { registerContactRoutes } from "@repo/contact-form/routes";
-import { registerUsersRoutes } from "@repo/users";
-import { registerClientsRoutes } from "@repo/clients";
-import { setupBullBoardMonitoring } from "@repo/tasks";
+// import { registerUsersRoutes } from "@repo/users";
+// import` { registerClientsRoutes } from "@repo/clients";
 
 const app = new Hono<{
   Variables: JwtVariables & {
@@ -19,15 +18,15 @@ const app = new Hono<{
   };
 }>();
 
-registerAuthRoutes(app.basePath("/auth"));
+// registerAuthRoutes(app.basePath("/auth"));
 registerCookieRoutes(app.basePath("/cookies"));
 // registerProductsRoutes(app.basePath("/products"));
 // registerContactRoutes(app.basePath("/contacts"));
-registerUsersRoutes(app.basePath("/users"));
-registerClientsRoutes(app.basePath("/clients"));
+// registerUsersRoutes(app.basePath("/users"));
+// registerClientsRoutes(app.basePath("/clients"));
 
-setupBullBoardMonitoring(app, {
-  queueNames: ["main"],
-});
+// setupBullBoardMonitoring(app, {
+//   queueNames: ["main"],
+// });
 
 export default app;

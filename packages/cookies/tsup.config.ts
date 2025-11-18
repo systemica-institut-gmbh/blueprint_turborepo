@@ -8,7 +8,7 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   target: "es2022",
-  bundle: false,
+  bundle: true,
   splitting: false,
   external: [/@repo\/.+/, "mongoose", "zod"],
 });

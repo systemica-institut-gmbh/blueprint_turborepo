@@ -1,9 +1,14 @@
 import type { App } from "@repo/hono";
-import { zValidator } from "@hono/zod-validator";
 import type { CookiePayload, CookieByNamePayload } from "../schemas/schema";
-import { describeRoute } from "hono-openapi";
-
-import { cookieSchema, cookieByNameSchema } from "../schemas/schema";
+import { describeRoute, validator as zValidator, resolver } from "@repo/hono";
+import {
+  cookieSchema,
+  cookieByNameSchema,
+  cookiePolicyResponseSchema,
+  cookieConsentResponseSchema,
+  successResponseSchema,
+  errorResponseSchema,
+} from "../schemas/schema";
 
 import {
   deleteAllCookiesService,
@@ -22,7 +27,27 @@ export const registerCookieRoutes = (app: App) => {
 
   app.get(
     "/cookie-policy",
-    describeRoute({ summary: "Get cookie policy" }),
+    describeRoute({
+      summary: "Get cookie policy",
+      responses: {
+        200: {
+          description: "Successful response with cookie policy",
+          content: {
+            "application/json": {
+              schema: resolver(cookiePolicyResponseSchema),
+            },
+          },
+        },
+        500: {
+          description: "Internal server error",
+          content: {
+            "application/json": {
+              schema: resolver(errorResponseSchema),
+            },
+          },
+        },
+      },
+    }),
     async (c) => {
       const { status, ...rest } = await getCookiePolicyService();
 
@@ -33,7 +58,27 @@ export const registerCookieRoutes = (app: App) => {
 
   app.delete(
     "/",
-    describeRoute({ summary: "Delete all cookies" }),
+    describeRoute({
+      summary: "Delete all cookies",
+      responses: {
+        200: {
+          description: "All cookies deleted successfully",
+          content: {
+            "application/json": {
+              schema: resolver(successResponseSchema),
+            },
+          },
+        },
+        400: {
+          description: "Bad request",
+          content: {
+            "application/json": {
+              schema: resolver(errorResponseSchema),
+            },
+          },
+        },
+      },
+    }),
     async (c) => {
       const { status, ...rest } = await deleteAllCookiesService(c);
 
@@ -44,7 +89,27 @@ export const registerCookieRoutes = (app: App) => {
 
   app.post(
     "/",
-    describeRoute({ summary: "Set a cookie" }),
+    describeRoute({
+      summary: "Set a cookie",
+      responses: {
+        200: {
+          description: "Cookie set successfully",
+          content: {
+            "application/json": {
+              schema: resolver(successResponseSchema),
+            },
+          },
+        },
+        400: {
+          description: "Invalid request body",
+          content: {
+            "application/json": {
+              schema: resolver(errorResponseSchema),
+            },
+          },
+        },
+      },
+    }),
     zValidator("json", cookieSchema),
     async (c) => {
       const payload = c.req.valid("json") as CookiePayload;
@@ -58,7 +123,27 @@ export const registerCookieRoutes = (app: App) => {
 
   app.get(
     "/",
-    describeRoute({ summary: "Get user cookie consent" }),
+    describeRoute({
+      summary: "Get user cookie consent",
+      responses: {
+        200: {
+          description: "User cookie consent retrieved successfully",
+          content: {
+            "application/json": {
+              schema: resolver(cookieConsentResponseSchema),
+            },
+          },
+        },
+        404: {
+          description: "No cookie consent found",
+          content: {
+            "application/json": {
+              schema: resolver(errorResponseSchema),
+            },
+          },
+        },
+      },
+    }),
     async (c) => {
       const { status, ...rest } = await getUserCookieConsentService(c);
 
@@ -69,7 +154,35 @@ export const registerCookieRoutes = (app: App) => {
 
   app.delete(
     "/",
-    describeRoute({ summary: "Delete a cookie" }),
+    describeRoute({
+      summary: "Delete a cookie",
+      responses: {
+        200: {
+          description: "Cookie deleted successfully",
+          content: {
+            "application/json": {
+              schema: resolver(successResponseSchema),
+            },
+          },
+        },
+        400: {
+          description: "Invalid request body",
+          content: {
+            "application/json": {
+              schema: resolver(errorResponseSchema),
+            },
+          },
+        },
+        404: {
+          description: "Cookie not found",
+          content: {
+            "application/json": {
+              schema: resolver(errorResponseSchema),
+            },
+          },
+        },
+      },
+    }),
     zValidator("json", cookieByNameSchema),
     async (c) => {
       const payload = c.req.valid("json") as CookieByNamePayload;
