@@ -1,6 +1,5 @@
-import { describeRoute } from "hono-openapi";
+import { describeRoute, validator as zValidator } from "@repo/hono";
 import type { App } from "@repo/hono";
-import { validator as zValidator } from "hono-openapi/zod";
 import { authenticateUser, RoleEnum } from "@repo/auth";
 
 import {
@@ -27,7 +26,7 @@ export const registerUsersRoutes = (app: App) => {
   app.get(
     "/",
     describeRoute({ summary: "Get all users" }),
-    zValidator("query", getAllUsersSchema as any),
+    zValidator("query", getAllUsersSchema),
     authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN],
     }),
