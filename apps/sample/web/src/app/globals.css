@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-text-primary;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-text-primary;
+  }
+
+  /* Create Inter Display Medium as a named font family */
+  @font-face {
+    font-family: 'interDisplayMedium';
+    src: url('https://fonts.gstatic.com/s/inter/v18/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7W0Q5n-wU.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+}
+
+@layer utilities {
+  .wrap {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Grid pattern for hero backgrounds */
+  .bg-grid-pattern {
+    background-image:
+      linear-gradient(to right, currentColor 1px, transparent 1px),
+      linear-gradient(to bottom, currentColor 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* Support for transparent header overlays */
+  .header-overlay-support {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Mobile submenu styling */
+  .mobile-submenu h3 {
+    @apply text-sm font-semibold mb-1.5;
+  }
+
+  .mobile-submenu ul {
+    @apply space-y-0.5;
+  }
+
+  .mobile-submenu a,
+  .mobile-submenu span {
+    @apply text-xs;
+  }
+}
