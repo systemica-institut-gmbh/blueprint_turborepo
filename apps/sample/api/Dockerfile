@@ -22,20 +22,7 @@ RUN turbo prune api --docker
 
 
 ##############################
-# Stage 3: Install Production Dependencies
-##############################
-FROM base AS dependencies
-
-# Copy pruned package.json files
-COPY --from=prepare /app/out/json/ .
-COPY --from=prepare /app/out/bun.lock ./bun.lock
-
-# Install ONLY production dependencies
-RUN bun install --production --frozen-lockfile
-
-
-##############################
-# Stage 4: Builder (Install All Dependencies & Build)
+# Stage 3: Builder (Install & Build)
 ##############################
 FROM base AS builder
 
@@ -45,18 +32,18 @@ RUN bun add -g turbo
 COPY --from=prepare /app/out/json/ .
 COPY --from=prepare /app/out/bun.lock ./bun.lock
 
-# Install ALL dependencies (including dev dependencies for building)
+# Install ALL dependencies (including dev deps for building)
 RUN bun install --frozen-lockfile
 
 # Copy pruned source code
 COPY --from=prepare /app/out/full/ .
 
-# Build all workspace packages and the API
-RUN turbo run build --filter=api
+# Build everything using turbo
+RUN turbo run build --filter=api...
 
 
 ##############################
-# Stage 5: Runner (Final Minimal Image)
+# Stage 4: Runner (Production Image)
 ##############################
 FROM oven/bun:1.2.17-alpine AS runner
 
@@ -66,17 +53,18 @@ WORKDIR /app
 RUN addgroup --system --gid 1001 nodejs \
  && adduser --system --uid 1001 bunuser
 
-# Copy root package.json (needed for workspace resolution)
+# Copy package.json for workspace structure
 COPY --from=builder --chown=bunuser:nodejs /app/package.json ./package.json
 
-# Copy ALL workspace packages (includes src, dist, and package.json)
-# Note: Packages point to src/ in their package.json, so we need both src and dist
-COPY --from=builder --chown=bunuser:nodejs /app/packages ./packages
-
-# Copy the complete node_modules (includes workspace symlinks AND external packages)
+# Copy node_modules from builder (includes all dependencies)
 COPY --from=builder --chown=bunuser:nodejs /app/node_modules ./node_modules
 
-# Copy the built API app into apps/sample/api to maintain structure
+# Copy workspace packages (excluding their node_modules directories)
+COPY --from=builder --chown=bunuser:nodejs /app/packages ./packages
+# Remove any package-level node_modules that might interfere with resolution
+RUN find ./packages -type d -name "node_modules" -exec rm -rf {} + 2>/dev/null || true
+
+# Copy the built API application
 COPY --from=builder --chown=bunuser:nodejs /app/apps/sample/api/dist ./apps/sample/api/dist
 COPY --from=builder --chown=bunuser:nodejs /app/apps/sample/api/package.json ./apps/sample/api/package.json
 
@@ -85,5 +73,5 @@ USER bunuser
 EXPOSE 4000
 ENV NODE_ENV=production
 
-# Stay in root /app directory where node_modules can be resolved
+# Run the compiled JavaScript
 CMD ["bun", "run", "apps/sample/api/dist/index.js"]
