@@ -26,10 +26,25 @@
     "check-types": "turbo run check-types",
     "test": "bun test"
   },
-  "workspaces": [
-    "apps/*",
-    "apps/*/*",
-    "packages/*"
-  ],
-  "dependencies": {}
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "a123pps/*/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "typescript": "5.9.3",
+      "zod": "^4.1.12",
+      "rimraf": "^5",
+      "tsup": "^8",
+      "@types/bun": "latest",
+      "hono": "^4.10.6",
+      "hono-openapi": "^1.1.1",
+      "mongoose": "^8.0.0",
+      "hono-sessions": "^0.8.0"
+    }
+  },
+  "dependencies": {
+    "hono-openapi": "1.1.1"
+  }
 }

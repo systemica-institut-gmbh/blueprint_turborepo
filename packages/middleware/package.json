@@ -19,11 +19,15 @@
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@types/bun": "latest",
-    "typescript": "^5"
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
   },
   "dependencies": {
     "hono": "^4.0.0",
+
+  },
+  "peerDependencies": {
+    "hono": "catalog:",
     "hono-rate-limiter": "^0.3.0"
   }
 }

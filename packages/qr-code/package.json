@@ -27,20 +27,20 @@
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@types/bun": "latest",
-    "rimraf": "^5",
-    "tsup": "^8",
-    "typescript": "^5"
+    "@types/bun": "catalog:",
+    "rimraf": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:"
   },
   "peerDependencies": {
-    "typescript": "^5",
-     "@repo/eslint-config": "workspace:*"
+
+     "zod": "catalog:"
   },
   "dependencies": {
     "@repo/utils": "workspace:*",
     "@repo/validation": "workspace:*",
     "@repo/design-system": "workspace:*",
     "qrcode": "^1.5.4",
-    "zod": "^4.1.11"
+
   }
 }

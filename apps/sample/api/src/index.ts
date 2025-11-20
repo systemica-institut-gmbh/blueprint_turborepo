@@ -32,7 +32,7 @@ import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { MongooseError } from "mongoose";
 import { ZodError } from "zod";
-import { openAPIRouteHandler } from "hono-openapi";
+import { openAPIRouteHandler } from "@repo/hono";
 
 import { Scalar } from "@scalar/hono-api-reference";
 import { sessionMiddleware } from "hono-sessions";

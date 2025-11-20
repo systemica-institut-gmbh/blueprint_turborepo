@@ -17,6 +17,6 @@
   "devDependencies": {
     "@repo/eslint-config": "*",
     "@repo/typescript-config": "*",
-    "typescript": "^5.2.0"
+    "typescript": "catalog:"
   }
 }

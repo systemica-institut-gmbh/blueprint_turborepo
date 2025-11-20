@@ -30,16 +30,17 @@
     "dev": "tsup src/index.ts --format esm --dts --sourcemap --watch --out-dir dist"
   },
   "devDependencies": {
-    "@types/bun": "latest",
-    "rimraf": "^5",
-    "tsup": "^8",
-    "typescript": "^5.6.0"
+    "@types/bun": "catalog:",
+    "rimraf": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:"
   },
   "peerDependencies": {
-    "typescript": "^5"
+    "typescript": "catalog:",
+    "mongoose": "catalog:"
   },
   "dependencies": {
-    "mongoose": "^8.0.0",
+
     "mongodb-memory-server": "^10.2.0",
     "@repo/utils": "workspace:*"
   }
