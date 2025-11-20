@@ -34,7 +34,6 @@
   "dependencies": {
     "@repo/https": "workspace:*",
     "@repo/utils": "workspace:*"
-
   },
   "publishConfig": {
     "registry": "https://gitlab.com/api/v4/packages/npm/"

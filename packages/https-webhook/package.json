@@ -28,11 +28,9 @@
     "typescript": "catalog:"
   },
   "dependencies": {
+    "@repo/hono": "workspace:*"
   },
   "peerDependencies": {
-    "hono": "catalog:",
-    "zod": "catalog:",
-    "hono-openapi": "catalog:",
-    "@hono/zod-validator": "^0.2.2"
+    "zod": "catalog:"
   }
 }

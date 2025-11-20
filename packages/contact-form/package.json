@@ -34,7 +34,8 @@
     "format:check": "prettier -c ."
   },
   "dependencies": {
-    "@repo/hono": "workspace:*"
+    "@repo/hono": "workspace:*",
+    "@repo/emails": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

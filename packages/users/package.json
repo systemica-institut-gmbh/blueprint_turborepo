@@ -34,7 +34,8 @@
   },
   "dependencies": {
     "@repo/files": "workspace:*",
-    "@repo/auth": "workspace:*"
+    "@repo/auth": "workspace:*",
+    "@repo/hono":"workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

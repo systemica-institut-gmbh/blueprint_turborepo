@@ -1,0 +1,9 @@
+{
+  "watch": ["src", "../../packages"],
+  "ext": "ts,js,json",
+  "ignore": ["**/*.test.ts", "**/*.spec.ts", "**/dist/**", "**/node_modules/**"],
+  "exec": "bun --env-file=../.env.development --env-file=.env.development run src/index.ts",
+  "signal": "SIGTERM",
+  "delay": 1000,
+  "verbose": true
+}

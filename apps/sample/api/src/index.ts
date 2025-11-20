@@ -167,6 +167,59 @@ const init = async () => {
 
 await init();
 
+// Track if shutdown is in progress to avoid multiple shutdown attempts
+let isShuttingDown = false;
+
+// Graceful shutdown handler
+const shutdown = async (signal: string) => {
+  if (isShuttingDown) {
+    return;
+  }
+
+  isShuttingDown = true;
+  console.log(`\n${signal} received, shutting down gracefully...`);
+
+  try {
+    // Close Redis connection
+    if (redisClient && redisClient.status !== "end") {
+      await redisClient.quit();
+      console.log("Redis connection closed");
+    }
+
+    // Close MongoDB connection if needed
+    // await mongoose.connection.close();
+    // console.log("MongoDB connection closed");
+
+    console.log("Shutdown complete");
+    process.exit(0);
+  } catch (error) {
+    // Ignore "Connection is closed" errors as they're expected during shutdown
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    if (errorMessage.includes("Connection is closed")) {
+      console.log("Shutdown complete");
+      process.exit(0);
+    } else {
+      console.error("Error during shutdown:", error);
+      process.exit(1);
+    }
+  }
+};
+
+// Register signal handlers
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+
+// Handle uncaught errors
+process.on("uncaughtException", (error) => {
+  console.error("Uncaught Exception:", error);
+  shutdown("uncaughtException");
+});
+
+process.on("unhandledRejection", (reason, promise) => {
+  console.error("Unhandled Rejection at:", promise, "reason:", reason);
+  shutdown("unhandledRejection");
+});
+
 export { app };
 
 export default {

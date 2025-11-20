@@ -23,8 +23,7 @@
     "typescript": "catalog:"
   },
   "dependencies": {
-    "hono": "^4.0.0",
-
+    "hono": "^4.0.0"
   },
   "peerDependencies": {
     "hono": "catalog:",

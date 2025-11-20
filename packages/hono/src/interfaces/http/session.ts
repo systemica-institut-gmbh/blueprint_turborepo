@@ -1,5 +1,8 @@
-import type { AuthMethod } from "@repo/auth";
-
+declare enum AuthMethod {
+  PASSWORD = "password",
+  TOTP = "totp",
+  PASSKEYS = "passkeys",
+}
 export interface ExtendedSession {
   email: string;
   firstFactorAttempts: number;
@@ -18,4 +21,10 @@ export interface ExtendedSession {
     recoveryCodes?: string;
   };
   paymentId?: string;
+}
+
+export interface DecodedUser {
+  userId: string;
+  email?: string;
+  userRole?: number;
 }

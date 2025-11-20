@@ -29,7 +29,7 @@
   "workspaces": {
     "packages": [
       "apps/*",
-      "a123pps/*/*",
+      "apps/*/*",
       "packages/*"
     ],
     "catalog": {
