@@ -153,6 +153,7 @@ const init = async () => {
           },
         ],
       },
+      includeEmptyPaths: true,
     }),
   );
   app.get(
