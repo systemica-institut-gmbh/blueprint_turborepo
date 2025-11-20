@@ -23,7 +23,6 @@
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "@hono/zod-validator": "latest",
     "zod": "^4.1.11",
     "rimraf": "^5",
     "tsup": "^8",

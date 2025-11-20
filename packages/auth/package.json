@@ -39,12 +39,12 @@
   "dependencies": {
     "@simplewebauthn/server": "^13.1.2",
     "bcryptjs": "^3.0.2",
-    "hono-sessions": "^0.8.0",
     "qrcode": "^1.5.4",
     "speakeasy": "^2.0.0",
     "@repo/mongodb": "workspace:*",
     "@repo/emails": "workspace:*",
     "@repo/utils": "workspace:*",
-    "@repo/tasks": "workspace:*"
+    "@repo/tasks": "workspace:*",
+    "@repo/hono":"workspace:*"
   }
 }

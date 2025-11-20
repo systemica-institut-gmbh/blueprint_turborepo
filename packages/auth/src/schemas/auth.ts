@@ -69,7 +69,7 @@ export const validateSignupSchema = z
     email: z.string().email(),
     firstName: z.string(),
     lastName: z.string(),
-    dob: z.preprocess((val) => new Date(val as string), z.date()),
+    dob: z.string().datetime().or(z.string().date()),
     title: z.string().optional(),
     password: z
       .string()
@@ -180,3 +180,86 @@ export const validatePasskeySignupOptionSchema = z.object({
 export type ValidatePasskeySignupOptionPayload = z.infer<
   typeof validatePasskeySignupOptionSchema
 >;
+
+// Response schemas for OpenAPI documentation
+export const successResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+  data: z.any().optional(),
+});
+
+export const errorResponseSchema = z.object({
+  success: z.boolean(),
+  error: z.string(),
+  details: z.any().optional(),
+});
+
+export const signupResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+  data: z
+    .object({
+      userId: z.string(),
+      email: z.string(),
+      sessionId: z.string().optional(),
+    })
+    .optional(),
+});
+
+export const signinResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+  data: z
+    .object({
+      requiresSecondFactor: z.boolean().optional(),
+      availableFactors: z.array(z.string()).optional(),
+      accessToken: z.string().optional(),
+      refreshToken: z.string().optional(),
+      user: z
+        .object({
+          id: z.string(),
+          email: z.string(),
+          firstName: z.string(),
+          lastName: z.string(),
+        })
+        .optional(),
+    })
+    .optional(),
+});
+
+export const otpResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+  data: z
+    .object({
+      expiresAt: z.string().optional(),
+      verified: z.boolean().optional(),
+    })
+    .optional(),
+});
+
+export const authMethodsResponseSchema = z.object({
+  success: z.boolean(),
+  data: z
+    .object({
+      availableMethods: z.array(z.string()),
+      currentMethod: z.string().optional(),
+      authOrder: z.array(z.string()).optional(),
+    })
+    .optional(),
+});
+
+export const recoveryCodesResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+  data: z
+    .object({
+      recoveryCodes: z.array(z.string()),
+    })
+    .optional(),
+});
+
+export const passkeyOptionsResponseSchema = z.object({
+  success: z.boolean(),
+  data: z.any().optional(), // PublicKeyCredentialCreationOptions is complex
+});

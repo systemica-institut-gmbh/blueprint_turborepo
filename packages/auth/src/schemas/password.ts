@@ -19,3 +19,14 @@ export const resetPasswordSchema = z.object({
 });
 
 export type ValidateResetPasswordPayload = z.infer<typeof resetPasswordSchema>;
+
+// Response schemas for password routes
+export const passwordSuccessResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+});
+
+export const passwordErrorResponseSchema = z.object({
+  success: z.boolean(),
+  error: z.string(),
+});
