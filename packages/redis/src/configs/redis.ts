@@ -2,16 +2,18 @@ import type { RedisConfig } from "../interfaces/redis";
 import { requireEnvNum, requireEnvStr } from "@repo/utils";
 
 export function getRedisConfig(): RedisConfig {
-  const REDIS_HOST = requireEnvStr("REDIS_HOST");
-  const REDIS_PORT = requireEnvNum("REDIS_PORT");
-  const REDIS_DB = requireEnvNum("REDIS_DB");
+  // Provide sensible local defaults to improve DX when env is missing
+  const REDIS_HOST = process.env.REDIS_HOST ?? "127.0.0.1";
+  const REDIS_PORT = requireEnvNum("REDIS_PORT", 6379);
+  const REDIS_DB = requireEnvNum("REDIS_DB", 0);
 
   // Optional: allow empty or unset password
   const pwd = process.env.REDIS_PASSWORD;
   const REDIS_PASSWORD = pwd && String(pwd).trim() !== "" ? pwd : undefined;
 
-  // Require a value; allow the string "null" to represent null
-  const rawRetries = requireEnvStr("REDIS_MAX_RETRIES_PER_REQUEST");
+  // Optional with default; allow the string "null" to represent null
+  const rawRetries =
+    process.env.REDIS_MAX_RETRIES_PER_REQUEST ?? ("null" as string);
   const REDIS_MAX_RETRIES_PER_REQUEST =
     rawRetries === "null" ? null : Number(rawRetries);
 

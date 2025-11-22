@@ -1,13 +1,13 @@
 import crypto from "crypto";
 import { type Document } from "mongoose";
 
-import { type AuthDetail } from "../../models/authDetail";
+import { type AuthDetails } from "../../models/authDetail";
 
 export const regenerateRecoveryCodesProcessor = async (
-  authDetail: AuthDetail & Document,
+  authDetails: AuthDetails & Document,
   length: number,
 ) => {
-  if (!authDetail) {
+  if (!authDetails) {
     throw new Error("Auth details not found");
   }
   const newRecoveryCodes = Array.from({ length }, () =>
@@ -15,9 +15,9 @@ export const regenerateRecoveryCodesProcessor = async (
   );
   const hyphenatedRecoveryCodes = newRecoveryCodes.join("-");
 
-  authDetail.recoveryCodes = hyphenatedRecoveryCodes;
-  authDetail.authDetailsUpdatedAt = new Date();
-  await authDetail.save();
+  authDetails.recoveryCodes = hyphenatedRecoveryCodes;
+  authDetails.authDetailsUpdatedAt = new Date();
+  await authDetails.save();
 
   return newRecoveryCodes;
 };

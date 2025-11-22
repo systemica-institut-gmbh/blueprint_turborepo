@@ -1,44 +1,46 @@
+import path from "path";
+import { fileURLToPath } from "url";
 import { Hono } from "hono";
+import type { JwtVariables } from "hono/jwt";
 import { sessionMiddleware, CookieStore } from "hono-sessions";
-import type { App as HonoApp } from "hono";
+import type { Session } from "hono-sessions";
 import mongoose from "mongoose";
 
 // Auth config controls
 import {
   databaseConfig,
-  setConfig,
   updateConfig,
-} from "../../src/configs/auth";
-import { createToken, verifyToken } from "../../src/utils/security/jwt";
+} from "../src/configs/auth";
+import { createToken, verifyToken } from "../src/utils/security/jwt";
 
 import { connectToMongoDb } from "@repo/mongodb";
 import { roleSeeder } from "@repo/seeders";
+import { loadConfig } from "@repo/utils";
+import type { DecodedUser } from "@repo/users";
+import type { ExtendedSession } from "@repo/hono";
 
-type AnyHono = HonoApp<any, any, any>;
+type TestApp = Hono<{
+  Variables: JwtVariables & {
+    user: DecodedUser;
+    session: Session<ExtendedSession>;
+  };
+}>;
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const AUTH_TESTS_DIR = path.resolve(__dirname);
+
+let envLoaded = false;
+
+export function setEnv(): void {
+  if (envLoaded) return;
+  loadConfig(AUTH_TESTS_DIR);
+  envLoaded = true;
+}
 
 export function setTestEnv(): void {
   process.env.NODE_ENV = "test";
-
-  // JWT (use HS256 to avoid JWK keypair complexity in tests)
-  process.env.JWT_SECRET ||= "test-secret";
-
-  // Mongo required envs (even if in-memory)
-  process.env.DB_URL ||= "mongodb://ignored:27017/ignored";
-  process.env.DB_URL_DEVELOPMENT ||= "mongodb://ignored:27017/ignored";
-  process.env.DB_TIMEOUT ||= "5000";
-  process.env.DB_POOL_SIZE ||= "5";
-  process.env.DB_TEST_REPLSET_COUNT ||= "1";
-  process.env.DB_TEST_INSTANCE_PORTS ||= "29070,29071,29072";
-
-  // Sessions
-  process.env.SESSION_SECRET ||= "test-session-secret";
-
-  // Misc used by services
-  process.env.TEST_OTP ||= "000000";
-  process.env.FRONTEND_BASE_URL ||= "http://localhost";
-  process.env.RPID ||= "localhost";
-  process.env.RP_NAME ||= "Blueprint Test";
-  process.env.LIVE_LINK ||= "http://localhost/";
+  setEnv();
+  forceHs256AuthConfig();
 }
 
 // Ensure auth config uses HS256 for tests
@@ -50,11 +52,22 @@ export function forceHs256AuthConfig(): void {
     accessTokenExpiresIn: databaseConfig.default.accessTokenExpiresIn,
     refreshTokenExpiresIn: databaseConfig.default.refreshTokenExpiresIn,
   });
-  setConfig("default");
 }
 
 export async function initDatabase(): Promise<void> {
-  await connectToMongoDb();
+  const readyState = mongoose.connection.readyState;
+  if (readyState === mongoose.ConnectionStates.disconnected) {
+    await connectToMongoDb();
+  } else if (
+    readyState === mongoose.ConnectionStates.connecting ||
+    readyState === mongoose.ConnectionStates.disconnecting
+  ) {
+    // Wait for connection state to stabilize
+    await new Promise(resolve => setTimeout(resolve, 100));
+    if (mongoose.connection.readyState === mongoose.ConnectionStates.disconnected) {
+      await connectToMongoDb();
+    }
+  }
   await roleSeeder();
 }
 
@@ -64,8 +77,13 @@ export async function dropDatabase(): Promise<void> {
   }
 }
 
-export function createTestApp(): AnyHono {
-  const app = new Hono();
+export function createTestApp(): TestApp {
+  const app = new Hono<{
+    Variables: JwtVariables & {
+      user: DecodedUser;
+      session: Session<ExtendedSession>;
+    };
+  }>();
 
   app.use(
     "*",
@@ -110,7 +128,7 @@ export class CookieJar {
 }
 
 export async function call(
-  app: AnyHono,
+  app: TestApp,
   method: string,
   path: string,
   options: {
@@ -124,12 +142,13 @@ export async function call(
     headers.set("content-type", "application/json");
   if (options.cookieJar) options.cookieJar.apply(headers);
 
-  const req = new Request(path, {
+  const url = path.startsWith("http") ? path : `http://localhost${path}`;
+  const req = new Request(url, {
     method: method.toUpperCase(),
     headers,
     body: options.json !== undefined ? JSON.stringify(options.json) : undefined,
   });
-  const res = await (app as any).request(req);
+  const res = await app.request(req);
   if (options.cookieJar) options.cookieJar.captureFrom(res);
   return res;
 }

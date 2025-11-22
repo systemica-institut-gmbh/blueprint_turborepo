@@ -84,7 +84,7 @@ emailSchedules: [
 
 When a user is deleted, the system automatically removes:
 
-- Authentication details (`AuthDetail`)
+- Authentication details (`AuthDetails`)
 - Password reset tokens (`ResetPassword`)
 - User details (`UserDetails`)
 - Associated tickets, notes, and attachments

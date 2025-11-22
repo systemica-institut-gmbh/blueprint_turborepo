@@ -35,18 +35,17 @@
     "html-to-text": "^9.0.5",
     "nodemailer": "^7.0.6",
     "uuid": "^10.0.0",
-    "zod": "^4.0.17"
+    "zod": "catalog:"
   },
   "devDependencies": {
-    "@types/bun": "latest",
+    "@types/bun": "catalog:",
     "@types/html-to-text": "^9.0.4",
     "@types/node": "^20.0.0",
     "@types/nodemailer": "^6.4.15",
     "@types/uuid": "^10.0.0",
     "bun-types": "latest",
-    "rimraf": "^5",
-     "@repo/eslint-config": "workspace:*",
-
-    "tsup": "^8"
+    "rimraf": "catalog:",
+    "@repo/eslint-config": "workspace:*",
+    "tsup": "catalog:"
   }
 }

@@ -24,16 +24,18 @@
     "libsodium-wrappers": "^0.7.15",
     "nunjucks": "^3.2.4",
     "pdf-lib": "^1.17.1",
-    "playwright-chromium": "^1.49.1",
-    "zod": "^4.1.11"
+    "playwright-chromium": "^1.49.1"
+  },
+  "peerDependencies": {
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
-    "@types/bun": "latest",
+    "@types/bun": "catalog:",
     "@types/libsodium-wrappers": "^0.7.14",
     "@types/nunjucks": "^3.2.6",
-    "tsup": "^8.0.1",
-    "typescript": "^5.9.2",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
     "@repo/eslint-config": "workspace:*"
   }
 }

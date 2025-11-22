@@ -1,18 +1,14 @@
-import crypto from "crypto";
 import { setCookie } from "hono/cookie";
 
 import { User, UserDetails } from "@repo/users";
 import type { Role } from "../models/role";
-import { AuthDetail } from "../models/authDetail";
+import { AuthDetails } from "../models/authDetail";
 import { Totp } from "../models/totp";
 
-import { generateTotpProcessor } from "../processors/totp/generateTotp";
 import { validateTotpProcessor } from "../processors/totp/validateTotp";
 
 import type { Context } from "hono";
-import type { Session } from "hono-sessions";
 import { type ServiceResponse } from "@repo/hono";
-import type { ExtendedSession } from "@repo/hono";
 
 import type { ValidateOtpPayload } from "../schemas/totp";
 
@@ -45,7 +41,7 @@ export const validateOtpService = async (
   }
 
   const userDetails = await UserDetails.findOne({ user: payload.id });
-  const authDetails = await AuthDetail.findOne({ user: payload.id });
+  const authDetails = await AuthDetails.findOne({ user: payload.id });
 
   if (!userDetails) {
     return {

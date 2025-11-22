@@ -6,22 +6,20 @@ import {
   it,
   expect,
 } from "bun:test";
-import { registerAuthRoutes } from "../../src/routes/auth";
+import { registerAuthRoutes } from "@repo/auth";
 import {
   CookieJar,
   call,
   createTestApp,
   dropDatabase,
-  forceHs256AuthConfig,
   initDatabase,
   setTestEnv,
-} from "../utils/testUtils";
-import { Role } from "../../src/models/role";
+} from "../setTestEnv";
+import { Role } from "@repo/auth";
 
 describe("Auth signup flow", () => {
   beforeAll(async () => {
     setTestEnv();
-    forceHs256AuthConfig();
     await initDatabase();
   });
 
@@ -37,27 +35,34 @@ describe("Auth signup flow", () => {
 
   it("completes signup via password path", async () => {
     const app = createTestApp();
-    registerAuthRoutes(app as any);
+    registerAuthRoutes(app);
 
     const jar = new CookieJar();
     const email = "newuser@example.com";
 
     // initiate otp
-    const res1 = await call(app as any, "POST", "/signup/otp", {
+    const res1 = await call(app, "POST", "/signup/otp", {
       json: { email },
       cookieJar: jar,
     });
     expect(res1.status).toBe(200);
 
     // verify otp
-    const res2 = await call(app as any, "POST", "/signup/verify-otp", {
+    const res2 = await call(app, "POST", "/signup/verify-otp", {
       json: { otp: process.env.TEST_OTP },
       cookieJar: jar,
     });
     expect(res2.status).toBe(200);
 
+    // Fetch recovery codes so signup has required session secrets
+    const recoveryRes = await call(app, "POST", "/recovery/codes", {
+      json: { length: 4 },
+      cookieJar: jar,
+    });
+    expect(recoveryRes.status).toBe(200);
+
     // complete signup
-    const res3 = await call(app as any, "POST", "/signup", {
+    const res3 = await call(app, "POST", "/signup", {
       json: {
         email,
         firstName: "New",

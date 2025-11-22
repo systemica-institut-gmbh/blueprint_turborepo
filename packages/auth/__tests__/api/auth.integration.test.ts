@@ -6,25 +6,22 @@ import {
   afterAll,
   beforeEach,
 } from "bun:test";
-import { registerAuthRoutes } from "../../src/routes/auth";
+import { registerAuthRoutes } from "@repo/auth";
 import {
   CookieJar,
   call,
   createTestApp,
   dropDatabase,
-  forceHs256AuthConfig,
   initDatabase,
   setTestEnv,
-} from "../utils/testUtils";
+} from "../setTestEnv";
 
 import { User } from "@repo/users";
-import { AuthDetail } from "../../src/models/authDetail";
-import { Role } from "../../src/models/role";
+import { AuthDetails, Role } from "@repo/auth";
 
 describe("@repo/auth routes - integration", () => {
   beforeAll(async () => {
     setTestEnv();
-    forceHs256AuthConfig();
     await initDatabase();
   });
 
@@ -34,12 +31,12 @@ describe("@repo/auth routes - integration", () => {
 
   beforeEach(async () => {
     // clean collections between tests
-    await Promise.all([User.deleteMany({}), AuthDetail.deleteMany({})]);
+    await Promise.all([User.deleteMany({}), AuthDetails.deleteMany({})]);
   });
 
   it("GET /methods returns methods when session exists", async () => {
     const app = createTestApp();
-    registerAuthRoutes(app as any);
+    registerAuthRoutes(app);
 
     const jar = new CookieJar();
 
@@ -52,7 +49,7 @@ describe("@repo/auth routes - integration", () => {
     expect(role).toBeTruthy();
 
     // Initiate email sign-in to set session email and authMethods later
-    const res1 = await call(app as any, "POST", "/signin/email", {
+    const res1 = await call(app, "POST", "/signin/email", {
       json: { email },
       cookieJar: jar,
     });
@@ -63,21 +60,28 @@ describe("@repo/auth routes - integration", () => {
     expect(body1.nextScreen).toBe("/auth/signup/email");
 
     // Now trigger OTP initiation for signup
-    const res2 = await call(app as any, "POST", "/signup/otp", {
+    const res2 = await call(app, "POST", "/signup/otp", {
       json: { email },
       cookieJar: jar,
     });
     expect(res2.status).toBe(200);
 
     // Verify OTP using test OTP
-    const res3 = await call(app as any, "POST", "/signup/verify-otp", {
+    const res3 = await call(app, "POST", "/signup/verify-otp", {
       json: { otp: process.env.TEST_OTP },
       cookieJar: jar,
     });
     expect(res3.status).toBe(200);
 
+    // Get recovery codes and set them in session
+    const recoveryRes = await call(app, "POST", "/recovery/codes", {
+      json: { length: 4 },
+      cookieJar: jar,
+    });
+    expect(recoveryRes.status).toBe(200);
+
     // Complete signup with password path
-    const res4 = await call(app as any, "POST", "/signup", {
+    const res4 = await call(app, "POST", "/signup", {
       json: {
         email,
         firstName: "Test",
@@ -89,8 +93,14 @@ describe("@repo/auth routes - integration", () => {
     });
     expect(res4.status).toBe(200);
 
+    const res4b = await call(app, "POST", "/signin/email", {
+      json: { email },
+      cookieJar: jar,
+    });
+    expect(res4b.status).toBe(200);
+
     // Now call /methods which cycles auth method in session
-    const res5 = await call(app as any, "GET", "/methods", { cookieJar: jar });
+    const res5 = await call(app, "GET", "/methods", { cookieJar: jar });
     expect(res5.status).toBe(200);
   });
 });

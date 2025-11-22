@@ -1,5 +1,5 @@
 import { beforeAll, afterAll, describe, it, expect } from "bun:test";
-import { registerAuthRoutes } from "../../src/routes/auth";
+import { registerAuthRoutes } from "@repo/auth";
 import {
   CookieJar,
   call,
@@ -8,7 +8,7 @@ import {
   forceHs256AuthConfig,
   initDatabase,
   setTestEnv,
-} from "../utils/testUtils";
+} from "../setTestEnv";
 
 describe("Auth preference route", () => {
   beforeAll(async () => {
@@ -23,20 +23,26 @@ describe("Auth preference route", () => {
 
   it("updates auth preference for logged in user", async () => {
     const app = createTestApp();
-    registerAuthRoutes(app as any);
+    registerAuthRoutes(app);
 
     const jar = new CookieJar();
     const email = "prefuser@example.com";
 
-    await call(app as any, "POST", "/signup/otp", {
+    await call(app, "POST", "/signup/otp", {
       json: { email },
       cookieJar: jar,
     });
-    await call(app as any, "POST", "/signup/verify-otp", {
+    await call(app, "POST", "/signup/verify-otp", {
       json: { otp: process.env.TEST_OTP },
       cookieJar: jar,
     });
-    const resSignup = await call(app as any, "POST", "/signup", {
+    // Fetch recovery codes so signup has required session secrets
+    const recoveryRes = await call(app, "POST", "/recovery/codes", {
+      json: { length: 4 },
+      cookieJar: jar,
+    });
+    expect(recoveryRes.status).toBe(200);
+    const resSignup = await call(app, "POST", "/signup", {
       json: {
         email,
         firstName: "Pref",
@@ -48,14 +54,15 @@ describe("Auth preference route", () => {
     });
     const { accessToken, user } = await resSignup.json();
 
-    const res = await call(app as any, "POST", "/preference", {
+    const res = await call(app, "POST", "/preference", {
       json: {
         userId: user.id,
-        authOrder: ["password", "totp", "passkey"],
+        authOrder: ["password", "totp", "passkeys"],
       },
       headers: { "x-access-token": accessToken },
       cookieJar: jar,
     });
+    
     expect(res.status).toBe(200);
   });
 });

@@ -1,5 +1,5 @@
 import { User, UserDetails } from "@repo/users";
-import { AuthDetail, Password, Role, baseRoleTypes } from "@repo/auth";
+import { AuthDetails, Password, Role, baseRoleTypes } from "@repo/auth";
 
 /**
  * Seeds admin and superadmin users into the database if they don't already exist.
@@ -94,14 +94,14 @@ export const userSeeder = async (): Promise<void> => {
         ).join("-");
 
         // Create auth details
-        const authDetail = new AuthDetail({
+        const authDetails = new AuthDetails({
           user: user._id,
           password: password._id,
           authMethods: ["password"],
           recoveryCodes,
           requiresAdminInteraction: false,
         });
-        await authDetail.save();
+        await authDetails.save();
 
         console.log(
           `${userData.title} user created successfully with role ${role.roleName}`,

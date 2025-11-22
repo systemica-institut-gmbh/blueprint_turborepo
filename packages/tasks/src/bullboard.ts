@@ -15,27 +15,29 @@ export function setupBullBoardMonitoring(
   options: {
     queueNames: string[];
     basePath?: string;
+    routePrefix?: string;
     enableInProduction?: boolean;
-  }
+  },
 ): void {
   const {
     queueNames,
     basePath = "/admin/queues",
-    enableInProduction = false
+    routePrefix = "/api",
+    enableInProduction = false,
   } = options;
 
   // Skip setup in production unless explicitly enabled
-  if (process.env.NODE_ENV === 'production' && !enableInProduction) {
-    console.log('Bull Board monitoring disabled in production');
+  if (process.env.NODE_ENV === "production" && !enableInProduction) {
+    console.log("Bull Board monitoring disabled in production");
     return;
   }
 
   try {
     // Create server adapter with correct serveStatic import
     const serverAdapter = new HonoAdapter(serveStatic);
-    
+
     // Get queue adapters
-    const queueAdapters = queueNames.map(queueName => {
+    const queueAdapters = queueNames.map((queueName) => {
       const queue = manageQueueProcessor.getQueue(queueName);
       return new BullMQAdapter(queue);
     });
@@ -47,13 +49,12 @@ export function setupBullBoardMonitoring(
     });
 
     // Set base path and mount
-    serverAdapter.setBasePath(basePath);
-    app.route(basePath, serverAdapter.registerPlugin());
+    serverAdapter.setBasePath(`${routePrefix}${basePath}`);
+    app.route(basePath, serverAdapter.registerPlugin() as any);
 
     console.log(`Bull Board monitoring available at: ${basePath}`);
-    console.log(`Monitoring queues: ${queueNames.join(', ')}`);
-
+    console.log(`Monitoring queues: ${queueNames.join(", ")}`);
   } catch (error) {
-    console.error('Failed to setup Bull Board monitoring:', error);
+    console.error("Failed to setup Bull Board monitoring:", error);
   }
 }

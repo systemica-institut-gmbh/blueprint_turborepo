@@ -7,7 +7,8 @@ import speakeasy from "speakeasy";
 import type { Session } from "hono-sessions";
 
 import { UserDetails, User } from "@repo/users";
-import { AuthMethod, AuthDetail } from "../models/authDetail";
+import { AuthDetails } from "../models/authDetail";
+import { AuthMethod } from "../interfaces/auth";
 import { Password } from "../models/password";
 import { ResetPassword } from "../models/resetPassword";
 import { Passkey } from "../models/passkey";
@@ -19,12 +20,10 @@ import { renderEmailTemplateProcessor, sendEmail } from "@repo/emails";
 import { verifyPasskeyResponseProcessor } from "../processors/passkey/verifyPasskeyResponse";
 import { validateRecoveryPhraseProcessor } from "../processors/recovery/validateRecoveryPhrase";
 import { regenerateRecoveryCodesProcessor } from "../processors/recovery/regenerateRecoveryCodes";
-import { verifyGoogleIdTokenProcessor } from "../processors/google/verifyIdToken";
-import { getGoogleUserProfileProcessor } from "../processors/google/getUserProfile";
-import { getGoogleAuthClientProcessor } from "../processors/google/getOAuthClient";
 
 // email transport handled via sendEmail service (env-configured)
 import { type ServiceResponse } from "@repo/hono";
+import { TaskUtils } from "@repo/tasks";
 import { baseRoleTypes } from "../constants/role";
 
 import { getConfig } from "../configs/auth";
@@ -68,20 +67,17 @@ export const emailSigninService = async (
     };
   }
 
-  const authDetail = await AuthDetail.findOne({ user: user._id });
-  if (!authDetail) {
+  const authDetails = await AuthDetails.findOne({ user: user._id });
+  if (!authDetails) {
     return {
       status: 400,
       message: "User found but no auth detail found.",
     };
   }
 
-  const authMethods: {
-    current: AuthMethod;
-    methods: { name: AuthMethod; isCompleted: boolean }[];
-  } = {
-    current: authDetail.authMethods[0]!,
-    methods: authDetail.authMethods.map((method) => ({
+  const authMethods = {
+    current: authDetails.authMethods[0] ?? AuthMethod.PASSWORD,
+    methods: authDetails.authMethods.map((method) => ({
       name: method,
       isCompleted: false,
     })),
@@ -94,7 +90,10 @@ export const emailSigninService = async (
     session.set("email", email);
     session.set("firstFactorAttempts", 0);
     session.set("secondFactorAttempts", 0);
-    session.set("authMethods", authMethods);
+    session.set(
+      "authMethods",
+      authMethods as unknown as ExtendedSession["authMethods"],
+    );
   }
 
   return {
@@ -152,7 +151,7 @@ export const firstFactorSigninService = async (
 
   const firstFactorAttempts = session.get("firstFactorAttempts") || 0;
 
-  const authDetail = await AuthDetail.findOne({
+  const authDetails = await AuthDetails.findOne({
     user: user._id,
   }).populate<{
     password: Password;
@@ -160,7 +159,7 @@ export const firstFactorSigninService = async (
     passkeys: Passkey[];
   }>([{ path: "password" }, { path: "totp" }, { path: "passkeys" }]);
 
-  if (!authDetail) {
+  if (!authDetails) {
     return {
       status: 400,
       message: "User found but user's auth details not found.",
@@ -176,11 +175,11 @@ export const firstFactorSigninService = async (
       payload.authFactorData.password &&
       authMethods?.current === AuthMethod.PASSWORD
     ) {
-      await authDetail.populate("password");
-      recoveryOption = authDetail.password?.recoveryOption;
+      await authDetails.populate("password");
+      recoveryOption = authDetails.password?.recoveryOption;
       const isPasswordValid = await bcrypt.compare(
         payload.authFactorData.password,
-        authDetail.password?.hash,
+        authDetails.password?.hash,
       );
       if (isPasswordValid) {
         isValid = true;
@@ -189,10 +188,10 @@ export const firstFactorSigninService = async (
       payload.authFactorData.totp &&
       authMethods?.current === AuthMethod.TOTP
     ) {
-      await authDetail.populate("totp");
-      recoveryOption = authDetail.totp?.recoveryOption;
+      await authDetails.populate("totp");
+      recoveryOption = authDetails.totp?.recoveryOption;
       const isTOTPValid = validateTotpProcessor({
-        secret: authDetail.totp?.secret,
+        secret: authDetails.totp?.secret,
         token: payload.authFactorData.totp,
       });
       if (isTOTPValid) {
@@ -202,9 +201,9 @@ export const firstFactorSigninService = async (
       payload.authFactorData.passkeyResponse &&
       authMethods?.current === AuthMethod.PASSKEYS
     ) {
-      await authDetail.populate("passkeys");
+      await authDetails.populate("passkeys");
       const passkeyDetails = await Passkey.find({
-        _id: authDetail.passkeys,
+        _id: authDetails.passkeys,
       });
 
       if (!passkeyDetails) {
@@ -427,14 +426,14 @@ export const secondFactorSigninService = async (
 
   const secondFactorAttempts = session.get("secondFactorAttempts") || 0;
 
-  const authDetail = await AuthDetail.findOne({
+  const authDetails = await AuthDetails.findOne({
     user: user._id,
   }).populate<{
     password: Password;
     totp: Totp;
     passkeys: Passkey[];
   }>([{ path: "password" }, { path: "totp" }, { path: "passkeys" }]);
-  if (!authDetail) {
+  if (!authDetails) {
     return {
       status: 400,
       message: "Data not found",
@@ -449,12 +448,12 @@ export const secondFactorSigninService = async (
       payload.authFactorData.password &&
       authMethods?.current === AuthMethod.PASSWORD
     ) {
-      await authDetail.populate("password");
-      recoveryOption = (authDetail.password as unknown as Password)
+      await authDetails.populate("password");
+      recoveryOption = (authDetails.password as unknown as Password)
         .recoveryOption;
       const isPasswordValid = await bcrypt.compare(
         payload.authFactorData.password,
-        (authDetail.password as unknown as Password).hash,
+        (authDetails.password as unknown as Password).hash,
       );
       if (isPasswordValid) {
         isValid = true;
@@ -463,10 +462,10 @@ export const secondFactorSigninService = async (
       payload.authFactorData.totp &&
       authMethods?.current === AuthMethod.TOTP
     ) {
-      await authDetail.populate("totp");
-      recoveryOption = (authDetail.totp as unknown as Totp).recoveryOption;
+      await authDetails.populate("totp");
+      recoveryOption = (authDetails.totp as unknown as Totp).recoveryOption;
       const isTOTPValid = validateTotpProcessor({
-        secret: (authDetail.totp as unknown as Totp).secret,
+        secret: (authDetails.totp as unknown as Totp).secret,
         token: payload.authFactorData.totp,
       });
       if (!isTOTPValid) {
@@ -477,7 +476,7 @@ export const secondFactorSigninService = async (
       authMethods?.current === AuthMethod.PASSKEYS
     ) {
       const passkeyDetails = await Passkey.find({
-        _id: { $in: authDetail.passkeys },
+        _id: { $in: authDetails.passkeys },
       });
 
       if (!passkeyDetails?.length) {
@@ -635,8 +634,8 @@ export const accountRecoveryService = async (
     "avatar",
   );
 
-  const authDetail = await AuthDetail.findOne({ user: user._id });
-  if (!authDetail) {
+  const authDetails = await AuthDetails.findOne({ user: user._id });
+  if (!authDetails) {
     return {
       status: 400,
       message: "User auth data not found",
@@ -644,7 +643,7 @@ export const accountRecoveryService = async (
   }
 
   const isValid = await validateRecoveryPhraseProcessor(
-    authDetail,
+    authDetails,
     payload.recoveryCodes,
   );
 
@@ -655,7 +654,7 @@ export const accountRecoveryService = async (
     };
   }
 
-  if (authDetail?.requiresAdminInteraction) {
+  if (authDetails?.requiresAdminInteraction) {
     return {
       status: 400,
       message:
@@ -665,12 +664,12 @@ export const accountRecoveryService = async (
   }
 
   const newRecoveryCodes = await regenerateRecoveryCodesProcessor(
-    authDetail,
+    authDetails,
     payload.length,
   );
 
-  authDetail.recoveryCodes = newRecoveryCodes.join("-");
-  await authDetail.save();
+  authDetails.recoveryCodes = newRecoveryCodes.join("-");
+  await authDetails.save();
 
   // Otherwise, login is successful
   const accessTokenPayload = {
@@ -785,10 +784,6 @@ export const signupService = async (
 
     await user.save({ session: mongoSession });
 
-    const roleType = (
-      await user.populate<{ role: { roleType: number } }>("role", "roleType")
-    ).role?.roleType;
-
     if (!user) {
       return {
         status: 400,
@@ -796,42 +791,40 @@ export const signupService = async (
       };
     }
 
-    const userId = user._id;
-    console.log(userId);
+    const roleType = (
+      await user.populate<{ role: { roleType: number } }>("role", "roleType")
+    ).role?.roleType;
 
-    const userDetail = new UserDetails({
-      user: userId,
+    const userDetails = new UserDetails({
+      user: user._id,
       title: payload.title,
       dob: payload.dob,
     });
 
-    await userDetail.save({ session: mongoSession });
+    await userDetails.save({ session: mongoSession });
 
     const recoveryCodes = session.get("secrets")?.recoveryCodes;
 
-    const authDetail = new AuthDetail({
+    const authDetails = new AuthDetails({
       user: user._id,
       recoveryCodes: recoveryCodes,
     });
 
-    if (!authDetail || !userDetail) {
+    if (!authDetails || !userDetails) {
       return {
         status: 400,
         message: "Error creating user and auth details",
       };
     }
 
-    if (session.get("authFlow") === "google") {
-      authDetail.authMethods.push(AuthMethod.GOOGLE);
-    }
     if (payload.password) {
       const passwordDetails = new Password({
         hash: payload.password,
       });
       await passwordDetails.save({ session: mongoSession });
 
-      authDetail.password = passwordDetails._id as unknown as Types.ObjectId;
-      authDetail.authMethods.push(AuthMethod.PASSWORD);
+      authDetails.password = passwordDetails._id as unknown as Types.ObjectId;
+      authDetails.authMethods.push(AuthMethod.PASSWORD);
     } else if (payload.passkeyResponse) {
       const expectedChallenge = session.get("secrets")?.passkeyChallenge;
       if (!expectedChallenge) {
@@ -855,11 +848,13 @@ export const signupService = async (
 
       await passkeyDetails.save({ session: mongoSession });
 
-      authDetail.passkeys.push(passkeyDetails._id as unknown as Types.ObjectId);
-      authDetail.authMethods.push(AuthMethod.PASSKEYS);
+      authDetails.passkeys.push(
+        passkeyDetails._id as unknown as Types.ObjectId,
+      );
+      authDetails.authMethods.push(AuthMethod.PASSKEYS);
     }
 
-    await authDetail.save({ session: mongoSession });
+    await authDetails.save({ session: mongoSession });
 
     // Sends the user data and tokens to signin.
     const accessTokenPayload = {
@@ -900,8 +895,8 @@ export const signupService = async (
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
-        title: userDetail?.title,
-        dob: userDetail?.dob,
+        title: userDetails?.title,
+        dob: userDetails?.dob,
       },
       accessToken: accessToken,
     };
@@ -989,205 +984,6 @@ export const verifyOtpService = async (
   };
 };
 
-export const googleFlowService = async (
-  googleCode: string,
-  session: Session<ExtendedSession>,
-  c: Context,
-): Promise<ServiceResponse> => {
-  const googleAuthClient = await getGoogleAuthClientProcessor();
-  const { tokens } = (await (googleAuthClient as any).getToken?.(
-    googleCode,
-  )) || { tokens: null };
-
-  if (!tokens) {
-    return {
-      status: 400,
-      message: "Failed to exchange code for tokens.",
-    };
-  }
-
-  const { id_token, access_token } = tokens;
-  if (!id_token || !access_token) {
-    return {
-      status: 400,
-      message: "Failed to retrieve tokens from Google.",
-    };
-  }
-
-  await verifyGoogleIdTokenProcessor(googleAuthClient, id_token);
-  const googleUserProfile = await getGoogleUserProfileProcessor(
-    googleAuthClient,
-    tokens,
-  );
-
-  // get Email, First Name, Last Name and Birthdate from userProfile.
-  const { email, firstName, lastName, birthDate } = googleUserProfile;
-
-  if (!email || !firstName || !lastName || !birthDate) {
-    return {
-      status: 400,
-      message: "Insufficient user data from Google",
-    };
-  }
-
-  const user = await User.findOne({ email: email }).populate<{
-    role: Role;
-  }>("role", "-__v");
-  if (user) {
-    const userDetail = await UserDetails.findOne({
-      user: user._id,
-    }).populate("avatar");
-    const authDetail = await AuthDetail.findOne({
-      user: user._id,
-    });
-
-    if (!authDetail) {
-      return {
-        status: 400,
-        message: "User found but no auth details available",
-      };
-    }
-
-    const userAuthMethods = authDetail.authMethods;
-
-    if (userAuthMethods.length === 1) {
-      // Otherwise, login is successful
-      const accessTokenPayload = {
-        userId: user._id.toString(),
-        email: user.email,
-        userRole: user.role.roleType,
-      };
-
-      const refreshTokenPayload = {
-        userId: user._id.toString(),
-      };
-
-      // Otherwise, login is successful
-      const accessToken = await authConfig.createToken(
-        { jwtPayload: accessTokenPayload },
-        authConfig.algorithm,
-        authConfig.accessTokenExpiresIn,
-      );
-
-      const refreshToken = await authConfig.createToken(
-        { jwtPayload: refreshTokenPayload },
-        authConfig.algorithm,
-        authConfig.refreshTokenExpiresIn,
-      );
-
-      setCookie(c, "refreshToken", refreshToken, {
-        ...REFRESH_COOKIE_OPTIONS,
-        maxAge: authConfig.refreshTokenExpiresIn * 1000,
-      });
-
-      return {
-        status: 200,
-        message: "User logged in successfully",
-        user: {
-          id: user._id,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          title: userDetail?.title,
-          dob: userDetail?.dob,
-          contactNumber: userDetail?.contactNumber,
-          website: userDetail?.website,
-          avatar: userDetail?.avatar,
-          address: userDetail?.address,
-        },
-        accessToken: accessToken,
-      };
-    } else if (userAuthMethods.length > 1) {
-      session.set("email", email);
-      session.set("firstFactorAttempts", 0);
-      session.set("secondFactorAttempts", 0);
-
-      const authMethods: {
-        current: AuthMethod;
-        methods: { name: AuthMethod; isCompleted: boolean }[];
-      } = {
-        current: userAuthMethods[1]!,
-        methods: userAuthMethods.map((method) => ({
-          name: method,
-          isCompleted: method === "google",
-        })),
-      };
-
-      session.set("authMethods", authMethods);
-
-      return {
-        status: 200,
-        message:
-          "First factor verified. Proceeding to second factor authentication.",
-        authMethods: session.get("authMethods"),
-        nextScreen: "/auth/signin/second-factor",
-      };
-    }
-
-    return {
-      status: 200,
-      message: "Redirecting to sign-in (first factor)",
-      authMethods: session.get("authMethods"),
-      nextScreen: "/auth/signin/first-factor",
-      user: {
-        id: user._id,
-        email: email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-      },
-    };
-  }
-
-  session.set("authFlow", AuthMethod.GOOGLE);
-
-  return {
-    status: 200,
-    message:
-      "Google profile data received, complete the remaining steps for signup",
-    googleUserProfile: {
-      email,
-      firstName,
-      lastName,
-      birthDate,
-    },
-  };
-};
-
-interface GoogleSignupOptions {
-  scopes?: string[];
-  accessType?: string;
-  prompt?: string;
-}
-
-export const googleAuthRedirectService = async (
-  options: GoogleSignupOptions = {},
-): Promise<ServiceResponse> => {
-  const defaultScopes = [
-    "https://www.googleapis.com/auth/userinfo.profile",
-    "https://www.googleapis.com/auth/userinfo.email",
-    "https://www.googleapis.com/auth/user.birthday.read",
-  ];
-
-  const scopes = options.scopes || defaultScopes;
-  const accessType = options.accessType || "offline";
-  const prompt = options.prompt || "consent";
-  const redirectUri = process.env.GOOGLE_REDIRECT_URI || "";
-
-  const googleAuthClient = await getGoogleAuthClientProcessor();
-  const url = (googleAuthClient as any).generateAuthUrl?.({
-    access_type: accessType,
-    prompt: prompt,
-    scope: scopes,
-    redirect_uri: redirectUri,
-  });
-
-  return {
-    status: 200,
-    message: "Redirect to this url",
-    url: url,
-  };
-};
-
 /**
  * Handles the forgot password process by sending a reset password email.
  * @param {string} email - The email address of the user who forgot their password.
@@ -1196,7 +992,6 @@ export const googleAuthRedirectService = async (
 export const forgotPasswordService = async (
   email: string,
   session: Session<ExtendedSession>,
-  c: Context,
 ): Promise<ServiceResponse> => {
   // Find the user by email
   const user = await User.findOne({ email });
@@ -1228,23 +1023,27 @@ export const forgotPasswordService = async (
       ? `${user.firstName} ${user.lastName}`
       : "";
 
-  // Render email using emails package (contents/forgotPassword.html)
-  const { html, text } = await renderEmailTemplateProcessor("forgotPassword", {
-    salutation: greetingName ? `Hallo ${greetingName}` : "Hallo",
-    body: {
-      link: `${process.env.LIVE_LINK}auth/recovery/password/${createData?._id}`,
-    },
-    signoff: "Ihr Systemica Team",
-    footer: "Systemica - Systemisch Erleben",
-  });
+  const resetLink = `${
+    process.env.LIVE_LINK || ""
+  }auth/recovery/password/${createData?._id}`;
 
-  // Send email via high-level service
-  await sendEmail({
-    to: email,
-    subject: emailSubject,
-    html,
-    text,
-  });
+  const queueName = "main";
+
+  TaskUtils.scheduleTask(
+    queueName,
+    "send-forgot-password-email",
+    {
+      email,
+      greetingName,
+      resetLink,
+      subject: emailSubject,
+      signoff: "Ihr Systemica Team",
+      footer: "Systemica - Systemisch Erleben",
+    },
+    {
+      taskId: `forgot-password:${createData?._id}`,
+    },
+  );
 
   if (session) {
     session.deleteSession();
@@ -1264,8 +1063,6 @@ export const forgotPasswordService = async (
  */
 export const resetPasswordService = async (
   payload: ValidateResetPasswordPayload,
-  session: Session<ExtendedSession>,
-  c: Context,
 ): Promise<ServiceResponse> => {
   const mongoSession = await mongoose.startSession();
   mongoSession.startTransaction();
@@ -1299,11 +1096,11 @@ export const resetPasswordService = async (
         };
       }
 
-      const authDetail = await AuthDetail.findOne({
+      const authDetails = await AuthDetails.findOne({
         user: user._id,
       });
 
-      if (!authDetail) {
+      if (!authDetails) {
         return {
           status: 400,
           message: "Data not found",
@@ -1311,7 +1108,7 @@ export const resetPasswordService = async (
       }
 
       const passwordDetails = await Password.findOne({
-        _id: authDetail.password,
+        _id: authDetails.password,
       });
 
       if (!passwordDetails) {
@@ -1397,7 +1194,7 @@ export const disable2FAService = async (
   }
 
   const userDetail = await UserDetails.findOne({ user: payload.id });
-  const authDetail = await AuthDetail.findOne({ user: payload.id }).populate([
+  const authDetails = await AuthDetails.findOne({ user: payload.id }).populate([
     "passkeys",
     "totp",
   ]);
@@ -1408,13 +1205,13 @@ export const disable2FAService = async (
       message: "User details not found",
     };
   }
-  if (!authDetail) {
+  if (!authDetails) {
     return {
       status: 400,
       message: "Auth details not found",
     };
   }
-  const totpDetails = await Totp.findOne({ _id: authDetail.totp });
+  const totpDetails = await Totp.findOne({ _id: authDetails.totp });
 
   if (!totpDetails) {
     return {
@@ -1424,7 +1221,7 @@ export const disable2FAService = async (
   }
 
   // Verify the OTP with recovery code
-  const codes = authDetail?.recoveryCodes;
+  const codes = authDetails?.recoveryCodes;
   const codeExists = codes.includes(payload.otp);
 
   // Verify the OTP
@@ -1435,18 +1232,18 @@ export const disable2FAService = async (
 
   if (codeExists || isValidOTP) {
     // Delete the TOTP record completely for security
-    await Totp.deleteOne({ _id: authDetail.totp });
+    await Totp.deleteOne({ _id: authDetails.totp });
 
     // Update auth details to disable 2FA
-    await AuthDetail.updateOne(
-      { _id: authDetail._id },
+    await AuthDetails.updateOne(
+      { _id: authDetails._id },
       {
         $set: {
           tfaEnabled: false,
-          authMethods: authDetail.authMethods.filter(
+          authMethods: authDetails.authMethods.filter(
             (method) => method !== AuthMethod.TOTP,
           ),
-          authDetailUpdatedAt: new Date(),
+          authDetailsUpdatedAt: new Date(),
         },
         $unset: { totp: "" }, // Remove the TOTP reference
       },
@@ -1485,7 +1282,7 @@ export const disable2FAService = async (
     maxAge: authConfig?.refreshTokenExpiresIn * 1000,
   });
 
-  const { _id, user, ...userDetailObject } = userDetail.toObject();
+  const { ...userDetailObject } = userDetail.toObject();
 
   // Log in successful
   const data = Object.assign({}, userData.toObject(), userDetailObject, {
@@ -1503,7 +1300,7 @@ export const disable2FAService = async (
  * Updates a user's authentication preference order.
  *
  * @param {string} userId - The user's unique identifier.
- * @param {("password" | "totp" | "passkeys" | "google" | "apple")[]} authOrder - An array of authentication methods in the desired order.
+ * @param {("password" | "totp" | "passkeys")[]} authOrder - An array of authentication methods in the desired order.
  * @returns {Promise<Object>} - The result of the update operation, including status and message.
  *
  * @throws {Error} - Throws an error if the user does not exist.
@@ -1511,17 +1308,17 @@ export const disable2FAService = async (
 export const updateAuthPreferenceService = async (
   payload: ValidateUpdateAuthPreferencePayload,
 ): Promise<ServiceResponse> => {
-  const authDetail = await AuthDetail.findOne({ user: payload.userId });
+  const authDetails = await AuthDetails.findOne({ user: payload.userId });
 
-  if (!authDetail) {
+  if (!authDetails) {
     return {
       status: 400,
       message: "Data not found",
     };
   }
 
-  authDetail.authMethods = payload.authOrder as unknown as AuthMethod[];
-  await authDetail.save();
+  authDetails.authMethods = payload.authOrder as unknown as AuthMethod[];
+  await authDetails.save();
 
   return {
     status: 200,
@@ -1635,15 +1432,12 @@ export const changeCurrentAuthMethodService = async (
   const { methods, current } = sessionAuthMethods;
   const total = methods.length;
   const currentIndex = methods.findIndex((method) => method.name === current);
-
   for (let offset = 1; offset <= total; offset++) {
     const nextIndex = (currentIndex + offset) % total;
     const nextMethod = methods[nextIndex];
-
     if (!nextMethod?.isCompleted) {
-      sessionAuthMethods.current = nextMethod?.name;
+      sessionAuthMethods.current = nextMethod?.name ?? "";
       session.set("authMethods", sessionAuthMethods);
-
       return {
         status: 200,
         message: "Authentication method changed successfully.",

@@ -17,10 +17,7 @@ export {
 } from "./constants/role";
 
 // interfaces
-export type {
-  AuthMethod,
-  AuthMethod as AuthMethodEnum,
-} from "./interfaces/auth";
+export { AuthMethod, AuthMethod as AuthMethodEnum } from "./interfaces/auth";
 export type { AuthConfig } from "./interfaces/authConfig";
 export type {
   ITotpSecret,
@@ -34,8 +31,8 @@ export { authenticateUser } from "./middlewares/auth";
 
 // models
 export {
-  AuthDetail,
-  type AuthDetail as AuthDetailType,
+  AuthDetails,
+  type AuthDetails as AuthDetailsType,
 } from "./models/authDetail";
 // Passkey removed
 export { Password, type Password as PasswordType } from "./models/password";
@@ -50,6 +47,7 @@ export { Role, type Role as RoleModelType } from "./models/role";
 export { regenerateRecoveryCodesProcessor } from "./processors/recovery/regenerateRecoveryCodes";
 export { validateRecoveryPhraseProcessor } from "./processors/recovery/validateRecoveryPhrase";
 export { generateTotpProcessor } from "./processors/totp/generateTotp";
+export { sendForgotPasswordEmailProcessor } from "./processors/email/sendForgotPasswordEmail";
 
 // routes
 export { registerAuthRoutes } from "./routes/auth";

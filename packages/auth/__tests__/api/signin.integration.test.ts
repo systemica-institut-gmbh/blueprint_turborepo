@@ -1,19 +1,17 @@
 import { beforeAll, afterAll, describe, it, expect } from "bun:test";
-import { registerAuthRoutes } from "../../src/routes/auth";
+import { registerAuthRoutes } from "@repo/auth";
 import {
   CookieJar,
   call,
   createTestApp,
   dropDatabase,
-  forceHs256AuthConfig,
   initDatabase,
   setTestEnv,
-} from "../utils/testUtils";
+} from "../setTestEnv";
 
 describe("Auth signin flow", () => {
   beforeAll(async () => {
     setTestEnv();
-    forceHs256AuthConfig();
     await initDatabase();
   });
 
@@ -23,21 +21,26 @@ describe("Auth signin flow", () => {
 
   it("email -> first-factor password -> token and refresh cookie", async () => {
     const app = createTestApp();
-    registerAuthRoutes(app as any);
+    registerAuthRoutes(app);
 
     const jar = new CookieJar();
     const email = "signinuser@example.com";
 
     // signup user first
-    await call(app as any, "POST", "/signup/otp", {
+    await call(app, "POST", "/signup/otp", {
       json: { email },
       cookieJar: jar,
     });
-    await call(app as any, "POST", "/signup/verify-otp", {
+    await call(app, "POST", "/signup/verify-otp", {
       json: { otp: process.env.TEST_OTP },
       cookieJar: jar,
     });
-    await call(app as any, "POST", "/signup", {
+    // Get recovery codes and set them in session before signup
+    await call(app, "POST", "/recovery/codes", {
+      json: { length: 4 },
+      cookieJar: jar,
+    });
+    await call(app, "POST", "/signup", {
       json: {
         email,
         firstName: "Sign",
@@ -49,13 +52,13 @@ describe("Auth signin flow", () => {
     });
 
     // begin signin
-    const res1 = await call(app as any, "POST", "/signin/email", {
+    const res1 = await call(app, "POST", "/signin/email", {
       json: { email },
       cookieJar: jar,
     });
     expect(res1.status).toBe(200);
 
-    const res2 = await call(app as any, "POST", "/signin/first-factor", {
+    const res2 = await call(app, "POST", "/signin/first-factor", {
       json: { authFactorData: { password: "StrongP@ssw0rd" } },
       cookieJar: jar,
     });
@@ -64,18 +67,18 @@ describe("Auth signin flow", () => {
     expect(typeof body2?.accessToken).toBe("string");
 
     // refresh
-    const res3 = await call(app as any, "POST", "/refresh", { cookieJar: jar });
+    const res3 = await call(app, "POST", "/refresh", { cookieJar: jar });
     expect(res3.status).toBe(200);
 
     // logout clears cookie
-    const res4 = await call(app as any, "POST", "/logout", { cookieJar: jar });
+    const res4 = await call(app, "POST", "/logout", { cookieJar: jar });
     expect(res4.status).toBe(200);
   });
 
   it("second-factor returns 400 without session", async () => {
     const app = createTestApp();
-    registerAuthRoutes(app as any);
-    const res = await call(app as any, "POST", "/signin/second-factor", {
+    registerAuthRoutes(app);
+    const res = await call(app, "POST", "/signin/second-factor", {
       json: { authFactorData: { password: "x" } },
     });
     expect([400, 403]).toContain(res.status);

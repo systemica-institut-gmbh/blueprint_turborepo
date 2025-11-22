@@ -21,13 +21,13 @@
     "format": "prettier -w .",
     "format:check": "prettier -c ."
   },
-  "devDependencies": {
-    "@types/bun": "latest",
-    "rimraf": "^5",
-    "tsup": "^8",
-    "typescript": "^5.6.0"
+  "dependencies": {
+    "@repo/auth": "workspace:*"
   },
-  "peerDependencies": {
-    "typescript": "^5"
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "rimraf": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:"
   }
 }

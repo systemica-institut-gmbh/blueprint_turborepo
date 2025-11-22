@@ -10,9 +10,7 @@ export default defineConfig({
   target: "node18",
   external: [
     "bullmq",
-    "zod",
     "@repo/redis",
-    "@repo/auth",
     "@bull-board/api",
     "@bull-board/hono",
     "@hono/node-server",
