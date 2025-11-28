@@ -7,10 +7,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "default": "./dist/index.js"
     }
   },
-  "main": "./dist/index.cjs",
+  "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
@@ -25,9 +25,9 @@
   "dependencies": {
     "@bull-board/api": "^5.8.0",
     "@bull-board/hono": "^5.8.0",
-    "@hono/node-server": "^1.19.4",
     "bullmq": "5.8.0",
-    "@repo/redis": "workspace:*"
+    "@repo/redis": "workspace:*",
+    "@repo/hono": "workspace:*"
   },
   "peerDependencies": {
     "hono": "catalog:"

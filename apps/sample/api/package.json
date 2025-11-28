@@ -24,6 +24,7 @@
     "@repo/qr-code": "workspace:*",
     "@repo/redis": "workspace:*",
     "@repo/seeders": "workspace:*",
+    "@repo/tasks": "workspace:*",
     "@repo/users": "workspace:*",
     "@scalar/hono-api-reference": "^0.9.16",
     "hono": "catalog:",

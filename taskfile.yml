@@ -1,0 +1,309 @@
+version: '3'
+
+vars:
+  # Default filter (empty = all packages/apps)
+  # Usage: FILTER="@repo/tasks" or FILTER="api" or FILTER="@repo/tasks,@repo/auth"
+  # Empty FILTER means all packages/apps
+  FILTER: ''
+  # Docker compose file path
+  COMPOSE_FILE: 'apps/sample/infra/compose.yaml'
+
+# ============================================================================
+# BUILD TASKS
+# ============================================================================
+
+build:
+  desc: Build all packages/apps (or filtered)
+  cmds:
+    - |
+      if [ -n "{{.FILTER}}" ]; then
+        bunx turbo run build --filter={{.FILTER}}
+      else
+        bunx turbo run build
+      fi
+
+build:clean:
+  desc: Build without cache (or filtered)
+  cmds:
+    - |
+      if [ -n "{{.FILTER}}" ]; then
+        bunx turbo run build --filter={{.FILTER}} --force
+      else
+        bunx turbo run build --force
+      fi
+
+build:cache:
+  desc: Build with cache (or filtered)
+  cmds:
+    - |
+      if [ -n "{{.FILTER}}" ]; then
+        bunx turbo run build --filter={{.FILTER}}
+      else
+        bunx turbo run build
+      fi
+
+# ============================================================================
+# CI TASKS (Check-only, non-fixing)
+# ============================================================================
+
+ci:lint:
+  desc: Lint code (or filtered packages/apps)
+  cmds:
+    - |
+      if [ -n "{{.FILTER}}" ]; then
+        bunx turbo run lint --filter={{.FILTER}}
+      else
+        bunx turbo run lint
+      fi
+
+ci:format:
+  desc: Check code formatting (or filtered packages/apps)
+  cmds:
+    - |
+      if [ -n "{{.FILTER}}" ]; then
+        bunx turbo run format:check --filter={{.FILTER}}
+      else
+        bunx turbo run format:check
+      fi
+    - bunx markdownlint "**/*.md" || true
+
+ci:typecheck:
+  desc: Type check code (or filtered packages/apps)
+  cmds:
+    - |
+      if [ -n "{{.FILTER}}" ]; then
+        bunx turbo run check-types --filter={{.FILTER}}
+      else
+        bunx turbo run check-types
+      fi
+
+ci:qa:
+  desc: Run all CI checks (lint, format, typecheck)
+  cmds:
+    - task: ci:lint
+      var:
+        FILTER: '{{.FILTER}}'
+    - task: ci:format
+      var:
+        FILTER: '{{.FILTER}}'
+    - task: ci:typecheck
+      var:
+        FILTER: '{{.FILTER}}'
+
+# ============================================================================
+# FIX TASKS (Auto-fixing)
+# ============================================================================
+
+fix:lint:
+  desc: Fix linting issues (or filtered packages/apps)
+  cmds:
+    - |
+      if [ -n "{{.FILTER}}" ]; then
+        bunx turbo run lint --filter={{.FILTER}} -- --fix
+      else
+        bunx turbo run lint -- --fix
+      fi
+
+fix:format:
+  desc: Fix code formatting (or filtered packages/apps)
+  cmds:
+    - |
+      if [ -n "{{.FILTER}}" ]; then
+        bunx turbo run format --filter={{.FILTER}}
+      else
+        bunx turbo run format
+      fi
+    - bunx markdownlint --fix "**/*.md" || true
+
+fix:all:
+  desc: Fix all auto-fixable issues (lint + format)
+  cmds:
+    - task: fix:lint
+      var:
+        FILTER: '{{.FILTER}}'
+    - task: fix:format
+      var:
+        FILTER: '{{.FILTER}}'
+
+# ============================================================================
+# TEST TASKS
+# ============================================================================
+
+test:automated:
+  desc: Run automated tests (or filtered packages/apps)
+  cmds:
+    - |
+      if [ -n "{{.FILTER}}" ]; then
+        bunx turbo run test --filter={{.FILTER}}
+      else
+        bun test
+      fi
+
+test:manual:
+  desc: Run manual tests (requires infrastructure)
+  deps: [infra:up]
+  cmds:
+    - echo "Manual testing - ensure infrastructure is running"
+    - echo "API: http://localhost:3000"
+    - echo "Docs: http://localhost:3000/docs"
+    - echo "Health: http://localhost:3000/health"
+
+test:all:
+  desc: Run all tests (automated + manual check)
+  cmds:
+    - task: test:automated
+      var:
+        FILTER: '{{.FILTER}}'
+    - task: test:manual
+
+# ============================================================================
+# TASK GATE (Full Pipeline)
+# ============================================================================
+
+task:gate:
+  desc: Full pipeline: clean build → cached build → CI checks → tests
+  cmds:
+    - echo "🚀 Starting full pipeline..."
+    - echo "Step 1/5: Clean build (no cache)..."
+    - task: build:clean
+      var:
+        FILTER: '{{.FILTER}}'
+    - echo "Step 2/5: Cached build..."
+    - task: build:cache
+      var:
+        FILTER: '{{.FILTER}}'
+    - echo "Step 3/5: Linting..."
+    - task: ci:lint
+      var:
+        FILTER: '{{.FILTER}}'
+    - echo "Step 4/5: Format check..."
+    - task: ci:format
+      var:
+        FILTER: '{{.FILTER}}'
+    - echo "Step 5/5: Type checking..."
+    - task: ci:typecheck
+      var:
+        FILTER: '{{.FILTER}}'
+    - echo "Step 6/6: Running tests..."
+    - task: test:automated
+      var:
+        FILTER: '{{.FILTER}}'
+    - echo "✅ Pipeline complete!"
+
+# ============================================================================
+# INFRASTRUCTURE TASKS
+# ============================================================================
+
+infra:up:
+  desc: Start infrastructure (MongoDB + Redis)
+  cmds:
+    - docker compose -f {{.COMPOSE_FILE}} up -d
+    - echo "Waiting for services to be ready..."
+    - sleep 5
+    - echo "✅ Infrastructure started"
+
+infra:down:
+  desc: Stop infrastructure
+  cmds:
+    - docker compose -f {{.COMPOSE_FILE}} down
+
+infra:restart:
+  desc: Restart infrastructure
+  cmds:
+    - task: infra:down
+    - task: infra:up
+
+infra:logs:
+  desc: Show infrastructure logs
+  cmds:
+    - docker compose -f {{.COMPOSE_FILE}} logs -f
+
+infra:status:
+  desc: Check infrastructure status
+  cmds:
+    - docker compose -f {{.COMPOSE_FILE}} ps
+
+infra:mongo:
+  desc: Connect to MongoDB shell (Primary)
+  cmds:
+    - docker exec -it mongodb1 mongosh "mongodb://mongodb1:27017,mongodb2:27018,mongodb3:27019/blueprint_application?replicaSet=rs0"
+
+infra:redis:
+  desc: Connect to Dragonfly (Redis) CLI
+  cmds:
+    - docker exec -it dragonfly redis-cli
+
+# ============================================================================
+# DEVELOPMENT TASKS
+# ============================================================================
+
+dev:
+  desc: Start development servers (or filtered)
+  cmds:
+    - |
+      if [ -n "{{.FILTER}}" ]; then
+        bunx turbo run dev --filter={{.FILTER}}
+      else
+        bunx turbo run dev
+      fi
+
+clean:
+  desc: Clean build artifacts (or filtered)
+  cmds:
+    - |
+      if [ -n "{{.FILTER}}" ]; then
+        bunx turbo run clean --filter={{.FILTER}}
+      else
+        find . -type d -name "dist" -not -path "*/node_modules/*" -exec rm -rf {} + 2>/dev/null || true
+        find . -type d -name ".turbo" -exec rm -rf {} + 2>/dev/null || true
+      fi
+
+# ============================================================================
+# EXAMPLES (Documentation tasks)
+# ============================================================================
+
+examples:
+  desc: Show usage examples
+  cmds:
+    - |
+      echo "📚 Taskfile Usage Examples"
+      echo ""
+      echo "Build tasks:"
+      echo "  task build                    # Build all"
+      echo "  task build FILTER=@repo/tasks # Build single package"
+      echo "  task build FILTER=api         # Build single app"
+      echo "  task build FILTER=@repo/tasks,@repo/auth # Build multiple packages"
+      echo ""
+      echo "CI tasks:"
+      echo "  task ci:qa                    # Run all CI checks"
+      echo "  task ci:lint FILTER=@repo/tasks"
+      echo "  task ci:format FILTER=api"
+      echo ""
+      echo "Fix tasks:"
+      echo "  task fix:all                  # Fix all issues"
+      echo "  task fix:lint FILTER=@repo/tasks"
+      echo ""
+      echo "Test tasks:"
+      echo "  task test:all                 # Run all tests"
+      echo "  task test:automated FILTER=@repo/tasks"
+      echo ""
+      echo "Full pipeline:"
+      echo "  task task:gate                # Full pipeline for all"
+      echo "  task task:gate FILTER=@repo/tasks"
+      echo ""
+      echo "Infrastructure:"
+      echo "  task infra:up                 # Start Docker services"
+      echo "  task infra:down               # Stop Docker services"
+      echo "  task infra:status             # Check status"
+      echo ""
+      echo "Development:"
+      echo "  task dev                      # Start all dev servers"
+      echo "  task dev FILTER=api           # Start single app"
+      echo ""
+      echo "Filter patterns:"
+      echo "  FILTER=@repo/tasks            # Single package"
+      echo "  FILTER=api                    # Single app"
+      echo "  FILTER=@repo/tasks,@repo/auth # Multiple packages"
+      echo "  FILTER=@repo/tasks...         # Package + dependencies"
+      echo "  (no FILTER)                   # All packages/apps"
+
