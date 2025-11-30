@@ -3,6 +3,7 @@ import {
   generateTotpProcessor,
   sendForgotPasswordEmailProcessor,
   sendResetPasswordEmailProcessor,
+  sendOtpEmailProcessor,
 } from "@repo/auth";
 
 export const authProcessors: ProcessorMap = {
@@ -17,5 +18,9 @@ export const authProcessors: ProcessorMap = {
   "send-reset-password-email": async (data, _job) => {
     const { userId } = data;
     return sendResetPasswordEmailProcessor(userId);
+  },
+  "send-otp-email": async (data, _job) => {
+    const { emailOtpId } = data;
+    return sendOtpEmailProcessor(emailOtpId);
   },
 };
