@@ -48,6 +48,7 @@ export { regenerateRecoveryCodesProcessor } from "./processors/recovery/regenera
 export { validateRecoveryPhraseProcessor } from "./processors/recovery/validateRecoveryPhrase";
 export { generateTotpProcessor } from "./processors/totp/generateTotp";
 export { sendForgotPasswordEmailProcessor } from "./processors/email/sendForgotPasswordEmail";
+export { sendResetPasswordEmailProcessor } from "./processors/email/sendResetPasswordEmail";
 
 // routes
 export { registerAuthRoutes } from "./routes/auth";

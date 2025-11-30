@@ -5,11 +5,14 @@ loadConfig(__dirname, "../../.."); // Load shared .env
 loadConfig(__dirname, "../.."); // Load worker/.env last
 
 import { TaskRunner, manageQueueProcessor } from "@repo/tasks";
+import { connectToMongoDb } from "@repo/mongodb";
 import { authProcessors } from "./processors/auth";
 
 async function startRunner() {
   try {
     console.log("Starting Runner...");
+
+    await connectToMongoDb();
 
     // Create single runner for main queue
     const runner = new TaskRunner({

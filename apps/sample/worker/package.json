@@ -18,7 +18,8 @@
     "zod": "^4.0.17",
     "zod-openapi": "^5.3.1",
     "@repo/auth": "workspace:*",
-    "@repo/utils": "workspace:*"
+    "@repo/utils": "workspace:*",
+    "@repo/mongodb": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "^1.2.21",
