@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { pagination } from "@repo/validation/zod/pagination";
+import { nonEmptyString } from "@repo/validation/zod/string";
 import {
   ExitPolicyKind,
   ExitRefund,
@@ -16,10 +18,9 @@ const exitWindowSchema = z.object({
 
 const exitPolicySchema = z.object({
   kind: z.nativeEnum(ExitPolicyKind),
-  // productType removed
   window: exitWindowSchema,
   effective: z.nativeEnum(ExitEffective),
-  refund: z.nativeEnum(ExitRefund), // Only "none" and "full"
+  refund: z.nativeEnum(ExitRefund),
   fee: z.number().min(0).default(0),
   constraints: z
     .object({
@@ -29,17 +30,39 @@ const exitPolicySchema = z.object({
     .optional(),
 });
 
+export const planIdSchema = z.object({
+  planId: nonEmptyString,
+});
+
 export const createPlanSchema = z.object({
-  name: z.string().min(1).max(100),
-  variantId: z.string().min(1),
+  id: nonEmptyString.optional(),
+  name: nonEmptyString.max(100),
+  variantId: nonEmptyString,
   billingType: z.nativeEnum(BillingType),
   cycleLength: z.number().int().positive().optional(),
-  trialDays: z.number().int().default(0),
+  trialDays: z.number().int().min(0).default(0),
   cycleThreshold: z.number().int().min(0).default(0),
   exitPolicies: z.array(exitPolicySchema).optional(),
 });
 
-export const updatePlanSchema = createPlanSchema.partial();
+export const updatePlanSchema = createPlanSchema.omit({ id: true }).partial();
 
+const plansPagination = pagination({ allowedSort: ["createdAt", "name"] });
+const {
+  limit: planLimit,
+  offset: planOffset,
+  sort: planSort,
+} = plansPagination.shape;
+
+export const getPlansQuerySchema = z.object({
+  limit: planLimit,
+  offset: planOffset,
+  sort: planSort,
+  variantId: nonEmptyString.optional(),
+  billingType: z.nativeEnum(BillingType).optional(),
+});
+
+export type PlanIdParams = z.infer<typeof planIdSchema>;
 export type CreatePlanPayload = z.infer<typeof createPlanSchema>;
 export type UpdatePlanPayload = z.infer<typeof updatePlanSchema>;
+export type GetPlansQueryPayload = z.infer<typeof getPlansQuerySchema>;

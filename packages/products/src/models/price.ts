@@ -1,6 +1,8 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 import { applyDataRetentionPlugin } from "@repo/plugins/data-retention";
 
+import { buildPriceId } from "../utils/id";
+
 const schema = new Schema({
   id: {
     type: String,
@@ -44,16 +46,21 @@ const schema = new Schema({
   },
 });
 
-// Pre-save hook to generate ID
+// Pre-save hook to generate or refresh ID
 schema.pre("save", async function (next) {
-  if (this.isNew && !this.id) {
+  if (
+    !this.isNew &&
+    !this.isModified("currency") &&
+    !this.isModified("startDate") &&
+    !this.isModified("planId")
+  ) {
+    return next();
+  }
+
     const Plan = model("Plan");
     const plan = await Plan.findById(this.planId);
     if (plan) {
-      const planId = (plan as any).id;
-      const year = this.startDate.getFullYear();
-      this.id = `${planId}-${year}-${this.currency.toLowerCase()}`;
-    }
+    this.id = buildPriceId(plan.id, this.startDate, this.currency);
   }
   next();
 });

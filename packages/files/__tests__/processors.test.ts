@@ -17,16 +17,13 @@ mock.module("@repo/encryption", () => ({
   applyEncryption: () => {},
 }));
 
-const { finalizeFileUpload } = await import(
-  "../src/processors/finalizeFileUpload"
-);
+const { finalizeFileUpload } =
+  await import("../src/processors/finalizeFileUpload");
 const { downloadFile } = await import("../src/processors/downloadFile");
-const { requestFileUploadFromBuffer } = await import(
-  "../src/processors/requestFileUploadFromBuffer"
-);
-const { requestFileUploadFromPath } = await import(
-  "../src/processors/requestFileUploadFromPath"
-);
+const { requestFileUploadFromBuffer } =
+  await import("../src/processors/requestFileUploadFromBuffer");
+const { requestFileUploadFromPath } =
+  await import("../src/processors/requestFileUploadFromPath");
 const { deleteFile } = await import("../src/processors/deleteFile");
 const fileModelModule = await import("../src/models/file");
 

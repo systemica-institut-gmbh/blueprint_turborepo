@@ -1,6 +1,8 @@
 import { Price } from "../models/price";
 import type { Types } from "mongoose";
 
+export type VariantAttributeSchema = Record<string, { required?: boolean }>;
+
 /**
  * Soft validation of variant attributes against product schema
  * Does NOT enforce - only provides warnings for UI
@@ -10,8 +12,8 @@ import type { Types } from "mongoose";
  * @returns Validation result with warnings
  */
 export function validateVariantAttributes(
-  attributes: Record<string, any>,
-  schema?: Record<string, any>
+  attributes: Record<string, unknown>,
+  schema?: VariantAttributeSchema,
 ): { valid: boolean; warnings: string[] } {
   const warnings: string[] = [];
 
@@ -54,9 +56,9 @@ export async function checkPriceOverlap(
   currency: string,
   startDate: Date,
   endDate: Date | null | undefined,
-  excludePriceId?: Types.ObjectId | string
+  excludePriceId?: Types.ObjectId | string,
 ): Promise<boolean> {
-  const query: any = {
+  const query: Record<string, unknown> = {
     planId,
     currency: currency.toUpperCase(),
   };
@@ -65,12 +67,16 @@ export async function checkPriceOverlap(
     query._id = { $ne: excludePriceId };
   }
 
-  const maxDate = endDate || new Date(8640000000000000); // Max JS date
+  const normalizedEndDate = endDate ?? new Date(8640000000000000);
 
   query.$or = [
     {
-      startDate: { $lte: maxDate },
-      $or: [{ endDate: { $gte: startDate } }, { endDate: null }],
+      startDate: { $lte: normalizedEndDate },
+      endDate: { $gte: startDate },
+    },
+    {
+      endDate: null,
+      startDate: { $lte: normalizedEndDate },
     },
   ];
 
@@ -85,13 +91,16 @@ export async function checkPriceOverlap(
  * @param attributes - Variant attributes
  * @returns Formatted string
  */
-export function formatAttributes(attributes: Record<string, any>): string {
+export function formatAttributes(attributes: Record<string, unknown>): string {
   return Object.entries(attributes)
     .map(([key, value]) => {
       if (typeof value === "boolean") {
         return value ? key : `no ${key}`;
       }
-      return `${value} ${key}`;
+      if (typeof value === "number" || typeof value === "string") {
+        return `${value} ${key}`;
+      }
+      return key;
     })
     .join(", ");
 }

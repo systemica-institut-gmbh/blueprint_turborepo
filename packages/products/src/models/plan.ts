@@ -8,8 +8,8 @@ import {
   ExitAnchor,
   DEFAULT_WITHDRAWAL_POLICY,
   DEFAULT_CANCELLATION_POLICY,
-  type IExitPolicy,
 } from "../interfaces/exitPolicy";
+import { buildPlanId } from "../utils/id";
 
 export enum BillingType {
   SUBSCRIPTION = "subscription",
@@ -85,7 +85,7 @@ const schema = new Schema({
   },
   cycleLength: {
     type: Number,
-    required: function (this: any) {
+    required: function (this: InferSchemaType<typeof schema>) {
       return this.billingType === BillingType.SUBSCRIPTION;
     },
   },
@@ -105,29 +105,21 @@ const schema = new Schema({
 
 // Pre-save hook to generate ID and set default exit policies
 schema.pre("save", async function (next) {
-  if (this.isNew) {
-    // Generate ID
-    if (!this.id) {
+  if (this.isNew || this.isModified("name")) {
       const Variant = model("Variant");
       const variant = await Variant.findById(this.variantId);
       if (variant) {
-        const variantId = (variant as any).id;
-        const planSlug = this.name
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "");
-        this.id = `${variantId}-${planSlug}`;
+      this.id = buildPlanId(variant.id, this.name);
       }
     }
 
-    // Set default exit policies if not provided
-    if (!this.exitPolicies || this.exitPolicies.length === 0) {
-      this.exitPolicies = [
+  if (this.isNew && (!this.exitPolicies || this.exitPolicies.length === 0)) {
+      this.set("exitPolicies", [
         DEFAULT_WITHDRAWAL_POLICY,
         DEFAULT_CANCELLATION_POLICY,
-      ] as any;
+      ]);
     }
-  }
+
   next();
 });
 

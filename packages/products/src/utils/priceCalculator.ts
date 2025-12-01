@@ -15,13 +15,14 @@ import { moneyDecimal } from "@repo/validation/zod/currency";
  *
  * @param planId - The plan ID or human-readable id
  * @param cycleCount - Number of completed cycles
+ * @param cycleThreshold - Optional plan cycle threshold
  * @param currency - Currency code
  * @returns Active price or null if not found
  */
-export async function getCurrentPrice(
+export async function calculateCurrentPrice(
   planId: string,
   cycleCount: number = 0,
-  currency: string = "EUR"
+  currency: string = "EUR",
 ): Promise<{ price: Price; effectivePrice: number } | null> {
   const now = new Date();
 
@@ -55,16 +56,64 @@ export async function getCurrentPrice(
 }
 
 /**
+ * Get active price from an array of prices for a given date
+ * Falls back to latest price if no active price found
+ *
+ * @param prices - Array of prices to search
+ * @param date - Date to check (defaults to now)
+ * @param cycleCount - Optional cycle count for extended price logic
+ * @returns Price object with price value
+ */
+export function getPriceFromArray({
+  prices,
+  date,
+  cycleCount,
+  cycleThreshold,
+}: {
+  prices: Price[];
+  date?: Date;
+  cycleCount?: number;
+  cycleThreshold?: number;
+}): { price: number } {
+  const now = date || new Date();
+
+  const activePrice = prices.find(
+    (p) =>
+      new Date(p.startDate) <= now &&
+      (!p.endDate || new Date(p.endDate) >= now),
+  );
+
+  if (!activePrice) {
+    const latestPrice = [...prices].sort(
+      (a, b) =>
+        new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
+    )[0];
+    return { price: latestPrice?.price ?? 0 };
+  }
+
+  let price = activePrice.price;
+
+  // Apply extended price logic if cycleCount is provided
+  const useExtendedPrice =
+    typeof cycleCount === "number" &&
+    typeof cycleThreshold === "number" &&
+    cycleCount >= cycleThreshold;
+
+  if (useExtendedPrice && activePrice.extendedPrice) {
+    price = activePrice.extendedPrice;
+  }
+
+  return { price };
+}
+
+/**
  * Format price for display with currency
  *
  * @param amount - Price amount
  * @param currency - Currency code (default: EUR)
  * @returns Formatted price string
  */
-export function formatPrice(
-  amount: number,
-  currency: string = "EUR"
-): string {
+export function formatPrice(amount: number, currency: string = "EUR"): string {
   return moneyDecimal(amount, currency);
 }
 
@@ -75,10 +124,7 @@ export function formatPrice(
  * @param vatRate - VAT percentage (e.g., 19 for 19%)
  * @returns Gross price with VAT
  */
-export function calculateGrossPrice(
-  netPrice: number,
-  vatRate: number
-): number {
+export function calculateGrossPrice(netPrice: number, vatRate: number): number {
   const gross = netPrice * (1 + vatRate / 100);
   return Number(gross.toFixed(2));
 }
@@ -90,10 +136,7 @@ export function calculateGrossPrice(
  * @param vatRate - VAT percentage
  * @returns Net price before VAT
  */
-export function calculateNetPrice(
-  grossPrice: number,
-  vatRate: number
-): number {
+export function calculateNetPrice(grossPrice: number, vatRate: number): number {
   const net = grossPrice / (1 + vatRate / 100);
   return Number(net.toFixed(2));
 }
@@ -109,7 +152,7 @@ export function calculateNetPrice(
 export function calculateCycleCost(
   price: Price,
   cycleCount: number,
-  planCycleThreshold: number
+  planCycleThreshold: number,
 ): { net: number; vatAmount: number; gross: number } {
   const net =
     cycleCount >= planCycleThreshold ? price.extendedPrice : price.price;

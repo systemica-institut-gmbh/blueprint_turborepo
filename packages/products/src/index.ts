@@ -7,9 +7,11 @@ export * from "./schemas/product";
 export * from "./schemas/variant";
 export * from "./schemas/plan";
 export * from "./schemas/price";
-export * from "./services/productService";
-export * from "./services/variantService";
-export * from "./services/planService";
-export * from "./services/priceService";
+export * from "./services/product";
+export * from "./services/variant";
+export * from "./services/plan";
+export * from "./services/price";
 
-export * from "./utils/validations";
+export * from "./utils/validation";
+export * from "./utils/priceCalculator";
+export { registerProductRoutes } from "./routes/product";

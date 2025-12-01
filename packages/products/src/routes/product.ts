@@ -1,6 +1,6 @@
-// packages/products/src/routes/products.ts
+// packages/products/src/routes/product.ts
 import { Hono } from "hono";
-import { validator as zValidator } from "hono-openapi/zod";
+import { zValidator } from "@hono/zod-validator";
 import { describeRoute } from "hono-openapi";
 import { authenticateUser } from "@repo/auth/middlewares";
 import { RoleEnum } from "@repo/auth/constants";
@@ -14,10 +14,19 @@ import * as planSchemas from "../schemas/plan";
 import * as priceSchemas from "../schemas/price";
 
 // Services
-import * as productService from "../services/productService";
-import * as variantService from "../services/variantService";
-import * as planService from "../services/planService";
-import * as priceService from "../services/priceService";
+import * as productService from "../services/product";
+import * as variantService from "../services/variant";
+import * as planService from "../services/plan";
+import * as priceService from "../services/price";
+
+type ValidatorTarget = Parameters<typeof zValidator>[0];
+type ValidatorOptions = Parameters<typeof zValidator>[2];
+
+const zv = (
+  target: ValidatorTarget,
+  schema: unknown,
+  options?: ValidatorOptions,
+) => zValidator(target, schema as Parameters<typeof zValidator>[1], options);
 
 export function registerProductRoutes(app: App) {
   const products = new Hono<{ Variables: { user: DecodedUser | undefined } }>();
@@ -31,17 +40,13 @@ export function registerProductRoutes(app: App) {
     "/",
     describeRoute({ summary: "Create a product" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("form", productSchemas.createProductSchema),
+    zv("form", productSchemas.createProductSchema),
     async (c) => {
-      const user = c.get("user") as DecodedUser;
       const data = c.req.valid("form");
-      const { status, ...rest } = await productService.createProduct(
-        data,
-        user
-      );
+      const { status, ...rest } = await productService.createProduct(data);
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Get all products (Public)
@@ -49,13 +54,13 @@ export function registerProductRoutes(app: App) {
     "/",
     describeRoute({ summary: "Get all products" }),
     authenticateUser({ allowUnauthenticated: true, roles: [-1] }),
-    zValidator("query", productSchemas.getProductsQuerySchema),
+    zv("query", productSchemas.getProductsQuerySchema),
     async (c) => {
       const query = c.req.valid("query");
-      const { status, ...rest } = await productService.getAllProducts(query);
+      const { status, ...rest } = await productService.getProducts(query);
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Get product by ID (Public) - supports both _id and human-readable id
@@ -63,15 +68,15 @@ export function registerProductRoutes(app: App) {
     "/:productId",
     describeRoute({ summary: "Get product by ID or human-readable ID" }),
     authenticateUser({ allowUnauthenticated: true, roles: [-1] }),
-    zValidator("param", productSchemas.productIdSchema),
+    zv("param", productSchemas.productIdSchema),
     async (c) => {
       const { productId } = c.req.valid("param");
       const { status, ...rest } = await productService.getProductById(
-        productId.toString()
+        productId.toString(),
       );
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Update product (Admin only)
@@ -79,20 +84,18 @@ export function registerProductRoutes(app: App) {
     "/:productId",
     describeRoute({ summary: "Update a product" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("param", productSchemas.productIdSchema),
-    zValidator("form", productSchemas.updateProductSchema),
+    zv("param", productSchemas.productIdSchema),
+    zv("form", productSchemas.updateProductSchema),
     async (c) => {
-      const user = c.get("user") as DecodedUser;
       const { productId } = c.req.valid("param");
       const data = c.req.valid("form");
       const { status, ...rest } = await productService.updateProduct(
         productId.toString(),
         data,
-        user
       );
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Delete product (Admin only) - Soft delete
@@ -100,15 +103,15 @@ export function registerProductRoutes(app: App) {
     "/:productId",
     describeRoute({ summary: "Delete a product (soft delete)" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("param", productSchemas.productIdSchema),
+    zv("param", productSchemas.productIdSchema),
     async (c) => {
       const { productId } = c.req.valid("param");
       const { status, ...rest } = await productService.deleteProduct(
-        productId.toString()
+        productId.toString(),
       );
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Restore product (Admin only)
@@ -116,15 +119,15 @@ export function registerProductRoutes(app: App) {
     "/:productId/restore",
     describeRoute({ summary: "Restore a deleted product" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("param", productSchemas.productIdSchema),
+    zv("param", productSchemas.productIdSchema),
     async (c) => {
       const { productId } = c.req.valid("param");
       const { status, ...rest } = await productService.restoreProduct(
-        productId.toString()
+        productId.toString(),
       );
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // ========== VARIANT ROUTES ==========
@@ -134,17 +137,16 @@ export function registerProductRoutes(app: App) {
     "/:productId/variants",
     describeRoute({ summary: "Create a variant for a product" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("param", productSchemas.productIdSchema),
-    zValidator("json", variantSchemas.createVariantSchema),
+    zv("param", productSchemas.productIdSchema),
+    zv("json", variantSchemas.createVariantSchema),
     async (c) => {
       const { productId } = c.req.valid("param");
       const data = c.req.valid("json");
-      // Override productId from URL
-      data.productId = productId.toString() as any;
+      data.productId = productId;
       const { status, ...rest } = await variantService.createVariant(data);
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Get variants by product (Public)
@@ -152,14 +154,18 @@ export function registerProductRoutes(app: App) {
     "/:productId/variants",
     describeRoute({ summary: "Get variants for a product" }),
     authenticateUser({ allowUnauthenticated: true, roles: [-1] }),
-    zValidator("param", productSchemas.productIdSchema),
+    zv("param", productSchemas.productIdSchema),
     async (c) => {
       const { productId } = c.req.valid("param");
-      const { status, ...rest } =
-        await variantService.getVariantsByProduct(productId.toString());
+      const { status, ...rest } = await variantService.getVariants({
+        productId,
+        limit: 20,
+        offset: 0,
+        sort: "-createdAt",
+      });
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Get all variants (Admin only)
@@ -167,13 +173,13 @@ export function registerProductRoutes(app: App) {
     "/variants/all",
     describeRoute({ summary: "Get all variants" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("query", variantSchemas.getVariantsQuerySchema),
+    zv("query", variantSchemas.getVariantsQuerySchema),
     async (c) => {
       const query = c.req.valid("query");
-      const { status, ...rest } = await variantService.getAllVariants(query);
+      const { status, ...rest } = await variantService.getVariants(query);
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Get variant by ID (Public)
@@ -181,15 +187,15 @@ export function registerProductRoutes(app: App) {
     "/variants/:variantId",
     describeRoute({ summary: "Get variant by ID or human-readable ID" }),
     authenticateUser({ allowUnauthenticated: true, roles: [-1] }),
-    zValidator("param", variantSchemas.variantIdSchema),
+    zv("param", variantSchemas.variantIdSchema),
     async (c) => {
       const { variantId } = c.req.valid("param");
       const { status, ...rest } = await variantService.getVariantById(
-        variantId.toString()
+        variantId.toString(),
       );
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Update variant (Admin only)
@@ -197,18 +203,18 @@ export function registerProductRoutes(app: App) {
     "/variants/:variantId",
     describeRoute({ summary: "Update a variant" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("param", variantSchemas.variantIdSchema),
-    zValidator("json", variantSchemas.updateVariantSchema),
+    zv("param", variantSchemas.variantIdSchema),
+    zv("json", variantSchemas.updateVariantSchema),
     async (c) => {
       const { variantId } = c.req.valid("param");
       const data = c.req.valid("json");
       const { status, ...rest } = await variantService.updateVariant(
         variantId.toString(),
-        data
+        data,
       );
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Delete variant (Admin only) - Soft delete
@@ -216,15 +222,15 @@ export function registerProductRoutes(app: App) {
     "/variants/:variantId",
     describeRoute({ summary: "Delete a variant (soft delete)" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("param", variantSchemas.variantIdSchema),
+    zv("param", variantSchemas.variantIdSchema),
     async (c) => {
       const { variantId } = c.req.valid("param");
       const { status, ...rest } = await variantService.deleteVariant(
-        variantId.toString()
+        variantId.toString(),
       );
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Restore variant (Admin only)
@@ -232,15 +238,15 @@ export function registerProductRoutes(app: App) {
     "/variants/:variantId/restore",
     describeRoute({ summary: "Restore a deleted variant" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("param", variantSchemas.variantIdSchema),
+    zv("param", variantSchemas.variantIdSchema),
     async (c) => {
       const { variantId } = c.req.valid("param");
       const { status, ...rest } = await variantService.restoreVariant(
-        variantId.toString()
+        variantId.toString(),
       );
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // ========== PLAN ROUTES ==========
@@ -250,17 +256,17 @@ export function registerProductRoutes(app: App) {
     "/variants/:variantId/plans",
     describeRoute({ summary: "Create a plan for a variant" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("param", variantSchemas.variantIdSchema),
-    zValidator("json", planSchemas.createPlanSchema),
+    zv("param", variantSchemas.variantIdSchema),
+    zv("json", planSchemas.createPlanSchema),
     async (c) => {
       const { variantId } = c.req.valid("param");
       const data = c.req.valid("json");
       // Override variantId from URL
-      data.variantId = variantId.toString() as any;
+      data.variantId = variantId;
       const { status, ...rest } = await planService.createPlan(data);
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Get all plans (Public with filters)
@@ -268,13 +274,13 @@ export function registerProductRoutes(app: App) {
     "/plans/all",
     describeRoute({ summary: "Get all plans" }),
     authenticateUser({ allowUnauthenticated: true, roles: [-1] }),
-    zValidator("query", planSchemas.getPlansQuerySchema),
+    zv("query", planSchemas.getPlansQuerySchema),
     async (c) => {
       const query = c.req.valid("query");
-      const { status, ...rest } = await planService.getAllPlans(query);
+      const { status, ...rest } = await planService.getPlans(query);
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Get plan by ID (Public)
@@ -282,15 +288,15 @@ export function registerProductRoutes(app: App) {
     "/plans/:planId",
     describeRoute({ summary: "Get plan by ID or human-readable ID" }),
     authenticateUser({ allowUnauthenticated: true, roles: [-1] }),
-    zValidator("param", planSchemas.planIdSchema),
+    zv("param", planSchemas.planIdSchema),
     async (c) => {
       const { planId } = c.req.valid("param");
       const { status, ...rest } = await planService.getPlanById(
-        planId.toString()
+        planId.toString(),
       );
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Get plans by variant (Public)
@@ -298,17 +304,18 @@ export function registerProductRoutes(app: App) {
     "/variants/:variantId/plans",
     describeRoute({ summary: "Get plans for a variant" }),
     authenticateUser({ allowUnauthenticated: true, roles: [-1] }),
-    zValidator("param", variantSchemas.variantIdSchema),
+    zv("param", variantSchemas.variantIdSchema),
+    zv("query", planSchemas.getPlansQuerySchema.omit({ variantId: true })),
     async (c) => {
       const { variantId } = c.req.valid("param");
-      const billingType = c.req.query("billingType");
-      const { status, ...rest } = await planService.getPlansByVariant(
-        variantId.toString(),
-        billingType as any
-      );
+      const query = c.req.valid("query");
+      const { status, ...rest } = await planService.getPlans({
+        ...query,
+        variantId,
+      });
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Update plan (Admin only)
@@ -316,18 +323,18 @@ export function registerProductRoutes(app: App) {
     "/plans/:planId",
     describeRoute({ summary: "Update a plan" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("param", planSchemas.planIdSchema),
-    zValidator("json", planSchemas.updatePlanSchema),
+    zv("param", planSchemas.planIdSchema),
+    zv("json", planSchemas.updatePlanSchema),
     async (c) => {
       const { planId } = c.req.valid("param");
       const data = c.req.valid("json");
       const { status, ...rest } = await planService.updatePlan(
         planId.toString(),
-        data
+        data,
       );
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Delete plan (Admin only)
@@ -335,15 +342,15 @@ export function registerProductRoutes(app: App) {
     "/plans/:planId",
     describeRoute({ summary: "Delete a plan" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("param", planSchemas.planIdSchema),
+    zv("param", planSchemas.planIdSchema),
     async (c) => {
       const { planId } = c.req.valid("param");
       const { status, ...rest } = await planService.deletePlan(
-        planId.toString()
+        planId.toString(),
       );
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // ========== PRICE ROUTES ==========
@@ -353,17 +360,16 @@ export function registerProductRoutes(app: App) {
     "/plans/:planId/prices",
     describeRoute({ summary: "Create a price for a plan" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("param", planSchemas.planIdSchema),
-    zValidator("json", priceSchemas.createPriceSchema),
+    zv("param", planSchemas.planIdSchema),
+    zv("json", priceSchemas.createPriceSchema),
     async (c) => {
       const { planId } = c.req.valid("param");
       const data = c.req.valid("json");
-      // Override planId from URL
-      data.planId = planId.toString() as any;
+      data.planId = planId;
       const { status, ...rest } = await priceService.createPrice(data);
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Get prices by plan (Public)
@@ -371,21 +377,18 @@ export function registerProductRoutes(app: App) {
     "/plans/:planId/prices",
     describeRoute({ summary: "Get prices for a plan" }),
     authenticateUser({ allowUnauthenticated: true, roles: [-1] }),
-    zValidator("param", planSchemas.planIdSchema),
-    zValidator(
-      "query",
-      priceSchemas.getPricesQuerySchema.omit({ planId: true })
-    ),
+    zv("param", planSchemas.planIdSchema),
+    zv("query", priceSchemas.getPricesQuerySchema.omit({ planId: true })),
     async (c) => {
       const { planId } = c.req.valid("param");
       const query = c.req.valid("query");
-      const { status, ...rest } = await priceService.getPricesByPlan({
-        planId: planId.toString() as any,
-        currency: query.currency,
+      const { status, ...rest } = await priceService.getPrices({
+        ...query,
+        planId,
       });
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Get current price for cycle count (Public)
@@ -395,22 +398,18 @@ export function registerProductRoutes(app: App) {
       summary: "Get current price for cycle count and currency",
     }),
     authenticateUser({ allowUnauthenticated: true, roles: [-1] }),
-    zValidator("param", planSchemas.planIdSchema),
-    zValidator(
-      "query",
-      priceSchemas.getCurrentPriceQuerySchema.omit({ planId: true })
-    ),
+    zv("param", planSchemas.planIdSchema),
+    zv("query", priceSchemas.getCurrentPriceQuerySchema.omit({ planId: true })),
     async (c) => {
       const { planId } = c.req.valid("param");
       const query = c.req.valid("query");
       const { status, ...rest } = await priceService.getCurrentPrice({
-        planId: planId.toString() as any,
-        cycleCount: query.cycleCount || 0,
-        currency: query.currency || "EUR",
+        ...query,
+        planId,
       });
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Get price by ID (Admin only)
@@ -418,15 +417,15 @@ export function registerProductRoutes(app: App) {
     "/prices/:priceId",
     describeRoute({ summary: "Get price by ID or human-readable ID" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("param", priceSchemas.priceIdSchema),
+    zv("param", priceSchemas.priceIdSchema),
     async (c) => {
       const { priceId } = c.req.valid("param");
       const { status, ...rest } = await priceService.getPriceById(
-        priceId.toString()
+        priceId.toString(),
       );
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Update price (Admin only)
@@ -434,18 +433,18 @@ export function registerProductRoutes(app: App) {
     "/prices/:priceId",
     describeRoute({ summary: "Update a price" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("param", priceSchemas.priceIdSchema),
-    zValidator("json", priceSchemas.updatePriceSchema),
+    zv("param", priceSchemas.priceIdSchema),
+    zv("json", priceSchemas.updatePriceSchema),
     async (c) => {
       const { priceId } = c.req.valid("param");
       const data = c.req.valid("json");
       const { status, ...rest } = await priceService.updatePrice(
         priceId.toString(),
-        data
+        data,
       );
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   // Delete price (Admin only)
@@ -453,15 +452,15 @@ export function registerProductRoutes(app: App) {
     "/prices/:priceId",
     describeRoute({ summary: "Delete a price" }),
     authenticateUser({ roles: [RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN] }),
-    zValidator("param", priceSchemas.priceIdSchema),
+    zv("param", priceSchemas.priceIdSchema),
     async (c) => {
       const { priceId } = c.req.valid("param");
       const { status, ...rest } = await priceService.deletePrice(
-        priceId.toString()
+        priceId.toString(),
       );
       c.status(status);
       return c.json(rest);
-    }
+    },
   );
 
   app.route("/products", products);

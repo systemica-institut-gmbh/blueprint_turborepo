@@ -1,65 +1,71 @@
-/* eslint-disable no-useless-catch */
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// packages/products/src/services/priceService.ts
 import { Price } from "../models/price";
 import { Plan } from "../models/plan";
-import { getCurrentPrice as getActivePrice } from "../utils/priceCalculator";
-import { checkPriceOverlap } from "../utils/validations";
+import { calculateCurrentPrice as getActivePrice } from "../utils/priceCalculator";
+import { checkPriceOverlap } from "../utils/validation";
 import type {
-  CreatePriceInput,
-  UpdatePriceInput,
-  GetPricesQuery,
-  GetCurrentPriceQuery,
+  CreatePricePayload,
+  UpdatePricePayload,
+  GetPricesQueryPayload,
+  GetCurrentPriceQueryPayload,
 } from "../schemas/price";
-import type { ServiceResponse } from "@repo/shared/interfaces/http/response";
+import type { ServiceResponse } from "../interfaces/response";
 import mongoose from "mongoose";
+import {
+  PlanNotFoundError,
+  PriceNotFoundError,
+  PriceOverlapError,
+  PriceAlreadyExistsError,
+  PriceHistoricalError,
+} from "../errors/product";
+import { normalizePagination, buildPaginationMeta } from "../utils/pagination";
+import { toErrorMessage } from "../utils/errors";
+
+async function resolvePlan(identifier: string) {
+  return Plan.findOne({
+    $or: [{ _id: identifier }, { id: identifier }],
+  });
+}
 
 /**
  * Create a new price
  */
 export async function createPrice(
-  data: CreatePriceInput
+  data: CreatePricePayload,
 ): Promise<ServiceResponse> {
   try {
-    // Validate plan exists
-    const plan = await Plan.findOne({
-      $or: [{ _id: data.planId }, { id: data.planId }],
-    });
-
+    const plan = await resolvePlan(data.planId);
     if (!plan) {
       return {
         status: 404,
-        message: "Plan not found",
+        message: new PlanNotFoundError(data.planId).message,
       };
     }
 
-    // Check if custom id is provided and already exists
     if (data.id) {
       const existing = await Price.findOne({ id: data.id });
       if (existing) {
         return {
           status: 400,
-          message: `Price with id '${data.id}' already exists`,
+          message: new PriceAlreadyExistsError(data.id).message,
         };
       }
     }
 
-    // Check for overlapping date ranges
     const hasOverlap = await checkPriceOverlap(
       plan._id.toString(),
       data.currency,
       new Date(data.startDate),
-      data.endDate ? new Date(data.endDate) : null
+      data.endDate ? new Date(data.endDate) : null,
     );
 
     if (hasOverlap) {
       return {
         status: 400,
-        message: `Price date range overlaps with existing price for currency ${data.currency}`,
+        message: new PriceOverlapError(plan.id ?? data.planId, data.currency)
+          .message,
       };
     }
 
-    // Create price
     const price = await Price.create({
       id: data.id,
       planId: plan._id,
@@ -77,51 +83,62 @@ export async function createPrice(
       data: { price },
     };
   } catch (error) {
-    throw error;
+    return {
+      status: 400,
+      message: toErrorMessage(error, "Failed to create price"),
+    };
   }
 }
 
 /**
- * Get all prices for a plan
+ * Get prices (filtered by planId and optionally currency)
  */
-export async function getPricesByPlan(
-  query: GetPricesQuery
+export async function getPrices(
+  query: GetPricesQueryPayload,
 ): Promise<ServiceResponse> {
   try {
-    const plan = await Plan.findOne({
-      $or: [{ _id: query.planId }, { id: query.planId }],
-    });
-
+    const plan = await resolvePlan(query.planId);
     if (!plan) {
       return {
         status: 404,
-        message: "Plan not found",
+        message: new PlanNotFoundError(query.planId).message,
       };
     }
 
-    const filter: Record<string, any> = { planId: plan._id };
+    const pagination = normalizePagination(query, {
+      defaultSort: "-startDate",
+    });
+    const filter: Record<string, unknown> = { planId: plan._id };
     if (query.currency) {
       filter.currency = query.currency.toUpperCase();
     }
 
-    const prices = await Price.find(filter).sort({ startDate: 1 });
+    const [prices, total] = await Promise.all([
+      Price.find(filter)
+        .sort(pagination.sort)
+        .skip(pagination.offset)
+        .limit(pagination.limit),
+      Price.countDocuments(filter),
+    ]);
 
     return {
       status: 200,
       message: "Prices fetched successfully",
       data: { prices },
+      meta: buildPaginationMeta(total, pagination),
     };
   } catch (error) {
-    throw error;
+    return {
+      status: 500,
+      message: toErrorMessage(error, "Failed to fetch prices"),
+    };
   }
 }
 
 /**
  * Get price by ID (supports both _id and human-readable id)
  */
-export async function getPriceById(
-  priceId: string
-): Promise<ServiceResponse> {
+export async function getPriceById(priceId: string): Promise<ServiceResponse> {
   try {
     const price = await Price.findOne({
       $or: [{ _id: priceId }, { id: priceId }],
@@ -138,7 +155,7 @@ export async function getPriceById(
     if (!price) {
       return {
         status: 404,
-        message: "Price not found",
+        message: new PriceNotFoundError(priceId).message,
       };
     }
 
@@ -148,7 +165,10 @@ export async function getPriceById(
       data: { price },
     };
   } catch (error) {
-    throw error;
+    return {
+      status: 500,
+      message: toErrorMessage(error, "Failed to fetch price"),
+    };
   }
 }
 
@@ -157,24 +177,21 @@ export async function getPriceById(
  * Uses the price lookup algorithm
  */
 export async function getCurrentPrice(
-  query: GetCurrentPriceQuery
+  query: GetCurrentPriceQueryPayload,
 ): Promise<ServiceResponse> {
   try {
-    const plan = await Plan.findOne({
-      $or: [{ _id: query.planId }, { id: query.planId }],
-    });
-
+    const plan = await resolvePlan(query.planId);
     if (!plan) {
       return {
         status: 404,
-        message: "Plan not found",
+        message: new PlanNotFoundError(query.planId).message,
       };
     }
 
     const result = await getActivePrice(
       plan._id.toString(),
       query.cycleCount,
-      query.currency
+      query.currency,
     );
 
     if (!result) {
@@ -196,7 +213,10 @@ export async function getCurrentPrice(
       },
     };
   } catch (error) {
-    throw error;
+    return {
+      status: 500,
+      message: toErrorMessage(error, "Failed to fetch current price"),
+    };
   }
 }
 
@@ -205,7 +225,7 @@ export async function getCurrentPrice(
  */
 export async function updatePrice(
   priceId: string,
-  data: UpdatePriceInput
+  data: UpdatePricePayload,
 ): Promise<ServiceResponse> {
   try {
     const price = await Price.findOne({
@@ -215,11 +235,10 @@ export async function updatePrice(
     if (!price) {
       return {
         status: 404,
-        message: "Price not found",
+        message: new PriceNotFoundError(priceId).message,
       };
     }
 
-    // Check for overlapping date ranges if dates or currency changed
     if (data.startDate || data.endDate !== undefined || data.currency) {
       const startDate = data.startDate
         ? new Date(data.startDate)
@@ -239,18 +258,18 @@ export async function updatePrice(
         currency,
         startDate,
         endDate,
-        price._id.toString()
+        price._id.toString(),
       );
 
       if (hasOverlap) {
         return {
           status: 400,
-          message: "Updated price would overlap with existing price",
+          message: new PriceOverlapError(price.planId.toString(), currency)
+            .message,
         };
       }
     }
 
-    // Update fields
     if (data.currency !== undefined)
       price.currency = data.currency.toUpperCase();
     if (data.price !== undefined) price.price = data.price;
@@ -259,7 +278,7 @@ export async function updatePrice(
     if (data.vat !== undefined) price.vat = data.vat;
     if (data.startDate) price.startDate = new Date(data.startDate);
     if (data.endDate !== undefined) {
-      price.endDate = data.endDate ? new Date(data.endDate) : (null as any);
+      price.set("endDate", data.endDate ? new Date(data.endDate) : null);
     }
 
     await price.save();
@@ -270,7 +289,10 @@ export async function updatePrice(
       data: { price },
     };
   } catch (error) {
-    throw error;
+    return {
+      status: 400,
+      message: toErrorMessage(error, "Failed to update price"),
+    };
   }
 }
 
@@ -285,16 +307,14 @@ export async function deletePrice(priceId: string): Promise<ServiceResponse> {
     const price = await Price.findOne({
       $or: [{ _id: priceId }, { id: priceId }],
     }).session(session);
-
     if (!price) {
       await session.abortTransaction();
       return {
         status: 404,
-        message: "Price not found",
+        message: new PriceNotFoundError(priceId).message,
       };
     }
 
-    // Check if price is historical (already ended)
     const now = new Date();
     const isHistorical = price.endDate && price.endDate < now;
 
@@ -302,11 +322,10 @@ export async function deletePrice(priceId: string): Promise<ServiceResponse> {
       await session.abortTransaction();
       return {
         status: 400,
-        message: "Cannot delete historical prices (already ended)",
+        message: new PriceHistoricalError(priceId).message,
       };
     }
 
-    // Delete price
     await Price.findByIdAndDelete(price._id).session(session);
 
     await session.commitTransaction();
@@ -317,7 +336,10 @@ export async function deletePrice(priceId: string): Promise<ServiceResponse> {
     };
   } catch (error) {
     await session.abortTransaction();
-    throw error;
+    return {
+      status: 500,
+      message: toErrorMessage(error, "Failed to delete price"),
+    };
   } finally {
     await session.endSession();
   }

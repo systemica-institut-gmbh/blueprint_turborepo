@@ -1,6 +1,8 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 import { applyDataRetentionPlugin } from "@repo/plugins/data-retention";
 
+import { buildProductId } from "../utils/id";
+
 const schema = new Schema({
   id: {
     type: String,
@@ -24,13 +26,10 @@ const schema = new Schema({
   },
 });
 
-// Pre-save hook to generate ID from name
+// Pre-save hook to generate or refresh ID from name
 schema.pre("save", function (next) {
-  if (this.isNew && !this.id) {
-    this.id = this.name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
+  if (this.isNew || this.isModified("name")) {
+    this.id = buildProductId(this.name);
   }
   next();
 });

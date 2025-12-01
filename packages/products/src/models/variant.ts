@@ -1,6 +1,8 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 import { applyDataRetentionPlugin } from "@repo/plugins/data-retention";
 
+import { buildVariantId } from "../utils/id";
+
 const schema = new Schema({
   id: {
     type: String,
@@ -24,29 +26,28 @@ const schema = new Schema({
     type: Schema.Types.Mixed,
     default: {},
   },
-  images: [{
-    type: Schema.Types.ObjectId,
-    ref: "File",
-  }],
+  images: [
+    {
+      type: Schema.Types.ObjectId,
+      ref: "File",
+    },
+  ],
   features: {
     type: [String],
     default: [],
   },
 });
 
-// Pre-save hook to generate ID
+// Pre-save hook to generate or refresh ID
 schema.pre("save", async function (next) {
-  if (this.isNew && !this.id) {
+  if (!this.isNew && !this.isModified("name")) {
+    return next();
+  }
+
     const Product = model("Product");
     const product = await Product.findById(this.productId);
     if (product) {
-      const productId = (product as any).id;
-      const variantSlug = this.name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-      this.id = `${productId}-${variantSlug}`;
-    }
+    this.id = buildVariantId(product.id, this.name);
   }
   next();
 });
