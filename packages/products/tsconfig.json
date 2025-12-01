@@ -1,27 +1,43 @@
 {
   "extends": "@repo/typescript-config/base.json",
   "compilerOptions": {
-    // Environment setup & latest features
     "lib": ["ESNext"],
     "target": "ESNext",
     "module": "Preserve",
     "moduleDetection": "force",
-    "jsx": "react-jsx",
     "allowJs": true,
-    // Bundler mode
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,
-    // Best practices
     "strict": true,
     "skipLibCheck": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
-    // Some stricter flags (disabled by default)
     "noUnusedLocals": false,
     "noUnusedParameters": false,
-    "noPropertyAccessFromIndexSignature": false
-  }
+    "noPropertyAccessFromIndexSignature": false,
+    "paths": {
+      "@repo/billings/*": ["../billings/src/*"],
+      "@repo/shared/*": ["../shared/src/*"],
+      "@repo/shared": ["../shared/src/index"],
+      "@repo/auth/*": ["../auth/src/*"],
+      "@repo/auth": ["../auth/src/index"],
+      "@repo/users/*": ["../users/src/*"],
+      "@repo/users": ["../users/src/index"],
+      "@repo/configs/*": ["../configs/src/*"],
+      "@repo/configs": ["../configs/src/index"],
+      "@repo/validation/*": ["../validation/src/*"],
+      "@repo/validation": ["../validation/src/index"],
+      "@repo/plugins/*": ["../plugins/src/*"],
+      "@repo/plugins": ["../plugins/src/index"],
+      "@repo/encryption/*": ["../encryption/src/*"],
+      "@repo/encryption": ["../encryption/src/index"],
+      "@repo/utils/*": ["../utils/src/*"],
+      "@repo/utils": ["../utils/src/index"]
+    }
+  },
+  "include": ["src/**/*", "__tests__/**/*"],
+  "exclude": ["node_modules", "dist"]
 }
