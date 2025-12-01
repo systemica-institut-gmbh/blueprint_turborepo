@@ -233,38 +233,6 @@ This gives you:
 - Turborepo caches `dist/**` and only rebuilds when inputs change.
 - Quality checks (`ci:qa`) run automatically before build.
 
-### Mode B (only if you must): JIT/transpile-with-app
-
-Use this for private, app-only packages where you want the app bundler
-(Vite/Next/esbuild) to compile the TS directly.
-
-package.json (JIT)
-
-```json
-{
-  "name": "@repo/local-only-lib",
-  "private": true,
-  "type": "module",
-  "exports": {
-    ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts"
-    }
-  },
-  "scripts": {
-    "build": "echo \"noop\""
-  }
-}
-```
-
-Notes:
-
-- Keep these packages out of your registry (private).
-- Your app’s bundler must be configured to include workspace deps.
-- This mode is fragile across tools; prefer Mode A when in doubt.
-
----
-
 ## GitLab publish flow (private registry)
 
 - set an `.npmrc` in CI with the registry and auth token

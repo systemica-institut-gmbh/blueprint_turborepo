@@ -51,7 +51,50 @@ Every package in `packages/*` MUST follow this structure:
 - **Test:** `task test:all` (Automated + Manual check).
 - **CI Gate:** `task ci:qa` (Lint + Format + Typecheck).
 
-## 5. Development Rules
+## 5. Development Philosophy & AI Rules
+- **Pragmatic & State of the Art:**
+  - Always research current best practices before suggesting code.
+  - Optimize for maintenance and simplicity. Avoid overengineering.
+  - Verify that libraries and patterns are up-to-date and production-ready.
+  - **NO** legacy code, **NO** backward compatibility hacks. We are pre-production.
+- **Clean Code:**
+  - **NEVER** add comments hinting at AI generation or scaffolding.
+  - **NEVER** add "legacy" comments. If it's legacy, delete it.
+  - Assume production-ready standards for all code and documentation.
+- **Workflow:**
+  - **Step 1:** Draft a Markdown implementation plan.
+    - Suggested template:
+      ```markdown
+      # Plan: <Feature/Change>
+      ## Context
+      - Current behavior
+      - Desired outcome (tie to docs if relevant)
+
+      ## Tasks
+      1. ...
+      2. ...
+
+      ## Risks / Open Questions
+      - ...
+
+      ## Verification
+      - `task ci:qa`
+      - `task test:all`
+      ```
+  - **Step 2:** Refine plan with user.
+  - **Step 3:** Implement.
+  - **Step 4:** Run `task ci:qa` and `task test:all` to verify.
+  - **Step 5:** Clean up renamed/unused files or scaffolding left behind (no duplicates, no dead files).
+- **Documentation Awareness:**
+  - Align with `docs/development-guidelines/*`, `docs/prompts/*`, and `docs/technical-decisions/*`.
+  - When unclear, cite or update those docs accordingly.
+- **Review Checklist (apply before finishing a plan or implementation):**
+  - Telemetry/logging impact considered (if applicable).
+  - Security/auth implications addressed.
+  - Breaking changes propagated everywhere (no legacy compatibility).
+  - Docs/tests updated as needed.
+
+## 6. Technical Rules
 - **NEVER** use `tsup --watch`. Rely on Turbo pipeline or manual builds.
 - **NEVER** add `require()` imports. Use ESM `import`.
 - **Prefer** `task` commands over raw `bun run` for complex flows.
