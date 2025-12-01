@@ -34,7 +34,7 @@ const schema = new Schema(
       postcode: {
         type: String,
       },
-      location: {
+      city: {
         type: String,
       },
       country: {
@@ -45,12 +45,16 @@ const schema = new Schema(
       type: Date,
       default: null,
     },
+    customFields: {
+      type: Schema.Types.Mixed,
+      default: {},
+    },
   },
   { timestamps: true },
 );
 
 // Pre-save middleware to trigger cipher generation in User model
-schema.pre("save", async function (next) {
+schema.pre("save", async function (_next) {
   // const userDetailDoc = this;
   // // If this is a new document or the dob field has changed
   // if (userDetailDoc.isNew || userDetailDoc.isModified("dob")) {

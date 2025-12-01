@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// oxlint-disable no-useless-catch
 import { model, Schema, type InferSchemaType } from "mongoose";
 import { applyEncryption } from "@repo/encryption";
 import { generateCipher, getNextCipherChar } from "@repo/utils";
@@ -5,14 +7,6 @@ import { UserDetails } from "./userDetails";
 
 const schema = new Schema(
   {
-    firstName: {
-      type: String,
-      required: true,
-    },
-    lastName: {
-      type: String,
-      required: true,
-    },
     email: {
       type: String,
       required: true,
@@ -40,6 +34,10 @@ const schema = new Schema(
     },
     archivedAt: {
       type: Date,
+    },
+    customFields: {
+      type: Schema.Types.Mixed,
+      default: {},
     },
   },
   {
@@ -81,12 +79,14 @@ const schema = new Schema(
 
 // Instance method to generate a cipher for the user
 schema.methods.generateCipher = async function () {
+  // eslint-disable-next-line @typescript-eslint/no-this-alias
   const userDoc = this;
 
   if (userDoc.cipher) {
     return userDoc.cipher; // Already has a cipher
   }
 
+  // eslint-disable-next-line no-useless-catch
   try {
     // Get the user details to access the date of birth
     const userDetails = await UserDetails.findOne({ user: userDoc._id });
@@ -118,6 +118,7 @@ schema.methods.generateCipher = async function () {
 
 // Pre-save hook to generate a cipher for the user
 schema.pre("save", async function (next) {
+  // eslint-disable-next-line @typescript-eslint/no-this-alias
   const userDoc = this;
 
   if (userDoc.isNew && !userDoc.cipher) {
@@ -129,8 +130,8 @@ schema.pre("save", async function (next) {
         return next();
       }
       const baseCipher = generateCipher(
-        userDoc.firstName,
-        userDoc.lastName,
+        userDetails.firstName as string,
+        userDetails.lastName as string,
         userDetails.dob.toISOString(),
       );
       const existingCiphers = await User.find({

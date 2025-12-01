@@ -1,3 +1,4 @@
+/* eslint-disable no-useless-catch */
 import { Types, type FilterQuery } from "mongoose";
 
 import type { RoleModelType as Role } from "@repo/auth";
@@ -294,10 +295,10 @@ export const handleUserSendEmailService = async (
 
 export const handleUserSoftDeleteService = async (
   payload: UserIdPayload,
-  decodedUser: DecodedUser,
+  _decodedUser: DecodedUser,
 ): Promise<ServiceResponse> => {
   try {
-    const user = await User.findById(payload.id).populate<{
+    const _user = await User.findById(payload.id).populate<{
       role: { roleType: number };
     }>([{ path: "role", select: "roleType" }]);
 
