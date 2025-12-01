@@ -15,7 +15,13 @@
     "skipLibCheck": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true
+    "noImplicitOverride": true,
+    "baseUrl": ".",
+    "paths": {
+      "@repo/auth": ["../auth/src"],
+      "@repo/users": ["../users/src"],
+      "@repo/mongodb": ["../mongodb/src"]
+    }
   },
   "include": ["src"],
   "exclude": ["__tests__/**"]

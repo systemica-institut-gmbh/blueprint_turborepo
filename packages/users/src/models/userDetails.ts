@@ -1,84 +1,82 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 import { applyEncryption } from "@repo/encryption";
+import { dataRetentionPlugin } from "@repo/mongodb";
 
-const schema = new Schema(
-  {
-    user: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-      unique: true,
-      index: true,
-    },
-    type: {
+const schema = new Schema({
+  user: {
+    type: Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+    unique: true,
+    index: true,
+  },
+  type: {
+    type: String,
+    enum: ["person", "company"],
+    required: true,
+    index: true,
+  },
+  // Person-related fields
+  title: {
+    type: String,
+  },
+  firstName: {
+    type: String,
+    index: true,
+  },
+  lastName: {
+    type: String,
+    index: true,
+  },
+  taxId: {
+    type: String,
+  },
+  dob: {
+    type: Date,
+    default: null,
+  },
+  // Company-related fields
+  companyName: {
+    type: String,
+    index: true,
+  },
+  legalName: {
+    type: String,
+  },
+  vatId: {
+    type: String,
+  },
+  // Shared profile fields
+  phone: {
+    type: String,
+  },
+  website: {
+    type: String,
+  },
+  avatar: {
+    type: Schema.Types.ObjectId,
+    ref: "File",
+  },
+  address: {
+    streetAndHouseNumber: {
       type: String,
-      enum: ["person", "company"],
-      required: true,
-      index: true,
     },
-    // Person-related fields
-    title: {
+    postcode: {
       type: String,
     },
-    firstName: {
-      type: String,
-      index: true,
-    },
-    lastName: {
-      type: String,
-      index: true,
-    },
-    taxId: {
+    city: {
       type: String,
     },
-    dob: {
-      type: Date,
-      default: null,
-    },
-    // Company-related fields
-    companyName: {
+    country: {
       type: String,
-      index: true,
-    },
-    legalName: {
-      type: String,
-    },
-    vatId: {
-      type: String,
-    },
-    // Shared profile fields
-    phone: {
-      type: String,
-    },
-    website: {
-      type: String,
-    },
-    avatar: {
-      type: Schema.Types.ObjectId,
-      ref: "File",
-    },
-    address: {
-      streetAndHouseNumber: {
-        type: String,
-      },
-      postcode: {
-        type: String,
-      },
-      city: {
-        type: String,
-      },
-      country: {
-        type: String,
-      },
-    },
-    customFields: {
-      type: Map,
-      of: Schema.Types.Mixed,
-      default: {},
     },
   },
-  { timestamps: true },
-);
+  customFields: {
+    type: Map,
+    of: Schema.Types.Mixed,
+    default: {},
+  },
+});
 
 // Pre-save middleware to sync type from User and trigger cipher generation
 schema.pre("save", async function (next) {
@@ -118,6 +116,10 @@ schema.pre("save", async function (next) {
 schema.plugin(applyEncryption, {
   // Do not encrypt reference fields or identifiers
   excludeFields: ["user", "avatar"],
+});
+
+schema.plugin(dataRetentionPlugin, {
+  getActorId: () => undefined,
 });
 
 export type UserDetails = InferSchemaType<typeof schema>;

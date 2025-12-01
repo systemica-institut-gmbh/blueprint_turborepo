@@ -65,8 +65,6 @@ export const userSeeder = async (): Promise<void> => {
 
         // Create the main user
         const user = new User({
-          firstName: userData.firstName,
-          lastName: userData.lastName,
           email: userData.email,
           role: role._id,
         });

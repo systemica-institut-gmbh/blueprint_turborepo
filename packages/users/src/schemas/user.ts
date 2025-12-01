@@ -4,19 +4,7 @@ export const getAllUsersSchema = z.object({
   page: z.coerce.number().optional().default(1),
   limit: z.coerce.number().optional().default(10),
   search: z.string().optional(),
-  isArchived: z
-    .string()
-    .transform((v) =>
-      v ? v.split(",").map((archived) => archived.trim() === "true") : [],
-    )
-    .pipe(z.array(z.boolean()))
-    .optional(),
-  dueInvoices: z
-    .string()
-    .transform((v) => v?.trim() === "true")
-    .pipe(z.boolean())
-    .optional(),
-  simplified: z.string().optional(),
+  status: z.enum(["active", "archived", "deleted"]).optional(),
 });
 
 export type GetAllUsersPayload = z.infer<typeof getAllUsersSchema>;
@@ -32,7 +20,7 @@ export const updateUserSchema = z
     title: z.string(),
     firstName: z.string(),
     lastName: z.string(),
-    contactNumber: z.string(),
+    phone: z.string(),
     website: z.string(),
     avatar: z
       .any()
@@ -49,10 +37,11 @@ export const updateUserSchema = z
       .object({
         streetAndHouseNumber: z.string(),
         postcode: z.string(),
-        location: z.string(),
+        city: z.string(),
         country: z.string(),
       })
       .optional(),
+    customFields: z.record(z.unknown()),
     dob: z.string(),
   })
   .partial();
@@ -82,17 +71,18 @@ export const updateUserFormSchema = z.object({
   title: z.string().optional(),
   firstName: z.string().optional(),
   lastName: z.string().optional(),
-  contactNumber: z.string().optional(),
+  phone: z.string().optional(),
   website: z.string().optional(),
   address: z
     .object({
       streetAndHouseNumber: z.string(),
       postcode: z.string(),
-      location: z.string(),
+      city: z.string(),
       country: z.string(),
     })
     .optional(),
   dob: z.string().optional(),
+  customFields: z.record(z.unknown()).optional(),
 });
 export type UpdateUserFormPayload = z.infer<typeof updateUserFormSchema>;
 

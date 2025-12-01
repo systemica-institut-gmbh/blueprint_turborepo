@@ -24,14 +24,20 @@
     "lint:md": "markdownlint \"**/*.md\"",
     "lint:md:fix": "markdownlint --fix \"**/*.md\"",
     "check-types": "turbo run check-types",
-    "test": "bun test"
+    "test": "bun test",
+    "fix:lint": "turbo run fix:lint",
+    "fix:format": "turbo run fix:format",
+    "fix:all": "turbo run fix:all",
+    "ci:format": "turbo run ci:format",
+    "ci:typecheck": "turbo run ci:typecheck",
+    "ci:lint": "turbo run ci:lint",
+    "ci:qa": "turbo run ci:qa"
   },
   "workspaces": {
     "packages": [
       "apps/*",
       "apps/*/*",
-      "packages/*",
-      "!packages/archive/*"
+      "packages/*"
     ],
     "catalog": {
       "typescript": "5.9.3",
