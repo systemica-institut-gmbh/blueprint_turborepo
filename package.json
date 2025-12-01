@@ -30,7 +30,8 @@
     "packages": [
       "apps/*",
       "apps/*/*",
-      "packages/*"
+      "packages/*",
+      "!packages/archive/*"
     ],
     "catalog": {
       "typescript": "5.9.3",

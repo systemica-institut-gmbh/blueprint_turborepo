@@ -1,0 +1,24 @@
+{
+  "name": "payments-mollie",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "format": "prettier -w .",
+    "format:check": "prettier -c ."
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@mollie/api-client": "^4.3.3",
+    "hono": "^4.9.10",
+    "hono-openapi": "^1.1.0",
+    "mongoose": "^8.19.1",
+    "uuid": "^11.1.0",
+    "zod": "^4.1.12"
+  }
+}
