@@ -38,5 +38,3 @@ export function connectToRedis(afterConnectCallback?: () => void): IORedis {
 
   return client;
 }
-
-export { IORedis };

@@ -7,10 +7,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "default": "./dist/index.js"
     }
   },
-  "main": "./dist/index.cjs",
+  "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
@@ -20,14 +20,19 @@
     "clean": "rimraf dist",
     "build": "tsup",
     "dev": "tsup --watch",
-    "test": "bun test"
+    "test": "bun test",
+    "ci:lint": "eslint src __tests__",
+    "fix:lint": "eslint src __tests__ --fix",
+    "ci:format": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,md}\" \"__tests__/**/*.{ts,tsx,js,jsx,json,md}\"",
+    "fix:format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,md}\" \"__tests__/**/*.{ts,tsx,js,jsx,json,md}\"",
+    "ci:typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@bull-board/api": "^5.8.0",
     "@bull-board/hono": "^5.8.0",
-    "@hono/node-server": "^1.19.4",
     "bullmq": "5.8.0",
-    "@repo/redis": "workspace:*"
+    "@repo/redis": "workspace:*",
+    "@repo/hono": "workspace:*"
   },
   "peerDependencies": {
     "hono": "catalog:"

@@ -1,9 +1,9 @@
-// packages/tasks/src/processors/manageRunner.ts
 import { Worker, Job } from "bullmq";
-import { redisConnection } from "../configs/task";
-import { manageQueueProcessor } from "./manageQueue";
-import type { ProcessorMap, TaskProcessor } from "../types/task";
+import { TaskConfig } from "../configs/task";
+import { QueueManager } from "./queue";
+import type { ProcessorMap, TaskProcessor, TaskName } from "../types/task";
 import type { RunnerOptions, TaskHooks } from "../interfaces/task";
+import { TaskProcessorNotFoundError } from "../errors/task";
 
 export class TaskRunner {
   private runner: Worker | null = null;
@@ -11,6 +11,7 @@ export class TaskRunner {
   private hooks: TaskHooks = {};
   private options: RunnerOptions;
   private isStarted = false;
+  private activeControllers = new Map<string, AbortController>();
 
   constructor(options: RunnerOptions) {
     this.options = options;
@@ -23,7 +24,7 @@ export class TaskRunner {
   private initializeProcessors(): void {
     this.processors = {};
 
-    console.log(
+    TaskConfig.getLogger().info(
       `Initialized ${Object.keys(this.processors).length} processors:`,
       Object.keys(this.processors),
     );
@@ -46,7 +47,7 @@ export class TaskRunner {
   /**
    * Register a single processor
    */
-  registerProcessor(taskType: string, processor: TaskProcessor): void {
+  registerProcessor(taskType: TaskName, processor: TaskProcessor): void {
     this.processors[taskType] = processor;
   }
 
@@ -80,16 +81,18 @@ export class TaskRunner {
     }
 
     // Ensure queue exists
-    manageQueueProcessor.getQueue(this.options.queueName);
+    QueueManager.getQueue(this.options.queueName);
 
     // Create runner
     this.runner = new Worker(
       this.options.queueName,
       async (job: Job) => this.processTask(job),
       {
-        connection: redisConnection,
+        connection: TaskConfig.get().connection,
         concurrency: this.options.concurrency,
         name: this.options.name,
+        useWorkerThreads: this.options.useWorkerThreads ?? true,
+        limiter: this.options.limiter,
       },
     );
 
@@ -98,7 +101,7 @@ export class TaskRunner {
     }
     this.isStarted = true;
 
-    console.log(
+    TaskConfig.getLogger().info(
       `Started runner "${this.options.name}" for queue "${this.options.queueName}" with concurrency ${this.options.concurrency}`,
     );
   }
@@ -108,6 +111,11 @@ export class TaskRunner {
    */
   private async processTask(job: Job): Promise<void> {
     const { name: taskType, data } = job;
+    const abortController = new AbortController();
+
+    if (job.id) {
+      this.activeControllers.set(job.id, abortController);
+    }
 
     // Call onStart hook
     if (this.hooks.onStart) {
@@ -118,14 +126,16 @@ export class TaskRunner {
       const processor = this.processors[taskType];
 
       if (!processor) {
-        throw new Error(`No processor found for task type: ${taskType}`);
+        throw new TaskProcessorNotFoundError(taskType);
       }
 
       // Process the task - validation happens inside processor
-      const result = await processor(data, job);
+      const result = await processor(data, job, {
+        signal: abortController.signal,
+      });
 
       // Update task progress if result exists
-      if (result) {
+      if (typeof result !== "undefined") {
         await job.updateProgress(100);
       }
 
@@ -140,6 +150,14 @@ export class TaskRunner {
       }
 
       throw error; // Re-throw to let BullMQ handle retries
+    } finally {
+      if (job.id) {
+        const controller = this.activeControllers.get(job.id);
+        controller?.abort();
+        this.activeControllers.delete(job.id);
+      } else {
+        abortController.abort();
+      }
     }
   }
 
@@ -150,28 +168,30 @@ export class TaskRunner {
     if (!this.runner) return;
 
     this.runner.on("completed", (job) => {
-      console.log(
+      TaskConfig.getLogger().info(
         `[${this.options.name}] Task ${job.id} completed: ${job.name}`,
       );
     });
 
     this.runner.on("failed", (job, err) => {
-      console.error(
+      TaskConfig.getLogger().error(
         `[${this.options.name}] Task ${job?.id} failed: ${job?.name}`,
         err.message,
       );
     });
 
     this.runner.on("error", (err) => {
-      console.error(`[${this.options.name}] Runner error:`, err);
+      TaskConfig.getLogger().error(`[${this.options.name}] Runner error:`, err);
     });
 
     this.runner.on("stalled", (jobId) => {
-      console.warn(`[${this.options.name}] Task ${jobId} stalled`);
+      TaskConfig.getLogger().warn(
+        `[${this.options.name}] Task ${jobId} stalled`,
+      );
     });
 
     this.runner.on("ready", () => {
-      console.log(`[${this.options.name}] Runner ready`);
+      TaskConfig.getLogger().info(`[${this.options.name}] Runner ready`);
     });
   }
 
@@ -185,7 +205,7 @@ export class TaskRunner {
   /**
    * Check if a processor exists for a task type
    */
-  hasProcessor(taskType: string): boolean {
+  hasProcessor(taskType: TaskName): boolean {
     return taskType in this.processors;
   }
 
@@ -210,14 +230,18 @@ export class TaskRunner {
       return;
     }
 
-    console.log(`Shutting down runner "${this.options.name}"...`);
+    TaskConfig.getLogger().info(
+      `Shutting down runner "${this.options.name}"...`,
+    );
 
     await this.runner.close();
 
     this.runner = null;
     this.isStarted = false;
 
-    console.log(`Runner "${this.options.name}" shut down gracefully`);
+    TaskConfig.getLogger().info(
+      `Runner "${this.options.name}" shut down gracefully`,
+    );
   }
 
   /**
@@ -226,7 +250,7 @@ export class TaskRunner {
   async pause(): Promise<void> {
     if (this.runner) {
       await this.runner.pause();
-      console.log(`Runner "${this.options.name}" paused`);
+      TaskConfig.getLogger().info(`Runner "${this.options.name}" paused`);
     }
   }
 
@@ -236,7 +260,7 @@ export class TaskRunner {
   async resume(): Promise<void> {
     if (this.runner) {
       await this.runner.resume();
-      console.log(`Runner "${this.options.name}" resumed`);
+      TaskConfig.getLogger().info(`Runner "${this.options.name}" resumed`);
     }
   }
 }

@@ -21,10 +21,11 @@
     "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --out-dir dist",
     "dev": "tsup src/index.ts --format esm,cjs --dts --sourcemap --out-dir dist --watch",
     "test": "bun test --dir ./__tests__",
-    "lint": "eslint src __tests__",
-    "lint:fix": "eslint src __tests__ --fix",
-    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,md}\" \"__tests__/**/*.{ts,tsx,js,jsx,json,md}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,md}\" \"__tests__/**/*.{ts,tsx,js,jsx,json,md}\""
+    "ci:lint": "eslint src __tests__",
+    "fix:lint": "eslint src __tests__ --fix",
+    "ci:format": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,md}\" \"__tests__/**/*.{ts,tsx,js,jsx,json,md}\"",
+    "fix:format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,md}\" \"__tests__/**/*.{ts,tsx,js,jsx,json,md}\"",
+    "ci:typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
