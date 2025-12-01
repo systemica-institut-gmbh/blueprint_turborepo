@@ -1,8 +1,11 @@
 {
-  "name": "billings",
-  "module": "index.ts",
+  "name": "@repo/billings",
+  "module": "src/index.ts",
   "type": "module",
   "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "format": "prettier -w .",
     "format:check": "prettier -c ."
@@ -14,6 +17,9 @@
     "typescript": "catalog:"
   },
   "dependencies": {
-    "axios": "^1.11.0"
+    "axios": "^1.11.0",
+    "decimal.js": "^10.6.0",
+    "mongoose": "^8.19.1",
+    "@repo/plugins": "workspace:*"
   }
 }

@@ -22,8 +22,10 @@ describe("auth and idempotency", () => {
     });
     const res = await http.post("/jobs", { payload: 1 });
     expect(res.status).toBe(200);
-    expect(seenAuth).toBe("Bearer tkn");
-    expect(seenIdemp).toBe("fixed");
+    expect(seenAuth).not.toBeNull();
+    expect(seenAuth!).toBe("Bearer tkn");
+    expect(seenIdemp).not.toBeNull();
+    expect(seenIdemp!).toBe("fixed");
     server.stop(true);
   });
 });

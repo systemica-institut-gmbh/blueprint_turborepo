@@ -7,21 +7,25 @@
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
-    "lint": {
-      "dependsOn": ["^lint"]
+    "ci:lint": {
+      "dependsOn": ["^ci:lint"]
     },
-    "check-types": {
-      "dependsOn": ["^check-types"]
+    "fix:lint": {
+      "dependsOn": ["^fix:lint"],
+      "cache": false
+    },
+    "ci:typecheck": {
+      "dependsOn": ["^ci:typecheck"]
     },
     "dev": {
       "cache": false,
       "persistent": true
     },
-    "format": {
+    "fix:format": {
       "cache": false,
       "outputs": []
     },
-    "format:check": {
+    "ci:format": {
       "outputs": []
     }
   }
