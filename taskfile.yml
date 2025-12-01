@@ -51,9 +51,9 @@ ci:lint:
   cmds:
     - |
       if [ -n "{{.FILTER}}" ]; then
-        bunx turbo run lint --filter={{.FILTER}}
+        bunx turbo run ci:lint --filter={{.FILTER}}
       else
-        bunx turbo run lint
+        bunx turbo run ci:lint
       fi
 
 ci:format:
@@ -61,9 +61,9 @@ ci:format:
   cmds:
     - |
       if [ -n "{{.FILTER}}" ]; then
-        bunx turbo run format:check --filter={{.FILTER}}
+        bunx turbo run ci:format --filter={{.FILTER}}
       else
-        bunx turbo run format:check
+        bunx turbo run ci:format
       fi
     - bunx markdownlint "**/*.md" || true
 
@@ -72,9 +72,9 @@ ci:typecheck:
   cmds:
     - |
       if [ -n "{{.FILTER}}" ]; then
-        bunx turbo run check-types --filter={{.FILTER}}
+        bunx turbo run ci:typecheck --filter={{.FILTER}}
       else
-        bunx turbo run check-types
+        bunx turbo run ci:typecheck
       fi
 
 ci:qa:
@@ -99,9 +99,9 @@ fix:lint:
   cmds:
     - |
       if [ -n "{{.FILTER}}" ]; then
-        bunx turbo run lint --filter={{.FILTER}} -- --fix
+        bunx turbo run fix:lint --filter={{.FILTER}}
       else
-        bunx turbo run lint -- --fix
+        bunx turbo run fix:lint
       fi
 
 fix:format:
@@ -109,9 +109,9 @@ fix:format:
   cmds:
     - |
       if [ -n "{{.FILTER}}" ]; then
-        bunx turbo run format --filter={{.FILTER}}
+        bunx turbo run fix:format --filter={{.FILTER}}
       else
-        bunx turbo run format
+        bunx turbo run fix:format
       fi
     - bunx markdownlint --fix "**/*.md" || true
 
