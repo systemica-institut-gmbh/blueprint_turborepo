@@ -1,14 +1,6 @@
 import type { TaskLibConfig, Logger } from "../types/config";
-import { getRedisConfig } from "@repo/redis";
+import { connectToRedis } from "@repo/redis";
 import type { Queue } from "bullmq";
-
-const {
-  REDIS_HOST,
-  REDIS_PORT,
-  REDIS_PASSWORD,
-  REDIS_DB,
-  REDIS_MAX_RETRIES_PER_REQUEST,
-} = getRedisConfig();
 
 // Default Logger
 const defaultLogger: Logger = {
@@ -21,15 +13,7 @@ const defaultLogger: Logger = {
 // Singleton configuration
 class ConfigurationManager {
   private config: TaskLibConfig = {
-    connection: {
-      host: REDIS_HOST,
-      port: REDIS_PORT,
-      password: REDIS_PASSWORD,
-      db: REDIS_DB,
-      retryDelayOnFailover: 100,
-      enableReadyCheck: false,
-      maxRetriesPerRequest: REDIS_MAX_RETRIES_PER_REQUEST,
-    },
+    connection: connectToRedis(),
     logger: defaultLogger,
     defaultJobOptions: {
       attempts: parseInt(process.env.TASK_RETRY_ATTEMPTS || "10"),

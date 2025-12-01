@@ -1,13 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, mock } from "bun:test";
 
 mock.module("@repo/redis", () => ({
-  getRedisConfig: () => ({
-    REDIS_HOST: "127.0.0.1",
-    REDIS_PORT: 6379,
-    REDIS_PASSWORD: undefined,
-    REDIS_DB: 0,
-    REDIS_MAX_RETRIES_PER_REQUEST: null,
-  }),
   connectToRedis: () => ({}),
   pingRedis: () => true,
 }));

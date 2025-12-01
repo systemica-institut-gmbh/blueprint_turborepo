@@ -1,4 +1,5 @@
 import type { ConnectionOptions } from "bullmq";
+import type { IORedis } from "@repo/redis";
 
 export interface Logger {
   info(message: string, ...args: any[]): void;
@@ -8,7 +9,7 @@ export interface Logger {
 }
 
 export interface TaskLibConfig {
-  connection: ConnectionOptions;
+  connection: ConnectionOptions | IORedis;
   logger?: Logger;
   defaultJobOptions?: {
     attempts?: number;
