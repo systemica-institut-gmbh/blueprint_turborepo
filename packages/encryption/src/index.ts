@@ -1,7 +1,10 @@
 import { EnvelopeEncryption } from "./core/envelope";
 import { FileEncryption } from "./core/fileEncryption";
-import type { Envelope } from "./types";
+import type { Envelope } from "./types/envelope";
 import { logger } from "./utils/logger";
+
+// Re-export public type
+export type { Envelope } from "./types/envelope";
 
 // Initialize singleton instances
 const envelopeEncryption = new EnvelopeEncryption();
@@ -90,24 +93,7 @@ export async function unsealFile(
   return fileEncryption.unsealFile(inputFilePath, outputFilePath);
 }
 
-// Export types
-export * from "./types/index";
-
 // Export Mongoose plugin
 export { applyEncryption } from "./mongoose/plugin";
 
-// Export key management utilities
-export { KeyManager } from "./keyManagement/keyManager";
-export { PepperManager } from "./keyManagement/pepperManager";
-
-// Export rewrapping service (avoid exporting interfaces as runtime values)
-export { RewrappingService } from "./keyManagement/rewrappingService";
-export type {
-  RewrappingJobConfig,
-  RewrappingStats,
-} from "./keyManagement/rewrappingService";
-
-// Export utilities
-export { getConfig, validateConfig } from "./utils/config";
-export { logger } from "./utils/logger";
-export { hashWithPepper, verifyHash as verifyWithPepper } from "./utils/argon2";
+export { rewrap } from "./processors/rewrap";

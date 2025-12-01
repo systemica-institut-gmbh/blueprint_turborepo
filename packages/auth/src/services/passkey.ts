@@ -7,12 +7,14 @@ import {
 } from "@simplewebauthn/server";
 
 import { User } from "@repo/users/models/user";
-import { Passkey, AuthDetail } from "../models";
+import { Passkey } from "../models/passkey";
+import { AuthDetails } from "../models/authDetail";
 
-import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
+import { type ServiceResponse } from "@repo/hono";
 import type { Session } from "hono-sessions";
-import type { ExtendedSession } from "@repo/shared/interfaces/http/session";
-import type { ValidatePasskeySignupOptionPayload } from "../schemas";
+import type { ExtendedSession } from "@repo/hono";
+import type { ValidatePasskeySignupOptionPayload } from "../schemas/auth";
+
 /**
  * Generates authentication options for a user based on their email.
  *
@@ -27,7 +29,7 @@ import type { ValidatePasskeySignupOptionPayload } from "../schemas";
 
 export const generateRegistrationOptionService = async (
   payload: ValidatePasskeySignupOptionPayload,
-  session: Session<ExtendedSession>,
+  session: Session<ExtendedSession>
 ): Promise<ServiceResponse> => {
   try {
     const challenge = crypto.randomUUID();
@@ -35,9 +37,9 @@ export const generateRegistrationOptionService = async (
 
     const authOptions = await generateRegistrationOptions({
       challenge,
-      rpID: process.env.RPID ?? "localhost",
+      rpID: process.env.RPID!,
       timeout: 60000,
-      rpName: process.env.RP_NAME ?? "Blueprint Application",
+      rpName: process.env.RP_NAME!,
       userName: `${payload.firstName} ${payload.lastName}`,
     });
 
@@ -51,12 +53,13 @@ export const generateRegistrationOptionService = async (
       authOptions,
     };
   } catch (error) {
+    console.error("Error in generateRegistrationOptionService:", error);
     throw error;
   }
 };
 
 export const generateSigninOptionService = async (
-  session: Session<ExtendedSession>,
+  session: Session<ExtendedSession>
 ): Promise<ServiceResponse> => {
   try {
     const email = session.get("email");
@@ -78,7 +81,7 @@ export const generateSigninOptionService = async (
     }
 
     // Populate passkeys field with proper typing
-    const userAuthDetails = await AuthDetail.findOne({
+    const userAuthDetails = await AuthDetails.findOne({
       user: user._id,
     }).populate<{ passkeys: Passkey[] }>("passkeys");
 
@@ -93,7 +96,6 @@ export const generateSigninOptionService = async (
       };
     }
 
-    // ✅ Secure, binary-safe challenge
     const challengeBuffer = crypto.randomBytes(32);
     const challengeBase64 = challengeBuffer.toString("base64url");
 
@@ -114,10 +116,10 @@ export const generateSigninOptionService = async (
 
     const authOptions = await generateAuthenticationOptions({
       timeout: 60000,
-      rpID: process.env.RPID ?? "localhost",
+      rpID: process.env.RPID!,
       userVerification: "preferred",
       allowCredentials,
-      challenge: challengeBuffer,
+      challenge: new Uint8Array(challengeBuffer),
     });
 
     return {
@@ -126,7 +128,7 @@ export const generateSigninOptionService = async (
       authOptions,
     };
   } catch (error) {
-    console.error("Error in generateLoginOptionService:", error);
+    console.error("Error in generateSigninOptionService:", error);
     throw error;
   }
 };

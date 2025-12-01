@@ -77,7 +77,7 @@ import { seal, unseal, sealBuffer, unsealBuffer } from "@repo/encryption";
 const envelope = await seal("Hello");
 const out = await unseal(envelope); // string | Buffer
 
-// Buffers
+// Buffers (convenience helpers)
 const envBuf = await sealBuffer(Buffer.from("data"));
 const outBuf = await unsealBuffer(envBuf); // Buffer
 ```

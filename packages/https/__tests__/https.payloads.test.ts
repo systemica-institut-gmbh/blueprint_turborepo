@@ -15,7 +15,8 @@ describe("payload serialization", () => {
     const http = createHttps({ baseURL });
     const res = await http.post("/array", [1, 2, { a: true }]);
     expect(res.status).toBe(200);
-    expect(body).toBe('[1,2,{"a":true}]');
+    expect(body).not.toBeNull();
+    expect(body!).toBe('[1,2,{"a":true}]');
     server.stop(true);
   });
 });

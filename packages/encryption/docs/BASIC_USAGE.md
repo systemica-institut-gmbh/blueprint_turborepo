@@ -38,7 +38,7 @@ import { seal, unseal, sealBuffer, unsealBuffer } from "@rrfo/encryption";
 const envelope = await seal("Hello, world!");
 const plaintext = await unseal(envelope);
 
-// Buffer
+// Buffer (helpers)
 const input = Buffer.from("Binary data");
 const sealed = await sealBuffer(input);
 const output = await unsealBuffer(sealed);

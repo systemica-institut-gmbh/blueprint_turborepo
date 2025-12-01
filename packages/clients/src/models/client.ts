@@ -1,7 +1,4 @@
-import {
-  generateCipher,
-  getNextCipherChar,
-} from "@repo/utils/security/generateCipher";
+import { generateCipher, getNextCipherChar } from "@repo/utils";
 import { Schema, model, type InferSchemaType } from "mongoose";
 import { ClientDetail } from "./clientDetail";
 
@@ -15,10 +12,10 @@ const schema = new Schema(
       lowercase: true,
       trim: true,
     },
-    status: { type: String, enum: ["active", "inactive"], default: "active" },
+    status: { type: String, enum: ["Active", "Inactive"], default: "Active" },
     details: {
       type: Schema.Types.ObjectId,
-      ref: "ClientDetails",
+      ref: "ClientDetail",
       required: true,
     },
     cipher: {
@@ -45,7 +42,7 @@ schema.pre("save", async function (next) {
     return next();
   } else {
     try {
-      const detailsDoc = await ClientDetails.findOne({
+      const detailsDoc = await ClientDetail.findOne({
         _id: client.details,
       }).select("birthdate");
 

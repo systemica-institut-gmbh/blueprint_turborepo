@@ -57,15 +57,15 @@ NODE_ENV=test
 DB_URL_DEVELOPMENT=mongodb://localhost:27017/surveys_test
 ```
 
-The shared connector (`@repo/shared/configs/mongodb`) will pick the correct URL
-based on `NODE_ENV`.
+The shared connector (`@repo/mongodb`) will pick the correct URL based on
+`NODE_ENV`.
 
 ### Run (as a library)
 
 This package is consumed by an app/server that mounts the routes:
 
 ```ts
-import app from "@repo/shared/hono/app";
+import app from "@repo/hono";
 import { registerSurveysRoutes } from "@repo/surveys/src/routes";
 
 app.route("/surveys", (sub) => registerSurveysRoutes(sub as any));

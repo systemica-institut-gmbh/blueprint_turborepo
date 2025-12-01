@@ -21,7 +21,7 @@ mock.module("@repo/auth/middlewares", () => ({
 }));
 
 // Now import after mocking
-import app from "@repo/configs/hono/app";
+import app from "@repo/hono";
 import { registerClientsRoutes } from "..";
 
 const mockClient = {

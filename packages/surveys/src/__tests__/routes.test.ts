@@ -8,7 +8,7 @@ import {
   mock,
 } from "bun:test";
 import { Hono } from "hono";
-import { connectToMongoDB, mongoose } from "@repo/shared/configs/mongodb";
+import { connectToMongoDB, mongoose } from "@repo/mongodb";
 
 // Mock auth middleware to be a no-op
 mock.module("@repo/auth/middlewares", () => ({
@@ -42,7 +42,7 @@ describe("surveys routes", () => {
     // Register all survey routes on sub-app
     registerSurveysRoutes(
       // Cast to any to satisfy the shared App type with custom Variables
-      sub as unknown as import("@repo/shared/hono/app").App,
+      sub as unknown as import("@repo/hono").App,
     );
     app.route("/surveys", sub);
   });

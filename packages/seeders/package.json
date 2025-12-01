@@ -1,16 +1,39 @@
 {
-  "name": "seeders",
-  "module": "index.ts",
+  "name": "@repo/seeders",
   "type": "module",
   "private": true,
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "scripts": {
+    "clean": "rimraf dist",
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "format": "prettier -w .",
     "format:check": "prettier -c ."
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "catalog:",
+    "rimraf": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:"
   },
   "peerDependencies": {
-    "typescript": "^5"
+  },
+  "dependencies": {
+    "@repo/mongodb": "workspace:*",
+    "@repo/auth": "workspace:*",
+    "@repo/users": "workspace:*"
   }
 }

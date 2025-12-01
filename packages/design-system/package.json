@@ -4,12 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./themes": "./src/themes/index.ts",
-    "./themes/default": "./src/themes/default.ts",
-    "./themes/dark": "./src/themes/dark.ts",
-    "./tokens": "./src/tokens/index.ts",
-    "./css": "./src/css/index.ts"
+    ".": "./src/index.ts"
   },
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -22,6 +17,6 @@
   "devDependencies": {
     "@repo/eslint-config": "*",
     "@repo/typescript-config": "*",
-    "typescript": "^5.2.0"
+    "typescript": "catalog:"
   }
 }

@@ -1,38 +1,63 @@
 import { describe, test, expect } from "bun:test";
 import { createTransport } from "../src/processors/createTransporter";
-import type { smtpConfig, senderConfig, createTransporter } from "../src/schemas/email";
+import type {
+  smtpConfig,
+  senderConfig,
+  createTransporter,
+} from "../src/schemas/email";
+import type { Transporter } from "nodemailer";
+
+type TransporterWithInternals = Transporter & {
+  transporter?: {
+    options?: {
+      secure?: boolean;
+      requireTLS?: boolean;
+      tls?: { rejectUnauthorized?: boolean; minVersion?: string };
+      host?: string;
+      port?: number;
+      auth?: { user?: string };
+      debug?: boolean;
+      logger?: boolean;
+      pool?: boolean;
+      maxConnections?: number;
+      maxMessages?: number;
+    };
+  };
+  _defaults?: { from?: string };
+};
 
 describe("createTransporter", () => {
   const validSmtpConfig: smtpConfig = {
     host: "smtp.gmail.com",
     port: 587,
     user: "test@example.com",
-    password: "test-password"
+    password: "test-password",
   };
 
   const validSenderConfig: senderConfig = {
     from: "test@example.com",
-    alias: "Test Sender"
+    alias: "Test Sender",
   };
 
   const validTransporterOptions: createTransporter = {
     secure: true,
     requireTLS: true,
     rejectUnauthorized: true,
-    debug: false
+    debug: false,
   };
 
   test("should create transporter with valid configuration", () => {
     const transporter = createTransport({
       smtp: validSmtpConfig,
       transporterOptions: validTransporterOptions,
-      sender: validSenderConfig
+      sender: validSenderConfig,
     });
 
     expect(transporter).toBeDefined();
     expect(typeof transporter.sendMail).toBe("function");
-    
-    const options = (transporter as any).transporter?.options;
+
+    const options = (transporter as TransporterWithInternals).transporter
+      ?.options;
     expect(options?.secure).toBe(true);
     expect(options?.requireTLS).toBe(true);
     expect(options?.tls?.rejectUnauthorized).toBe(true);
@@ -46,14 +71,14 @@ describe("createTransporter", () => {
       host: "",
       port: -1,
       user: "invalid-email",
-      password: ""
+      password: "",
     };
 
     expect(() => {
       createTransport({
-        smtp: invalidSmtpConfig as any,
+        smtp: invalidSmtpConfig as unknown as smtpConfig,
         transporterOptions: validTransporterOptions,
-        sender: validSenderConfig
+        sender: validSenderConfig,
       });
     }).toThrow();
   });
@@ -65,9 +90,9 @@ describe("createTransporter", () => {
 
     expect(() => {
       createTransport({
-        smtp: incompleteSmtpConfig as any,
+        smtp: incompleteSmtpConfig as unknown as smtpConfig,
         transporterOptions: validTransporterOptions,
-        sender: validSenderConfig
+        sender: validSenderConfig,
       });
     }).toThrow();
   });
@@ -76,12 +101,13 @@ describe("createTransporter", () => {
     const transporter = createTransport({
       smtp: validSmtpConfig,
       transporterOptions: {},
-      sender: validSenderConfig
+      sender: validSenderConfig,
     });
 
     expect(transporter).toBeDefined();
-    
-    const options = (transporter as any).transporter?.options;
+
+    const options = (transporter as TransporterWithInternals).transporter
+      ?.options;
     expect(options?.host).toBe("smtp.gmail.com");
     expect(options?.port).toBe(587);
     expect(options?.auth?.user).toBe("test@example.com");
@@ -92,26 +118,30 @@ describe("createTransporter", () => {
     const transporterWithAlias = createTransport({
       smtp: validSmtpConfig,
       transporterOptions: validTransporterOptions,
-      sender: validSenderConfig
+      sender: validSenderConfig,
     });
 
     expect(transporterWithAlias).toBeDefined();
-    expect((transporterWithAlias as any)._defaults?.from).toBe("\"Test Sender\" <test@example.com>");
+    expect(
+      (transporterWithAlias as TransporterWithInternals)._defaults?.from,
+    ).toBe('"Test Sender" <test@example.com>');
     expect(typeof transporterWithAlias.sendMail).toBe("function");
 
     // Test without alias
     const senderConfigWithoutAlias: senderConfig = {
-      from: "test@example.com"
+      from: "test@example.com",
     };
 
     const transporterWithoutAlias = createTransport({
       smtp: validSmtpConfig,
       transporterOptions: validTransporterOptions,
-      sender: senderConfigWithoutAlias
+      sender: senderConfigWithoutAlias,
     });
 
     expect(transporterWithoutAlias).toBeDefined();
-    expect((transporterWithoutAlias as any)._defaults?.from).toBe("test@example.com");
+    expect(
+      (transporterWithoutAlias as TransporterWithInternals)._defaults?.from,
+    ).toBe("test@example.com");
     expect(typeof transporterWithoutAlias.sendMail).toBe("function");
   });
 
@@ -119,12 +149,13 @@ describe("createTransporter", () => {
     const transporter = createTransport({
       smtp: validSmtpConfig,
       transporterOptions: { ...validTransporterOptions, debug: true },
-      sender: validSenderConfig
+      sender: validSenderConfig,
     });
 
     expect(transporter).toBeDefined();
-    
-    const options = (transporter as any).transporter?.options;
+
+    const options = (transporter as TransporterWithInternals).transporter
+      ?.options;
     expect(options?.debug).toBe(true);
     expect(options?.logger).toBe(true);
   });
@@ -136,14 +167,15 @@ describe("createTransporter", () => {
         secure: true,
         requireTLS: true,
         rejectUnauthorized: true,
-        tlsMinVersion: "TLSv1.2"
+        tlsMinVersion: "TLSv1.2",
       },
-      sender: validSenderConfig
+      sender: validSenderConfig,
     });
 
     expect(transporter).toBeDefined();
-    
-    const options = (transporter as any).transporter?.options;
+
+    const options = (transporter as TransporterWithInternals).transporter
+      ?.options;
     expect(options?.secure).toBe(true);
     expect(options?.requireTLS).toBe(true);
     expect(options?.tls?.minVersion).toBe("TLSv1.2");
@@ -156,11 +188,11 @@ describe("createTransporter", () => {
       createTransport({
         smtp: validSmtpConfig,
         transporterOptions: {
-          secure: false as any,
+          secure: false as unknown as true,
           requireTLS: true,
-          rejectUnauthorized: true
-        }
-      })
+          rejectUnauthorized: true,
+        },
+      }),
     ).toThrow();
 
     // Test requireTLS: false
@@ -169,10 +201,10 @@ describe("createTransporter", () => {
         smtp: validSmtpConfig,
         transporterOptions: {
           secure: true,
-          requireTLS: false as any,
-          rejectUnauthorized: true
-        }
-      })
+          requireTLS: false as unknown as true,
+          rejectUnauthorized: true,
+        },
+      }),
     ).toThrow();
 
     // Test rejectUnauthorized: false
@@ -182,9 +214,9 @@ describe("createTransporter", () => {
         transporterOptions: {
           secure: true,
           requireTLS: true,
-          rejectUnauthorized: false as any
-        }
-      })
+          rejectUnauthorized: false as unknown as true,
+        },
+      }),
     ).toThrow();
   });
 
@@ -197,14 +229,15 @@ describe("createTransporter", () => {
         rejectUnauthorized: true,
         pool: true,
         maxConnections: 5,
-        maxMessages: 100
+        maxMessages: 100,
       },
-      sender: validSenderConfig
+      sender: validSenderConfig,
     });
 
     expect(transporter).toBeDefined();
-    
-    const options = (transporter as any).transporter?.options;
+
+    const options = (transporter as TransporterWithInternals).transporter
+      ?.options;
     expect(options?.pool).toBe(true);
     expect(options?.maxConnections).toBe(5);
     expect(options?.maxMessages).toBe(100);
@@ -213,14 +246,14 @@ describe("createTransporter", () => {
   test("should validate sender configuration", () => {
     const invalidSenderConfig = {
       from: "invalid-email",
-      alias: "Test Sender"
+      alias: "Test Sender",
     };
 
     expect(() => {
       createTransport({
         smtp: validSmtpConfig,
         transporterOptions: validTransporterOptions,
-        sender: invalidSenderConfig as any
+        sender: invalidSenderConfig as unknown as senderConfig,
       });
     }).toThrow();
   });
@@ -228,14 +261,14 @@ describe("createTransporter", () => {
   test("should handle sender alias with newlines (should fail)", () => {
     const invalidSenderConfig = {
       from: "test@example.com",
-      alias: "Test\nSender"
+      alias: "Test\nSender",
     };
 
     expect(() => {
       createTransport({
         smtp: validSmtpConfig,
         transporterOptions: validTransporterOptions,
-        sender: invalidSenderConfig as any
+        sender: invalidSenderConfig as unknown as senderConfig,
       });
     }).toThrow();
   });
@@ -246,12 +279,14 @@ describe("createTransporter", () => {
       transporterOptions: {
         secure: true,
         requireTLS: true,
-        rejectUnauthorized: true
-      }
+        rejectUnauthorized: true,
+      },
     });
 
     expect(transporter).toBeDefined();
-    expect((transporter as any)._defaults?.from).toBeUndefined();
+    expect(
+      (transporter as TransporterWithInternals)._defaults?.from,
+    ).toBeUndefined();
     expect(typeof transporter.sendMail).toBe("function");
   });
 });

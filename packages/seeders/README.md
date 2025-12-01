@@ -75,7 +75,7 @@ await seedInitialDataProcessor();
 ### Programmatic Usage
 
 ```typescript
-import { seedInitialDataProcessor } from "@repo/seeders/processors";
+import { seedInitialDataProcessor } from "@repo/seeders";
 
 // Initialize database with all seed data
 await seedInitialDataProcessor();

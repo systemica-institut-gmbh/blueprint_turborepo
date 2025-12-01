@@ -1,6 +1,6 @@
 import path from "path";
 import fs from "fs";
-import { defaultTheme, getLegacyCSSVariables } from "@repo/design-system";
+import type { PdfConfig } from "../types/pdf";
 
 const pkgRoot = path.resolve(__dirname, "..");
 const distTemplates = path.join(pkgRoot, "templates");
@@ -9,18 +9,13 @@ const resolvedTemplates = fs.existsSync(distTemplates)
   ? distTemplates
   : srcTemplates;
 
-// Generate CSS variables from design system theme
-const designSystemCssVariables = getLegacyCSSVariables(defaultTheme);
+// No default theme; apps provide per-call theme
 
-export const configs: Record<string, any> = {
+export const configs: Record<string, PdfConfig> = {
   default: {
     templateFolderPath: resolvedTemplates,
-    // Use CSS variables from design system
-    cssVariables: {
-      ...designSystemCssVariables,
-      // You can still override specific variables if needed
-      // "--custom-variable": "custom-value",
-    },
+    // CSS variables (empty by default; provided per call)
+    cssVariables: {},
     MAX_BROWSER_AGE_MS: 60 * 60 * 1000, // 1 hour
     MAX_BROWSER_USAGE: 1000,
     MAX_PAGE_POOL_SIZE: 100,
@@ -43,42 +38,8 @@ export const configs: Record<string, any> = {
       TTL_MS: 8 * 60 * 60 * 1000, // 8 hours
     },
   },
-  incidentManagement: {},
 };
 
-let currentConfig = configs.default;
-
-export function setConfig(configKey: keyof typeof configs): void {
-  if (configs[configKey]) {
-    currentConfig = configs[configKey];
-  } else {
-    throw new Error(`Config "${configKey}" not found`);
-  }
-}
-
-export function getConfig() {
-  return currentConfig;
-}
-
-export function addConfig(configKey: string): void {
-  configs[configKey] = {};
-}
-
-export function updateConfig(
-  configKey: string,
-  config: Record<string, any>,
-): void {
-  configs[configKey] = { ...configs[configKey], ...config };
-}
-
-/**
- * Get CSS variables for a specific theme
- * @param themeName - The theme to use ('default' or 'dark')
- * @returns CSS variables object
- */
-export function getThemeCssVariables(themeName: 'default' | 'dark' = 'default'): Record<string, string> {
-  const theme = themeName === 'dark' 
-    ? require("@repo/design-system").darkTheme 
-    : defaultTheme;
-  return getLegacyCSSVariables(theme);
+export function getConfig(): PdfConfig {
+  return configs.default;
 }

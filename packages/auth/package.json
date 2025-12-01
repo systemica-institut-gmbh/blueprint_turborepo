@@ -1,28 +1,50 @@
 {
-  "name": "auth",
-  "module": "index.ts",
+  "name": "@repo/auth",
   "type": "module",
   "private": true,
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "dev": "tsc -w -p tsconfig.json",
-    "test": "bun test --reporter=junit --reporter-outfile=./src/__test__/result/junit-report.xml",
+    "clean": "rimraf dist",
+    "build": "bun run clean && tsup",
+    "dev": "tsup --watch",
+    "test": "bun test --reporter=junit --reporter-outfile=./__tests__/result/junit-report.xml",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build:types": "tsc -p tsconfig.json --emitDeclarationOnly",
     "format": "prettier -w .",
     "format:check": "prettier -c ."
   },
   "devDependencies": {
-    "@types/bun": "latest",
-    "@types/speakeasy": "^2.0.10"
+    "@types/bun": "catalog:",
+    "@types/speakeasy": "^2.0.10",
+    "@types/qrcode": "^1.5.5",
+    "rimraf": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:"
   },
   "peerDependencies": {
-    "typescript": "^5"
+    "mongoose": "catalog:"
   },
   "dependencies": {
     "@simplewebauthn/server": "^13.1.2",
-    "@types/qrcode": "^1.5.5",
     "bcryptjs": "^3.0.2",
-    "hono-sessions": "^0.8.0",
     "qrcode": "^1.5.4",
-    "speakeasy": "^2.0.0"
+    "speakeasy": "^2.0.0",
+    "@repo/mongodb": "workspace:*",
+    "@repo/emails": "workspace:*",
+    "@repo/utils": "workspace:*",
+    "@repo/tasks": "workspace:*",
+    "@repo/hono":"workspace:*"
   }
 }

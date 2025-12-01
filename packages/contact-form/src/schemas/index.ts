@@ -5,12 +5,18 @@ export const createContactSchema = z.object({
   title: z.string().nullable().optional(),
   firstName: z.string().min(1),
   lastName: z.string().min(1),
-  email: z.email().min(1),
+  email: z.string().email().min(1),
   message: z.string().min(1),
-  toEmail: z.email().min(1),
+  toEmail: z.string().email().min(1),
   attachment: z
-    .instanceof(File)
-    .meta({ openapi: { type: "string", format: "binary" } })
+    .any()
+    .refine(
+      (v) =>
+        v &&
+        typeof v === "object" &&
+        typeof (v as any).arrayBuffer === "function",
+      { message: "Invalid file" },
+    )
     .optional(),
 });
 

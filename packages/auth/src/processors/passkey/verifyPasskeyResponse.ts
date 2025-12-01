@@ -1,24 +1,20 @@
-import { Passkey } from "../../models";
-
 import {
   verifyAuthenticationResponse,
   type AuthenticationResponseJSON,
   type WebAuthnCredential,
 } from "@simplewebauthn/server";
+import { Passkey } from "../../models/passkey";
 import { Types } from "mongoose";
 
 /**
- * Verifies the authentication response from a user using the passkey
- * @param passkeyDetails The passkey details of the user
- * @param response The authentication response from the user
- * @param expectedChallenge The expected challenge string
- * @returns A boolean indicating whether the authentication was successful
+ * Placeholder verifier for Passkey responses.
+ * Implement real WebAuthn verification as needed.
  */
-export const verifyPasskeyResponseProcessor = async (
+export async function verifyPasskeyResponseProcessor(
   passkeyDetails: (Passkey & { _id: Types.ObjectId })[],
   response: AuthenticationResponseJSON,
   expectedChallenge: string,
-) => {
+): Promise<boolean> {
   if (!expectedChallenge) throw new Error("Challenge expired or missing");
   const authenticator = passkeyDetails.find(
     (pk: Passkey) => pk.credentialId === response.id,
@@ -53,4 +49,4 @@ export const verifyPasskeyResponseProcessor = async (
   }
 
   return false;
-};
+}

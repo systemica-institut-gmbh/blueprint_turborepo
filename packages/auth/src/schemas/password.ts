@@ -1,8 +1,12 @@
 import { z } from "zod";
 
 export const forgotPasswordSchema = z.object({
-  email: z.email(),
+  email: z.string().email(),
 });
+
+export type ValidateForgotPasswordPayload = z.infer<
+  typeof forgotPasswordSchema
+>;
 
 export const resetPasswordSchema = z.object({
   id: z.string().min(1),
@@ -15,3 +19,14 @@ export const resetPasswordSchema = z.object({
 });
 
 export type ValidateResetPasswordPayload = z.infer<typeof resetPasswordSchema>;
+
+// Response schemas for password routes
+export const passwordSuccessResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+});
+
+export const passwordErrorResponseSchema = z.object({
+  success: z.boolean(),
+  error: z.string(),
+});

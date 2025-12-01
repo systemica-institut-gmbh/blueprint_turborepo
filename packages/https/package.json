@@ -20,16 +20,19 @@
     "clean": "rimraf dist",
     "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --out-dir dist",
     "dev": "tsup src/index.ts --format esm,cjs --dts --sourcemap --out-dir dist --watch",
-    "test": "bun test --dir ./__tests__"
+    "test": "bun test --dir ./__tests__",
+    "ci:lint": "eslint src __tests__",
+    "fix:lint": "eslint src __tests__ --fix",
+    "ci:format": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,md}\" \"__tests__/**/*.{ts,tsx,js,jsx,json,md}\"",
+    "fix:format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,md}\" \"__tests__/**/*.{ts,tsx,js,jsx,json,md}\"",
+    "ci:typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
-    "@types/bun": "latest",
-    "rimraf": "^5",
-    "tsup": "^8",
-    "typescript": "^5.6.0"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
+    "@types/bun": "catalog:",
+    "rimraf": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "@repo/eslint-config": "workspace:*"
   }
 }

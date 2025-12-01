@@ -3,10 +3,12 @@ import type { GenerateQRCodeOptions } from "../configs/qrCode";
 import { qrCodeDefaults, MAX_TEXT_BYTES } from "../configs/qrCode";
 import { utf8Size } from "../utils/getUtf8ByteLength";
 import { resolveCssVariables } from "../utils/resolveCssVariables";
+import { getCSSVariables, type Theme } from "@repo/design-system";
 
 export const generateQrCodeProcessor = async (
   text: string,
   options: Partial<GenerateQRCodeOptions> = {},
+  theme?: Theme,
 ): Promise<string> => {
   try {
     if (!text.trim())
@@ -19,14 +21,29 @@ export const generateQrCodeProcessor = async (
       );
     }
 
+    const baseVars = theme ? getCSSVariables(theme) : undefined;
+    const qrAliases = baseVars
+      ? {
+          ...baseVars,
+          "--color-primary": baseVars["--primary-color"],
+          "--color-white": baseVars["--white-color"],
+          "--color-dark-gray":
+            baseVars["--dark-text-color"] ??
+            baseVars["--text-color-primary"] ??
+            "#000000",
+        }
+      : undefined;
+
     const merged: GenerateQRCodeOptions = {
       ...qrCodeDefaults,
       ...options,
       backgroundColor: resolveCssVariables(
         options.backgroundColor ?? qrCodeDefaults.backgroundColor,
+        qrAliases,
       ),
       dotColor: resolveCssVariables(
         options.dotColor ?? qrCodeDefaults.dotColor,
+        qrAliases,
       ),
     };
 

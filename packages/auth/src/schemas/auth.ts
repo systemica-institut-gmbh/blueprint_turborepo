@@ -66,10 +66,10 @@ export const RegistrationResponseJSONSchema = z.object({
 
 export const validateSignupSchema = z
   .object({
-    email: z.email(),
+    email: z.string().email(),
     firstName: z.string(),
     lastName: z.string(),
-    dob: z.preprocess((val) => new Date(val as string), z.date()),
+    dob: z.string().datetime().or(z.string().date()),
     title: z.string().optional(),
     password: z
       .string()
@@ -87,24 +87,28 @@ export const validateSignupSchema = z
 export type ValidateSignupPayload = z.infer<typeof validateSignupSchema>;
 
 export const validateOtpInitiationSchema = z.object({
-  email: z.email(),
+  email: z.string().email(),
 });
+
+export type ValidateOtpInitiationPayload = z.infer<
+  typeof validateOtpInitiationSchema
+>;
 
 export const validateOtpInputSchema = z.object({
   otp: z.string().nonempty(),
 });
 
-export const validateGoogleFlowSchema = z.object({
-  googleCode: z.string(),
-});
+export type ValidateOtpInputPayload = z.infer<typeof validateOtpInputSchema>;
 
-export const validateGoogleSchema = z.object({
-  options: z.object({}).optional(),
-});
+// Third-party auth removed
 
 export const validateEmailSigninSchema = z.object({
-  email: z.email(),
+  email: z.string().email(),
 });
+
+export type ValidateEmailSigninPayload = z.infer<
+  typeof validateEmailSigninSchema
+>;
 
 export const validateFactorSigninSchema = z.object({
   authFactorData: z
@@ -132,18 +136,9 @@ export const validateLoginSchema = z.object({
       passkeyResponse: AuthenticationResponseSchema.optional(),
     })
     .optional(),
-  googleCode: z.string().optional(),
 });
 
-export const validatePasskeySignupOptionSchema = z.object({
-  email: z.string(),
-  firstName: z.string(),
-  lastName: z.string(),
-});
-
-export type ValidatePasskeySignupOptionPayload = z.infer<
-  typeof validatePasskeySignupOptionSchema
->;
+// Passkey signup options removed
 
 export const validateEmailSchema = z.object({
   userId: z.string(),
@@ -152,7 +147,7 @@ export const validateEmailSchema = z.object({
 
 export const validateUpdateAuthPreferenceSchema = z.object({
   userId: z.string(),
-  authOrder: z.array(z.enum(["password", "totp", "passkey"])),
+  authOrder: z.array(z.enum(["password", "totp", "passkeys"])),
 });
 
 export type ValidateUpdateAuthPreferencePayload = z.infer<
@@ -170,4 +165,101 @@ export type ValidateAccountRecoveryPayload = z.infer<
 
 export const validateGetRecoveryCodesSchema = z.object({
   length: z.number(),
+});
+
+export type ValidateGetRecoveryCodesPayload = z.infer<
+  typeof validateGetRecoveryCodesSchema
+>;
+
+export const validatePasskeySignupOptionSchema = z.object({
+  email: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
+});
+
+export type ValidatePasskeySignupOptionPayload = z.infer<
+  typeof validatePasskeySignupOptionSchema
+>;
+
+// Response schemas for OpenAPI documentation
+export const successResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+  data: z.any().optional(),
+});
+
+export const errorResponseSchema = z.object({
+  success: z.boolean(),
+  error: z.string(),
+  details: z.any().optional(),
+});
+
+export const signupResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+  data: z
+    .object({
+      userId: z.string(),
+      email: z.string(),
+      sessionId: z.string().optional(),
+    })
+    .optional(),
+});
+
+export const signinResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+  data: z
+    .object({
+      requiresSecondFactor: z.boolean().optional(),
+      availableFactors: z.array(z.string()).optional(),
+      accessToken: z.string().optional(),
+      refreshToken: z.string().optional(),
+      user: z
+        .object({
+          id: z.string(),
+          email: z.string(),
+          firstName: z.string(),
+          lastName: z.string(),
+        })
+        .optional(),
+    })
+    .optional(),
+});
+
+export const otpResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+  data: z
+    .object({
+      expiresAt: z.string().optional(),
+      verified: z.boolean().optional(),
+    })
+    .optional(),
+});
+
+export const authMethodsResponseSchema = z.object({
+  success: z.boolean(),
+  data: z
+    .object({
+      availableMethods: z.array(z.string()),
+      currentMethod: z.string().optional(),
+      authOrder: z.array(z.string()).optional(),
+    })
+    .optional(),
+});
+
+export const recoveryCodesResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+  data: z
+    .object({
+      recoveryCodes: z.array(z.string()),
+    })
+    .optional(),
+});
+
+export const passkeyOptionsResponseSchema = z.object({
+  success: z.boolean(),
+  data: z.any().optional(), // PublicKeyCredentialCreationOptions is complex
 });

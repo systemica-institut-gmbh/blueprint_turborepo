@@ -1,8 +1,6 @@
-import { describeRoute } from "hono-openapi";
-import type { App } from "@repo/configs/hono/app";
-import { validator as zValidator } from "hono-openapi/zod";
-import { authenticateUser } from "@repo/auth/middlewares";
-import { RoleEnum } from "@repo/auth/constants";
+import { describeRoute, validator as zValidator } from "@repo/hono";
+import type { App } from "@repo/hono";
+import { authenticateUser, RoleEnum } from "@repo/auth";
 
 import {
   getAllUsersSchema,
@@ -45,9 +43,9 @@ export const registerUsersRoutes = (app: App) => {
   app.get(
     "/:id",
     describeRoute({ summary: "Get user by id" }),
-    zValidator("json", userIdSchema),
+    zValidator("param", userIdSchema),
     async (c) => {
-      const payload = c.req.valid("json");
+      const payload = c.req.valid("param");
 
       const { status, ...rest } = await getByIdService(payload);
 
@@ -68,7 +66,7 @@ export const registerUsersRoutes = (app: App) => {
       const user = c.get("user");
 
       const { status, ...rest } = await updateUserDetailsServices(
-        payload as any,
+        payload,
         avatar,
         user,
       );
@@ -103,12 +101,12 @@ export const registerUsersRoutes = (app: App) => {
   app.delete(
     "/:id",
     describeRoute({ summary: "Soft delete user" }),
-    zValidator("json", userIdSchema),
+    zValidator("param", userIdSchema),
     authenticateUser({
       roles: [-1],
     }),
     async (c) => {
-      const payload = c.req.valid("json");
+      const payload = c.req.valid("param");
       const user = c.get("user");
 
       const { status, ...rest } = await handleUserSoftDeleteService(
@@ -124,6 +122,7 @@ export const registerUsersRoutes = (app: App) => {
   app.patch(
     "/:userId/lock",
     describeRoute({ summary: "Lock user account" }),
+    zValidator("param", userIdSchema),
     zValidator("json", handleUserAccountLockSchema),
     authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN],
@@ -141,6 +140,7 @@ export const registerUsersRoutes = (app: App) => {
   app.post(
     "/:userId/send-email",
     describeRoute({ summary: "Send email to user" }),
+    zValidator("param", userIdSchema),
     zValidator("form", handleUserSendEmailSchema),
     authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN],

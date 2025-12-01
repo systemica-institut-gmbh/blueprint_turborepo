@@ -1,4 +1,4 @@
-import { getConfig } from "./config";
+import * as encryptionConfig from "../configs/encryption";
 
 type LogLevel = "debug" | "info" | "warn" | "error";
 
@@ -13,7 +13,7 @@ class Logger {
   private level: LogLevel;
 
   constructor() {
-    this.level = getConfig().logLevel || "info";
+    this.level = encryptionConfig.getConfig().logLevel || "info";
   }
 
   private shouldLog(level: LogLevel): boolean {

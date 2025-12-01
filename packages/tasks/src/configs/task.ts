@@ -1,28 +1,109 @@
-// packages/tasks/src/configs/task.ts
+import type { TaskLibConfig, Logger } from "../types/config";
+import { connectToRedis } from "@repo/redis";
+import type { Queue } from "bullmq";
 
-import { Queue, type ConnectionOptions } from "bullmq";
-
-// Redis connection configuration
-export const redisConnection: ConnectionOptions = {
-  host: process.env.REDIS_HOST || "localhost",
-  port: parseInt(process.env.REDIS_PORT || "6379"),
-  password: process.env.REDIS_PASSWORD,
-  db: parseInt(process.env.REDIS_DB || "0"),
-  retryDelayOnFailover: 100,
-  enableReadyCheck: false,
-  maxRetriesPerRequest: null,
+// Default Logger
+const defaultLogger: Logger = {
+  info: console.log,
+  error: console.error,
+  warn: console.warn,
+  debug: console.debug,
 };
 
-// Default task options with updated retry policy
-export const defaultTaskOptions = {
-  attempts: parseInt(process.env.TASK_RETRY_ATTEMPTS || "10"),
-  backoff: {
-    type: "exponential" as const,
-    delay: parseInt(process.env.TASK_RETRY_DELAY || "5000"),
-  },
-  removeOnComplete: parseInt(process.env.TASK_KEEP_COMPLETED || "10"),
-  removeOnFail: false, // Never auto-remove failed tasks
-};
+// Singleton configuration
+class ConfigurationManager {
+  private config: TaskLibConfig = {
+    connection: connectToRedis(),
+    logger: defaultLogger,
+    defaultJobOptions: {
+      attempts: parseInt(process.env.TASK_RETRY_ATTEMPTS || "10"),
+      backoff: {
+        type: "exponential",
+        delay: parseInt(process.env.TASK_RETRY_DELAY || "5000"),
+      },
+      removeOnComplete: parseInt(process.env.TASK_KEEP_COMPLETED || "100"),
+      removeOnFail: false,
+    },
+  };
+
+  private mergeConfig(
+    base: TaskLibConfig,
+    overrides: Partial<TaskLibConfig> = {},
+  ): TaskLibConfig {
+    // Merge defaultJobOptions with deep merge for backoff
+    const mergedDefaultOptions =
+      overrides.defaultJobOptions || base.defaultJobOptions
+        ? {
+            ...base.defaultJobOptions,
+            ...overrides.defaultJobOptions,
+            backoff:
+              overrides.defaultJobOptions?.backoff ??
+              base.defaultJobOptions?.backoff,
+          }
+        : undefined;
+
+    return {
+      ...base,
+      ...overrides,
+      connection: overrides.connection ?? base.connection,
+      logger: overrides.logger ?? base.logger ?? defaultLogger,
+      defaultJobOptions: mergedDefaultOptions,
+    };
+  }
+
+  private cloneConfig(config: TaskLibConfig): TaskLibConfig {
+    return {
+      connection: config.connection,
+      logger: config.logger,
+      defaultJobOptions: config.defaultJobOptions
+        ? {
+            ...config.defaultJobOptions,
+            backoff: config.defaultJobOptions.backoff
+              ? {
+                  type: config.defaultJobOptions.backoff.type,
+                  delay: config.defaultJobOptions.backoff.delay,
+                }
+              : undefined,
+          }
+        : undefined,
+    };
+  }
+
+  get(): TaskLibConfig {
+    return this.config;
+  }
+
+  set(newConfig: Partial<TaskLibConfig>) {
+    this.config = this.mergeConfig(this.config, newConfig);
+  }
+
+  snapshot(): TaskLibConfig {
+    return this.cloneConfig(this.config);
+  }
+
+  restore(snapshot: TaskLibConfig): void {
+    this.config = this.cloneConfig(snapshot);
+  }
+
+  async runWith<T>(
+    overrides: Partial<TaskLibConfig>,
+    fn: () => Promise<T> | T,
+  ): Promise<T> {
+    const previous = this.snapshot();
+    this.set(overrides);
+    try {
+      return await fn();
+    } finally {
+      this.restore(previous);
+    }
+  }
+
+  getLogger(): Logger {
+    return this.config.logger || defaultLogger;
+  }
+}
+
+export const TaskConfig = new ConfigurationManager();
 
 // Queue registry for monitoring
 const registeredQueues = new Map<string, Queue>();
@@ -30,7 +111,7 @@ const registeredQueues = new Map<string, Queue>();
 export function registerQueueForMonitoring(name: string, queue: Queue) {
   if (!registeredQueues.has(name)) {
     registeredQueues.set(name, queue);
-    console.log(`Registered queue "${name}" for monitoring`);
+    TaskConfig.getLogger().info(`Registered queue "${name}" for monitoring`);
   }
 }
 
@@ -42,6 +123,6 @@ export function unregisterQueueFromMonitoring(name: string) {
   const queue = registeredQueues.get(name);
   if (queue) {
     registeredQueues.delete(name);
-    console.log(`Unregistered queue "${name}" from monitoring`);
+    TaskConfig.getLogger().info(`Unregistered queue "${name}" from monitoring`);
   }
 }

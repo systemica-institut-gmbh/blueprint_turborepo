@@ -1,5 +1,5 @@
 import { Survey } from "../models/surveyModel";
-import { type ServiceResponse } from "@repo/shared/interfaces/http/response";
+import { type ServiceResponse } from "@repo/hono";
 import {
   type ValidatedCreateSurveySchemaType,
   type ValidatedGetAllSurveysSchemaType,
