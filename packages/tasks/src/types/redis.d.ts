@@ -12,9 +12,7 @@
 declare module "@repo/redis" {
   import type { default as IORedis } from "ioredis";
 
-  export function connectToRedis(
-    afterConnectCallback?: () => void,
-  ): IORedis;
+  export function connectToRedis(afterConnectCallback?: () => void): IORedis;
   export function pingRedis(client: IORedis): Promise<boolean>;
   export type { IORedis };
 }

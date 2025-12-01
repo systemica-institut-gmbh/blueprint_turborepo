@@ -86,4 +86,3 @@ describe("getRedisConfig", () => {
     expect(config.REDIS_HOST).toBe("redis.example.com");
   });
 });
-

@@ -77,4 +77,3 @@ describe("autoGracefulShutdown", () => {
     processOnSpy.mockRestore();
   });
 });
-

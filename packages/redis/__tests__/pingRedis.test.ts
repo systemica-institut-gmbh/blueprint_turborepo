@@ -45,4 +45,3 @@ describe("pingRedis", () => {
     expect(result).toBe(false);
   });
 });
-
