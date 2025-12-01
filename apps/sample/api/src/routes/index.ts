@@ -27,7 +27,7 @@ registerAuthRoutes(app.basePath("/auth"));
 // registerClientsRoutes(app.basePath("/clients"));
 
 setupBullBoardMonitoring(app, {
-  queueNames: ["io", "cpu"],
+  queueNames: ["main"],
 });
 
 export default app;

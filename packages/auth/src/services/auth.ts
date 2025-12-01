@@ -1027,7 +1027,7 @@ export const forgotPasswordService = async (
     process.env.LIVE_LINK || ""
   }auth/recovery/password/${createData?._id}`;
 
-  const queueName = "io";
+  const queueName = "main";
 
   TaskUtils.scheduleTask(
     queueName,
