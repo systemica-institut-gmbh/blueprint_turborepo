@@ -945,7 +945,7 @@ export const initiateOtpService = async (
     process.env.QUEUE_NAME as string,
     "send-otp-email",
     {
-      emailOtpId,
+      emailOtp: emailOtpId,
     },
     {
       taskId: `otp-email:${emailOtpId}`,

@@ -20,7 +20,7 @@ export const authProcessors: ProcessorMap = {
     return sendResetPasswordEmailProcessor(userId);
   },
   "send-otp-email": async (data, _job) => {
-    const { emailOtpId } = data;
-    return sendOtpEmailProcessor(emailOtpId);
+    const { emailOtp } = data;
+    return sendOtpEmailProcessor(emailOtp);
   },
 };
