@@ -16,6 +16,12 @@ const schema = new Schema(
       personal: true,
       lookup: true,
     },
+    type: {
+      type: String,
+      enum: ["person", "company"],
+      required: true,
+      default: "person",
+    },
     cipher: {
       type: String,
       unique: true,
@@ -34,10 +40,6 @@ const schema = new Schema(
     },
     archivedAt: {
       type: Date,
-    },
-    customFields: {
-      type: Schema.Types.Mixed,
-      default: {},
     },
   },
   {
@@ -88,15 +90,17 @@ schema.methods.generateCipher = async function () {
 
   // eslint-disable-next-line no-useless-catch
   try {
-    // Get the user details to access the date of birth
+    // Get the user details to access the date of birth and name
     const userDetails = await UserDetails.findOne({ user: userDoc._id });
-    if (!userDetails?.dob) {
-      throw new Error("Date of birth is required to generate cipher");
+    if (!userDetails?.dob || !userDetails.firstName || !userDetails.lastName) {
+      throw new Error(
+        "Date of birth, first name, and last name are required to generate cipher",
+      );
     }
     // Generate the base cipher
     const baseCipher = generateCipher(
-      userDoc.firstName,
-      userDoc.lastName,
+      userDetails.firstName,
+      userDetails.lastName,
       userDetails.dob.toISOString(),
     );
     // Check for existing ciphers with the same pattern
@@ -125,13 +129,17 @@ schema.pre("save", async function (next) {
     try {
       const userDetails = await UserDetails.findOne({
         user: userDoc._id,
-      }).select("dob");
-      if (!userDetails?.dob) {
+      }).select("dob firstName lastName");
+      if (
+        !userDetails?.dob ||
+        !userDetails.firstName ||
+        !userDetails.lastName
+      ) {
         return next();
       }
       const baseCipher = generateCipher(
-        userDetails.firstName as string,
-        userDetails.lastName as string,
+        userDetails.firstName,
+        userDetails.lastName,
         userDetails.dob.toISOString(),
       );
       const existingCiphers = await User.find({
@@ -149,6 +157,20 @@ schema.pre("save", async function (next) {
 
   next();
 });
+
+// Cascade delete UserDetail when User is deleted
+schema.pre(
+  "deleteOne",
+  { document: true, query: false },
+  async function (next) {
+    try {
+      await UserDetails.deleteOne({ user: this._id });
+      next();
+    } catch (error) {
+      next(error as Error);
+    }
+  },
+);
 
 schema.plugin(applyEncryption, {
   excludeFields: ["role"],

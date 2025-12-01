@@ -7,17 +7,47 @@ const schema = new Schema(
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
+      unique: true,
+      index: true,
     },
-    firstName: {
+    type: {
       type: String,
+      enum: ["person", "company"],
+      required: true,
+      index: true,
     },
-    lastName: {
-      type: String,
-    },
+    // Person-related fields
     title: {
       type: String,
     },
-    contactNumber: {
+    firstName: {
+      type: String,
+      index: true,
+    },
+    lastName: {
+      type: String,
+      index: true,
+    },
+    taxId: {
+      type: String,
+    },
+    dob: {
+      type: Date,
+      default: null,
+    },
+    // Company-related fields
+    companyName: {
+      type: String,
+      index: true,
+    },
+    legalName: {
+      type: String,
+    },
+    vatId: {
+      type: String,
+    },
+    // Shared profile fields
+    phone: {
       type: String,
     },
     website: {
@@ -41,38 +71,48 @@ const schema = new Schema(
         type: String,
       },
     },
-    dob: {
-      type: Date,
-      default: null,
-    },
     customFields: {
-      type: Schema.Types.Mixed,
+      type: Map,
+      of: Schema.Types.Mixed,
       default: {},
     },
   },
   { timestamps: true },
 );
 
-// Pre-save middleware to trigger cipher generation in User model
-schema.pre("save", async function (_next) {
-  // const userDetailDoc = this;
-  // // If this is a new document or the dob field has changed
-  // if (userDetailDoc.isNew || userDetailDoc.isModified("dob")) {
-  //   try {
-  //     if (userDetailDoc.dob) {
-  //       // Get the User model and find the associated user
-  //       const User = model("User");
-  //       const user = await User.findById(userDetailDoc.user);
-  //       if (user && !user.cipher) {
-  //         // Generate cipher for the user
-  //         await user.generateCipher();
-  //       }
-  //     }
-  //   } catch (error) {
-  //     return next(error as Error);
-  //   }
-  // }
-  // next();
+// Pre-save middleware to sync type from User and trigger cipher generation
+schema.pre("save", async function (next) {
+  // eslint-disable-next-line @typescript-eslint/no-this-alias
+  const userDetailDoc = this;
+
+  try {
+    // Get the User model and find the associated user
+    const User = model("User");
+    const user = await User.findById(userDetailDoc.user);
+
+    if (!user) {
+      return next(new Error("Associated user not found"));
+    }
+
+    // Sync type from User to UserDetail (denormalized for query performance)
+    if (userDetailDoc.isNew || userDetailDoc.isModified("user")) {
+      userDetailDoc.type = user.type;
+    }
+
+    // If this is a new document or the dob field has changed, trigger cipher generation
+    if (
+      (userDetailDoc.isNew || userDetailDoc.isModified("dob")) &&
+      userDetailDoc.dob &&
+      !user.cipher
+    ) {
+      // Generate cipher for the user
+      await user.generateCipher();
+    }
+
+    next();
+  } catch (error) {
+    return next(error as Error);
+  }
 });
 
 schema.plugin(applyEncryption, {
