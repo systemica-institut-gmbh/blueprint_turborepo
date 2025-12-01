@@ -5,6 +5,9 @@ vars:
   # Usage: FILTER="@repo/tasks" or FILTER="api" or FILTER="@repo/tasks,@repo/auth"
   # Empty FILTER means all packages/apps
   FILTER: ''
+  # Scope for version bumping (packages or apps/<app>)
+  # Usage: SCOPE=packages or SCOPE=apps/sample/api
+  SCOPE: 'packages'
   # Docker compose file path
   COMPOSE_FILE: 'apps/sample/infra/compose.yaml'
 
@@ -259,6 +262,25 @@ clean:
       fi
 
 # ============================================================================
+# VERSION TASKS
+# ============================================================================
+
+version:bump:patch:
+  desc: Bump patch version (packages or SCOPE=apps/<app>)
+  cmds:
+    - ./scripts/bump-version.sh patch {{.SCOPE}}
+
+version:bump:minor:
+  desc: Bump minor version (packages or SCOPE=apps/<app>)
+  cmds:
+    - ./scripts/bump-version.sh minor {{.SCOPE}}
+
+version:bump:major:
+  desc: Bump major version (packages or SCOPE=apps/<app>)
+  cmds:
+    - ./scripts/bump-version.sh major {{.SCOPE}}
+
+# ============================================================================
 # EXAMPLES (Documentation tasks)
 # ============================================================================
 
@@ -299,6 +321,12 @@ examples:
       echo "Development:"
       echo "  task dev                      # Start all dev servers"
       echo "  task dev FILTER=api           # Start single app"
+      echo ""
+      echo "Versioning:"
+      echo "  task version:bump:patch                # Bump all packages patch"
+      echo "  task version:bump:minor                # Bump all packages minor"
+      echo "  task version:bump:major                # Bump all packages major"
+      echo "  task version:bump:patch SCOPE=apps/sample/api  # Bump specific app"
       echo ""
       echo "Filter patterns:"
       echo "  FILTER=@repo/tasks            # Single package"

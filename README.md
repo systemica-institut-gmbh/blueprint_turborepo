@@ -64,6 +64,12 @@ docker compose -f apps/sample/infra/compose.yaml down     # Stop
 bun run build           # Build all
 bun run lint            # Lint code
 bun run test            # Run tests
+
+# Versioning
+task version:bump:patch              # Bump all packages patch version
+task version:bump:minor              # Bump all packages minor version
+task version:bump:major              # Bump all packages major version
+task version:bump:patch SCOPE=apps/sample/api  # Bump specific app
 ```
 
 ## Verify Setup
@@ -116,6 +122,41 @@ packages/shared/     # Shared utilities
 
 **Explore:** `http://localhost:3000/docs` for API documentation
 
----
+## Versioning
 
-**Questions?** Check package READMEs or API docs at `/docs`
+**Strategy:** Shared packages use single version, apps version independently.
+
+**Format:** `MAJOR.MINOR.PATCH` (SemVer)
+
+- **PATCH** (0.1.0 → 0.1.1): Bug fixes
+- **MINOR** (0.1.0 → 0.2.0): New features
+- **MAJOR** (0.1.0 → 1.0.0): Breaking changes
+
+**Bump all packages (automated - updates all packages/\*/package.json):**
+
+```bash
+task version:bump:patch              # Bumps ALL packages at once
+task version:bump:minor              # Bumps ALL packages at once
+task version:bump:major              # Bumps ALL packages at once
+```
+
+**Bump specific app:**
+
+```bash
+task version:bump:patch SCOPE=apps/sample/api
+task version:bump:minor SCOPE=apps/sample/api
+task version:bump:major SCOPE=apps/sample/api
+```
+
+**After bumping:**
+
+```bash
+git commit -m "chore: bump packages to v0.1.1"
+git tag packages/v0.1.1              # or apps/<app>/v0.1.1
+git push origin main && git push origin packages/v0.1.1
+```
+
+**Git tags:**
+
+- Packages: `packages/v0.1.0`
+- Apps: `apps/<app-name>/v0.1.0`

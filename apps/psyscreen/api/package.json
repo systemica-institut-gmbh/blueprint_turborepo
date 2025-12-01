@@ -1,8 +1,24 @@
 {
   "name": "psyscreen",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
   "scripts": {
+    "format": "prettier -w .",
+    "format:check": "prettier -c .",
+    "lint": "eslint src __tests__",
+    "lint:fix": "eslint src __tests__ --fix",
+    "type-check": "tsc --noEmit",
+    "test": "bun test",
+    "test:all": "bun test",
     "dev": "nodemon --watch src --watch ../../packages --exec bun run src/index.ts",
-    "start": "bun run src/index.ts"
+    "start": "bun run src/index.ts",
+    "fix:lint": "eslint src __tests__ --fix",
+    "fix:format": "prettier -w .",
+    "fix:all": "prettier -w . && eslint src __tests__ --fix",
+    "ci:format": "prettier -c .",
+    "ci:typecheck": "tsc --noEmit",
+    "ci:lint": "eslint src __tests__"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.7.2",
@@ -19,6 +35,7 @@
   },
   "devDependencies": {
     "@types/bun": "catalog:",
+    "@repo/eslint-config": "workspace:*",
     "tsx": "^4.7.1",
     "typescript": "catalog:"
   }

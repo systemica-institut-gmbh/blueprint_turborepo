@@ -4,7 +4,12 @@ import fs from "fs/promises";
 
 export default defineConfig({
   entry: ["src/index.ts"],
-  format: ["esm", "cjs"],
+  format: ["esm"],
+  target: "es2022",
+  bundle: false,
+  splitting: false,
+  clean: true,
+  external: [/@repo\/.+/, "playwright-chromium", "nunjucks", "pdf-lib"],
   dts: true,
   sourcemap: true,
   outDir: "dist",

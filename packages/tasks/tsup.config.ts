@@ -7,7 +7,9 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   outDir: "dist",
-  target: "esnext",
+  target: "es2022",
+  bundle: false,
+  splitting: false,
   external: [
     "bullmq",
     "@repo/redis",

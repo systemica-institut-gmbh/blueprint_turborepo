@@ -1,15 +1,16 @@
 {
   "name": "@repo/https-bunny",
+  "version": "0.1.0",
   "type": "module",
   "sideEffects": false,
+  "private": true,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": "./dist/index.js"
     }
   },
-  "main": "./dist/index.cjs",
+  "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
@@ -17,20 +18,27 @@
   ],
   "scripts": {
     "clean": "rimraf dist",
-    "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --out-dir dist",
-    "dev": "tsup src/index.ts --format esm --dts --sourcemap --watch --out-dir dist",
+    "format": "prettier -w .",
+    "format:check": "prettier -c .",
+    "lint": "eslint src __tests__",
+    "lint:fix": "eslint src __tests__ --fix",
+    "type-check": "tsc --noEmit",
+    "build": "tsup",
     "test": "bun test --dir ./__tests__",
-    "ci:lint": "eslint src __tests__",
+    "test:all": "bun test",
     "fix:lint": "eslint src __tests__ --fix",
-    "ci:format": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,md}\" \"__tests__/**/*.{ts,tsx,js,jsx,json,md}\"",
-    "fix:format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,md}\" \"__tests__/**/*.{ts,tsx,js,jsx,json,md}\"",
-    "ci:typecheck": "tsc --noEmit"
+    "fix:format": "prettier -w .",
+    "fix:all": "prettier -w . && eslint src __tests__ --fix",
+    "ci:format": "prettier -c .",
+    "ci:typecheck": "tsc --noEmit",
+    "ci:lint": "eslint src __tests__"
   },
   "devDependencies": {
+    "@types/bun": "catalog:",
+    "@repo/eslint-config": "workspace:*",
     "tsup": "catalog:",
     "typescript": "catalog:",
-    "rimraf": "catalog:",
-    "@repo/eslint-config": "workspace:*"
+    "rimraf": "catalog:"
   },
   "dependencies": {
     "@repo/https": "workspace:*",

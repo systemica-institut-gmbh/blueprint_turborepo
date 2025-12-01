@@ -23,10 +23,12 @@ packages.
 │       └── infra/          # Docker infrastructure
 ├── packages/               # Domain packages
 │   ├── auth/              # Authentication & authorization
-│   ├── users/             # User management
-│   ├── products/          # Product management
-│   ├── utils/             # Cross-cutting utilities
+│   ├── users/             # User + UserDetail split
+│   ├── tasks/             # BullMQ queues + TaskRunner
+│   ├── emails/            # Email templates & delivery
 │   ├── hono/              # HTTP types and helpers
+│   ├── mongodb/           # Shared Mongoose plugins (e.g., data retention)
+│   ├── utils/             # Cross-cutting utilities
 │   └── ui/                # React components
 └── turbo.json             # Turborepo configuration
 ```
@@ -113,16 +115,19 @@ export async function createUser(
 ### **Domain Packages:**
 
 - Authentication: `packages/auth/src/` (auth flows, middleware, JWT)
-- Users: `packages/users/src/` (user management)
-- Products: `packages/products/src/` (product CRUD)
-- Clients: `packages/clients/src/` (client management)
-- Contact Form: `packages/contact-form/src/` (form submissions)
-- File Storage: `packages/file-storage/src/` (file upload/download)
+- Users: `packages/users/src/` (User/UserDetail split, retention hooks)
+- Tasks: `packages/tasks/src/` (BullMQ queues, TaskRunner, FlowManager)
+- Emails: `packages/emails/src/` (email templates + processors)
+- Utils: `packages/utils/src/` (cross-cutting helpers)
+- Hono: `packages/hono/src/` (HTTP types, ServiceResponse, middleware)
+- MongoDB: `packages/mongodb/src/` (Mongoose plugins like data retention)
 
 ### **Shared Infrastructure:**
 
 - Cross-cutting utilities: `packages/utils/src/`
-- HTTP app types/helpers: `packages/hono/src/`
+- HTTP app types/helpers & `ServiceResponse`: `packages/hono/src/`
+- Queue orchestration (BullMQ): `packages/tasks/src/`
+- MongoDB plugins (data retention, soft delete): `packages/mongodb/src/`
 - Templates and emails: `packages/emails/src/`
 
 ## **Database & Models:**
@@ -153,11 +158,11 @@ export type UserType = mongoose.InferSchemaType<typeof UserSchema>;
 
 ## **Task & Worker Pattern:**
 
-For async operations using BullMQ:
+For async operations using BullMQ leverage `@repo/tasks`:
 
-1. Use `packages/shared/src/configs/bullMQ/bullMQ.ts` for queue management
-2. Worker names defined in `packages/shared/src/constants/worker/index.ts`
-3. Processors handle the actual work in `packages/shared/src/processors/`
+1. Use `QueueManager`/`TaskUtils` from `@repo/tasks` for queue management and scheduling.
+2. Register processors via `TaskRunner` in your worker package (`apps/sample/worker`).
+3. Reuse processors from domain packages (e.g., `@repo/emails` for email delivery).
 
 ## **Testing:**
 
@@ -185,9 +190,11 @@ Use workspace aliases defined in package.json:
 
 - `@repo/auth` for authentication package
 - `@repo/users` for user management
+- `@repo/tasks` for BullMQ queues, runners, and flows
+- `@repo/emails` for email templates/processors
+- `@repo/mongodb` for shared Mongoose plugins (data retention)
 - `@repo/utils` for shared utilities
-- `@repo/hono` for app types and helpers
-- `@repo/products` for product management
+- `@repo/hono` for app types, middleware, and `ServiceResponse`
 - Import from package index.ts for clean public APIs
 
 ## **Security Considerations:**
@@ -239,14 +246,13 @@ export const registerUsersRoutes = (app: App) => {
 ### **Creating an Email Job:**
 
 ```typescript
-// Using BullMQ for async email processing
-import { initBullMQ } from "@repo/configs/bullMQ";
-import { workerNames } from "@repo/shared/constants/worker";
+// Using @repo/tasks for async email processing
+import { QueueManager } from "@repo/tasks";
 
-const bull = initBullMQ();
-const emailQueue = bull.getQueue(workerNames.email);
-
-await emailQueue.add("sendWelcomeEmail", { userId: user.id });
+await QueueManager.enqueue("email", "sendForgotPasswordEmail", {
+  userId: user.id,
+  resetToken,
+});
 ```
 
 Remember: When in doubt, check existing patterns in `packages/` for reference

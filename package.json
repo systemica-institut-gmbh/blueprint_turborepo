@@ -17,20 +17,11 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "turbo run lint",
-    "lint:fix": "turbo run lint -- --fix",
-    "format": "turbo run format",
-    "format:check": "turbo run format:check",
-    "lint:md": "markdownlint \"**/*.md\"",
-    "lint:md:fix": "markdownlint --fix \"**/*.md\"",
-    "check-types": "turbo run check-types",
     "test": "bun test",
-    "fix:lint": "turbo run fix:lint",
-    "fix:format": "turbo run fix:format",
+    "lint": "turbo run lint",
+    "format": "turbo run format",
+    "check-types": "turbo run check-types",
     "fix:all": "turbo run fix:all",
-    "ci:format": "turbo run ci:format",
-    "ci:typecheck": "turbo run ci:typecheck",
-    "ci:lint": "turbo run ci:lint",
     "ci:qa": "turbo run ci:qa"
   },
   "workspaces": {

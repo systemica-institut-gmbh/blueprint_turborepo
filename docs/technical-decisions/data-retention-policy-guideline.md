@@ -67,7 +67,7 @@ notifications and, after the configured period, performs permanent deletion
 ## Example: Configuring Email Schedules and Cascade
 
 ```
-import { applyDataRetentionPlugin } from "@repo/plugins/data-retention";
+import { applyDataRetentionPlugin } from "@repo/mongodb";
 
 mongooseSchema.plugin(applyDataRetentionPlugin, {
   retentionDays: 30,
@@ -77,7 +77,7 @@ mongooseSchema.plugin(applyDataRetentionPlugin, {
     { day: 29, subject: "Final Notice: Account deletion tomorrow", templateName: "deletionDay29" },
   ],
   cascadeDelete: async (id) => {
-    // Remove related documents for this id
+    // Remove related documents for this id (e.g., UserDetails, sessions)
   },
 });
 ```
@@ -100,4 +100,6 @@ const all = await User.find({}, null, { withArchive: true });
 
 If your model manages files (e.g., attachments), implement cleanup inside
 `cascadeDelete(id)` using your file storage processors to ensure secure removal
-during the hard delete phase.
+during the hard delete phase. The plugin already synchronizes `status`/archival
+metadata to related documents (e.g., `UserDetails`) via cascading hooks, so
+implementations only need to focus on resource-specific cleanup.
