@@ -1,18 +1,20 @@
-import { model, Schema, type InferSchemaType } from "mongoose";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// oxlint-disable no-useless-catch
+import {
+  model,
+  Schema,
+  Types,
+  type HydratedDocument,
+  type InferSchemaType,
+  type UpdateQuery,
+} from "mongoose";
 import { applyEncryption } from "@repo/encryption";
+import { dataRetentionPlugin, type WithDataRetention } from "@repo/mongodb";
 import { generateCipher, getNextCipherChar } from "@repo/utils";
 import { UserDetails } from "./userDetails";
 
 const schema = new Schema(
   {
-    firstName: {
-      type: String,
-      required: true,
-    },
-    lastName: {
-      type: String,
-      required: true,
-    },
     email: {
       type: String,
       required: true,
@@ -21,6 +23,12 @@ const schema = new Schema(
       lowercase: true,
       personal: true,
       lookup: true,
+    },
+    type: {
+      type: String,
+      enum: ["person", "company"],
+      required: true,
+      default: "person",
     },
     cipher: {
       type: String,
@@ -38,12 +46,8 @@ const schema = new Schema(
         reason: { type: String },
       },
     },
-    archivedAt: {
-      type: Date,
-    },
   },
   {
-    timestamps: true,
     virtuals: {
       userDetail: {
         options: {
@@ -51,22 +55,6 @@ const schema = new Schema(
           localField: "_id",
           foreignField: "user",
           justOne: true,
-        },
-      },
-      dueInvoicesNumber: {
-        options: {
-          ref: "Invoice",
-          localField: "_id",
-          foreignField: "user",
-          // match: { status: InvoiceStatusEnum.OVERDUE },
-          count: true,
-        },
-      },
-      dueInvoices: {
-        options: {
-          ref: "Invoice",
-          localField: "_id",
-          foreignField: "user",
         },
       },
     },
@@ -81,22 +69,26 @@ const schema = new Schema(
 
 // Instance method to generate a cipher for the user
 schema.methods.generateCipher = async function () {
+  // eslint-disable-next-line @typescript-eslint/no-this-alias
   const userDoc = this;
 
   if (userDoc.cipher) {
     return userDoc.cipher; // Already has a cipher
   }
 
+  // eslint-disable-next-line no-useless-catch
   try {
-    // Get the user details to access the date of birth
+    // Get the user details to access the date of birth and name
     const userDetails = await UserDetails.findOne({ user: userDoc._id });
-    if (!userDetails?.dob) {
-      throw new Error("Date of birth is required to generate cipher");
+    if (!userDetails?.dob || !userDetails.firstName || !userDetails.lastName) {
+      throw new Error(
+        "Date of birth, first name, and last name are required to generate cipher",
+      );
     }
     // Generate the base cipher
     const baseCipher = generateCipher(
-      userDoc.firstName,
-      userDoc.lastName,
+      userDetails.firstName,
+      userDetails.lastName,
       userDetails.dob.toISOString(),
     );
     // Check for existing ciphers with the same pattern
@@ -118,19 +110,24 @@ schema.methods.generateCipher = async function () {
 
 // Pre-save hook to generate a cipher for the user
 schema.pre("save", async function (next) {
+  // eslint-disable-next-line @typescript-eslint/no-this-alias
   const userDoc = this;
 
   if (userDoc.isNew && !userDoc.cipher) {
     try {
       const userDetails = await UserDetails.findOne({
         user: userDoc._id,
-      }).select("dob");
-      if (!userDetails?.dob) {
+      }).select("dob firstName lastName");
+      if (
+        !userDetails?.dob ||
+        !userDetails.firstName ||
+        !userDetails.lastName
+      ) {
         return next();
       }
       const baseCipher = generateCipher(
-        userDoc.firstName,
-        userDoc.lastName,
+        userDetails.firstName,
+        userDetails.lastName,
         userDetails.dob.toISOString(),
       );
       const existingCiphers = await User.find({
@@ -149,19 +146,89 @@ schema.pre("save", async function (next) {
   next();
 });
 
+// Cascade delete UserDetail when User is deleted
+schema.pre(
+  "deleteOne",
+  { document: true, query: false },
+  async function (next) {
+    try {
+      await UserDetails.deleteOne({ user: this._id });
+      next();
+    } catch (error) {
+      next(error as Error);
+    }
+  },
+);
+
+const cascadeStatusToUserDetails = async (
+  userId: Types.ObjectId,
+  status?: string,
+) => {
+  if (!status) return;
+
+  const now = new Date();
+  const update: Record<string, unknown> = { status };
+
+  if (status === "deleted") {
+    update.deletedAt = now;
+  }
+
+  if (status === "archived") {
+    update.archivedAt = now;
+    update.deletedAt = null;
+  }
+
+  if (status === "active") {
+    update.archivedAt = null;
+    update.deletedAt = null;
+  }
+
+  await UserDetails.updateOne({ user: userId }, { $set: update });
+};
+
+const syncUserDetailType = async (userId: Types.ObjectId, type?: string) => {
+  if (!type) return;
+  await UserDetails.updateOne({ user: userId }, { $set: { type } });
+};
+
+schema.post("save", async function () {
+  const doc = this as any;
+
+  if (doc.isModified?.("type")) {
+    await syncUserDetailType(doc._id, doc.type);
+  }
+
+  if (doc.isModified?.("status")) {
+    await cascadeStatusToUserDetails(doc._id, doc.status);
+  }
+});
+
+schema.post("findOneAndUpdate", async function (doc) {
+  if (!doc) return;
+
+  const hydratedDoc = doc as any;
+  const update = (this.getUpdate() ?? {}) as UpdateQuery<typeof doc>;
+  const set = (update.$set ?? {}) as Record<string, unknown>;
+
+  if (set.type) {
+    await syncUserDetailType(hydratedDoc._id, set.type as string);
+  }
+
+  if (set.status) {
+    await cascadeStatusToUserDetails(hydratedDoc._id, set.status as string);
+  }
+});
+
 schema.plugin(applyEncryption, {
   excludeFields: ["role"],
 });
 
-// Data retention plugin removed; functionality migrated elsewhere.
+schema.plugin(dataRetentionPlugin, {
+  // Actor IDs are passed explicitly when invoking lifecycle helpers (softDelete, archive, etc.)
+  getActorId: () => undefined,
+});
 
 export type User = InferSchemaType<typeof schema>;
-export interface ExtendedUser extends User {
-  isArchived: boolean;
-  archivedAt: Date | null;
-  deleteAt: Date | null;
-  softDelete(): Promise<void>;
-  restore(): Promise<void>;
-}
+export type ExtendedUser = WithDataRetention<HydratedDocument<User>>;
 
 export const User = model("User", schema);
