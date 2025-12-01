@@ -3,9 +3,13 @@
   "ui": "tui",
   "tasks": {
     "build": {
-      "dependsOn": ["^build", "ci:qa"],
+      "dependsOn": ["^build", "ci:qa", "test:all"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+    },
+    "test:all": {
+      "dependsOn": ["^test:all"],
+      "outputs": []
     },
     "lint": {
       "dependsOn": ["^lint"]

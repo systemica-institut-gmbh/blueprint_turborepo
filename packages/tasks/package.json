@@ -1,5 +1,6 @@
 {
   "name": "@repo/tasks",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -18,14 +19,20 @@
   ],
   "scripts": {
     "clean": "rimraf dist",
+    "format": "prettier -w .",
+    "format:check": "prettier -c .",
+    "lint": "eslint src __tests__",
+    "lint:fix": "eslint src __tests__ --fix",
+    "type-check": "tsc --noEmit",
     "build": "tsup",
-    "dev": "tsup --watch",
     "test": "bun test",
-    "ci:lint": "eslint src __tests__",
+    "test:all": "bun test",
     "fix:lint": "eslint src __tests__ --fix",
-    "ci:format": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,md}\" \"__tests__/**/*.{ts,tsx,js,jsx,json,md}\"",
-    "fix:format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,md}\" \"__tests__/**/*.{ts,tsx,js,jsx,json,md}\"",
-    "ci:typecheck": "tsc --noEmit"
+    "fix:format": "prettier -w .",
+    "fix:all": "prettier -w . && eslint src __tests__ --fix",
+    "ci:format": "prettier -c .",
+    "ci:typecheck": "tsc --noEmit",
+    "ci:lint": "eslint src __tests__"
   },
   "dependencies": {
     "@bull-board/api": "^5.8.0",
@@ -38,6 +45,8 @@
     "hono": "catalog:"
   },
   "devDependencies": {
+    "@types/bun": "catalog:",
+    "@repo/eslint-config": "workspace:*",
     "typescript": "catalog:",
     "rimraf": "catalog:",
     "tsup": "catalog:"

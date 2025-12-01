@@ -24,7 +24,7 @@
     "noPropertyAccessFromIndexSignature": false,
     
     "paths": {
-      "@repo/billings/*": ["../billings/src/*"],
+      "@repo/billings/*": ["../archive/billings/src/*"],
       "@repo/file-storage/*": ["../file-storage/src/*"],
       "@repo/shared/*": ["../shared/src/*"],
       "@repo/auth/*": ["../auth/src/*"],

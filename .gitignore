@@ -27,6 +27,8 @@ out/
 build
 dist
 *.tsbuildinfo
+tsup.config.bundled_*.mjs
+*.tmp
 
 
 # Debug

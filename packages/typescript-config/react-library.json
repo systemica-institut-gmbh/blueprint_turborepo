@@ -3,8 +3,6 @@
   "extends": "./base.json",
   "compilerOptions": {
     "jsx": "react-jsx",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
     "allowImportingTsExtensions": false,
     "noEmit": true
   }

@@ -14,9 +14,9 @@ import { ResetPassword } from "../models/resetPassword";
 import { Passkey } from "../models/passkey";
 import { Totp } from "../models/totp";
 import { Role } from "../models/role";
+import { EmailOtp } from "../models/emailOtp";
 
 import { validateTotpProcessor } from "../processors/totp/validateTotp";
-import { renderEmailTemplateProcessor, sendEmail } from "@repo/emails";
 import { verifyPasskeyResponseProcessor } from "../processors/passkey/verifyPasskeyResponse";
 import { validateRecoveryPhraseProcessor } from "../processors/recovery/validateRecoveryPhrase";
 import { regenerateRecoveryCodesProcessor } from "../processors/recovery/regenerateRecoveryCodes";
@@ -136,7 +136,7 @@ export const firstFactorSigninService = async (
 
   const user = await User.findOne({ email: session.get("email") }).populate<{
     role: Role;
-  }>({ path: "role" });
+  }>([{ path: "role" }]);
 
   if (!user) {
     return {
@@ -335,12 +335,11 @@ export const firstFactorSigninService = async (
   const accessTokenPayload = {
     userId: user._id.toString(),
     email: user.email,
-    userRole: user.role?.roleType,
+    userRole: user.role.roleType,
   };
 
   const refreshTokenPayload = {
     userId: user._id.toString(),
-    userRole: user.role?.roleType,
   };
 
   // Otherwise, login is successful
@@ -367,15 +366,15 @@ export const firstFactorSigninService = async (
     user: {
       id: user._id,
       email: user.email,
-      firstName: userDetail?.firstName,
-      lastName: userDetail?.lastName,
+      firstName: user.firstName,
+      lastName: user.lastName,
       role: user.role,
       title: userDetail?.title,
       dob: userDetail?.dob,
       avatar: userDetail?.avatar,
       address: userDetail?.address,
       website: userDetail?.website,
-      phone: userDetail?.phone,
+      contactNumber: userDetail?.contactNumber,
     },
     accessToken,
   };
@@ -413,7 +412,7 @@ export const secondFactorSigninService = async (
 
   const user = await User.findOne({ email: session.get("email") }).populate<{
     role: Role;
-  }>({ path: "role", select: "-__v" });
+  }>("role", "-__v");
   if (!user) {
     return {
       status: 400,
@@ -550,15 +549,15 @@ export const secondFactorSigninService = async (
     };
   }
 
+  // Otherwise, login is successful
   const accessTokenPayload = {
     userId: user._id.toString(),
     email: user.email,
-    userRole: user.role?.roleType,
+    userRole: user.role.roleType,
   };
 
   const refreshTokenPayload = {
     userId: user._id.toString(),
-    userRole: user.role?.roleType,
   };
 
   // Otherwise, login is successful
@@ -585,15 +584,14 @@ export const secondFactorSigninService = async (
     user: {
       id: user._id,
       email: user.email,
-      firstName: userDetail?.firstName,
-      lastName: userDetail?.lastName,
-      role: user.role,
+      firstName: user.firstName,
+      lastName: user.lastName,
       title: userDetail?.title,
       dob: userDetail?.dob,
       avatar: userDetail?.avatar,
       address: userDetail?.address,
       website: userDetail?.website,
-      phone: userDetail?.phone,
+      contactNumber: userDetail?.contactNumber,
     },
     accessToken: accessToken,
   };
@@ -624,7 +622,7 @@ export const accountRecoveryService = async (
 
   const user = await User.findOne({ email: session.get("email") }).populate<{
     role: Role;
-  }>({ path: "role", select: "-__v" });
+  }>("role", "-__v");
   if (!user) {
     return {
       status: 400,
@@ -673,15 +671,15 @@ export const accountRecoveryService = async (
   authDetails.recoveryCodes = newRecoveryCodes.join("-");
   await authDetails.save();
 
+  // Otherwise, login is successful
   const accessTokenPayload = {
     userId: user._id.toString(),
     email: user.email,
-    userRole: user.role?.roleType,
+    userRole: user.role.roleType,
   };
 
   const refreshTokenPayload = {
     userId: user._id.toString(),
-    userRole: user.role?.roleType,
   };
 
   // Otherwise, login is successful
@@ -708,12 +706,11 @@ export const accountRecoveryService = async (
     user: {
       id: user._id,
       email: user.email,
-      firstName: userDetail?.firstName,
-      lastName: userDetail?.lastName,
-      role: user.role,
+      firstName: user.firstName,
+      lastName: user.lastName,
       title: userDetail?.title,
       dob: userDetail?.dob,
-      phone: userDetail?.phone,
+      contactNumber: userDetail?.contactNumber,
       website: userDetail?.website,
       avatar: userDetail?.avatar,
       address: userDetail?.address,
@@ -780,7 +777,9 @@ export const signupService = async (
     // User setup (either create new or update existing)
     const user = new User({
       email: payload.email,
-      role: role._id,
+      firstName: payload.firstName,
+      lastName: payload.lastName,
+      role: role?._id,
     });
 
     await user.save({ session: mongoSession });
@@ -792,12 +791,12 @@ export const signupService = async (
       };
     }
 
-    const roleType = role.roleType;
+    const roleType = (
+      await user.populate<{ role: { roleType: number } }>("role", "roleType")
+    ).role?.roleType;
 
     const userDetails = new UserDetails({
       user: user._id,
-      firstName: payload.firstName,
-      lastName: payload.lastName,
       title: payload.title,
       dob: payload.dob,
     });
@@ -866,7 +865,6 @@ export const signupService = async (
 
     const refreshTokenPayload = {
       userId: user._id?.toString(),
-      userRole: roleType,
     };
 
     // Otherwise, login is successful
@@ -895,9 +893,8 @@ export const signupService = async (
       user: {
         id: user._id,
         email: user.email,
-        firstName: userDetails?.firstName,
-        lastName: userDetails?.lastName,
-        role: user.role,
+        firstName: user.firstName,
+        lastName: user.lastName,
         title: userDetails?.title,
         dob: userDetails?.dob,
       },
@@ -925,16 +922,31 @@ export const initiateOtpService = async (
 ): Promise<ServiceResponse> => {
   const secret = speakeasy.generateSecret({ length: 20 });
 
-  speakeasy.totp({
-    secret: secret.base32,
-    encoding: "base32",
-    step: 600,
-  });
-
   session.set("email", email);
   session.set("firstFactorAttempts", 0);
   session.set("secondFactorAttempts", 0);
   session.set("secrets", { emailOtp: secret.base32 });
+
+  await EmailOtp.findOneAndDelete({ email });
+
+  const emailOtpRecord = new EmailOtp({
+    email,
+    secret: secret.base32,
+  });
+  await emailOtpRecord.save();
+
+  const emailOtpId = emailOtpRecord._id.toString();
+  
+  TaskUtils.scheduleTask(
+    process.env.QUEUE_NAME as string,
+    "send-otp-email",
+    {
+      emailOtp: emailOtpId,
+    },
+    {
+      taskId: `otp-email:${emailOtpId}`,
+    },
+  );
 
   return {
     status: 200,
@@ -998,7 +1010,6 @@ export const forgotPasswordService = async (
 ): Promise<ServiceResponse> => {
   // Find the user by email
   const user = await User.findOne({ email });
-  const userDetail = await UserDetails.findOne({ user: user?._id });
 
   // If user doesn't exist, return an error response
   if (!user) {
@@ -1020,29 +1031,11 @@ export const forgotPasswordService = async (
   // Save the reset password record
   await createData.save();
 
-  // Prepare data for email templates
-  const emailSubject = "Passwort vergessen";
-  const greetingName =
-    userDetail?.firstName && userDetail?.lastName
-      ? `${userDetail.firstName} ${userDetail.lastName}`
-      : "";
-
-  const resetLink = `${
-    process.env.LIVE_LINK || ""
-  }auth/recovery/password/${createData?._id}`;
-
-  const queueName = "main";
-
   TaskUtils.scheduleTask(
-    queueName,
+    process.env.QUEUE_NAME as string,
     "send-forgot-password-email",
     {
-      email,
-      greetingName,
-      resetLink,
-      subject: emailSubject,
-      signoff: "Ihr Systemica Team",
-      footer: "Systemica - Systemisch Erleben",
+      userId: user._id.toString(),
     },
     {
       taskId: `forgot-password:${createData?._id}`,
@@ -1132,31 +1125,17 @@ export const resetPasswordService = async (
       await mongoSession.commitTransaction();
       await mongoSession.endSession();
 
-      const userDetail = await UserDetails.findOne({ user: user._id });
-
-      // Prepare data for email templates
-      const emailSubject = "Passwort zurücksetzen";
-      const greetingName =
-        userDetail?.firstName && userDetail?.lastName
-          ? `${userDetail.firstName} ${userDetail.lastName}`
-          : "";
-
-      const { html, text } = await renderEmailTemplateProcessor(
-        "passwordReset",
+      // Schedule email sending task
+      TaskUtils.scheduleTask(
+        process.env.QUEUE_NAME as string,
+        "send-reset-password-email",
         {
-          salutation: greetingName ? `Hallo ${greetingName}` : "Hallo",
-          body: {},
-          signoff: "Ihr Systemica Team",
-          footer: "Systemica - Systemisch Erleben",
+          userId: user._id.toString(),
+        },
+        {
+          taskId: `reset-password:${payload.id}`,
         },
       );
-
-      await sendEmail({
-        to: resetPassword?.email as string,
-        subject: emailSubject,
-        html,
-        text,
-      });
 
       return {
         status: 200,
@@ -1189,7 +1168,7 @@ export const disable2FAService = async (
 ): Promise<ServiceResponse> => {
   // Check if the user already exists
   const userData = await User.findOne({ _id: payload.id })
-    .populate<{ role: Role }>({ path: "role", select: "-__v" })
+    .populate<{ role: Role }>("role", "-__v")
     .select("-__v");
 
   if (!userData) {
@@ -1265,11 +1244,10 @@ export const disable2FAService = async (
   const accessTokenPayload = {
     userId: userData._id.toString(),
     email: userData.email,
-    userRole: userData.role?.roleType,
+    userRole: userData.role.roleType,
   };
   const refreshTokenPayload = {
     userId: userData._id.toString(),
-    userRole: userData.role?.roleType,
   };
 
   const accessToken = await authConfig.createToken(
@@ -1385,7 +1363,7 @@ export const refreshAccessTokenService = async (
 
   const user = await User.findOne({ _id: payload.userId }).populate<{
     role: Role;
-  }>({ path: "role", select: "" });
+  }>([{ path: "role", select: "" }]);
 
   if (!user) {
     return {
@@ -1411,12 +1389,12 @@ export const refreshAccessTokenService = async (
     user: {
       id: user._id,
       email: user.email,
-      firstName: userDetail?.firstName,
-      lastName: userDetail?.lastName,
+      firstName: user.firstName,
+      lastName: user.lastName,
       role: user.role,
       title: userDetail?.title,
       dob: userDetail?.dob,
-      phone: userDetail?.phone,
+      contactNumber: userDetail?.contactNumber,
       website: userDetail?.website,
       avatar: userDetail?.avatar,
       address: userDetail?.address,

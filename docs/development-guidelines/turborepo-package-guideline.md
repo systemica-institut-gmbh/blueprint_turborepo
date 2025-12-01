@@ -3,10 +3,9 @@
 ## TL;DR
 
 - One public entry per package: `src/index.ts`.
-- Precompile all libraries to `dist/` (ESM + CJS + `.d.ts`). This is the robust
+- Precompile all libraries to `dist/` (ESM-only + `.d.ts`). This is the robust
   default.
-- Use `tsup` for libraries (handles ESM/CJS/types in one command); keep Bun or
-  Node to run scripts.
+- Use `tsup` for libraries (handles ESM/types in one command); optimized for Bun runtime.
 - Turborepo builds libs before apps with `"dependsOn": ["^build"]`.
 - If you really need "JIT" libs, keep them workspace-only and let the app's
   bundler transpile them—but prefer precompile for stability.
@@ -90,18 +89,22 @@ In your package's `package.json`, reference catalog versions using `"catalog:"`:
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": "./dist/index.js"
     }
   },
-  "main": "./dist/index.cjs",
+  "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": ["dist"],
   "scripts": {
     "clean": "rimraf dist",
     "build": "tsup",
-    "dev": "tsup --watch"
+    "test": "bun test",
+    "test:all": "bun test",
+    "fix:all": "prettier -w . && eslint src __tests__ --fix",
+    "ci:format": "prettier -c .",
+    "ci:typecheck": "tsc --noEmit",
+    "ci:lint": "eslint src __tests__"
   },
   "dependencies": {
     "@repo/utils": "workspace:*",
@@ -138,18 +141,22 @@ package.json
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": "./dist/index.js"
     }
   },
-  "main": "./dist/index.cjs",
+  "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": ["dist"],
   "scripts": {
     "clean": "rimraf dist",
-    "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --out-dir dist",
-    "dev": "tsup src/index.ts --format esm --dts --sourcemap --watch --out-dir dist"
+    "build": "tsup",
+    "test": "bun test",
+    "test:all": "bun test",
+    "fix:all": "prettier -w . && eslint src __tests__ --fix",
+    "ci:format": "prettier -c .",
+    "ci:typecheck": "tsc --noEmit",
+    "ci:lint": "eslint src __tests__"
   },
   "devDependencies": {
     "rimraf": "catalog:",
@@ -189,13 +196,15 @@ import { defineConfig } from "tsup";
 
 export default defineConfig({
   entry: ["src/index.ts"],
-  format: ["esm", "cjs"],
+  outDir: "dist",
+  format: ["esm"],
   dts: true,
   sourcemap: true,
-  outDir: "dist",
-  onSuccess: async () => {
-    // any sort of post-build logic like copying files or running scripts
-  },
+  clean: true,
+  target: "es2022",
+  bundle: false,
+  splitting: false,
+  external: [/@repo\/.+/],
 });
 ```
 
@@ -219,10 +228,10 @@ turbo.json (root, don't update unless changes are required)
 
 This gives you:
 
-- Dual builds (ESM for tree-shaking, CJS for Node compat).
+- ESM-only builds (optimized for Bun runtime).
 - Type declarations emitted automatically.
 - Turborepo caches `dist/**` and only rebuilds when inputs change.
-- Post-build logic can be added to the `tsup.config.ts` file.
+- Quality checks (`ci:qa`) run automatically before build.
 
 ### Mode B (only if you must): JIT/transpile-with-app
 

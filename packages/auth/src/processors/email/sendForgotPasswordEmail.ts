@@ -1,41 +1,43 @@
-import { z } from "zod";
-import {
-  renderEmailTemplateProcessor,
-  sendEmail,
-} from "@repo/emails";
-
-const payloadSchema = z.object({
-  email: z.string().email("Valid email required"),
-  greetingName: z.string().optional(),
-  resetLink: z.string().url("Reset link must be a valid URL"),
-  subject: z.string().min(1).default("Passwort vergessen"),
-  signoff: z.string().min(1).default("Ihr Systemica Team"),
-  footer: z.string().min(1).default("Systemica - Systemisch Erleben"),
-});
-
-export type ForgotPasswordEmailPayload = z.infer<typeof payloadSchema>;
+import { renderEmailTemplateProcessor, sendEmail } from "@repo/emails";
+import { User } from "@repo/users";
+import { ResetPassword } from "../../models/resetPassword";
 
 export const sendForgotPasswordEmailProcessor = async (
-  data: unknown,
+  userId: string,
 ): Promise<void> => {
-  const payload = payloadSchema.parse(data);
 
-  const salutation = payload.greetingName
-    ? `Hallo ${payload.greetingName}`
-    : "Hallo";
+  const user = await User.findOne({ _id: userId });
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  const resetPassword = await ResetPassword.findOne({ user: userId });
+
+  const emailSubject = "Passwort vergessen";
+  const greetingName =
+    user?.firstName && user?.lastName
+      ? `${user.firstName} ${user.lastName}`
+      : "";
+
+  const resetLink = `${
+    process.env.LIVE_LINK || ""
+  }auth/recovery/password/${resetPassword?._id}`;
+
+  const salutation = greetingName ? `Hallo ${greetingName}` : "Hallo";
 
   const { html, text } = await renderEmailTemplateProcessor("forgotPassword", {
     salutation,
     body: {
-      link: payload.resetLink,
+      link: resetLink,
     },
-    signoff: payload.signoff,
-    footer: payload.footer,
+    signoff: "Ihr Systemica Team",
+    footer: "Systemica - Systemisch Erleben",
   });
 
   await sendEmail({
-    to: payload.email,
-    subject: payload.subject,
+    to: user.email,
+    subject: emailSubject,
     html,
     text,
   });

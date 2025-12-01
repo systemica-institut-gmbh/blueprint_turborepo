@@ -41,6 +41,10 @@ export {
   type ResetPassword as ResetPasswordType,
 } from "./models/resetPassword";
 export { Role, type Role as RoleModelType } from "./models/role";
+export {
+  EmailOtp,
+  type EmailOtp as EmailOtpType,
+} from "./models/emailOtp";
 // TOTP model kept for recovery only (no export)
 
 // processors
@@ -48,6 +52,8 @@ export { regenerateRecoveryCodesProcessor } from "./processors/recovery/regenera
 export { validateRecoveryPhraseProcessor } from "./processors/recovery/validateRecoveryPhrase";
 export { generateTotpProcessor } from "./processors/totp/generateTotp";
 export { sendForgotPasswordEmailProcessor } from "./processors/email/sendForgotPasswordEmail";
+export { sendResetPasswordEmailProcessor } from "./processors/email/sendResetPasswordEmail";
+export { sendOtpEmailProcessor } from "./processors/email/sendOtpEmail";
 
 // routes
 export { registerAuthRoutes } from "./routes/auth";

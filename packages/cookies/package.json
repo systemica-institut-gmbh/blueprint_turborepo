@@ -1,11 +1,11 @@
 {
   "name": "@repo/cookies",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Cookie consent management for frontend and backend",
   "type": "module",
   "private": true,
   "sideEffects": false,
-  "main": "./dist/index.cjs",
+  "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
@@ -14,17 +14,25 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": "./dist/index.js"
     }
   },
   "scripts": {
     "clean": "rimraf dist",
-    "build": "tsup",
-    "dev": "tsup --watch",
-    "typecheck": "tsc --noEmit",
     "format": "prettier -w .",
-    "format:check": "prettier -c ."
+    "format:check": "prettier -c .",
+    "lint": "eslint src __tests__",
+    "lint:fix": "eslint src __tests__ --fix",
+    "type-check": "tsc --noEmit",
+    "build": "tsup",
+    "test": "bun test",
+    "test:all": "bun test",
+    "fix:lint": "eslint src __tests__ --fix",
+    "fix:format": "prettier -w .",
+    "fix:all": "prettier -w . && eslint src __tests__ --fix",
+    "ci:format": "prettier -c .",
+    "ci:typecheck": "tsc --noEmit",
+    "ci:lint": "eslint src __tests__"
   },
   "dependencies": {
     "@repo/design-system": "workspace:*",
@@ -32,8 +40,9 @@
     "@repo/ui": "workspace:*"
   },
   "devDependencies": {
-    "@types/bun": "latest",
+    "@types/bun": "catalog:",
     "@repo/typescript-config": "workspace:*",
+    "@repo/eslint-config": "workspace:*",
     "rimraf": "catalog:",
     "tsup": "catalog:",
     "typescript": "catalog:"

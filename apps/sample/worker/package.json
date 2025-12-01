@@ -1,11 +1,24 @@
 {
   "name": "worker",
+  "version": "0.1.0",
   "type": "module",
+  "private": true,
   "scripts": {
+    "format": "prettier -w .",
+    "format:check": "prettier -c .",
+    "lint": "eslint src __tests__",
+    "lint:fix": "eslint src __tests__ --fix",
+    "type-check": "tsc --noEmit",
+    "test": "bun test",
+    "test:all": "bun test",
     "dev": "nodemon --watch src --watch ../../packages --exec bun run src/index.ts",
     "start": "bun run src/index.ts",
-    "format": "prettier -w .",
-    "format:check": "prettier -c ."
+    "fix:lint": "eslint src __tests__ --fix",
+    "fix:format": "prettier -w .",
+    "fix:all": "prettier -w . && eslint src __tests__ --fix",
+    "ci:format": "prettier -c .",
+    "ci:typecheck": "tsc --noEmit",
+    "ci:lint": "eslint src __tests__"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.7.2",
@@ -18,11 +31,13 @@
     "zod": "^4.0.17",
     "zod-openapi": "^5.3.1",
     "@repo/auth": "workspace:*",
-    "@repo/utils": "workspace:*"
+    "@repo/utils": "workspace:*",
+    "@repo/mongodb": "workspace:*"
   },
   "devDependencies": {
-    "@types/bun": "^1.2.21",
+    "@types/bun": "catalog:",
+    "@repo/eslint-config": "workspace:*",
     "tsx": "^4.20.5",
-    "typescript": "^5.9.2"
+    "typescript": "catalog:"
   }
 }

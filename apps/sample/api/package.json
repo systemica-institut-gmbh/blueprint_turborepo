@@ -1,13 +1,27 @@
 {
   "name": "api",
+  "version": "0.1.0",
   "type": "module",
+  "private": true,
   "scripts": {
-    "dev": "nodemon",
-    "start": "bun run src/index.ts",
+    "clean": "rimraf dist",
     "format": "prettier -w .",
     "format:check": "prettier -c .",
+    "lint": "eslint src __tests__",
+    "lint:fix": "eslint src __tests__ --fix",
+    "type-check": "tsc --noEmit",
     "build": "tsc",
-    "start:prod": "NODE_ENV=production bun --env-file=../.env.production --env-file=.env.production ./dist/index.js"
+    "test": "bun test",
+    "test:all": "bun test",
+    "dev": "nodemon",
+    "start": "bun run src/index.ts",
+    "start:prod": "NODE_ENV=production bun --env-file=../.env.production --env-file=.env.production ./dist/index.js",
+    "fix:lint": "eslint src __tests__ --fix",
+    "fix:format": "prettier -w .",
+    "fix:all": "prettier -w . && eslint src __tests__ --fix",
+    "ci:format": "prettier -c .",
+    "ci:typecheck": "tsc --noEmit",
+    "ci:lint": "eslint src __tests__"
   },
   "dependencies": {
     "@hono/standard-validator": "^0.1.5",
@@ -37,6 +51,8 @@
   },
   "devDependencies": {
     "@types/bun": "catalog:",
+    "@repo/eslint-config": "workspace:*",
+    "rimraf": "catalog:",
     "tsx": "^4.20.5",
     "typescript": "catalog:"
   }

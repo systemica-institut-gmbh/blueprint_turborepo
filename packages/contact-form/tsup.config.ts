@@ -8,7 +8,7 @@ export default defineConfig({
     "src/services/index.ts",
   ],
   outDir: "dist",
-  format: ["esm", "cjs"],
+  format: ["esm"],
   dts: true,
   sourcemap: true,
   clean: true,

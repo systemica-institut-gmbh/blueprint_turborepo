@@ -1,6 +1,6 @@
 {
   "name": "@repo/users",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "type": "module",
   "private": true,
   "sideEffects": false,
@@ -32,6 +32,7 @@
     "type-check": "tsc --noEmit",
     "build": "tsup",
     "test": "bun test",
+    "test:all": "bun test",
     "fix:lint": "eslint src __tests__ --fix",
     "fix:format": "prettier -w .",
     "fix:all": "prettier -w . && eslint src __tests__ --fix",

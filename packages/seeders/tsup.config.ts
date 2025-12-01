@@ -3,12 +3,12 @@ import { defineConfig } from "tsup";
 export default defineConfig({
   entry: ["src/index.ts"],
   outDir: "dist",
-  format: ["esm", "cjs"],
-  dts: { resolve: false },
+  format: ["esm"],
+  dts: true,
   sourcemap: true,
   clean: true,
   target: "es2022",
-  bundle: true,
+  bundle: false,
   splitting: false,
   external: [/@repo\/.+/, "mongoose", "bcryptjs"],
 });

@@ -19,7 +19,6 @@
   "scripts": {
     "clean": "rimraf dist",
     "build": "tsup",
-    "dev": "tsup --watch",
     "test": "bun test",
     "lint": "bun run ci:lint",
     "format": "bun run fix:format",

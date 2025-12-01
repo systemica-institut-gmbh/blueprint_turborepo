@@ -3,11 +3,22 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "format": "prettier -w .",
+    "format:check": "prettier -c .",
+    "lint": "next lint",
+    "lint:fix": "next lint --fix",
+    "type-check": "tsc --noEmit",
+    "test": "bun test",
+    "test:all": "bun test",
     "dev": "next dev --port 3001",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "check-types": "tsc --noEmit"
+    "fix:lint": "next lint --fix",
+    "fix:format": "prettier -w .",
+    "fix:all": "prettier -w . && next lint --fix",
+    "ci:format": "prettier -c .",
+    "ci:typecheck": "tsc --noEmit",
+    "ci:lint": "next lint"
   },
   "dependencies": {
     "@repo/components": "*",
