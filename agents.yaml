@@ -2,7 +2,7 @@ project:
   language: "typescript"
   model: "openrouter/anthropic/claude-sonnet-4"
   source_directories:
-    - "apps/sample/api/src"
+    - "apps/demo/backend/src"
     - "packages/auth/src"
     - "packages/billings/src"
     - "packages/clients/src"
@@ -23,7 +23,7 @@ project:
     - "build"
     - ".next"
     - ".turbo"
-    - "apps/sample/infra/data"
+    - "apps/demo/infra/data"
     - "docs"
     - "__tests__"
     - "coverage"

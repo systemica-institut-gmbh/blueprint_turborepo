@@ -154,7 +154,7 @@ from `@repo/shared`.
 
 ### Peer Dependencies
 
-This package declares `hono` and `hono-openapi` as **peer dependencies**, meaning you **don't need to install them in this package**. Instead, they should be installed in the **consumer package** (e.g., `apps/sample/api`):
+This package declares `hono` and `hono-openapi` as **peer dependencies**, meaning you **don't need to install them in this package**. Instead, they should be installed in the **consumer package** (e.g., `apps/demo/backend`):
 
 ```json
 {
@@ -171,7 +171,7 @@ The package manager (Bun/npm/pnpm) will automatically resolve these peer depende
 
 1. Use `@repo/hono` for all Hono-related imports
 2. **NOT** install `hono` or `hono-openapi` directly
-3. Only the main consumer application (e.g., `apps/sample/api`) should have these as direct dependencies
+3. Only the main consumer application (e.g., `apps/demo/backend`) should have these as direct dependencies
 
 This prevents version conflicts and ensures a single source of truth for Hono dependencies across the monorepo.
 
@@ -186,7 +186,7 @@ This package relies on:
 
 ### Development Dependencies
 
-If you encounter "module not found" errors for `hono` or `hono-openapi` during development or building, you can temporarily add them as **devDependencies** in this package:
+If you encounter "module not found" errors for `hono` or `hono-openapi` during development or building, add them as **devDependencies** in this package:
 
 ```json
 {
@@ -197,7 +197,7 @@ If you encounter "module not found" errors for `hono` or `hono-openapi` during d
 }
 ```
 
-These devDependencies will be removed during the build process and won't be included in the published package
+These devDependencies are only used during development and won't be included in the published package
 
 ## Development
 

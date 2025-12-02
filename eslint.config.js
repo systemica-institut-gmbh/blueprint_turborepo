@@ -9,7 +9,7 @@ export default [
       "**/.next/**",
       "**/.turbo/**",
       "**/coverage/**",
-      "apps/sample/infra/data/**",
+      "apps/*/infra/**",
       "docs/**",
     ],
   },

@@ -22,11 +22,11 @@ cd blueprint_turborepo
 bun install
 
 # 3. Start infrastructure (MongoDB + Redis)
-docker compose -f apps/sample/infra/compose.yaml up -d
+docker compose -f apps/demo/infra/compose.yaml up -d
 
 # 4. Create environment files (see below)
 # 5. Start the API
-cd apps/sample/api && bun run dev
+cd apps/demo/backend && bun run dev
 ```
 
 ✅ **API runs at**: `http://localhost:3000` | **Docs**:
@@ -44,8 +44,8 @@ cd apps/sample/api && bun run dev
 
 Create these files:
 
-**`apps/sample/.env.<development/staging/production`** (Core settings)
-**`apps/sample/api/.env.<development/staging/production`** (API overrides)
+**`apps/demo/.env.<development/staging/production`** (Cluster-wide settings)
+**`apps/demo/backend/.env.<development/staging/production`** (Backend overrides)
 
 You can copy `.env.example.<development/staging/production`.
 
@@ -54,11 +54,11 @@ You can copy `.env.example.<development/staging/production`.
 ```bash
 # Development
 bun run dev              # Start all dev servers
-cd apps/sample/api && bun run dev    # API only
+cd apps/demo/backend && bun run dev    # Backend only
 
 # Infrastructure
-docker compose -f apps/sample/infra/compose.yaml up -d    # Start
-docker compose -f apps/sample/infra/compose.yaml down     # Stop
+docker compose -f apps/demo/infra/compose.yaml up -d    # Start
+docker compose -f apps/demo/infra/compose.yaml down     # Stop
 
 # Build & Test
 bun run build           # Build all
@@ -69,7 +69,7 @@ bun run test            # Run tests
 task version:bump:patch              # Bump all packages patch version
 task version:bump:minor              # Bump all packages minor version
 task version:bump:major              # Bump all packages major version
-task version:bump:patch SCOPE=apps/sample/api  # Bump specific app
+task version:bump:patch SCOPE=apps/demo  # Bump demo app cluster
 ```
 
 ## Verify Setup
@@ -95,8 +95,8 @@ kill -9 <PID>        # Kill the process
 **MongoDB issues:**
 
 ```bash
-docker compose -f apps/sample/infra/compose.yaml restart mongodb1
-docker compose -f apps/sample/infra/compose.yaml logs mongodb1
+docker compose -f apps/demo/infra/compose.yaml restart mongodb1
+docker compose -f apps/demo/infra/compose.yaml logs mongodb1
 ```
 
 **Bun issues:**
@@ -114,7 +114,9 @@ sudo usermod -aG docker $USER && newgrp docker
 ## Project Structure
 
 ```
-apps/sample/api/     # Main API
+apps/demo/backend/   # Demo backend (Bun + Hono)
+apps/demo/frontend/  # Demo frontend (Next.js)
+apps/demo/worker/    # Demo worker (Bun)
 packages/auth/       # Authentication
 packages/users/      # User management
 packages/shared/     # Shared utilities
@@ -143,9 +145,9 @@ task version:bump:major              # Bumps ALL packages at once
 **Bump specific app:**
 
 ```bash
-task version:bump:patch SCOPE=apps/sample/api
-task version:bump:minor SCOPE=apps/sample/api
-task version:bump:major SCOPE=apps/sample/api
+task version:bump:patch SCOPE=apps/demo
+task version:bump:minor SCOPE=apps/demo
+task version:bump:major SCOPE=apps/demo
 ```
 
 **After bumping:**
