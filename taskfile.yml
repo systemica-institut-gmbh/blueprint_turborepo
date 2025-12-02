@@ -5,11 +5,11 @@ vars:
   # Usage: FILTER="@repo/tasks" or FILTER="api" or FILTER="@repo/tasks,@repo/auth"
   # Empty FILTER means all packages/apps
   FILTER: ''
-  # Scope for version bumping (packages or apps/<app>)
-  # Usage: SCOPE=packages or SCOPE=apps/sample/api
+  # Scope for version bumping (packages or apps/<cluster>)
+  # Usage: SCOPE=packages or SCOPE=apps/demo
   SCOPE: 'packages'
   # Docker compose file path
-  COMPOSE_FILE: 'apps/sample/infra/compose.yaml'
+  COMPOSE_FILE: 'apps/demo/infra/compose.yaml'
 
 # ============================================================================
 # BUILD TASKS
@@ -163,34 +163,41 @@ test:all:
 # TASK GATE (Full Pipeline)
 # ============================================================================
 
-task:gate:
-  desc: Full pipeline: clean build → cached build → CI checks → tests
+gate:
+  desc: "Full pipeline: clean build (no cache) → cached build → CI checks → tests"
   cmds:
     - echo "🚀 Starting full pipeline..."
-    - echo "Step 1/5: Clean build (no cache)..."
+    - echo ""
+    - echo "Step 1/6: Clean build (no cache)..."
     - task: build:clean
       var:
         FILTER: '{{.FILTER}}'
-    - echo "Step 2/5: Cached build..."
+    - echo ""
+    - echo "Step 2/6: Cached build (verify cache works)..."
     - task: build:cache
       var:
         FILTER: '{{.FILTER}}'
-    - echo "Step 3/5: Linting..."
+    - echo ""
+    - echo "Step 3/6: Linting..."
     - task: ci:lint
       var:
         FILTER: '{{.FILTER}}'
-    - echo "Step 4/5: Format check..."
+    - echo ""
+    - echo "Step 4/6: Format check..."
     - task: ci:format
       var:
         FILTER: '{{.FILTER}}'
-    - echo "Step 5/5: Type checking..."
+    - echo ""
+    - echo "Step 5/6: Type checking..."
     - task: ci:typecheck
       var:
         FILTER: '{{.FILTER}}'
+    - echo ""
     - echo "Step 6/6: Running tests..."
     - task: test:automated
       var:
         FILTER: '{{.FILTER}}'
+    - echo ""
     - echo "✅ Pipeline complete!"
 
 # ============================================================================
@@ -266,17 +273,17 @@ clean:
 # ============================================================================
 
 version:bump:patch:
-  desc: Bump patch version (packages or SCOPE=apps/<app>)
+  desc: Bump patch version (packages or SCOPE=apps/<cluster>)
   cmds:
     - ./scripts/bump-version.sh patch {{.SCOPE}}
 
 version:bump:minor:
-  desc: Bump minor version (packages or SCOPE=apps/<app>)
+  desc: Bump minor version (packages or SCOPE=apps/<cluster>)
   cmds:
     - ./scripts/bump-version.sh minor {{.SCOPE}}
 
 version:bump:major:
-  desc: Bump major version (packages or SCOPE=apps/<app>)
+  desc: Bump major version (packages or SCOPE=apps/<cluster>)
   cmds:
     - ./scripts/bump-version.sh major {{.SCOPE}}
 
@@ -310,8 +317,8 @@ examples:
       echo "  task test:automated FILTER=@repo/tasks"
       echo ""
       echo "Full pipeline:"
-      echo "  task task:gate                # Full pipeline for all"
-      echo "  task task:gate FILTER=@repo/tasks"
+      echo "  task gate                     # Full pipeline for all"
+      echo "  task gate FILTER=@repo/tasks"
       echo ""
       echo "Infrastructure:"
       echo "  task infra:up                 # Start Docker services"
@@ -326,7 +333,8 @@ examples:
       echo "  task version:bump:patch                # Bump all packages patch"
       echo "  task version:bump:minor                # Bump all packages minor"
       echo "  task version:bump:major                # Bump all packages major"
-      echo "  task version:bump:patch SCOPE=apps/sample/api  # Bump specific app"
+      echo "  task version:bump:patch SCOPE=apps/demo  # Bump all services in demo cluster"
+      echo "  task version:bump:patch SCOPE=apps/psyscreen  # Bump all services in psyscreen cluster"
       echo ""
       echo "Filter patterns:"
       echo "  FILTER=@repo/tasks            # Single package"

@@ -1,0 +1,114 @@
+name: blueprint-sample-dev-services
+
+services:
+  mongodb1:
+    container_name: mongodb1
+    image: mongo:7.0.0
+    command:
+      - --replSet
+      - rs0
+      - --bind_ip_all
+      - --port
+      - "27017"
+      - --quiet
+      - --logpath
+      - /dev/null
+    ports:
+      - "27017:27017"
+    networks:
+      - blueprint-application-dev
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'echo "try { rs.status() } catch (err) { rs.initiate({_id:''rs0'',members:[{_id:0,host:''mongodb1:27017'',priority:1},{_id:1,host:''mongodb2:27018'',priority:0.5},{_id:2,host:''mongodb3:27019'',priority:0.5}]}) }" | mongosh --port 27017 --quiet',
+        ]
+      interval: 5s
+      timeout: 30s
+      start_period: 5s
+      retries: 30
+    volumes:
+      - ./data/mongodb1_data:/data/db
+      - ./data/mongodb1_config:/data/configdb
+
+  mongodb2:
+    container_name: mongodb2
+    image: mongo:7.0.0
+    command:
+      - --replSet
+      - rs0
+      - --bind_ip_all
+      - --port
+      - "27018"
+      - --quiet
+      - --logpath
+      - /dev/null
+    ports:
+      - "27018:27018"
+    networks:
+      - blueprint-application-dev
+    volumes:
+      - ./data/mongodb2_data:/data/db
+      - ./data/mongodb2_config:/data/configdb
+    depends_on:
+      mongodb1:
+        condition: service_healthy
+
+  mongodb3:
+    container_name: mongodb3
+    image: mongo:7.0.0
+    command:
+      - --replSet
+      - rs0
+      - --bind_ip_all
+      - --port
+      - "27019"
+      - --quiet
+      - --logpath
+      - /dev/null
+    ports:
+      - "27019:27019"
+    networks:
+      - blueprint-application-dev
+    volumes:
+      - ./data/mongodb3_data:/data/db
+      - ./data/mongodb3_config:/data/configdb
+    depends_on:
+      mongodb1:
+        condition: service_healthy
+
+  dragonfly:
+    container_name: dragonfly
+    image: docker.dragonflydb.io/dragonflydb/dragonfly
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - blueprint-application-dev
+    command: ["dragonfly", "--flagfile=/etc/dragonfly/dragonfly.flags"]
+    volumes:
+      - ./config/dragonfly.flags:/etc/dragonfly/dragonfly.flags
+      - ./data/dragonfly_data:/data
+
+  # worker:
+  #   container_name: sample-worker
+  #   build:
+  #     context: ../../..
+  #     dockerfile: apps/sample/worker/Dockerfile
+  #   networks:
+  #     - blueprint-application-dev
+  #   environment:
+  #     - NODE_ENV=production
+  #     - REDIS_HOST=dragonfly
+  #     - REDIS_PORT=6379
+  #     - WORKER_CONCURRENCY=3
+  #   depends_on:
+  #     mongodb1:
+  #       condition: service_healthy
+  #     dragonfly:
+  #       condition: service_started
+  #   restart: unless-stopped
+
+networks:
+  blueprint-application-dev:
+    driver: bridge

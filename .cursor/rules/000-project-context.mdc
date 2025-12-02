@@ -69,9 +69,17 @@ Every package in `packages/*` MUST follow this structure:
   - Optimize for maintenance and simplicity. Avoid overengineering.
   - Verify that libraries and patterns are up-to-date and production-ready.
   - **NO** legacy code, **NO** backward compatibility hacks. We are pre-production.
+- **Consumer Scope:**
+  - Packages in `packages/*` are developed **exclusively** for consumption by `apps/*`.
+  - There are **NO** legacy consumers or external consumers.
+  - Do NOT add backward compatibility code or legacy support patterns.
+  - All packages assume modern, current usage patterns only.
 - **Clean Code:**
   - **NEVER** add comments hinting at AI generation or scaffolding.
   - **NEVER** add "legacy" comments. If it's legacy, delete it.
+  - **NEVER** add TODO/FIXME comments. Fix issues immediately or remove the code.
+  - **NEVER** use `@ts-expect-error` or `@ts-ignore` without proper justification (prefer fixing types).
+  - **NEVER** use `as any` or `as unknown` - use proper types.
   - Assume production-ready standards for all code and documentation.
 - **Workflow:**
   - **Step 1:** Draft a Markdown implementation plan.

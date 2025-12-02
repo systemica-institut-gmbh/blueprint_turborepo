@@ -13,7 +13,7 @@ I need to create a notifications feature in the blueprint_turborepo. Following t
 4. Use `authenticateUser` middleware for role-based access (ADMIN, USER roles)
 5. Add Zod validation schemas at `packages/notifications/src/schemas/notification.ts`
 6. Create route handlers at `packages/notifications/src/routes/index.ts`
-7. Export `registerNotificationsRoutes` and register in `apps/sample/api/src/routes/index.ts`
+7. Export `registerNotificationsRoutes` and register in `apps/demo/backend/src/routes/index.ts`
 
 Please follow the exact naming conventions and import patterns used in the project.
 ```
@@ -63,6 +63,6 @@ When working on blueprint_turborepo, ensure:
 - [ ] Using ServiceResponse pattern for all services
 - [ ] Implementing proper authentication with `authenticateUser`
 - [ ] Following existing patterns in packages/
-- [ ] Adding environment variables to apps/sample/.env
+- [ ] Adding environment variables to apps/demo/.env
 - [ ] Using Hono framework patterns and middleware
 ```

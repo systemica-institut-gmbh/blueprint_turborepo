@@ -121,6 +121,6 @@ export const registerUsersRoutes = (app: App) => {
 - Responses: `ServiceResponse` from `@repo/hono`
 - Env loading: `@repo/utils/env/loadConfig` (shared `.env` first, then app
   overrides)
-- Route composition: `apps/sample/api/src/routes/index.ts`
+- Route composition: `apps/demo/backend/src/routes/index.ts`
 
 ---

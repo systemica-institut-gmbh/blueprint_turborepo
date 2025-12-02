@@ -108,9 +108,9 @@ export async function createUser(
 
 ### **Applications:**
 
-- Main API: `apps/sample/api/src/` (Hono application)
-- Infrastructure: `apps/sample/infra/` (Docker compose files)
-- Route integration: `apps/sample/api/src/routes/index.ts`
+- Main API: `apps/demo/backend/src/` (Hono application)
+- Infrastructure: `apps/demo/infra/` (Docker compose files)
+- Route integration: `apps/demo/backend/src/routes/index.ts`
 
 ### **Domain Packages:**
 
@@ -154,14 +154,14 @@ export type UserType = mongoose.InferSchemaType<typeof UserSchema>;
 2. Create service in `packages/<resource>/src/services/`
 3. Create route handlers in `packages/<resource>/src/routes/`
 4. Export route registrar function
-5. Register routes in `apps/sample/api/src/routes/index.ts`
+5. Register routes in `apps/demo/backend/src/routes/index.ts`
 
 ## **Task & Worker Pattern:**
 
 For async operations using BullMQ leverage `@repo/tasks`:
 
 1. Use `QueueManager`/`TaskUtils` from `@repo/tasks` for queue management and scheduling.
-2. Register processors via `TaskRunner` in your worker package (`apps/sample/worker`).
+2. Register processors via `TaskRunner` in your worker package (`apps/demo/worker`).
 3. Reuse processors from domain packages (e.g., `@repo/emails` for email delivery).
 
 ## **Testing:**
@@ -173,14 +173,14 @@ For async operations using BullMQ leverage `@repo/tasks`:
 
 ## **Environment Variables:**
 
-- Shared config: `apps/sample/.env` (core settings)
-- API overrides: `apps/sample/api/.env` (API-specific)
+- Shared config: `apps/demo/.env` (core settings)
+- API overrides: `apps/demo/backend/.env` (API-specific)
 - Environment loading via `@repo/utils/env/loadConfig`
 - Never commit actual .env files, use .env.example as template
 
 ## **Docker & Development:**
 
-- Development: `docker compose -f apps/sample/infra/compose.yaml up -d`
+- Development: `docker compose -f apps/demo/infra/compose.yaml up -d`
 - Services: MongoDB replica set (3 nodes) + Dragonfly (Redis)
 - Hot reload via `bun run dev` with nodemon
 
@@ -215,7 +215,7 @@ Use workspace aliases defined in package.json:
 4. Implement service: `packages/<resource>/src/services/<resource>.ts`
 5. Create routes: `packages/<resource>/src/routes/index.ts`
 6. Export in package `index.ts`
-7. Register in `apps/sample/api/src/routes/index.ts`
+7. Register in `apps/demo/backend/src/routes/index.ts`
 
 ### **Adding a Route Handler:**
 
