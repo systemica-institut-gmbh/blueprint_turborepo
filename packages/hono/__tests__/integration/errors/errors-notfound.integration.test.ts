@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeAll, afterAll } from "bun:test";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { Hono } from "hono";
+
 import { app as baseApp } from "../../../src";
 
 /**
@@ -60,5 +61,3 @@ describe("integration: errors & not found", () => {
     expect(await res.json()).toEqual({ error: "not_found" });
   });
 });
-
-

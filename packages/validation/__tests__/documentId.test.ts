@@ -1,10 +1,11 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import {
   documentId,
-  makeDocumentId,
-  parseDocumentId,
   makeDocumentBase,
+  makeDocumentId,
   nextAvailableSerial,
+  parseDocumentId,
 } from "../src/zod/documentId";
 
 describe("documentId", () => {

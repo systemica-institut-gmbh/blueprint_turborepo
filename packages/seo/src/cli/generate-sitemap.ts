@@ -2,7 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import chalk from 'chalk';
 import { SitemapGenerator } from '../static/sitemap';
-import { SitemapConfig } from '../types';
+import type { SitemapConfig } from '../types';
 
 interface GenerateSitemapOptions {
   config: string;
@@ -63,12 +63,13 @@ export async function generateSitemapCommand(options: GenerateSitemapOptions) {
       
       // Generate individual sitemaps
       for (let i = 0; i < urlChunks.length; i++) {
-        const sitemap = sitemapGenerator.generateSitemap(urlChunks[i], config);
+        const chunk = urlChunks[i] ?? [];
+        const sitemap = sitemapGenerator.generateSitemap(chunk, config);
         
         if (!options.dryRun) {
           await fs.writeFile(path.join(options.output, `sitemap-${i}.xml`), sitemap);
         }
-        console.log(chalk.green(`✅ Generated sitemap-${i}.xml (${urlChunks[i].length} URLs)`));
+        console.log(chalk.green(`✅ Generated sitemap-${i}.xml (${chunk.length} URLs)`));
       }
     } else {
       // Single sitemap
@@ -85,7 +86,7 @@ export async function generateSitemapCommand(options: GenerateSitemapOptions) {
     if (config.generateRobotsTxt) {
       const robotsTxt = sitemapGenerator.generateRobotsTxt({
         ...config,
-        disallow: config.excludePaths,
+        disallow: config.excludePaths ?? [],
       });
       
       if (!options.dryRun) {

@@ -1,6 +1,6 @@
 import { mock, describe, it, expect, beforeEach, afterEach } from "bun:test";
 import { Types } from "mongoose";
-import { ClientStatusEnum } from "../../schemas";
+import { ClientStatusEnum } from "../../src/schemas/schemas";
 
 // Mock data
 const mockUser = {
@@ -22,7 +22,7 @@ mock.module("@repo/auth/middlewares", () => ({
 
 // Now import after mocking
 import app from "@repo/hono";
-import { registerClientsRoutes } from "..";
+import { registerClientsRoutes } from "../../src/routes/routes";
 
 const mockClient = {
   _id: new Types.ObjectId("507f1f77bcf86cd799439012"),
@@ -98,7 +98,7 @@ beforeEach(async () => {
   mockAuthenticateUser.mockClear();
 
   // Mock services
-  mock.module("../../services", () => ({
+  mock.module("../../src/services/services", () => ({
     createClientService: mockCreateClientService,
     getClientOfUserByIdService: mockGetClientOfUserByIdService,
     getAllClientsService: mockGetAllClientsService,
@@ -263,7 +263,7 @@ describe("Clients Routes", () => {
             status: 400,
             message: "Client not found with the given ID!",
             client: null,
-          }) as any,
+          }) as any
       );
 
       const res = await app.request(`/${invalidId}`, {
@@ -331,7 +331,7 @@ describe("Clients Routes", () => {
             status: 404,
             message: "Client not Found!",
             client: null,
-          }) as any,
+          }) as any
       );
 
       const res = await app.request(`/${invalidId}`, {
@@ -400,7 +400,7 @@ describe("Clients Routes", () => {
             status: 404,
             message: "Client not Found!",
             clientDetails: null,
-          }) as any,
+          }) as any
       );
 
       const res = await app.request(`/details/${invalidId}`, {

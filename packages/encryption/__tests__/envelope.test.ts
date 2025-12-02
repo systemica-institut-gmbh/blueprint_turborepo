@@ -1,5 +1,6 @@
-import { test, expect, beforeAll, describe } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 import sodium from "libsodium-wrappers";
+
 import { Envelope } from "../src/types";
 
 // Create a mock environment setup

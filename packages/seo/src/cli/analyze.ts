@@ -1,7 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import chalk from 'chalk';
-import { SEOAnalysis, SEOIssue, SEORecommendation } from '../types';
+import type { SEOAnalysis, SEOIssue, SEORecommendation } from '../types';
 
 interface AnalyzeOptions {
   url?: string;
@@ -47,10 +47,12 @@ export async function analyzeCommand(options: AnalyzeOptions) {
       throw new Error('URL is required for analysis. Use --url option.');
     }
 
-    console.log(chalk.gray(`🌐 Analyzing: ${options.url}`));
+    const targetUrl = options.url;
+
+    console.log(chalk.gray(`🌐 Analyzing: ${targetUrl}`));
 
     // Analyze the page
-    const pageAnalysis = await analyzePage(options.url);
+    const pageAnalysis = await analyzePage(targetUrl);
     const seoAnalysis = generateSEOAnalysis(pageAnalysis);
 
     // Output results
@@ -59,7 +61,7 @@ export async function analyzeCommand(options: AnalyzeOptions) {
         await outputJSON(seoAnalysis, options.output);
         break;
       case 'html':
-        await outputHTML(seoAnalysis, pageAnalysis, options.output);
+        await outputHTML(seoAnalysis, pageAnalysis, options.output ?? 'seo-report.html');
         break;
       case 'console':
       default:
@@ -116,14 +118,19 @@ function parseHTML(html: string, url: string): PageAnalysis {
 
   // Structured Data
   const structuredDataMatches = html.match(/<script[^>]*type=["']application\/ld\+json["'][^>]*>(.*?)<\/script>/gi) || [];
-  const structuredData = structuredDataMatches.map(match => {
-    try {
-      const jsonMatch = match.match(/>(.*?)</s);
-      return jsonMatch ? JSON.parse(jsonMatch[1]) : null;
-    } catch {
-      return null;
-    }
-  }).filter(Boolean);
+  const structuredData = structuredDataMatches
+    .map(match => {
+      try {
+        const jsonMatch = match.match(/>(.*?)</s);
+        if (!jsonMatch?.[1]) {
+          return null;
+        }
+        return JSON.parse(jsonMatch[1]);
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean);
 
   // Performance metrics
   const h1Matches = html.match(/<h1[^>]*>/gi) || [];

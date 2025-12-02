@@ -1,4 +1,4 @@
-import { CacheConfig } from '../types';
+import type { CacheConfig } from '../types';
 
 interface CacheEntry<T> {
   value: T;

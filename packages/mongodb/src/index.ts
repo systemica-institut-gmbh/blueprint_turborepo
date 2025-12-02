@@ -1,11 +1,11 @@
-export { connectToMongoDb } from "./services/connectToMongoDb";
-export { pingMongoDb } from "./processors/pingMongoDb";
-export { dataRetentionPlugin } from "./plugins/dataRetention";
 export type {
-  DataRetentionFields,
-  DataRetentionStatus,
-  DataRetentionPluginOptions,
   DataRetentionDocumentMethods,
-  WithDataRetention,
+  DataRetentionFields,
   DataRetentionModelStatics,
+  DataRetentionPluginOptions,
+  DataRetentionStatus,
+  WithDataRetention,
 } from "./interfaces/dataRetention";
+export { dataRetentionPlugin } from "./plugins/dataRetention";
+export { pingMongoDb } from "./processors/pingMongoDb";
+export { connectToMongoDb } from "./services/connectToMongoDb";

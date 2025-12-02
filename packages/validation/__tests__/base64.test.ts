@@ -1,10 +1,11 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import {
   base64,
+  base64File,
+  base64Image,
   base64Url,
   optionalBase64,
-  base64Image,
-  base64File,
 } from "../src/zod/base64";
 
 describe("base64", () => {

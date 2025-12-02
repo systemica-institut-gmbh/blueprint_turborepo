@@ -1,5 +1,6 @@
-import { describe, it, expect } from "bun:test";
-import { url, optionalUrl } from "../src/zod/url";
+import { describe, expect, it } from "bun:test";
+
+import { optionalUrl, url } from "../src/zod/url";
 
 describe("url", () => {
   it("normalizes and validates http/https", () => {

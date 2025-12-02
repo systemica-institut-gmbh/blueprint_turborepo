@@ -1,4 +1,5 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import { stableStringify } from "../../src";
 
 describe("json/stableStringify", () => {
@@ -21,5 +22,3 @@ describe("json/stableStringify", () => {
     expect(stableStringify(true)).toBe("true");
   });
 });
-
-

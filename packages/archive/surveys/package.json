@@ -1,5 +1,5 @@
 {
-  "name": "surveys",
+  "name": "@repo/surveys",
   "module": "index.ts",
   "type": "module",
   "private": true,

@@ -1,5 +1,6 @@
+import { requireEnvNum } from "@repo/utils";
+
 import type { RedisConfig } from "../interfaces/redis";
-import { requireEnvNum, requireEnvStr } from "@repo/utils";
 
 export function getRedisConfig(): RedisConfig {
   // Provide sensible local defaults to improve DX when env is missing

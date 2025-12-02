@@ -1,11 +1,11 @@
+import { describeRoute, Hono, validator as zValidator } from "@repo/hono";
 import type { z } from "zod";
-import { describeRoute, validator as zValidator, Hono } from "@repo/hono";
 
 import {
   createWebhookHandler,
   type WebhookHandlerOptions,
 } from "../services/webhook";
-import { normalizeHeaders, type NormalizedHeaders } from "../utils/headers";
+import { type NormalizedHeaders, normalizeHeaders } from "../utils/headers";
 
 const DEFAULT_MAX_REDIRECT_HOPS = 2;
 

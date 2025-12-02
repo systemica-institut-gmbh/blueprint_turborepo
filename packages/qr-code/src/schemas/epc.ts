@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@repo/validation";
 import { money } from "@repo/validation/zod/currency";
 import { iban, bic } from "@repo/validation/zod/bank";
 import { nonEmptyString } from "@repo/validation/zod/string";

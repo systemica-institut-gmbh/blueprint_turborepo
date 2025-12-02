@@ -169,7 +169,7 @@ export const base64File = z
   .string()
   .trim()
   .regex(
-    /^data:([a-zA-Z0-9][a-zA-Z0-9!#$&\-\^_]*\/[a-zA-Z0-9][a-zA-Z0-9!#$&\-\^_]*)?;base64,([A-Za-z0-9+/]*={0,2})$/,
+    /^data:([a-zA-Z0-9][a-zA-Z0-9!#$&\-^_]*\/[a-zA-Z0-9][a-zA-Z0-9!#$&\-^_]*)?;base64,([A-Za-z0-9+/]*={0,2})$/,
     "Invalid base64 file data URI",
   )
   .refine((str) => {

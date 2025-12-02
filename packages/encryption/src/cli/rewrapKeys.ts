@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 
-import { Command } from "commander";
 import "dotenv/config";
+
+import { Command } from "commander";
 import mongoose from "mongoose";
-import { RewrappingService } from "../keyManagement/rewrappingService";
+
 import type {
   RewrappingJobConfig,
   RewrappingStats,
 } from "../keyManagement/rewrappingService";
+import { RewrappingService } from "../keyManagement/rewrappingService";
 import { logger } from "../utils/logger";
 
 export class RewrappingJob {

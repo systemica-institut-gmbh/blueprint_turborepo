@@ -1,6 +1,6 @@
 import fs from 'fs/promises';
 import path from 'path';
-import { SEOConfig } from '../types';
+import type { SEOConfig } from '../types';
 import { SitemapGenerator } from '../static/sitemap';
 import { RobotsGenerator } from '../static/robots';
 import { ManifestGenerator } from '../static/manifest';
@@ -42,7 +42,7 @@ export class NodeSEOGenerator {
     // Generate sitemap
     const sitemap = this.sitemapGenerator.generateSitemap(config.sitemap.urls, {
       baseUrl: config.sitemap.baseUrl,
-      excludePaths: config.sitemap.excludePaths,
+      excludePaths: config.sitemap.excludePaths ?? [],
     });
 
     await fs.writeFile(path.join(config.outputDir, 'sitemap.xml'), sitemap);
@@ -51,7 +51,7 @@ export class NodeSEOGenerator {
     if (config.sitemap.generateRobotsTxt !== false) {
       // Set base URL on the robots generator
       const robots = this.robotsGenerator.generateRobotsTxt({
-        disallow: config.sitemap.excludePaths,
+        disallow: config.sitemap.excludePaths ?? [],
         baseUrl: config.sitemap.baseUrl,
       });
       
@@ -64,8 +64,8 @@ export class NodeSEOGenerator {
         name: config.manifest.name,
         shortName: config.manifest.shortName,
         description: config.manifest.description,
-        themeColor: config.manifest.themeColor,
-        backgroundColor: config.manifest.backgroundColor,
+        themeColor: config.manifest.themeColor ?? '#000000',
+        backgroundColor: config.manifest.backgroundColor ?? '#ffffff',
       });
 
       await fs.writeFile(
@@ -213,18 +213,18 @@ export class NodeSEOGenerator {
 
   private extractTitle(content: string): string | null {
     const match = content.match(/<title[^>]*>(.*?)<\/title>/i);
-    return match ? match[1].trim() : null;
+    return match?.[1] ? match[1].trim() : null;
   }
 
   private extractMetaContent(content: string, name: string, attribute: string = 'name'): string | null {
     const regex = new RegExp(`<meta[^>]*${attribute}=["']${name}["'][^>]*content=["']([^"']*)["'][^>]*>`, 'i');
     const match = content.match(regex);
-    return match ? match[1] : null;
+    return match?.[1] ?? null;
   }
 
   private extractCanonical(content: string): string | null {
     const match = content.match(/<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']*)["'][^>]*>/i);
-    return match ? match[1] : null;
+    return match?.[1] ?? null;
   }
 
   private extractStructuredData(content: string): any[] {
@@ -235,7 +235,7 @@ export class NodeSEOGenerator {
     for (const match of matches) {
       try {
         const jsonMatch = match.match(/>(.*?)</s);
-        if (jsonMatch) {
+        if (jsonMatch?.[1]) {
           const data = JSON.parse(jsonMatch[1]);
           structuredData.push(data);
         }

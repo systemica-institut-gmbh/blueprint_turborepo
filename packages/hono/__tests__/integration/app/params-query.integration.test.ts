@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeAll, afterAll } from "bun:test";
+import { zValidator } from "@hono/zod-validator";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { Hono } from "hono";
 import { z } from "zod";
-import { zValidator } from "@hono/zod-validator";
+
 import { app as baseApp } from "../../../src";
 
 /**

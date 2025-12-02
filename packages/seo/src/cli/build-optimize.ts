@@ -348,7 +348,7 @@ async function analyzeHTMLFile(filePath: string) {
 
     // Check title length
     const titleMatch = content.match(/<title[^>]*>([^<]*)<\/title>/i);
-    if (titleMatch) {
+    if (titleMatch?.[1]) {
       const titleLength = titleMatch[1].length;
       if (titleLength > 60) {
         issues.push({
@@ -360,7 +360,7 @@ async function analyzeHTMLFile(filePath: string) {
 
     // Check meta description length
     const descMatch = content.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']*)["']/i);
-    if (descMatch) {
+    if (descMatch?.[1]) {
       const descLength = descMatch[1].length;
       if (descLength > 160) {
         issues.push({

@@ -45,7 +45,6 @@
     "mongoose": "catalog:"
   },
   "dependencies": {
-
     "mongodb-memory-server": "^10.2.0",
     "@repo/utils": "workspace:*"
   }

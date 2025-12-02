@@ -1,5 +1,6 @@
-import { test, expect, beforeAll } from "bun:test";
+import { beforeAll, expect, test } from "bun:test";
 import sodium from "libsodium-wrappers";
+
 import { seal, unseal } from "../src/index";
 
 beforeAll(async () => {

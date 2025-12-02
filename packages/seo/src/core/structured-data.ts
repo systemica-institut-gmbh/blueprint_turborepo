@@ -1,4 +1,4 @@
-import { StructuredDataItem } from '../types';
+import type { StructuredDataItem } from '../types';
 import { STRUCTURED_DATA_TEMPLATES } from '../config/defaults';
 import { EnvironmentManager } from './environment';
 

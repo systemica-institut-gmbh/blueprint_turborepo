@@ -1,8 +1,9 @@
-import { describe, it, expect, beforeAll, afterAll } from "bun:test";
-import { Hono } from "hono";
-import { app as baseApp } from "../../../src";
-import { z } from "zod";
 import { zValidator } from "@hono/zod-validator";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { Hono } from "hono";
+import { z } from "zod";
+
+import { app as baseApp } from "../../../src";
 
 /**
  * Integration: request validation using Zod on a real server.

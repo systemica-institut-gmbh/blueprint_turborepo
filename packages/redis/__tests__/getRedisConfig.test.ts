@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 
 // Import the internal function for testing
 const { getRedisConfig } = await import("../src/configs/redis");

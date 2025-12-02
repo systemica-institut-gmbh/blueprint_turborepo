@@ -88,10 +88,12 @@ export const date = z
   .superRefine((s, ctx) => {
     try {
       toIsoStrict(s);
-    } catch (e: any) {
+    } catch (e: unknown) {
+      const message =
+        e instanceof Error && e.message ? e.message : "Invalid date";
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: e?.message || "Invalid date",
+        message,
       });
     }
   })

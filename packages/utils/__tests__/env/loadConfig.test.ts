@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import fs from "fs";
 import os from "os";
 import path from "path";
+
 import { loadConfig } from "../../src";
 
 const createTempDir = (): string => {
@@ -90,5 +91,3 @@ describe("env/loadConfig", () => {
     expect(process.env.QUX).toBe("123");
   });
 });
-
-

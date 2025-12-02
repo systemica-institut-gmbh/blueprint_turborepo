@@ -1,5 +1,6 @@
-import { describe, it, expect } from "bun:test";
-import { timeHHMM, optionalTimeHHMM } from "../src/zod/time";
+import { describe, expect, it } from "bun:test";
+
+import { optionalTimeHHMM, timeHHMM } from "../src/zod/time";
 
 describe("time", () => {
   it("validates HH:MM 24h format", () => {

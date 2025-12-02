@@ -6,7 +6,6 @@ tracking, preference management, and compliance features.
 
 ## Installation
 
-
 ```json
 {
   "dependencies": {
@@ -59,6 +58,7 @@ bun run typecheck
 ```
 
 The package outputs:
+
 - ESM format: `dist/index.js`
 - CommonJS format: `dist/index.cjs`
 - TypeScript declarations: `dist/index.d.ts`
@@ -168,6 +168,7 @@ This package declares `hono` and `hono-openapi` as **peer dependencies**, meanin
 The package manager (Bun/npm/pnpm) will automatically resolve these peer dependencies from the consuming application.
 
 **Important**: Any internal package (within `packages/`) that needs Hono functionality should:
+
 1. Use `@repo/hono` for all Hono-related imports
 2. **NOT** install `hono` or `hono-openapi` directly
 3. Only the main consumer application (e.g., `apps/sample/api`) should have these as direct dependencies
@@ -219,6 +220,7 @@ bun run format:check
 ## Package Configuration
 
 This package follows the Turborepo package guidelines:
+
 - Single entry point: `src/index.ts`
 - Precompiled outputs in `dist/`
 - ESM and CommonJS support

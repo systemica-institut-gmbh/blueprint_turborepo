@@ -1,20 +1,18 @@
 /* eslint-disable no-useless-catch */
+import { type ServiceResponse } from "@repo/hono";
 import crypto from "crypto";
 import type { Context } from "hono";
-import type { CookieOptions } from "hono/utils/cookie";
-
 import {
+  deleteCookie,
   getCookie,
   setCookie,
-  deleteCookie,
   setSignedCookie,
 } from "hono/cookie";
-
-import { CookieConsent } from "../models/CookieConsent";
+import type { CookieOptions } from "hono/utils/cookie";
 
 import { getConfig } from "../configs/cookie";
-import { type ServiceResponse } from "@repo/hono";
-import type { CookiePayload, CookieByNamePayload } from "../schemas/schema";
+import { CookieConsent } from "../models/CookieConsent";
+import type { CookieByNamePayload, CookiePayload } from "../schemas/schema";
 
 const XSRF_TOKEN_MAX_AGE = 60 * 60 * 1000; // 1 hour in ms
 const XSRF_SLIDING_REFRESH_THRESHOLD = 40 * 60 * 1000; // 40 minutes in ms

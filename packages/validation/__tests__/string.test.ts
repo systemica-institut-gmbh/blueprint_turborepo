@@ -1,12 +1,13 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+import { z } from "zod";
+
 import {
-  trimmedString,
+  emptyToUndef,
   nonEmptyString,
   optionalNonEmptyString,
   stringOrStringArray,
-  emptyToUndef,
+  trimmedString,
 } from "../src/zod/string";
-import { z } from "zod";
 
 describe("string", () => {
   it("trims and enforces non-empty when required", () => {

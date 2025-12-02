@@ -4,21 +4,21 @@ import type {
   Auth,
   AuthManager,
   HttpsConfig,
+  HttpsError,
   Instance,
   LoggerHooks,
   Method,
   ReqInterceptor,
   RequestConfig,
   ResFulfilled,
-  ResRejected,
   Response as HttpsResponse,
-  HttpsError,
+  ResRejected,
   Retry,
 } from "../interfaces/https";
 import { isHttpsError } from "../interfaces/https";
-import { serializeParams } from "../utils/serializeParams";
 import { computeBackoff, sleep } from "../utils/computeBackoff";
 import { mergeAbortSignals } from "../utils/mergeAbortSignals";
+import { serializeParams } from "../utils/serializeParams";
 
 type InterceptorEntry<T> = {
   id: number;

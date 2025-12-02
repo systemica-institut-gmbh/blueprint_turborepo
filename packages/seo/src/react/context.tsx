@@ -1,5 +1,6 @@
-import React, { createContext, useContext, ReactNode } from 'react';
-import { SEOConfig, Environment } from '../types';
+import React, { createContext, useContext } from 'react';
+import type { ReactNode } from 'react';
+import type { SEOConfig, Environment } from '../types';
 
 interface SEOContextValue {
   config: SEOConfig;

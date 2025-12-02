@@ -1,4 +1,5 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import { escapeHtml } from "../../src";
 
 describe("security/htmlEscape", () => {
@@ -20,5 +21,3 @@ describe("security/htmlEscape", () => {
     expect(escapeHtml("")).toBe("");
   });
 });
-
-

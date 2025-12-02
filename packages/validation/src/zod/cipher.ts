@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { date, dateStrict } from "./date";
 
 // U for user, C for client
@@ -8,6 +9,15 @@ export type CipherKind = z.infer<typeof cipherKind>;
 // canonical regex: [A-Z]{2}[DD][MM][YY][UC][XXX?]
 export const CIPHER_RE =
   /^(?<ini>[A-Z]{2})(?<dd>\d{2})(?<mm>\d{2})(?<yy>\d{2})(?<kind>[UC])(?<idx>\d{3})?$/;
+
+type CipherMatchGroups = {
+  ini: string;
+  dd: string;
+  mm: string;
+  yy: string;
+  kind: string;
+  idx?: string;
+};
 
 // DDMMYY from ISO YYYY-MM-DD
 function ddmmyyFromIso(iso: string): string {
@@ -20,7 +30,7 @@ function ddmmyyFromIso(iso: string): string {
 // diacritics and ligatures to ASCII letters
 function firstLatinLetter(s: string): string {
   if (!s) return "";
-  let t = s
+  const t = s
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "") // drop combining marks (ä→a, ö→o, ü→u, Å→A, Ç→C…)
     .replace(/[ßẞ]/g, "SS") // German Eszett (both cases)
@@ -78,7 +88,7 @@ export const cipher = z
       });
       return;
     }
-    const { dd, mm, yy, idx } = m.groups as any;
+    const { dd, mm, yy, idx } = m.groups as CipherMatchGroups;
 
     // reconstruct ISO from DDMMYY with pivot 50 (00–49 => 2000–2049, 50–99 => 1950–1999)
     const fullYear = (Number(yy) < 50 ? 2000 : 1900) + Number(yy);
@@ -107,7 +117,7 @@ export const cipher = z
 export function parseCipher(s: string) {
   const val = cipher.parse(s);
   const m = val.match(CIPHER_RE)!;
-  const { ini, dd, mm, yy, kind, idx } = m.groups as any;
+  const { ini, dd, mm, yy, kind, idx } = m.groups as CipherMatchGroups;
   const fullYear = (Number(yy) < 50 ? 2000 : 1900) + Number(yy);
   return {
     initials: ini as string, // LN then FN

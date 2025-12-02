@@ -1,10 +1,11 @@
-import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+
 import {
-  requireEnvStr,
-  requireEnvNum,
-  requireEnvBool,
-  optionalEnvStr,
   optionalEnvNum,
+  optionalEnvStr,
+  requireEnvBool,
+  requireEnvNum,
+  requireEnvStr,
 } from "../../src";
 
 const ORIGINAL_ENV = { ...process.env };
@@ -63,5 +64,3 @@ describe("env/requireEnv*", () => {
     expect(optionalEnvNum("NUMBER")).toBeUndefined();
   });
 });
-
-

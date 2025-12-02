@@ -4,6 +4,8 @@ import { createBunnyApi } from "../src";
 
 // Load environment configuration from .env file
 loadConfig(__dirname);
+
+// Tests must fail if env vars are missing - fail fast to catch mistakes early
 resolveEnvBunnyConfig();
 
 export const createTestBlob = () => {

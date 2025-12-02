@@ -38,8 +38,8 @@
     "dotenv-expand": "^11.0.6"
   },
   "devDependencies": {
-    "@types/bun": "catalog:",
     "@repo/eslint-config": "workspace:*",
+    "@types/bun": "catalog:",
     "rimraf": "catalog:",
     "tsup": "catalog:",
     "typescript": "catalog:"

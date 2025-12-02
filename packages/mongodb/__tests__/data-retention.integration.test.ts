@@ -1,13 +1,14 @@
 import {
-  describe,
-  it,
-  expect,
-  beforeAll,
   afterAll,
+  beforeAll,
   beforeEach,
+  describe,
+  expect,
+  it,
 } from "bun:test";
-import mongoose, { Schema, type Document, type Model } from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
+import mongoose, { type Document, type Model, Schema, Types } from "mongoose";
+
 import { dataRetentionPlugin } from "../src/plugins/dataRetention";
 
 interface IItem extends Document {
@@ -79,8 +80,11 @@ describe("dataRetentionPlugin integration", () => {
       created.createdAt.getTime(),
     );
 
-    await Item.updateOne({ _id: created._id as any }, { $set: { name: "c" } });
-    const afterUpdate = await Item.findById(created._id as any);
+    await Item.updateOne(
+      { _id: created._id as Types.ObjectId },
+      { $set: { name: "c" } },
+    );
+    const afterUpdate = await Item.findById(created._id as Types.ObjectId);
     expect(afterUpdate!.revisionVersion).toBeGreaterThan(
       updated.revisionVersion,
     );
@@ -116,7 +120,7 @@ describe("dataRetentionPlugin integration", () => {
 
   it("supports static helpers: softDeleteById, archiveById, restoreById, setExpireAtById", async () => {
     const doc = await Item.create({ name: "y" });
-    const id = doc._id as any;
+    const id = doc._id as Types.ObjectId;
 
     const d1 = await Item.softDeleteById(id, "deleter");
     expect(d1!.status).toBe("deleted");
