@@ -1,10 +1,12 @@
-import { describe, it, expect } from "bun:test";
+import { beforeAll, describe, it, expect } from "bun:test";
 import { createBunnyApi } from "../src";
 import { loadConfig } from "@repo/utils";
 import { resolveEnvBunnyConfig } from "../src/configs/bunny";
 
 // Load environment configuration from .env file
 loadConfig(__dirname);
+
+// Tests must fail if env vars are missing - fail fast to catch mistakes early
 resolveEnvBunnyConfig();
 
 const createTextBlob = () => {

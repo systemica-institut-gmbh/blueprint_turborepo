@@ -129,12 +129,13 @@ function validateFilename(
       message: "Hidden dot-files are not allowed",
     });
   }
-  if (p.blockPathChars && /[\/\\:]/.test(name)) {
+  if (p.blockPathChars && /[/\\:]/.test(name)) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       message: "Illegal path characters in name",
     });
   }
+  // eslint-disable-next-line no-control-regex -- Intentionally checking for control characters
   if (p.blockControlChars && /[\u0000-\u001F\u007F]/.test(name)) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,

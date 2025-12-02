@@ -1,4 +1,5 @@
 import sodium from "libsodium-wrappers";
+
 import type { KEK } from "../types/kek";
 
 /**

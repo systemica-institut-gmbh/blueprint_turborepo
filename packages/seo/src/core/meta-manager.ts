@@ -1,4 +1,4 @@
-import { SEOConfig, MetaTag, LinkTag, GeneratedSEO, CanonicalConfig } from '../types';
+import type { SEOConfig, MetaTag, LinkTag, GeneratedSEO, CanonicalConfig } from '../types';
 import { EnvironmentManager } from './environment';
 import { DEFAULT_SEO_CONFIG, META_LIMITS } from '../config/defaults';
 import { cacheInstance } from './cache';
@@ -584,10 +584,11 @@ export class MetaManager {
         });
       }
 
-      if (twitter.images && twitter.images.length > 0) {
-        tags.push({ name: 'twitter:image', content: twitter.images[0].url });
-        if (twitter.images[0].alt) {
-          tags.push({ name: 'twitter:image:alt', content: twitter.images[0].alt });
+      const primaryImage = twitter.images?.[0];
+      if (primaryImage?.url) {
+        tags.push({ name: 'twitter:image', content: primaryImage.url });
+        if (primaryImage.alt) {
+          tags.push({ name: 'twitter:image:alt', content: primaryImage.alt });
         }
       }
     }

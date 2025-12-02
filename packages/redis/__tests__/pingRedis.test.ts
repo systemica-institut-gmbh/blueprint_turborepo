@@ -1,4 +1,4 @@
-import { describe, it, expect, mock } from "bun:test";
+import { describe, expect, it, mock } from "bun:test";
 import type IORedis from "ioredis";
 
 const { pingRedis } = await import("../src/processors/pingRedis");

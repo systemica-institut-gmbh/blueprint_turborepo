@@ -1,4 +1,4 @@
-import { SEOConfig } from '../types';
+import type { SEOConfig } from '../types';
 
 export const DEFAULT_SEO_CONFIG: Required<Pick<SEOConfig, 'titleTemplate' | 'robots' | 'canonical' | 'openGraph' | 'twitter'>> & SEOConfig = {
   titleTemplate: '%s',

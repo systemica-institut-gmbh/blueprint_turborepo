@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeAll, afterAll } from "bun:test";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { Hono } from "hono";
+
 import { app as baseApp, type ServiceResponse } from "../../../src";
 
 /**
@@ -45,5 +46,3 @@ describe("integration: ServiceResponse", () => {
     expect(json.data?.id).toBe(1);
   });
 });
-
-

@@ -1,11 +1,12 @@
-import sodium from "libsodium-wrappers";
-import type { EncryptionConfig } from "../types/config";
-import { KeyManagementError } from "../types/errors";
-import { getConfig } from "../configs/encryption";
-import { logger } from "../utils/logger";
 // 1Password SDKs (ESM imports)
 import { OnePasswordConnect } from "@1password/connect";
 import { createClient as createOPClient } from "@1password/sdk";
+import sodium from "libsodium-wrappers";
+
+import { getConfig } from "../configs/encryption";
+import type { EncryptionConfig } from "../types/config";
+import { KeyManagementError } from "../types/errors";
+import { logger } from "../utils/logger";
 
 export interface Pepper {
   value: Uint8Array;

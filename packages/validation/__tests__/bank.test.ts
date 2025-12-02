@@ -1,5 +1,6 @@
-import { describe, it, expect } from "bun:test";
-import { iban, bic, bankTransfer, formatIBAN } from "../src/zod/bank";
+import { describe, expect, it } from "bun:test";
+
+import { bankTransfer, bic, formatIBAN, iban } from "../src/zod/bank";
 
 describe("bank", () => {
   it("validates IBAN and formats grouping", () => {

@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeAll, afterAll } from "bun:test";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { Hono } from "hono";
+
 import { app as baseApp } from "../../../src";
 
 /**
@@ -44,7 +45,7 @@ t.use(`${prefix}/limited`, async (c, next) => {
   }
   await next();
 });
-t.get(`${prefix}/limited`, (c) => c.json({ hit: (counts.get(c.req.path)!) }));
+t.get(`${prefix}/limited`, (c) => c.json({ hit: counts.get(c.req.path)! }));
 
 let server: ReturnType<typeof Bun.serve>;
 let baseUrl: string;
@@ -96,5 +97,3 @@ describe("integration: security", () => {
     expect(denied.headers.get("retry-after")).toBe("1");
   });
 });
-
-

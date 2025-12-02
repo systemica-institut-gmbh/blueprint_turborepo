@@ -1,6 +1,7 @@
+import argon2 from "argon2";
+
 import { PepperManager } from "../keyManagement/pepperManager";
 import { logger } from "./logger";
-import argon2 from "argon2";
 
 export interface Argon2HashResult {
   hash: string; // Stored hash string, may include pepper version suffix

@@ -1,7 +1,7 @@
-import path from "path";
-import fs from "fs";
 import dotenv from "dotenv";
 import dotenvExpand from "dotenv-expand";
+import fs from "fs";
+import path from "path";
 
 /**
  * Loading dynamic config
@@ -47,8 +47,8 @@ export const loadConfig = (...pathNames: string[]) => {
     const candidatePath = fs.existsSync(basePath)
       ? basePath
       : fs.existsSync(envPath)
-      ? envPath
-      : null;
+        ? envPath
+        : null;
 
     if (candidatePath) {
       const config = dotenv.config({ path: candidatePath });

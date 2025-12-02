@@ -1,4 +1,5 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import { createHttps, isHttpsError } from "../src";
 
 describe("abort via external signal", () => {

@@ -1,11 +1,12 @@
-import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+
 import {
-  createCacheItem,
-  updateCacheItemAccessTime,
-  removeExpiredCacheEntries,
-  evictLeastRecentlyUsedEntries,
-  CacheManager,
   type CachedItem,
+  CacheManager,
+  createCacheItem,
+  evictLeastRecentlyUsedEntries,
+  removeExpiredCacheEntries,
+  updateCacheItemAccessTime,
 } from "../../src";
 
 const ORIGINAL_NOW = Date.now;
@@ -128,5 +129,3 @@ describe("CacheManager", () => {
     expect(typeof stats.averageAge).toBe("number");
   });
 });
-
-

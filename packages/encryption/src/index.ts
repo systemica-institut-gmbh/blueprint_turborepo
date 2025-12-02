@@ -95,5 +95,4 @@ export async function unsealFile(
 
 // Export Mongoose plugin
 export { applyEncryption } from "./mongoose/plugin";
-
 export { rewrap } from "./processors/rewrap";

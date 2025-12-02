@@ -1,4 +1,4 @@
-import { mock, describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 
 // Create trackable mock functions
 const mockGetCookiePolicyService = mock(async () => ({
@@ -57,7 +57,8 @@ mock.module("../src/services/service", () => ({
 
 // Now import after mocking
 import { app } from "@repo/hono";
-import { registerCookieRoutes } from "../src/routes/registerCookie";
+
+import { registerCookieRoutes } from "../src/routes/cookie";
 
 beforeEach(async () => {
   // Clear mock call history

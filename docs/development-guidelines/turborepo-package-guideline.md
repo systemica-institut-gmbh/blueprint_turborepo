@@ -194,8 +194,18 @@ tsup.config.ts (library)
 // tsup.config.ts
 import { defineConfig } from "tsup";
 
+const entry = [
+  "src/**/*.ts",
+  "src/**/*.tsx",
+  "!src/**/__tests__/**",
+  "!src/**/*.test.ts",
+  "!src/**/*.test.tsx",
+  "!src/**/*.spec.ts",
+  "!src/**/*.spec.tsx",
+];
+
 export default defineConfig({
-  entry: ["src/index.ts"],
+  entry,
   outDir: "dist",
   format: ["esm"],
   dts: true,
@@ -205,6 +215,28 @@ export default defineConfig({
   bundle: false,
   splitting: false,
   external: [/@repo\/.+/],
+});
+```
+
+> **Why globs?** With `bundle: false`, Tsup only emits the files you list as entry points. The globbed `entry` array guarantees every runtime module under `src/` is compiled to `dist/`, while tests stay excluded.
+
+### Handling Static Assets
+
+Tsup compiles code but does not copy static files (HTML, CSS, JSON) to `dist/` by default. If your package ships templates or assets, use the `onSuccess` hook to copy them manually.
+
+```ts
+import { defineConfig } from "tsup";
+import fs from "fs/promises";
+
+// ... standard glob config ...
+
+export default defineConfig({
+  // ... other config ...
+  onSuccess: async () => {
+    // Copy templates directory recursively
+    await fs.cp("src/templates", "dist/templates", { recursive: true });
+    console.log("[package] Copied assets to dist/");
+  },
 });
 ```
 

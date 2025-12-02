@@ -1,6 +1,7 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
 import os from "os";
 import path from "path";
+
 import { validateAndResolvePath } from "../../src";
 
 describe("filesystem/validateAndResolvePath", () => {

@@ -1,13 +1,12 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import { generateJobId, generateUniqueJobId } from "../../src";
 
 describe("worker/generateJobId", () => {
   it("creates id with queue:job:DD-MM-YYYY-HHMM format when suffix omitted", () => {
     const id = generateJobId("queue", "job");
     // Example: queue:job:31-12-2025-2359
-    expect(id).toMatch(
-      /^queue:job:\d{2}-\d{2}-\d{4}-\d{4}$/,
-    );
+    expect(id).toMatch(/^queue:job:\d{2}-\d{2}-\d{4}-\d{4}$/);
   });
 
   it("respects explicit suffix", () => {
@@ -24,5 +23,3 @@ describe("worker/generateJobId", () => {
     expect(id1).not.toBe(id2);
   });
 });
-
-

@@ -1,5 +1,5 @@
-import { z } from "zod";
 import { electronicFormatIBAN, isValidIBAN } from "ibantools";
+import { z } from "zod";
 
 // BIC pattern: 4 letters bank + 2 letters country + 2 alnum location + optional 3 alnum branch
 const BIC_RE = /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/;

@@ -1,7 +1,8 @@
 import { useState, useEffect, useContext, useMemo } from 'react';
-import { SEOConfig, GeneratedSEO, StructuredDataItem } from '../types';
+import type { SEOConfig, GeneratedSEO, StructuredDataItem } from '../types';
 import { MetaManager } from '../core/meta-manager';
-import { StructuredDataManager, OrganizationData,ArticleData, BreadcrumbItem   } from '../core/structured-data';
+import { StructuredDataManager } from '../core/structured-data';
+import type { OrganizationData, ArticleData, BreadcrumbItem } from '../core/structured-data';
 import { SEOContext } from './context';
 
 interface UseSEOOptions {

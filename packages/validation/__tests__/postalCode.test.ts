@@ -1,4 +1,5 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import { postalCodeDach } from "../src/zod/postalCode";
 
 describe("postalCode", () => {

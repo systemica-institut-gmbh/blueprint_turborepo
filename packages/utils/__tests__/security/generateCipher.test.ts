@@ -1,4 +1,5 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import { generateCipher, getNextCipherChar } from "../../src";
 
 describe("security/generateCipher & getNextCipherChar", () => {
@@ -14,5 +15,3 @@ describe("security/generateCipher & getNextCipherChar", () => {
     expect(getNextCipherChar(["BASEZ"])).toBe(afterZ);
   });
 });
-
-

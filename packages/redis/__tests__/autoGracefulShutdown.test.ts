@@ -1,4 +1,4 @@
-import { describe, it, expect, mock, spyOn } from "bun:test";
+import { describe, expect, it, mock, spyOn } from "bun:test";
 import type IORedis from "ioredis";
 
 describe("autoGracefulShutdown", () => {
@@ -10,7 +10,7 @@ describe("autoGracefulShutdown", () => {
     const processOnSpy = spyOn(process, "on").mockImplementation(
       (event: string, handler: () => void) => {
         mockListeners.set(event, handler);
-        return process as any;
+        return process as typeof process;
       },
     );
 
@@ -43,7 +43,7 @@ describe("autoGracefulShutdown", () => {
     const processOnSpy = spyOn(process, "on").mockImplementation(
       (event: string, handler: () => void) => {
         mockListeners.set(event, handler);
-        return process as any;
+        return process as typeof process;
       },
     );
 

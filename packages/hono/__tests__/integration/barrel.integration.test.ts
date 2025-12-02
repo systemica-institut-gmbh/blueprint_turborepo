@@ -1,9 +1,10 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import {
-  app,
   type App,
-  type ServiceResponse,
+  app,
   type ExtendedSession,
+  type ServiceResponse,
 } from "../../src";
 
 /**

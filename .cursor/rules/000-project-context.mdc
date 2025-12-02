@@ -7,6 +7,7 @@ alwaysApply: true
 # Blueprint Turborepo Standards
 
 ## 1. Core Tech Stack
+
 - **Runtime:** Bun (Always use `bun`, never `node` or `npm`)
 - **Monorepo:** Turborepo + Taskfile
 - **Build Tool:** `tsup` (ESM-only, Bun-optimized)
@@ -15,9 +16,11 @@ alwaysApply: true
 - **Frontend:** Next.js
 
 ## 2. Package "Golden Standard"
+
 Every package in `packages/*` MUST follow this structure:
 
 ### `package.json`
+
 - `"type": "module"`
 - `"sideEffects": false`
 - **Exports:** ESM-only (`import`), no CJS (`require`).
@@ -30,28 +33,37 @@ Every package in `packages/*` MUST follow this structure:
   }
   ```
 - **Scripts:** MUST have `build`, `test`, `test:all`, `fix:all`, `ci:qa`.
-- **Dependencies:** 
+- **Dependencies:**
   - DevDeps use `catalog:` (e.g., `"typescript": "catalog:"`).
   - Internal deps use `workspace:*`.
 
 ### `tsup.config.ts`
+
 - **Format:** `["esm"]` ONLY.
 - **Target:** `"es2022"`.
 - **DTS:** `true`.
-- **Bundle:** `false` (usually).
+- **Bundle:** `false`. When bundling is disabled, `entry` **must** include every runtime module (use globs such as `["src/**/*.ts", "src/**/*.tsx", "!src/**/__tests__/**", ...]`) so that `dist/**` mirrors your `src/**` tree. Missing entries = missing files at runtime.
+- **Assets:** Non-code files (HTML, CSS, JSON) are **NOT** copied by default. If your package needs them in `dist/`, use the `onSuccess` hook to copy them (e.g., `fs.cp`).
 
 ## 3. Versioning & Releases
+
 - **Strategy:** Shared packages (single version), Independent Apps.
 - **Commands:**
   - `task version:bump:patch` (Bumps ALL shared packages)
   - `task version:bump:patch SCOPE=apps/sample/api` (Bumps specific app)
 
 ## 4. Quality & Workflow
+
 - **Fix All:** `task fix:all` (Runs lint --fix + format).
 - **Test:** `task test:all` (Automated + Manual check).
 - **CI Gate:** `task ci:qa` (Lint + Format + Typecheck).
+- **Test Requirements:**
+  - Tests MUST fail if required environment variables are missing.
+  - This ensures mistakes are caught early during development/CI, not at runtime.
+  - Do NOT skip tests conditionally based on env var availability - fail fast instead.
 
 ## 5. Development Philosophy & AI Rules
+
 - **Pragmatic & State of the Art:**
   - Always research current best practices before suggesting code.
   - Optimize for maintenance and simplicity. Avoid overengineering.
@@ -64,27 +76,35 @@ Every package in `packages/*` MUST follow this structure:
 - **Workflow:**
   - **Step 1:** Draft a Markdown implementation plan.
     - Suggested template:
+
       ```markdown
       # Plan: <Feature/Change>
+
       ## Context
+
       - Current behavior
       - Desired outcome (tie to docs if relevant)
 
       ## Tasks
+
       1. ...
       2. ...
 
       ## Risks / Open Questions
+
       - ...
 
       ## Verification
+
       - `task ci:qa`
       - `task test:all`
       ```
+
   - **Step 2:** Refine plan with user.
   - **Step 3:** Implement.
   - **Step 4:** Run `task ci:qa` and `task test:all` to verify.
   - **Step 5:** Clean up renamed/unused files or scaffolding left behind (no duplicates, no dead files).
+
 - **Documentation Awareness:**
   - Align with `docs/development-guidelines/*`, `docs/prompts/*`, and `docs/technical-decisions/*`.
   - When unclear, cite or update those docs accordingly.
@@ -95,6 +115,7 @@ Every package in `packages/*` MUST follow this structure:
   - Docs/tests updated as needed.
 
 ## 6. Technical Rules
+
 - **NEVER** use `tsup --watch`. Rely on Turbo pipeline or manual builds.
 - **NEVER** add `require()` imports. Use ESM `import`.
 - **Prefer** `task` commands over raw `bun run` for complex flows.

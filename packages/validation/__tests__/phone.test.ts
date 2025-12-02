@@ -1,5 +1,6 @@
-import { describe, it, expect } from "bun:test";
-import { phone, optionalPhone } from "../src/zod/phone";
+import { describe, expect, it } from "bun:test";
+
+import { optionalPhone, phone } from "../src/zod/phone";
 
 describe("phone", () => {
   it("normalizes input and validates E.164", () => {

@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { NextRequest } from 'next/server';
-import { JSX } from 'react';
+import type { JSX } from 'react';
 
 export const runtime = 'edge';
 export const revalidate = 60 * 60; // 1 hour

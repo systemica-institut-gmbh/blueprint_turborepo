@@ -1,6 +1,6 @@
 // src/static/manifest.ts
 
-import { ManifestConfig, ManifestIcon } from '../types';
+import type { ManifestConfig, ManifestIcon } from '../types';
 import { EnvironmentManager } from '../core/environment';
 
 export interface WebAppManifest {

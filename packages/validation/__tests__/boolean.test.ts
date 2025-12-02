@@ -1,4 +1,5 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import { bool, optionalBool } from "../src/zod/boolean";
 
 describe("boolean", () => {

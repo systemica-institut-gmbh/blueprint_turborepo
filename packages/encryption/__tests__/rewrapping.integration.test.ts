@@ -1,18 +1,18 @@
 import {
-  test,
+  afterAll,
+  beforeAll,
+  beforeEach,
   describe,
   expect,
-  beforeAll,
-  afterAll,
-  beforeEach,
+  test,
 } from "bun:test";
-import mongoose, { Schema, Document } from "mongoose";
-import { MongoMemoryServer } from "mongodb-memory-server";
-import { MongoClient, Db } from "mongodb";
 import sodium from "libsodium-wrappers";
+import { Db, MongoClient } from "mongodb";
+import { MongoMemoryServer } from "mongodb-memory-server";
+import mongoose, { Document, Schema } from "mongoose";
 
-import { applyEncryption } from "../src/mongoose/plugin";
 import { RewrappingService } from "../src/index";
+import { applyEncryption } from "../src/mongoose/plugin";
 
 interface IRewrapUser extends Document {
   name: string;

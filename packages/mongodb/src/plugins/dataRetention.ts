@@ -1,4 +1,12 @@
-import type { Schema, Document, Model, Query, UpdateQuery } from "mongoose";
+import type {
+  Document,
+  Model,
+  Query,
+  Schema,
+  Types,
+  UpdateQuery,
+} from "mongoose";
+
 import type {
   DataRetentionDocumentMethods,
   DataRetentionFields,
@@ -23,6 +31,7 @@ export function dataRetentionPlugin(
 ): void {
   const addIfMissing = (path: string, def: unknown) => {
     if (!schema.path(path)) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Mongoose schema.add accepts flexible object shapes
       schema.add({ [path]: def } as any);
     }
   };
@@ -172,7 +181,7 @@ export function dataRetentionPlugin(
     ) {
       const now = new Date();
       return this.findByIdAndUpdate(
-        id as any,
+        id as string | Types.ObjectId,
         { $set: { deletedAt: now, deletedBy: actorId, status: "deleted" } },
         { new: true },
       );
@@ -184,7 +193,7 @@ export function dataRetentionPlugin(
     ) {
       const now = new Date();
       return this.findByIdAndUpdate(
-        id as any,
+        id as string | Types.ObjectId,
         { $set: { archivedAt: now, archivedBy: actorId, status: "archived" } },
         { new: true },
       );
@@ -195,7 +204,7 @@ export function dataRetentionPlugin(
       actorId?: string,
     ) {
       return this.findByIdAndUpdate(
-        id as any,
+        id as string | Types.ObjectId,
         {
           $set: {
             archivedAt: null,
@@ -215,7 +224,7 @@ export function dataRetentionPlugin(
       date: Date | null | undefined,
     ) {
       return this.findByIdAndUpdate(
-        id as any,
+        id as string | Types.ObjectId,
         { $set: { expireAt: date ?? null } },
         { new: true },
       );

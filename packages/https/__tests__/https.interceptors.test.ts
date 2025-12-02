@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import { createHttps, isHttpsError } from "../src";
 
 describe("interceptors", () => {

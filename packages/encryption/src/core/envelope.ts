@@ -1,18 +1,19 @@
 import sodium from "libsodium-wrappers";
-import type { Envelope, WrappedKey } from "../types/envelope";
-import type { KEK } from "../types/kek";
-import { EncryptionError } from "../types/errors";
+
 import { KeyManager } from "../keyManagement/keyManager";
+import type { Envelope, WrappedKey } from "../types/envelope";
+import { EncryptionError } from "../types/errors";
+import type { KEK } from "../types/kek";
+import { logger } from "../utils/logger";
 import {
   buildWrapHeader,
-  encodeAAD,
-  deriveAeadKey,
-  generateUniqueNonce,
   DEFAULT_ALG,
-  DEFAULT_WRAP_VERSION,
   DEFAULT_CONTEXT,
+  DEFAULT_WRAP_VERSION,
+  deriveAeadKey,
+  encodeAAD,
+  generateUniqueNonce,
 } from "./aad";
-import { logger } from "../utils/logger";
 
 /**
  * Core envelope encryption implementation using XChaCha20-Poly1305

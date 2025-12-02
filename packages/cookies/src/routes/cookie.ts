@@ -1,15 +1,15 @@
 import type { App } from "@repo/hono";
-import type { CookiePayload, CookieByNamePayload } from "../schemas/schema";
-import { describeRoute, validator as zValidator, resolver } from "@repo/hono";
-import {
-  cookieSchema,
-  cookieByNameSchema,
-  cookiePolicyResponseSchema,
-  cookieConsentResponseSchema,
-  successResponseSchema,
-  errorResponseSchema,
-} from "../schemas/schema";
+import { describeRoute, resolver, validator as zValidator } from "@repo/hono";
 
+import type { CookieByNamePayload, CookiePayload } from "../schemas/schema";
+import {
+  cookieByNameSchema,
+  cookieConsentResponseSchema,
+  cookiePolicyResponseSchema,
+  cookieSchema,
+  errorResponseSchema,
+  successResponseSchema,
+} from "../schemas/schema";
 import {
   deleteAllCookiesService,
   deleteCookieService,

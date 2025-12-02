@@ -1,7 +1,7 @@
-import { NextSeoProps } from 'next-seo';
-import { SEOConfig } from '../types';
-import { MetaManager } from '../core/meta-manager';
-import { EnvironmentManager } from '../core/environment';
+import type { NextSeoProps } from "next-seo";
+import type { SEOConfig } from "../types";
+import { MetaManager } from "../core/meta-manager";
+import { EnvironmentManager } from "../core/environment";
 
 // Create a more flexible interface that extends NextSeoProps
 interface ExtendedNextSeoProps extends Partial<NextSeoProps> {
@@ -64,56 +64,65 @@ export function createNextSeoConfig(config: SEOConfig): ExtendedNextSeoProps {
   }
 
   // Description
-  const descriptionTag = seo.metaTags.find(tag => tag.name === 'description');
+  const descriptionTag = seo.metaTags.find((tag) => tag.name === "description");
   if (descriptionTag) {
     nextSeoConfig.description = descriptionTag.content;
   }
 
   // Canonical URL
-  const canonicalTag = seo.linkTags.find(tag => tag.rel === 'canonical');
+  const canonicalTag = seo.linkTags.find((tag) => tag.rel === "canonical");
   if (canonicalTag?.href) {
     nextSeoConfig.canonical = canonicalTag.href;
   }
 
   // Robots
-  const robotsTag = seo.metaTags.find(tag => tag.name === 'robots');
+  const robotsTag = seo.metaTags.find((tag) => tag.name === "robots");
   if (robotsTag) {
-    nextSeoConfig.noindex = robotsTag.content.includes('noindex');
-    nextSeoConfig.nofollow = robotsTag.content.includes('nofollow');
+    nextSeoConfig.noindex = robotsTag.content.includes("noindex");
+    nextSeoConfig.nofollow = robotsTag.content.includes("nofollow");
   }
 
   // Open Graph
-  const ogTags = seo.metaTags.filter(tag => tag.property?.startsWith('og:'));
+  const ogTags = seo.metaTags.filter((tag) => tag.property?.startsWith("og:"));
   if (ogTags.length > 0) {
     nextSeoConfig.openGraph = {};
 
-    const ogTitle = ogTags.find(tag => tag.property === 'og:title');
+    const ogTitle = ogTags.find((tag) => tag.property === "og:title");
     if (ogTitle) nextSeoConfig.openGraph.title = ogTitle.content;
 
-    const ogDescription = ogTags.find(tag => tag.property === 'og:description');
-    if (ogDescription) nextSeoConfig.openGraph.description = ogDescription.content;
+    const ogDescription = ogTags.find(
+      (tag) => tag.property === "og:description"
+    );
+    if (ogDescription)
+      nextSeoConfig.openGraph.description = ogDescription.content;
 
-    const ogUrl = ogTags.find(tag => tag.property === 'og:url');
+    const ogUrl = ogTags.find((tag) => tag.property === "og:url");
     if (ogUrl) nextSeoConfig.openGraph.url = ogUrl.content;
 
-    const ogSiteName = ogTags.find(tag => tag.property === 'og:site_name');
+    const ogSiteName = ogTags.find((tag) => tag.property === "og:site_name");
     if (ogSiteName) nextSeoConfig.openGraph.site_name = ogSiteName.content;
 
-    const ogType = ogTags.find(tag => tag.property === 'og:type');
+    const ogType = ogTags.find((tag) => tag.property === "og:type");
     if (ogType) {
       nextSeoConfig.openGraph.type = ogType.content;
     }
 
-    const ogLocale = ogTags.find(tag => tag.property === 'og:locale');
+    const ogLocale = ogTags.find((tag) => tag.property === "og:locale");
     if (ogLocale) nextSeoConfig.openGraph.locale = ogLocale.content;
 
     // Open Graph images
-    const ogImages = ogTags.filter(tag => tag.property === 'og:image');
+    const ogImages = ogTags.filter((tag) => tag.property === "og:image");
     if (ogImages.length > 0) {
-      nextSeoConfig.openGraph.images = ogImages.map(img => {
-        const width = ogTags.find(tag => tag.property === 'og:image:width')?.content;
-        const height = ogTags.find(tag => tag.property === 'og:image:height')?.content;
-        const alt = ogTags.find(tag => tag.property === 'og:image:alt')?.content;
+      nextSeoConfig.openGraph.images = ogImages.map((img) => {
+        const width = ogTags.find(
+          (tag) => tag.property === "og:image:width"
+        )?.content;
+        const height = ogTags.find(
+          (tag) => tag.property === "og:image:height"
+        )?.content;
+        const alt = ogTags.find(
+          (tag) => tag.property === "og:image:alt"
+        )?.content;
 
         return {
           url: img.content,
@@ -126,70 +135,96 @@ export function createNextSeoConfig(config: SEOConfig): ExtendedNextSeoProps {
   }
 
   // Article-specific Open Graph - Fix: Filter directly from seo.metaTags, not from ogTags
-  const articleTags = seo.metaTags.filter(tag => tag.property?.startsWith('article:'));
+  const articleTags = seo.metaTags.filter((tag) =>
+    tag.property?.startsWith("article:")
+  );
   if (articleTags.length > 0) {
     // Ensure openGraph object exists
     if (!nextSeoConfig.openGraph) {
       nextSeoConfig.openGraph = {};
     }
-    
+
     nextSeoConfig.openGraph.article = {};
 
-    const publishedTime = articleTags.find(tag => tag.property === 'article:published_time');
-    if (publishedTime) nextSeoConfig.openGraph.article.publishedTime = publishedTime.content;
+    const publishedTime = articleTags.find(
+      (tag) => tag.property === "article:published_time"
+    );
+    if (publishedTime)
+      nextSeoConfig.openGraph.article.publishedTime = publishedTime.content;
 
-    const modifiedTime = articleTags.find(tag => tag.property === 'article:modified_time');
-    if (modifiedTime) nextSeoConfig.openGraph.article.modifiedTime = modifiedTime.content;
+    const modifiedTime = articleTags.find(
+      (tag) => tag.property === "article:modified_time"
+    );
+    if (modifiedTime)
+      nextSeoConfig.openGraph.article.modifiedTime = modifiedTime.content;
 
-    const authors = articleTags.filter(tag => tag.property === 'article:author');
+    const authors = articleTags.filter(
+      (tag) => tag.property === "article:author"
+    );
     if (authors.length > 0) {
-      nextSeoConfig.openGraph.article.authors = authors.map(author => author.content);
+      nextSeoConfig.openGraph.article.authors = authors.map(
+        (author) => author.content
+      );
     }
 
-    const section = articleTags.find(tag => tag.property === 'article:section');
+    const section = articleTags.find(
+      (tag) => tag.property === "article:section"
+    );
     if (section) nextSeoConfig.openGraph.article.section = section.content;
 
-    const tags = articleTags.filter(tag => tag.property === 'article:tag');
+    const tags = articleTags.filter((tag) => tag.property === "article:tag");
     if (tags.length > 0) {
-      nextSeoConfig.openGraph.article.tags = tags.map(tag => tag.content);
+      nextSeoConfig.openGraph.article.tags = tags.map((tag) => tag.content);
     }
   }
 
   // Twitter
-  const twitterTags = seo.metaTags.filter(tag => tag.name?.startsWith('twitter:'));
+  const twitterTags = seo.metaTags.filter((tag) =>
+    tag.name?.startsWith("twitter:")
+  );
   if (twitterTags.length > 0) {
     nextSeoConfig.twitter = {};
 
-    const twitterCard = twitterTags.find(tag => tag.name === 'twitter:card');
+    const twitterCard = twitterTags.find((tag) => tag.name === "twitter:card");
     if (twitterCard) nextSeoConfig.twitter.cardType = twitterCard.content;
 
-    const twitterSite = twitterTags.find(tag => tag.name === 'twitter:site');
+    const twitterSite = twitterTags.find((tag) => tag.name === "twitter:site");
     if (twitterSite) nextSeoConfig.twitter.site = twitterSite.content;
 
-    const twitterCreator = twitterTags.find(tag => tag.name === 'twitter:creator');
+    const twitterCreator = twitterTags.find(
+      (tag) => tag.name === "twitter:creator"
+    );
     if (twitterCreator) nextSeoConfig.twitter.handle = twitterCreator.content;
   }
 
   // Additional meta tags
   const additionalMetaTags: { [key: string]: string } = {};
-  
-  seo.metaTags.forEach(tag => {
-    if (tag.name && !['description', 'robots'].includes(tag.name) && !tag.name.startsWith('twitter:')) {
+
+  seo.metaTags.forEach((tag) => {
+    if (
+      tag.name &&
+      !["description", "robots"].includes(tag.name) &&
+      !tag.name.startsWith("twitter:")
+    ) {
       additionalMetaTags[tag.name] = tag.content;
     }
   });
 
   if (Object.keys(additionalMetaTags).length > 0) {
-    nextSeoConfig.additionalMetaTags = Object.entries(additionalMetaTags).map(([name, content]) => ({
-      name,
-      content,
-    }));
+    nextSeoConfig.additionalMetaTags = Object.entries(additionalMetaTags).map(
+      ([name, content]) => ({
+        name,
+        content,
+      })
+    );
   }
 
   // Additional link tags
-  const additionalLinkTags = seo.linkTags.filter(tag => tag.rel !== 'canonical' && tag.href);
+  const additionalLinkTags = seo.linkTags.filter(
+    (tag) => tag.rel !== "canonical" && tag.href
+  );
   if (additionalLinkTags.length > 0) {
-    nextSeoConfig.additionalLinkTags = additionalLinkTags.map(tag => ({
+    nextSeoConfig.additionalLinkTags = additionalLinkTags.map((tag) => ({
       rel: tag.rel,
       href: tag.href!,
       type: tag.type,
@@ -205,7 +240,7 @@ export function createNextSeoConfig(config: SEOConfig): ExtendedNextSeoProps {
 
 export function createPagesRouterMetadata(config: SEOConfig) {
   const nextSeoConfig = createNextSeoConfig(config);
-  
+
   return {
     nextSeoConfig,
     structuredData: config.structuredData || [],
@@ -257,16 +292,20 @@ export function createBlogPostMetadata(post: {
     description: post.excerpt,
     canonical: postUrl,
     openGraph: {
-      type: 'article',
+      type: "article",
       title: post.title,
       description: post.excerpt,
       url: postUrl,
-      images: post.featuredImage ? [{
-        url: post.featuredImage,
-        width: 1200,
-        height: 630,
-        alt: post.title,
-      }] : [],
+      images: post.featuredImage
+        ? [
+            {
+              url: post.featuredImage,
+              width: 1200,
+              height: 630,
+              alt: post.title,
+            },
+          ]
+        : [],
       article: {
         publishedTime: post.publishedAt,
         modifiedTime: post.updatedAt || post.publishedAt,
@@ -276,13 +315,17 @@ export function createBlogPostMetadata(post: {
       },
     },
     twitter: {
-      card: 'summary_large_image',
+      card: "summary_large_image",
       title: post.title,
       description: post.excerpt,
-      images: post.featuredImage ? [{
-        url: post.featuredImage,
-        alt: post.title,
-      }] : [],
+      images: post.featuredImage
+        ? [
+            {
+              url: post.featuredImage,
+              alt: post.title,
+            },
+          ]
+        : [],
     },
   });
 }
@@ -293,7 +336,7 @@ export function createProductMetadata(product: {
   description: string;
   price: number;
   currency: string;
-  availability: 'in_stock' | 'out_of_stock' | 'preorder';
+  availability: "in_stock" | "out_of_stock" | "preorder";
   images: string[];
   brand?: string;
   sku?: string;
@@ -306,10 +349,10 @@ export function createProductMetadata(product: {
     title: product.name,
     description: product.description,
     openGraph: {
-      type: 'website',
+      type: "website",
       title: product.name,
       description: product.description,
-      images: product.images.map(image => ({
+      images: product.images.map((image) => ({
         url: image,
         width: 800,
         height: 600,
@@ -317,10 +360,10 @@ export function createProductMetadata(product: {
       })),
     },
     twitter: {
-      card: 'summary_large_image',
+      card: "summary_large_image",
       title: product.name,
       description: product.description,
-      images: product.images.map(image => ({
+      images: product.images.map((image) => ({
         url: image,
         alt: product.name,
       })),
@@ -357,19 +400,22 @@ export function createListingMetadata(listing: {
 
   // Add noindex for paginated pages beyond page 1
   if (listing.currentPage && listing.currentPage > 1) {
-    config.robots = 'noindex,follow';
+    config.robots = "noindex,follow";
   }
 
   return createNextSeoConfig(config);
 }
 
 // Helper for search pages
-export function createSearchMetadata(query: string, results?: number): ExtendedNextSeoProps {
-  const title = query ? `Search results for "${query}"` : 'Search';
-  let description = query 
+export function createSearchMetadata(
+  query: string,
+  results?: number
+): ExtendedNextSeoProps {
+  const title = query ? `Search results for "${query}"` : "Search";
+  let description = query
     ? `Find content related to "${query}"`
-    : 'Search our content';
-  
+    : "Search our content";
+
   if (results !== undefined) {
     description += ` - ${results} results found.`;
   }
@@ -377,6 +423,6 @@ export function createSearchMetadata(query: string, results?: number): ExtendedN
   return createNextSeoConfig({
     title,
     description,
-    robots: 'noindex,follow', // Don't index search result pages
+    robots: "noindex,follow", // Don't index search result pages
   });
 }

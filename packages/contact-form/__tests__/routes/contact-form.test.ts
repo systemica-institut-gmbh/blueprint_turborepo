@@ -33,13 +33,13 @@ mock.module("@repo/shared/processors/email/sendEmailProcessor", () => ({
 }));
 
 // Mock the service before importing routes
-mock.module("../services", () => ({
+mock.module("../../src/services", () => ({
   createContactService: mockCreateContactService,
 }));
 
 // Now import after mocking
-import app from "@repo/configs/hono/app";
-import { registerContactRoutes } from "..";
+import app from "@repo/hono";
+import { registerContactRoutes } from "../../src/routes";
 
 beforeEach(async () => {
   // Clear mock call history

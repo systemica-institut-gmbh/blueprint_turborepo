@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { decimal, integer, formatDecimalDe, formatIntegerDe } from "./number";
+
+import { decimal, formatDecimalDe, formatIntegerDe, integer } from "./number";
 
 /**
  * Zod schema for monetary amounts with 2 decimal places.

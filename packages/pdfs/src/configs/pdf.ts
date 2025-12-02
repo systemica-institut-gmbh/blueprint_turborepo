@@ -41,5 +41,9 @@ export const configs: Record<string, PdfConfig> = {
 };
 
 export function getConfig(): PdfConfig {
-  return configs.default;
+  const config = configs.default;
+  if (!config) {
+    throw new Error("Default PDF configuration is missing");
+  }
+  return config;
 }

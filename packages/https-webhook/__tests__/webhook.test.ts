@@ -1,10 +1,10 @@
-import { describe, it, expect, beforeEach } from "bun:test";
+import { beforeEach, describe, expect, it } from "bun:test";
 import { z } from "zod";
 
-import { createWebhookHandler } from "../src/services/webhook";
 import { createWebhookRoute } from "../src/routes/webhook";
-import { signPayload, verifySignature } from "../src/utils/signatures";
 import type { WebhookHandlerOptions } from "../src/services/webhook";
+import { createWebhookHandler } from "../src/services/webhook";
+import { signPayload, verifySignature } from "../src/utils/signatures";
 
 const secret = "test-secret";
 

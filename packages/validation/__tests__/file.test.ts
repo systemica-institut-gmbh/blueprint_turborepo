@@ -1,4 +1,5 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import { acceptFor, DEFAULT_POLICY } from "../src/zod/file";
 
 // File API tests rely on browser File; we test helpers and policy wiring here.

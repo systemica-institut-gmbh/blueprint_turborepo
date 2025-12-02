@@ -1,5 +1,6 @@
-import { test, describe, expect, beforeAll } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 import sodium from "libsodium-wrappers";
+
 import { seal, unseal } from "../src/index";
 
 const setupEnv = async () => {
