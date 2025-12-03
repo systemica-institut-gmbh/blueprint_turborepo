@@ -1,8 +1,8 @@
-import { Readable } from "stream";
 import {
   type ContentfulStatusCode,
   type ContentlessStatusCode,
 } from "hono/utils/http-status";
+import { Readable } from "stream";
 
 export interface ServiceResponse {
   meta?: {
@@ -13,6 +13,7 @@ export interface ServiceResponse {
   };
   message?: string;
   status: ContentfulStatusCode | ContentlessStatusCode;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
   fileStream?: Readable;
 }

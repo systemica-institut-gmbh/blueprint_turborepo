@@ -1,54 +1,54 @@
 {
   "name": "@repo/cookies",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Cookie consent management for frontend and backend",
   "type": "module",
   "private": true,
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "exports": {
-    "./backend": {
-      "types": "./src/backend/index.ts",
-      "default": "./src/backend/index.ts"
-    },
-    "./frontend": {
-      "types": "./src/frontend/index.ts",
-      "default": "./src/frontend/index.ts"
-    },
-    "./types": {
-      "types": "./src/types/index.ts",
-      "default": "./src/types/index.ts"
-    },
-    "./routes": {
-      "types": "./src/routes/index.ts",
-      "default": "./src/routes/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     }
   },
   "scripts": {
+    "clean": "rimraf dist",
     "format": "prettier -w .",
     "format:check": "prettier -c .",
+    "lint": "eslint src __tests__",
+    "lint:fix": "eslint src __tests__ --fix",
     "type-check": "tsc --noEmit",
-    "type-check:frontend": "tsc --noEmit --project tsconfig.frontend.json",
-    "type-check:backend": "tsc --noEmit --project tsconfig.backend.json"
+    "build": "tsup",
+    "test": "bun test",
+    "test:all": "bun test",
+    "fix:lint": "eslint src __tests__ --fix",
+    "fix:format": "prettier -w .",
+    "fix:all": "prettier -w . && eslint src __tests__ --fix",
+    "ci:format": "prettier -c .",
+    "ci:typecheck": "tsc --noEmit",
+    "ci:lint": "eslint src __tests__"
   },
   "dependencies": {
-    "@repo/ui": "workspace:*",
     "@repo/design-system": "workspace:*",
-    "mongoose": "^8.0.0",
-    "zod": "^3.22.0"
+    "@repo/hono": "workspace:*",
+    "@repo/ui": "workspace:*"
   },
   "devDependencies": {
-    "@types/bun": "latest",
-    "@types/react": "^18.2.0",
-    "@types/react-dom": "^18.2.0",
-    "@repo/typescript-config": "workspace:*"
+    "@types/bun": "catalog:",
+    "@repo/typescript-config": "workspace:*",
+    "@repo/eslint-config": "workspace:*",
+    "rimraf": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:"
   },
   "peerDependencies": {
-    "typescript": "^5",
-    "react": ">=18.0.0",
-    "hono": "^4.0.0"
-  },
-  "peerDependenciesMeta": {
-    "react": {
-      "optional": true
-    }
+    "zod": "catalog:",
+    "mongoose": "catalog:"
   }
 }

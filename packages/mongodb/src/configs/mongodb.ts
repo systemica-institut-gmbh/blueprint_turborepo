@@ -1,5 +1,6 @@
+import { requireEnvNum, requireEnvStr } from "@repo/utils";
+
 import type { MongoConfig } from "../interfaces/mongodb";
-import { requireEnvStr, requireEnvNum } from "@repo/utils";
 
 export function getMongoConfig(): MongoConfig {
   const DB_URL = requireEnvStr("DB_URL");

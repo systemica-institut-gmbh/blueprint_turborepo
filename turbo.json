@@ -3,9 +3,13 @@
   "ui": "tui",
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "ci:qa", "test:all"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+    },
+    "test:all": {
+      "dependsOn": ["^test:all"],
+      "outputs": []
     },
     "lint": {
       "dependsOn": ["^lint"]
@@ -23,6 +27,34 @@
     },
     "format:check": {
       "outputs": []
+    },
+    "ci:format": {
+      "dependsOn": ["^ci:format"],
+      "outputs": []
+    },
+    "ci:typecheck": {
+      "dependsOn": ["^ci:typecheck"],
+      "outputs": []
+    },
+    "ci:lint": {
+      "dependsOn": ["^ci:lint"],
+      "outputs": []
+    },
+    "ci:qa": {
+      "dependsOn": ["^ci:qa", "ci:format", "ci:typecheck", "ci:lint"],
+      "outputs": []
+    },
+    "fix:lint": {
+      "dependsOn": ["^fix:lint"],
+      "cache": false
+    },
+    "fix:format": {
+      "dependsOn": ["^fix:format"],
+      "cache": false
+    },
+    "fix:all": {
+      "dependsOn": ["^fix:all", "fix:lint", "fix:format"],
+      "cache": false
     }
   }
 }

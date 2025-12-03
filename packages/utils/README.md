@@ -90,7 +90,7 @@ import {
 Example:
 
 ```ts
-// Load from apps/sample/api/.env.development
+// Load from apps/demo/backend/.env.development
 loadConfig(__dirname, "..", "api");
 ```
 

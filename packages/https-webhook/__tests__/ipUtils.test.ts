@@ -1,8 +1,9 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import {
-  normalizeIpLiteral,
-  isRestrictedIp,
   isIpAllowed,
+  isRestrictedIp,
+  normalizeIpLiteral,
 } from "../src/utils/ip";
 
 describe("ip utils", () => {

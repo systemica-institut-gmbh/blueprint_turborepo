@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach } from "bun:test";
+import { beforeEach, describe, expect, it } from "bun:test";
+
 import { getMongoConfig } from "../src/configs/mongodb";
 
 function withEnv<T>(env: Record<string, string>, fn: () => T): T {

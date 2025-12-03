@@ -15,3 +15,4 @@ export * from "./zod/postalCode";
 export * from "./zod/string";
 export * from "./zod/time";
 export * from "./zod/url";
+export { z } from "zod";

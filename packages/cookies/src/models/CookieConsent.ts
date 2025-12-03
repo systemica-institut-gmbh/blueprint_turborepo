@@ -1,4 +1,4 @@
-import { model, Schema, type InferSchemaType } from "mongoose";
+import { type InferSchemaType, model, Schema } from "mongoose";
 
 const CookieConsentSchema = new Schema({
   userId: {

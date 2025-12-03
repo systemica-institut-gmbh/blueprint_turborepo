@@ -1,5 +1,5 @@
-import { describeRoute } from "hono-openapi";
-import { validator as zValidator } from "hono-openapi/zod";
+import { describeRoute } from "@repo/hono";
+import { validator as zValidator } from "@repo/hono";
 
 import type { App } from "@repo/hono";
 
@@ -17,7 +17,7 @@ export const registerContactRoutes = (app: App) => {
   app.post(
     "/",
     describeRoute({ summary: "Create a contact" }),
-    zValidator("form", createContactSchema as any),
+    zValidator("form", createContactSchema),
     async (c) => {
       const payload = c.req.valid("form") as unknown as CreateContactPayload;
 

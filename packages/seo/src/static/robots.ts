@@ -284,8 +284,8 @@ public generateRobotsTxt(config: RobotsConfig): string {
           errors.push(`Invalid crawl-delay value: ${delay}`);
         }
       } else if (line.includes(':')) {
-        const directive = line.split(':')[0].toLowerCase();
-        if (!['host', 'clean-param'].includes(directive)) {
+        const directive = (line.split(':')[0] ?? '').toLowerCase();
+        if (directive && !['host', 'clean-param'].includes(directive)) {
           warnings.push(`Unknown directive: ${directive}`);
         }
       }

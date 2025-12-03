@@ -1,7 +1,7 @@
 /**
  * Generic cache interface for any type of cached data
  */
-export interface CachedItem<T = any> {
+export interface CachedItem<T = unknown> {
   data: T;
   lastAccessed: number;
   createdAt: number;

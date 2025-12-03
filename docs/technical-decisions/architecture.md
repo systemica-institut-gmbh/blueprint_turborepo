@@ -84,7 +84,7 @@ export const registerUsersRoutes = (app: App) => {
 ### Correct Service Examples
 
 - `packages/users/src/services/user.ts` ✅: Handles user-related business logic
-- `packages/shared/src/processors/pdf/*` orchestrated via a PDF service ✅
+- `packages/pdfs/src/processors/*` orchestrated via a PDF service ✅
 - `packages/auth/src/services/auth.ts` ✅: Auth business logic
 
 ### Incorrect Service Examples
@@ -99,13 +99,12 @@ export const registerUsersRoutes = (app: App) => {
 - Named after the operation (verb-based); aim for 150–250 LOC
 - Do not call other processors directly; services orchestrate
 - Stateless, no hidden side effects, easily testable
-- Live under `packages/<resource>/src/processors/*` or
-  `packages/shared/src/processors/*`
+- Live under `packages/<resource>/src/processors/*` (e.g., `packages/emails/src/processors/*`)
 
 ### Correct Processor Examples
 
-- `packages/shared/src/processors/pdf/renderPdf.ts` ✅
-- `packages/shared/src/processors/email/sendEmail.ts` ✅
+- `packages/pdfs/src/processors/renderPdf.ts` ✅
+- `packages/emails/src/processors/sendForgotPasswordEmail.ts` ✅
 - `packages/file-storage/src/processors/uploadFile.ts` ✅
 
 ### Incorrect Processor Examples
@@ -119,9 +118,9 @@ export const registerUsersRoutes = (app: App) => {
 
 - Input validation: Zod schemas in `packages/<resource>/src/schemas/*`
 - Auth: `authenticateUser` with roles from `RoleEnum`
-- Responses: `ServiceResponse` from `@repo/shared/interfaces/http/response`
+- Responses: `ServiceResponse` from `@repo/hono`
 - Env loading: `@repo/utils/env/loadConfig` (shared `.env` first, then app
   overrides)
-- Route composition: `apps/sample/api/src/routes/index.ts`
+- Route composition: `apps/demo/backend/src/routes/index.ts`
 
 ---

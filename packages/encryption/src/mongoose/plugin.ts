@@ -1,14 +1,15 @@
-import { Schema, Document } from "mongoose";
 import sodium from "libsodium-wrappers";
+import { Document, Schema } from "mongoose";
+
 import { EnvelopeEncryption } from "../core/envelope";
+import { KeyManager } from "../keyManagement/keyManager";
 import type { Envelope } from "../types/envelope";
 import type {
   FieldEncryptionOptions,
   SchemaEncryptionOptions,
 } from "../types/plugin";
-import { logger } from "../utils/logger";
-import { KeyManager } from "../keyManagement/keyManager";
 import { hashWithPepper } from "../utils/argon2";
+import { logger } from "../utils/logger";
 
 /**
  * Mongoose plugin for automatic field encryption

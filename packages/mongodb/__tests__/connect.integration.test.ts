@@ -1,8 +1,9 @@
-import { describe, it, expect, beforeAll, afterAll } from "bun:test";
-import mongoose from "mongoose";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { MongoMemoryServer } from "mongodb-memory-server";
-import { connectToMongoDb } from "../src/services/connectToMongoDb";
+import mongoose from "mongoose";
+
 import { pingMongoDb } from "../src/processors/pingMongoDb";
+import { connectToMongoDb } from "../src/services/connectToMongoDb";
 
 function setEnv(vars: Record<string, string>) {
   for (const [k, v] of Object.entries(vars)) process.env[k] = v;

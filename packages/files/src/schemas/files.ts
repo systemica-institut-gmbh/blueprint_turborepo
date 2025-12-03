@@ -13,7 +13,7 @@ export const fileUploadMetadataSchema = z.object({
   uploader: uploaderSchema.optional(),
   mime: z.string().trim().min(1).optional(),
   scopes: z.array(z.string().trim().min(1)).optional(),
-  extraFields: z.record(extraFieldValueSchema).optional(),
+  extraFields: z.record(z.string(), extraFieldValueSchema).optional(),
 });
 
 const bufferLikeSchema = z.custom<Buffer | Blob>((value) => {
@@ -54,7 +54,7 @@ export const downloadFileInputSchema = z.object({
     .object({
       path: z.string().trim().min(1),
       mimetype: z.string().trim().min(1),
-      envelope: z.record(z.unknown()).optional(),
+      envelope: z.record(z.string(), z.unknown()).optional(),
       isEncrypted: z.boolean(),
       uploader: z
         .object({

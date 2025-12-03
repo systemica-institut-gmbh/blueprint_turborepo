@@ -1,22 +1,30 @@
+# Dependencies & System
 node_modules
-dist
-build
-.next
-out
-coverage
-.tmp
-.temp
+.bun
 .turbo
 .cache
 .vscode
 .DS_Store
+
+# Build Outputs
+dist
+build
+out
+.next
+*.tsbuildinfo
+
+# Logs & Locks
 *.log
 *.lock
 bun.lockb
 pnpm-lock.yaml
 package-lock.json
 yarn.lock
+
+# Specifics
+coverage
+.tmp
+.temp
 apps/**/.next
 apps/**/dist
-packages/shared/src/templates/**
-**/data/**
+packages/**/dist

@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { dateStrict } from "./date"; // your ISO 'YYYY-MM-DD' schema
 
 const ABBR_RE = /^[A-Z]{2,3}$/;
@@ -7,6 +8,13 @@ export type DocumentId = string & { readonly __brand: "DocumentId" };
 // canonical regex: DOC(2–3) + PLAT(2–3) + YYYYMMDD + XXX
 export const DOCUMENT_ID_RE =
   /^(?<doc>[A-Z]{2,3})(?<plat>[A-Z]{2,3})(?<date>\d{8})(?<serial>\d{3})$/;
+
+type DocumentIdMatchGroups = {
+  doc: string;
+  plat: string;
+  date: string;
+  serial: string;
+};
 
 // YYYYMMDD from ISO
 function yyyymmddFromIso(iso: string): string {
@@ -51,7 +59,7 @@ export const documentId = z
       });
       return;
     }
-    const { doc, plat, date, serial } = m.groups as any;
+    const { doc, plat, date, serial } = m.groups as DocumentIdMatchGroups;
 
     if (!ABBR_RE.test(doc)) {
       ctx.addIssue({
@@ -91,7 +99,7 @@ export const documentId = z
 export function parseDocumentId(id: string) {
   const normalized = documentId.parse(id);
   const m = normalized.match(DOCUMENT_ID_RE)!;
-  const { doc, plat, date, serial } = m.groups as any;
+  const { doc, plat, date, serial } = m.groups as DocumentIdMatchGroups;
   return {
     documentAbbr: doc,
     platformAbbr: plat,

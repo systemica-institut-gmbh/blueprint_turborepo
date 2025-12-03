@@ -1,0 +1,52 @@
+{
+  "name": "@repo/products",
+  "type": "module",
+  "private": true,
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "tsup",
+    "test": "bun test",
+    "lint": "bun run ci:lint",
+    "format": "bun run fix:format",
+    "format:check": "bun run ci:format",
+    "check-types": "bun run ci:typecheck",
+    "ci:lint": "eslint src __tests__",
+    "fix:lint": "eslint src __tests__ --fix",
+    "ci:format": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,md}\" \"__tests__/**/*.{ts,tsx,js,jsx,json,md}\"",
+    "fix:format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,md}\" \"__tests__/**/*.{ts,tsx,js,jsx,json,md}\"",
+    "ci:typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "^0.7.2",
+    "@repo/files": "workspace:*",
+    "@repo/validation": "workspace:*",
+    "hono": "^4.9.10",
+    "hono-openapi": "^1.1.0",
+    "mongoose": "^8.19.1",
+    "uuid": "^11.1.0",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "rimraf": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}

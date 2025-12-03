@@ -1,11 +1,12 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import {
+  appendIndex,
   cipher,
   makeCipherIso,
-  appendIndex,
   makeCipherWithIndexIso,
-  parseCipher,
   nextAvailableIndex,
+  parseCipher,
 } from "../src/zod/cipher";
 
 describe("cipher", () => {

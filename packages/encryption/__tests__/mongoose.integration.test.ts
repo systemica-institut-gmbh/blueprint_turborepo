@@ -1,14 +1,15 @@
 import {
-  describe,
-  test,
-  expect,
-  beforeAll,
   afterAll,
+  beforeAll,
   beforeEach,
+  describe,
+  expect,
+  test,
 } from "bun:test";
-import mongoose, { Schema, Document, Types } from "mongoose";
-import { MongoMemoryServer } from "mongodb-memory-server";
 import sodium from "libsodium-wrappers";
+import { MongoMemoryServer } from "mongodb-memory-server";
+import mongoose, { Document, Schema, Types } from "mongoose";
+
 import { applyEncryption } from "../src/mongoose/plugin";
 
 interface IRole extends Document {

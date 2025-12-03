@@ -1,15 +1,16 @@
+// 1Password SDKs (ESM imports)
+import { OnePasswordConnect } from "@1password/connect";
+import { createClient as createOPClient } from "@1password/sdk";
 import * as sodium from "libsodium-wrappers";
-import type { KEK } from "../types/kek";
-import { KeyManagementError } from "../types/errors";
+
 import {
   getConfig,
   getEnvKeyConfig,
   validateConfig,
 } from "../configs/encryption";
+import { KeyManagementError } from "../types/errors";
+import type { KEK } from "../types/kek";
 import { logger } from "../utils/logger";
-// 1Password SDKs (ESM imports)
-import { OnePasswordConnect } from "@1password/connect";
-import { createClient as createOPClient } from "@1password/sdk";
 
 /**
  * Manages Key Encryption Keys (KEKs) from either 1Password or environment variables

@@ -1,6 +1,5 @@
-import { describeRoute } from "hono-openapi";
+import { describeRoute, validator as zValidator } from "@repo/hono";
 import type { App } from "@repo/hono";
-import { validator as zValidator } from "hono-openapi/zod";
 import { authenticateUser, RoleEnum } from "@repo/auth";
 
 import {
@@ -27,7 +26,7 @@ export const registerUsersRoutes = (app: App) => {
   app.get(
     "/",
     describeRoute({ summary: "Get all users" }),
-    zValidator("query", getAllUsersSchema as any),
+    zValidator("query", getAllUsersSchema),
     authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN],
     }),
@@ -44,7 +43,7 @@ export const registerUsersRoutes = (app: App) => {
   app.get(
     "/:id",
     describeRoute({ summary: "Get user by id" }),
-    zValidator("param", userIdSchema as any),
+    zValidator("param", userIdSchema),
     async (c) => {
       const payload = c.req.valid("param");
 
@@ -58,16 +57,16 @@ export const registerUsersRoutes = (app: App) => {
   app.patch(
     "/details",
     describeRoute({ summary: "Update user details (with avatar)" }),
-    zValidator("form", updateUserFormSchema as any),
+    zValidator("form", updateUserFormSchema),
     authenticateUser({
       roles: [-1],
     }),
     async (c) => {
-      const { avatar, ...payload } = c.req.valid("form") as any;
+      const { avatar, ...payload } = c.req.valid("form");
       const user = c.get("user");
 
       const { status, ...rest } = await updateUserDetailsServices(
-        payload as any,
+        payload,
         avatar,
         user,
       );
@@ -80,12 +79,12 @@ export const registerUsersRoutes = (app: App) => {
   app.patch(
     "/details/json",
     describeRoute({ summary: "Update user details (JSON, no avatar)" }),
-    zValidator("json", updateUserJsonSchema as any),
+    zValidator("json", updateUserJsonSchema),
     authenticateUser({
       roles: [-1],
     }),
     async (c) => {
-      const payload = c.req.valid("json") as any;
+      const payload = c.req.valid("json");
       const user = c.get("user");
 
       const { status, ...rest } = await updateUserDetailsServices(
@@ -102,12 +101,12 @@ export const registerUsersRoutes = (app: App) => {
   app.delete(
     "/:id",
     describeRoute({ summary: "Soft delete user" }),
-    zValidator("param", userIdSchema as any),
+    zValidator("param", userIdSchema),
     authenticateUser({
       roles: [-1],
     }),
     async (c) => {
-      const payload = c.req.valid("param") as any;
+      const payload = c.req.valid("param");
       const user = c.get("user");
 
       const { status, ...rest } = await handleUserSoftDeleteService(
@@ -123,13 +122,13 @@ export const registerUsersRoutes = (app: App) => {
   app.patch(
     "/:userId/lock",
     describeRoute({ summary: "Lock user account" }),
-    zValidator("param", userIdSchema as any),
-    zValidator("json", handleUserAccountLockSchema as any),
+    zValidator("param", userIdSchema),
+    zValidator("json", handleUserAccountLockSchema),
     authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN],
     }),
     async (c) => {
-      const payload = c.req.valid("json") as any;
+      const payload = c.req.valid("json");
 
       const { status, ...rest } = await handleUserAccountLockService(payload);
 
@@ -141,8 +140,8 @@ export const registerUsersRoutes = (app: App) => {
   app.post(
     "/:userId/send-email",
     describeRoute({ summary: "Send email to user" }),
-    zValidator("param", userIdSchema as any),
-    zValidator("form", handleUserSendEmailSchema as any),
+    zValidator("param", userIdSchema),
+    zValidator("form", handleUserSendEmailSchema),
     authenticateUser({
       roles: [RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN],
     }),

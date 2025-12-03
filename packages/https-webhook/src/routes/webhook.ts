@@ -1,14 +1,11 @@
-import type { Hono } from "hono";
+import { describeRoute, Hono, validator as zValidator } from "@repo/hono";
 import type { z } from "zod";
-import { describeRoute } from "hono-openapi";
-import { zValidator } from "@hono/zod-validator";
 
 import {
   createWebhookHandler,
   type WebhookHandlerOptions,
-  type WebhookHandler,
 } from "../services/webhook";
-import { normalizeHeaders, type NormalizedHeaders } from "../utils/headers";
+import { type NormalizedHeaders, normalizeHeaders } from "../utils/headers";
 
 const DEFAULT_MAX_REDIRECT_HOPS = 2;
 
@@ -362,6 +359,7 @@ export interface WebhookRouteDefinition<TSchema extends z.ZodTypeAny> {
 }
 
 export function registerWebhookRoute<TSchema extends z.ZodTypeAny>(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   app: Hono<any, any, any>,
   definition: WebhookRouteDefinition<TSchema>,
 ) {

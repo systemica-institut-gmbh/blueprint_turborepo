@@ -1,8 +1,9 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import {
-  percent0to100,
-  fraction0to1,
   formatPercentDe,
+  fraction0to1,
+  percent0to100,
 } from "../src/zod/percentage";
 
 describe("percentage", () => {

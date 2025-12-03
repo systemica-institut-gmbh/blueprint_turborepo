@@ -1,4 +1,5 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import { createInitGuard } from "../../src";
 
 function deferred<T>() {
@@ -80,5 +81,3 @@ describe("init/createInitGuard", () => {
     expect(guard.peek()).toBeNull();
   });
 });
-
-

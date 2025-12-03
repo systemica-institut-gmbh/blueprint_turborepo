@@ -162,7 +162,7 @@ export interface WebhookHandlerOptions<TPayload> {
   dedupePolicy?: DedupePolicy<TPayload>;
 }
 
-export type WebhookHandler<TPayload> = (
+export type WebhookHandler<_TPayload> = (
   body: string,
   headers: Headers | Record<string, string | string[]>,
   req?: RequestLike,
@@ -270,7 +270,7 @@ export function createWebhookHandler<TPayload>(
     timestampHeader = DEFAULT_TIMESTAMP_HEADER,
     verifySignature: signatureVerifier,
     getIdempotencyKey = (payload: TPayload) =>
-      (payload as any)?.idempotency_key ?? null,
+      (payload as { idempotency_key?: string })?.idempotency_key ?? null,
   } = options;
 
   if (typeof rawSecret !== "string" || rawSecret.trim().length === 0) {

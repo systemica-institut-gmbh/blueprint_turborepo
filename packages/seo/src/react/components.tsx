@@ -1,5 +1,6 @@
-import React, { ReactNode } from 'react';
-import { SEOConfig, StructuredDataItem } from '../types';
+import React from 'react';
+import type { ReactNode } from 'react';
+import type { SEOConfig, StructuredDataItem } from '../types';
 import { useSEO, useStructuredData } from './hooks';
 import { StructuredDataManager } from '../core/structured-data';
 

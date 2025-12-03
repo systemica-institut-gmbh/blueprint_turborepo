@@ -90,27 +90,23 @@ export async function finalizeFileUpload(
     throw new Error("Bunny pull zone URL is not configured");
   }
 
-  try {
-    const fileDoc = await File.create({
-      provider: FileProvider.BUNNY,
-      type: mime,
-      mimetype: mime,
-      size: uploadPayload.size,
-      path: storageKey,
-      filename,
-      cdnUrl,
-      isEncrypted: true,
-      envelope: uploadPayload.envelope,
-      metadata: buildMetadata(extra, taskId),
-    });
+  const metadata = {
+    ...(buildMetadata(extra, taskId) ?? {}),
+    status: "ready",
+  };
 
-    return { file: fileDoc.toObject() as FileDoc };
-  } catch (createError) {
-    await bunny
-      .deleteFile({ key: storageKey } satisfies DeleteFileInput)
-      .catch(() => undefined);
-    throw createError;
-  }
+  const fileId = (extra as Record<string, unknown>).file_id;
+  const fileDoc = await upsertFileRecord({
+    fileId: fileId ? String(fileId) : undefined,
+    storageKey,
+    filename,
+    mime,
+    uploadPayload,
+    cdnUrl,
+    metadata,
+  });
+
+  return { file: fileDoc };
 }
 
 import type { Envelope } from "@repo/encryption";
@@ -141,8 +137,62 @@ function buildMetadata(
   delete metadata.target_path;
   delete metadata.mime;
   delete metadata.original_file_name;
+  delete metadata.file_id;
 
   metadata.task_id = taskId;
 
   return Object.keys(metadata).length > 0 ? metadata : undefined;
+}
+
+interface UpsertInput {
+  fileId?: string;
+  storageKey: string;
+  filename: string;
+  mime: string;
+  uploadPayload: UploadPayload;
+  cdnUrl: string;
+  metadata?: Record<string, unknown>;
+}
+
+async function upsertFileRecord({
+  fileId,
+  storageKey,
+  filename,
+  mime,
+  uploadPayload,
+  cdnUrl,
+  metadata,
+}: UpsertInput): Promise<FileDoc> {
+  if (fileId) {
+    const existing = await File.findById(fileId);
+    if (existing) {
+      existing.size = uploadPayload.size;
+      existing.mimetype = mime;
+      existing.path = storageKey;
+      existing.filename = filename;
+      existing.cdnUrl = cdnUrl;
+      existing.isEncrypted = true;
+      existing.envelope = uploadPayload.envelope;
+      existing.metadata = {
+        ...(existing.metadata ?? {}),
+        ...(metadata ?? {}),
+      };
+      await existing.save();
+      return existing.toObject() as FileDoc;
+    }
+  }
+
+  const created = await File.create({
+    provider: FileProvider.BUNNY,
+    type: mime,
+    mimetype: mime,
+    size: uploadPayload.size,
+    path: storageKey,
+    filename,
+    cdnUrl,
+    isEncrypted: true,
+    envelope: uploadPayload.envelope,
+    metadata,
+  });
+  return created.toObject() as FileDoc;
 }

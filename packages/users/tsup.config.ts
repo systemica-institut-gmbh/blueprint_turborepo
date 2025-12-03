@@ -1,17 +1,19 @@
 import { defineConfig } from "tsup";
 
+const entry = [
+  "src/**/*.ts",
+  "src/**/*.tsx",
+  "!src/**/__tests__/**",
+  "!src/**/*.test.ts",
+  "!src/**/*.test.tsx",
+  "!src/**/*.spec.ts",
+  "!src/**/*.spec.tsx",
+];
+
 export default defineConfig({
-  entry: [
-    "src/index.ts",
-    "src/routes/users.ts",
-    "src/interfaces/decoded.ts",
-    "src/models/user.ts",
-    "src/models/userDetails.ts",
-    "src/services/user.ts",
-    "src/schemas/user.ts",
-  ],
+  entry,
   outDir: "dist",
-  format: ["esm", "cjs"],
+  format: ["esm"],
   dts: true,
   sourcemap: true,
   clean: true,

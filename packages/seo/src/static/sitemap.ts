@@ -1,4 +1,4 @@
-import { SitemapConfig, AlternateRef } from '../types';
+import type { SitemapConfig, AlternateRef } from '../types';
 import { EnvironmentManager } from '../core/environment';
 
 interface SitemapUrl {

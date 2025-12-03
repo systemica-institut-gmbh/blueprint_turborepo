@@ -1,11 +1,12 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+
 import {
   decimal,
+  formatDecimalDe,
+  formatIntegerDe,
   integer,
   nonNegativeInteger,
   positiveInteger,
-  formatDecimalDe,
-  formatIntegerDe,
 } from "../src/zod/number";
 
 describe("number", () => {

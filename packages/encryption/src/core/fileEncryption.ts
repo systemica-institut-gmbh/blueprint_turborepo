@@ -1,9 +1,10 @@
 import { promises as fs } from "fs";
 import { createReadStream } from "fs";
-import { EnvelopeEncryption } from "./envelope";
+
 import type { Envelope } from "../types/envelope";
 import { EncryptionError } from "../types/errors";
 import { logger } from "../utils/logger";
+import { EnvelopeEncryption } from "./envelope";
 
 /**
  * File encryption and decryption functionality

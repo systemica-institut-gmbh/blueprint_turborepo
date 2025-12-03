@@ -1,5 +1,6 @@
 {
   "name": "@repo/tasks",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -7,10 +8,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "default": "./dist/index.js"
     }
   },
-  "main": "./dist/index.cjs",
+  "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
@@ -18,23 +19,36 @@
   ],
   "scripts": {
     "clean": "rimraf dist",
+    "format": "prettier -w .",
+    "format:check": "prettier -c .",
+    "lint": "eslint src __tests__",
+    "lint:fix": "eslint src __tests__ --fix",
+    "type-check": "tsc --noEmit",
     "build": "tsup",
-    "dev": "tsup --watch",
-    "test": "bun test"
+    "test": "bun test",
+    "test:all": "bun test",
+    "fix:lint": "eslint src __tests__ --fix",
+    "fix:format": "prettier -w .",
+    "fix:all": "prettier -w . && eslint src __tests__ --fix",
+    "ci:format": "prettier -c .",
+    "ci:typecheck": "tsc --noEmit",
+    "ci:lint": "eslint src __tests__"
   },
   "dependencies": {
     "@bull-board/api": "^5.8.0",
     "@bull-board/hono": "^5.8.0",
-    "@hono/node-server": "^1.19.4",
     "bullmq": "5.8.0",
-    "@repo/redis": "workspace:*"
+    "@repo/redis": "workspace:*",
+    "@repo/hono": "workspace:*"
   },
   "peerDependencies": {
-    "hono": "^4"
+    "hono": "catalog:"
   },
   "devDependencies": {
-    "typescript": "^5.6.0",
-    "rimraf": "^5",
-    "tsup": "^8"
+    "@types/bun": "catalog:",
+    "@repo/eslint-config": "workspace:*",
+    "typescript": "catalog:",
+    "rimraf": "catalog:",
+    "tsup": "catalog:"
   }
 }

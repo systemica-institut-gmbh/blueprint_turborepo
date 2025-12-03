@@ -1,5 +1,5 @@
-import { Metadata, ResolvingMetadata } from "next";
-import { SEOConfig, OpenGraphImage } from "../types";
+import type { Metadata, ResolvingMetadata } from "next";
+import type { SEOConfig, OpenGraphImage } from "../types";
 import { MetaManager } from "../core/meta-manager";
 import { EnvironmentManager } from "../core/environment";
 

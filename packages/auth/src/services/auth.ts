@@ -14,9 +14,9 @@ import { ResetPassword } from "../models/resetPassword";
 import { Passkey } from "../models/passkey";
 import { Totp } from "../models/totp";
 import { Role } from "../models/role";
+import { EmailOtp } from "../models/emailOtp";
 
 import { validateTotpProcessor } from "../processors/totp/validateTotp";
-import { renderEmailTemplateProcessor, sendEmail } from "@repo/emails";
 import { verifyPasskeyResponseProcessor } from "../processors/passkey/verifyPasskeyResponse";
 import { validateRecoveryPhraseProcessor } from "../processors/recovery/validateRecoveryPhrase";
 import { regenerateRecoveryCodesProcessor } from "../processors/recovery/regenerateRecoveryCodes";
@@ -922,16 +922,31 @@ export const initiateOtpService = async (
 ): Promise<ServiceResponse> => {
   const secret = speakeasy.generateSecret({ length: 20 });
 
-  speakeasy.totp({
-    secret: secret.base32,
-    encoding: "base32",
-    step: 600,
-  });
-
   session.set("email", email);
   session.set("firstFactorAttempts", 0);
   session.set("secondFactorAttempts", 0);
   session.set("secrets", { emailOtp: secret.base32 });
+
+  await EmailOtp.findOneAndDelete({ email });
+
+  const emailOtpRecord = new EmailOtp({
+    email,
+    secret: secret.base32,
+  });
+  await emailOtpRecord.save();
+
+  const emailOtpId = emailOtpRecord._id.toString();
+  
+  TaskUtils.scheduleTask(
+    process.env.QUEUE_NAME as string,
+    "send-otp-email",
+    {
+      emailOtp: emailOtpId,
+    },
+    {
+      taskId: `otp-email:${emailOtpId}`,
+    },
+  );
 
   return {
     status: 200,
@@ -1016,29 +1031,11 @@ export const forgotPasswordService = async (
   // Save the reset password record
   await createData.save();
 
-  // Prepare data for email templates
-  const emailSubject = "Passwort vergessen";
-  const greetingName =
-    user?.firstName && user?.lastName
-      ? `${user.firstName} ${user.lastName}`
-      : "";
-
-  const resetLink = `${
-    process.env.LIVE_LINK || ""
-  }auth/recovery/password/${createData?._id}`;
-
-  const queueName = "main";
-
   TaskUtils.scheduleTask(
-    queueName,
+    process.env.QUEUE_NAME as string,
     "send-forgot-password-email",
     {
-      email,
-      greetingName,
-      resetLink,
-      subject: emailSubject,
-      signoff: "Ihr Systemica Team",
-      footer: "Systemica - Systemisch Erleben",
+      userId: user._id.toString(),
     },
     {
       taskId: `forgot-password:${createData?._id}`,
@@ -1128,29 +1125,17 @@ export const resetPasswordService = async (
       await mongoSession.commitTransaction();
       await mongoSession.endSession();
 
-      // Prepare data for email templates
-      const emailSubject = "Passwort zurücksetzen";
-      const greetingName =
-        user?.firstName && user?.lastName
-          ? `${user.firstName} ${user.lastName}`
-          : "";
-
-      const { html, text } = await renderEmailTemplateProcessor(
-        "passwordReset",
+      // Schedule email sending task
+      TaskUtils.scheduleTask(
+        process.env.QUEUE_NAME as string,
+        "send-reset-password-email",
         {
-          salutation: greetingName ? `Hallo ${greetingName}` : "Hallo",
-          body: {},
-          signoff: "Ihr Systemica Team",
-          footer: "Systemica - Systemisch Erleben",
+          userId: user._id.toString(),
+        },
+        {
+          taskId: `reset-password:${payload.id}`,
         },
       );
-
-      await sendEmail({
-        to: resetPassword?.email as string,
-        subject: emailSubject,
-        html,
-        text,
-      });
 
       return {
         status: 200,

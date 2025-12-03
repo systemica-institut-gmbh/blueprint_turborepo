@@ -13,7 +13,7 @@ I need to create a notifications feature in the blueprint_turborepo. Following t
 4. Use `authenticateUser` middleware for role-based access (ADMIN, USER roles)
 5. Add Zod validation schemas at `packages/notifications/src/schemas/notification.ts`
 6. Create route handlers at `packages/notifications/src/routes/index.ts`
-7. Export `registerNotificationsRoutes` and register in `apps/sample/api/src/routes/index.ts`
+7. Export `registerNotificationsRoutes` and register in `apps/demo/backend/src/routes/index.ts`
 
 Please follow the exact naming conventions and import patterns used in the project.
 ```
@@ -27,7 +27,7 @@ Add the following:
 - New schema: `resetPasswordSchema` in `packages/auth/src/schemas/password.ts`
 - Service function: `resetPasswordService` in `packages/auth/src/services/auth.ts`
 - Route handler: POST `/auth/reset-password` in `packages/auth/src/routes/index.ts`
-- Use email processor from `@repo/shared` for sending reset emails
+- Use email processor from `@repo/emails` for sending reset emails
 - Follow ServiceResponse pattern for consistent responses
 
 Reference existing password validation patterns in the auth package.
@@ -38,13 +38,13 @@ Reference existing password validation patterns in the auth package.
 ```text
 Create an email notification system in blueprint_turborepo that sends daily reports:
 
-1. Use the existing BullMQ setup from `packages/shared/src/configs/bullMQ/bullMQ.ts`
-2. Add email job to the email queue using worker names from `packages/shared/src/constants/worker/index.ts`
-3. Use email processor from `packages/shared/src/processors/email/`
-4. Create email template in `packages/shared/src/templates/email/`
-5. Schedule as recurring job using BullMQ's repeat options
+1. Use the existing BullMQ utilities from `@repo/tasks` (`QueueManager`, `TaskUtils`)
+2. Enqueue jobs via `QueueManager.enqueue("email", "sendDailyReport", payload)`
+3. Use email processors/templates from `@repo/emails`
+4. Schedule recurring jobs with `TaskUtils.scheduleRepeatableTask`
+5. Store templates under `packages/emails/src/templates/`
 
-Reference the existing email configuration in `packages/shared/src/configs/email/` for patterns.
+Reference the existing email configuration in `packages/emails` and queue helpers in `@repo/tasks` for patterns.
 ```
 
 ## Tuning the AI Agents
@@ -63,6 +63,6 @@ When working on blueprint_turborepo, ensure:
 - [ ] Using ServiceResponse pattern for all services
 - [ ] Implementing proper authentication with `authenticateUser`
 - [ ] Following existing patterns in packages/
-- [ ] Adding environment variables to apps/sample/.env
+- [ ] Adding environment variables to apps/demo/.env
 - [ ] Using Hono framework patterns and middleware
 ```

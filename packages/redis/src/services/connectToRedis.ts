@@ -1,4 +1,5 @@
 import IORedis, { type RedisOptions } from "ioredis";
+
 import { getRedisConfig } from "../configs/redis";
 import { autoGracefulShutdown } from "../processors/autoGracefulShutdown";
 
@@ -38,5 +39,3 @@ export function connectToRedis(afterConnectCallback?: () => void): IORedis {
 
   return client;
 }
-
-export { IORedis };
