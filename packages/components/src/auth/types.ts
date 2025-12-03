@@ -45,3 +45,84 @@ export interface GoogleSignUpFlowProps {
 export type AuthStep = 'signin' | 'signup' | 'google-signup-flow';
 
 export type GoogleSignUpStep = 'personal-info' | 'otp-verification' | 'password-setup' | 'complete';
+
+export type AuthMethod = 'password' | 'passkey';
+
+export type PasswordSignUpStep = 'email' | 'verify-otp' | 'recovery-codes' | 'personal-info' | 'password' | 'complete';
+
+export type PasskeySignUpStep = 'personal-info' | 'create-passkey' | 'recovery-codes' | 'complete';
+
+export type SignInStep = 'email' | 'auth-method' | 'password' | 'passkey';
+
+export interface OTPVerificationProps {
+  email: string;
+  onVerify: (otp: string) => Promise<void>;
+  onResend: () => Promise<void>;
+  onBack?: () => void;
+  loading?: boolean;
+}
+
+export interface RecoveryCodesProps {
+  codes: string[];
+  onConfirm: () => void;
+  onBack?: () => void;
+}
+
+export interface PasskeyButtonProps {
+  onClick: () => void;
+  loading?: boolean;
+  disabled?: boolean;
+  text?: string;
+  variant?: 'primary' | 'outline';
+}
+
+export interface AuthMethodSelectorProps {
+  availableMethods: AuthMethod[];
+  onSelectMethod: (method: AuthMethod) => void;
+  onBack?: () => void;
+  progressPercentage?: number;
+}
+
+export interface PasswordSignUpFlowProps {
+  onComplete: (data: PasswordSignUpData) => void;
+  onBackToHome?: () => void;
+}
+
+export interface PasswordSignUpData {
+  email: string;
+  firstName: string;
+  lastName: string;
+  dob: string;
+  password: string;
+  otp: string;
+  recoveryCodes: string[];
+}
+
+export interface PasskeySignUpFlowProps {
+  onComplete: (data: PasskeySignUpData) => void;
+  onBackToHome?: () => void;
+  onGetSignupOptions: (data: { email: string; firstName: string; lastName: string }) => Promise<any>;
+}
+
+export interface PasskeySignUpData {
+  email: string;
+  firstName: string;
+  lastName: string;
+  dob: string;
+  passkeyResponse: any;
+  recoveryCodes: string[];
+}
+
+export interface SignInFlowProps {
+  onComplete: (data: SignInData) => void;
+  onBackToHome?: () => void;
+  onSubmitEmail: (email: string) => Promise<AuthMethod[]>;
+  onPasswordSignin: (password: string) => Promise<void>;
+  onPasskeySignin?: (passkeyResponse: any) => Promise<void>;
+  onGetSigninOptions?: () => Promise<any>;
+}
+
+export interface SignInData {
+  email: string;
+  authMethod: AuthMethod;
+}

@@ -2,8 +2,8 @@
 
 import { Header } from '@repo/components';
 import { Footer } from "@repo/components";
-import { footerConfig } from "@/config/FooterConfig";
-import { headerMenus } from "@/config/HeaderConfig";
+import { footerConfig } from "../config/FooterConfig";
+import { headerMenus } from "../config/HeaderConfig";
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 

@@ -18,7 +18,27 @@ export {
   PasswordInput,
   PasswordValidation,
   RecoveryCode,
-  passwordRules
+  passwordRules,
+  // New auth flow components
+  OTPVerification,
+  RecoveryCodes,
+  PasskeyButton,
+  AuthMethodSelector,
+  PasswordSignUpFlow,
+  PasskeySignUpFlow,
+  SignInFlow,
+  // WebAuthn utilities
+  isWebAuthnAvailable,
+  isPlatformAuthenticatorAvailable,
+  prepareCreationOptions,
+  prepareRequestOptions,
+  createPasskey,
+  getPasskey,
+  convertCredentialToJSON,
+  // Recovery utilities
+  formatRecoveryCodes,
+  downloadRecoveryCodes,
+  copyToClipboard
 } from './auth';
 export type {
   SignInProps,
@@ -31,7 +51,22 @@ export type {
   GoogleSignUpStep,
   PasswordInputProps,
   PasswordValidationProps,
-  RecoveryCodeProps
+  RecoveryCodeProps,
+  // New auth types
+  AuthMethod,
+  PasswordSignUpStep,
+  PasskeySignUpStep,
+  SignInStep,
+  OTPVerificationProps,
+  RecoveryCodesProps,
+  PasskeyButtonProps,
+  AuthMethodSelectorProps,
+  PasswordSignUpFlowProps,
+  PasswordSignUpData,
+  PasskeySignUpFlowProps,
+  PasskeySignUpData,
+  SignInFlowProps,
+  SignInData
 } from './auth';
 
 // Calendar Components
